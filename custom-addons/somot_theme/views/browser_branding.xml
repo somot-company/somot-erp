@@ -3,7 +3,7 @@
   <template id="browser_layout" inherit_id="web.layout" name="SO MOT browser identity">
     <xpath expr="//head/title" position="attributes"><attribute name="t-esc">title if title and title != 'Odoo' else 'SO MOT'</attribute></xpath>
     <xpath expr="//head/link[@rel='shortcut icon']" position="attributes">
-      <attribute name="t-att-href">'/somot_theme/static/src/img/favicon.ico?v=1'</attribute>
+      <attribute name="t-att-href">'/somot_theme/static/src/img/favicon.ico?v=2'</attribute>
     </xpath>
   </template>
   <template id="browser_bootstrap" inherit_id="web.webclient_bootstrap" name="SO MOT app window">
