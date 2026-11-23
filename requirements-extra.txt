@@ -1,3 +1,5 @@
-# Application-specific optional dependencies; Odoo dependencies are in upstream requirements.txt.
+# Application-specific dependencies; Odoo dependencies are in upstream requirements.txt.
 # RapidOCR runs in its own environment: integration/payment_proof/requirements-rapid.txt.
 -r integration/payment_proof/requirements.txt
+# Required by somot_bank_import TPBank PDF parser on Python3.12 as well.
+pypdf==5.4.0
