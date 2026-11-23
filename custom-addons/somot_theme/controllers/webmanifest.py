@@ -9,7 +9,7 @@ class SomotWebManifest(WebManifest):
         manifest = super()._get_webmanifest()
         manifest.update(name="SO MOT", short_name="SO MOT", theme_color="#005640", background_color="#FFFFFF")
         manifest["icons"] = [
-            {"src": f"/somot_theme/static/src/img/app-icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png", "purpose": "any"}
+            {"src": f"/somot_theme/static/src/img/app-icon-{size}.png?v=2", "sizes": f"{size}x{size}", "type": "image/png", "purpose": "any"}
             for size in (192, 512)
         ]
         return manifest
