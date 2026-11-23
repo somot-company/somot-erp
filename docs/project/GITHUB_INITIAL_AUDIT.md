@@ -15,7 +15,7 @@ Target: private `somot-company/somot-erp`. ERP source root is `/home/jimmy/proje
 
 ## Limitations / next steps
 
-- GitHub CLI is unavailable/unconnected on this host. Repository creation and remote push are not completed by this audit.
+- GitHub authenticated via Windows Credential Manager, private repository created and production/staging/develop pushed. Secrets stay in OS credential storage. GitHub plan denied branch protection403; no mandatory PR/check protection is claimed.
 - Standalone checks do not replace a clean Odoo install, UAT rollback regressions, full browser suite or business acceptance.
 - Existing browser suite had 643 failures. Samples include DOM/layout, timezone/date and timeout failures; they are not fixed by Git packaging.
 - Historical setup/verification scripts retain database-specific/local paths and fixture assumptions. They are not automatic deployment steps. P&L AST regression depends on a local historical backup, excluded from Git.

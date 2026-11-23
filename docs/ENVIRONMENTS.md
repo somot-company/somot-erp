@@ -25,3 +25,7 @@ Current local 8069 and 8070 services have separate databases but **share the ori
 Independent Git worktrees are prepared under `/home/jimmy/projects/somot-erp-environments/{production,staging,develop}`. These are source-only checkouts, not running deployments. Each future runtime needs its own checkout, pinned upstreams, virtual environment, config, DB role/database, data_dir/filestore, ports, logs and workers. Do not reuse production credentials/data for development. Neutralize staging outbound mail, integration writes and scheduled jobs by default.
 
 The original running checkout remains unchanged. Moving services to these paths requires a separate controlled deployment with backup and smoke checks. GitHub environment metadata/restrictions and branch protection depend on the organization's GitHub plan; inspect actual settings rather than assuming protection exists.
+
+## Verified GitHub settings (23 November 2026)
+
+Repository is private; default branch is develop. GitHub Environments production/staging/develop each restrict deployment branches to their matching name. No deployment secrets/workflows are installed. Branch protection PUT returned HTTP403 (private repository plan limitation) on all three branches, so PR/check requirements are documented/checked by CI but not server-enforced. Keep the repository private; obtain an eligible GitHub plan to enable mandatory PRs/checks and block direct/force pushes. Production worktree is detached; original live checkout retains the production branch.

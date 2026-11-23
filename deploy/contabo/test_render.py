@@ -1,0 +1,52 @@
+import configparser
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("contabo_render", HERE / "render.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+pre_spec = importlib.util.spec_from_file_location("preflight", HERE / "preflight.py")
+pre = importlib.util.module_from_spec(pre_spec)
+pre_spec.loader.exec_module(pre)
+
+class DeploymentTests(unittest.TestCase):
+    def settings(self):
+        return json.loads((HERE / "settings.example.json").read_text())
+    def test_isolation_and_loopback(self):
+        with tempfile.TemporaryDirectory() as folder:
+            module.render(self.settings(), folder)
+            for name, port in [("production", "8069"), ("staging", "8169")]:
+                path = Path(folder) / "odoo" / f"{name}.conf"
+                cfg = configparser.ConfigParser(interpolation=None)
+                cfg.read(path)
+                c = cfg["options"]
+                self.assertEqual(c["db_name"], f"somot_{name}")
+                self.assertEqual(c["http_port"], port)
+                self.assertEqual(c["data_dir"], f"/var/lib/somot-{name}")
+                self.assertEqual(c["http_interface"], "127.0.0.1")
+                path.chmod(0o640)
+                with self.assertRaises(ValueError): pre.check(path)
+                path.write_text(path.read_text().replace("__SET_STRONG_MASTER_PASSWORD__", "unit-test-only-not-real-credential"))
+                pre.check(path)
+                nginx = (Path(folder) / "nginx" / f"{name}-https.conf").read_text()
+                self.assertIn("/websocket", nginx)
+                self.assertIn("/web/database/", nginx)
+                self.assertEqual("auth_basic_user_file" in nginx, name == "staging")
+    def test_reject_injection_and_collisions(self):
+        for key, value in [("domain", "a.test; return 200"), ("database", "x;DROP"), ("http_port", 8169), ("workers", 0)]:
+            settings = self.settings()
+            settings["environments"][0][key] = value
+            with self.assertRaises(ValueError): module.validate(settings)
+    def test_staging_cron_and_overwrite_guard(self):
+        settings = self.settings()
+        settings["environments"][1]["cron_threads"] = 1
+        with self.assertRaises(ValueError): module.validate(settings)
+        with tempfile.TemporaryDirectory() as folder:
+            module.render(self.settings(), folder)
+            with self.assertRaises(ValueError): module.render(self.settings(), folder)
+
+if __name__ == "__main__": unittest.main()

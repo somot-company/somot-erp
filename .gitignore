@@ -39,3 +39,7 @@ node_modules/
 *.bak
 *.orig
 *~
+
+# Rendered host configuration / deployment credentials
+/deploy/generated/
+/deploy/contabo/settings.local.json
