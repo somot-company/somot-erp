@@ -593,3 +593,6 @@ See CONTABO_STAGING_20261123.md. HTTPS/basic-auth/native login/assets,14custommo
 
 ### 2026-11-23 — Configured main now on production
 User-approved main somot_erp/filestore migrated (not UAT),56table parity before host/security changes. Production18port5433 sourcec2130a7; HTTPS/nativeadminlogin/assets/websocket/authenticatedbank/proof-channelRPC/OCR passed. Adminpasswordstrengthened;2testusersarchived; onlytheir3membershipsremoved. Actualproductionbackuprestore passed and offVPScopyverified. Localmainstopped/autostartdisabled, UATuntouched. Temporaryaccessgateway on erp.somot.work. SMTPauthnotverified(SMTPServerDisconnected); nativeemail/financialcronexecutorpaused; proofworker/backup/renewalactive. See PRODUCTION_MIGRATION_20261123.md for remaining rollout gates.
+
+### 2026-11-23 — Production gateway removed on user request
+Removed temporary nginx BasicAuth from production / and /websocket only. HTTPS and native Odoo authentication retained; DB manager404, unauthenticated /odoo redirects to /web/login. Staging retainsBasicAuth401. nginx-t/reload and externalHTTPSchecks passed. New private access file lists only Odoo login; no password committed.
