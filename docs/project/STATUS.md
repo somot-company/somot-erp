@@ -565,3 +565,5 @@ SO MOT favicon, tab fallback, app name and green #005640 browser/PWA chrome impl
 
 ### 2026-11-23 — Production mail/browser deployment
 SO MOT transparent browser/app icons and green chrome deployed at production38fbf0c; Brevo SMTP privately configured and native TLS/sender test passed. No extra email sent, cron queues remain paused, invitation preview remains a preview. See PRODUCTION_MAIL_BRANDING_20261123.md. Supersedes earlier production-branding/SMTP pending notes.
+
+- Follow-up: owner-edited native new-user invitation deployed on production f9d1f61 after PR21–23 checks. Template backed up; exact source/body and native token/domain/login rendering verified without sending mail. Subject/sender unchanged; HTTP200 and services active.
