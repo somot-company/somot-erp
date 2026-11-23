@@ -561,3 +561,7 @@ SO MOT favicon, tab fallback, app name and green #005640 browser/PWA chrome impl
 - Browser favicon follow-up: preserve source logo alpha on transparent canvas; installed-app icons retain solid white background. Favicon URL version bumped to invalidate cache.
 
 - Desktop titlebar follow-up: installed-app PNG icons now also preserve transparent alpha; manifest icon URLs and Apple touch icon bumped to v2. Existing installed applications may require browser-driven icon refresh or reinstallation. Supersedes solid app icon note.
+
+
+### 2026-11-23 — Production mail/browser deployment
+SO MOT transparent browser/app icons and green chrome deployed at production38fbf0c; Brevo SMTP privately configured and native TLS/sender test passed. No extra email sent, cron queues remain paused, invitation preview remains a preview. See PRODUCTION_MAIL_BRANDING_20261123.md. Supersedes earlier production-branding/SMTP pending notes.
