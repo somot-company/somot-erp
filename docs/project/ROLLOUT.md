@@ -42,3 +42,7 @@ Created neutralized somot_uat_20261120 on port 8070, full five-branch UAT batch;
 
 ### 23 Nov — Main module synchronization authorized
 Main addons synchronized and Payment Proof installed; only approved receiving-bank/channel configuration copied. No UAT transactions or balances migrated. Database/filestore backup retained. Main HTTP/schema/API smoke checks passed. This does not satisfy opening-balance, restoration, staff-access training or business acceptance gates. Staff channel membership remains to be assigned by administrator.
+
+
+### 2026-11-23 — Browser branding (local UAT)
+SO MOT favicon, tab fallback, app name and green #005640 browser/PWA chrome implemented in somot_theme through inherited QWeb/controllers and native title-service wrapper. Action titles/unread counters preserved. Local UAT DB+filestore backed up; theme upgrade and web/proof service restart passed. Live login title/favicon, manifest name/colors and icon HTTP checks passed; JS action/counter regression passed. Installed browser apps may cache previous identity until reopened/updated. Production/staging deployment and visual acceptance remain pending; no business data or SMTP changed.
