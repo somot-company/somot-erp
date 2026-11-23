@@ -1,0 +1,11 @@
+# Production SMTP and browser identity — 23 November 2026
+
+Owner authorized publishing the recent mail and logo changes to production. PR17 (branding) passed isolated-checks and promotion-policy; PR18 promoted develop to staging and PR19 promoted staging to production, with both checks passed. Production deployed commit 38fbf0c74847e28570b1f6fb62c119c5ec72dd14 from a checksum-verified private Git bundle. Custom somot_theme was upgraded after coherent production DB+filestore backup; production web/proof services resumed active.
+
+Browser: SO MOT title fallback, transparent favicon and desktop icons, green #005640 manifest/theme color, native action names and unread counters retained. Public production login title/favicon/manifest verified. Installed browser apps may need icon cache refresh or reinstallation. No Odoo/OCA core edits.
+
+Mail: Brevo SMTP configuration copied privately from local UAT, never through Git. Active shared server smtp-relay.brevo.com:587 uses certificate-verified STARTTLS, domain filter somot.work, login authentication and debug disabled. Old shared Gmail server archived, retained for review. Production email_from fallback is SO MOT <notifications@somot.work>. Odoo native SMTP connection test passed without sending DATA contents; fallback from an unrelated user email resolves to notifications@somot.work. No additional test mail, user invitation or queue flush was performed during deployment. Previously received local test and invitation-preview emails are owner-confirmed only; the HTML invitation preview has not replaced native Odoo templates. Inbox avatar/BIMI has not been configured.
+
+Production native cron executor remains paused as before: SMTP availability does not imply scheduled email queues are running. Staging remains neutralized with outbound network block and has no Brevo credentials. No test business data copied. Do not restart frozen local main against production integrations.
+
+The saved initial admin credentials no longer authenticate; they were not reset. Public HTTP and native server-side checks are distinct from authenticated browser visual acceptance. Secrets remain in root-private runtime files/database and owner private access storage; never add SMTP keys to source or logs.
