@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+if ! /usr/sbin/nft list table inet somot_staging_guard >/dev/null 2>&1; then
+ /usr/sbin/nft add table inet somot_staging_guard
+fi
+/usr/sbin/nft -f /etc/somot/staging-egress.nft

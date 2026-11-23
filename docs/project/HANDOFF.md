@@ -20,3 +20,7 @@ Current login: somot_theme/views/login.xml, static/src/scss/login.scss; text lef
 Contabo staging host/runtime/backup evidence: CONTABO_STAGING_20261123.md. Use somot-admin key + sudo for routine operations. Production hostname is maintenance only. Secrets remain outside Git; do not copy UAT data into production.
 
 Configured main now runs on Contabo erp.somot.work; see PRODUCTION_MIGRATION_20261123.md. Local somot_erp is frozen fallback, services disabled to avoid split-brain. Authoritative application work should use server after owner acceptance; do not restart old main cron/proof workers concurrently. Production PG18:5433, staging PG16:5432; use matching versioned backup tooling.
+
+
+## Staging production snapshot — 2026-11-23
+Staging is now a neutralized production snapshot, PostgreSQL 18:5433, with independent filestore, admin password and blocked outbound connectivity. See [STAGING_REFRESH_20261123.md](STAGING_REFRESH_20261123.md). This supersedes earlier clean-staging/PG16 descriptions; production remains unchanged.

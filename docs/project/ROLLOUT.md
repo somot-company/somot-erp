@@ -42,3 +42,7 @@ Created neutralized somot_uat_20261120 on port 8070, full five-branch UAT batch;
 
 ### 23 Nov — Main module synchronization authorized
 Main addons synchronized and Payment Proof installed; only approved receiving-bank/channel configuration copied. No UAT transactions or balances migrated. Database/filestore backup retained. Main HTTP/schema/API smoke checks passed. This does not satisfy opening-balance, restoration, staff-access training or business acceptance gates. Staff channel membership remains to be assigned by administrator.
+
+
+## Staging production snapshot — 2026-11-23
+Staging is now a neutralized production snapshot, PostgreSQL 18:5433, with independent filestore, admin password and blocked outbound connectivity. See [STAGING_REFRESH_20261123.md](STAGING_REFRESH_20261123.md). This supersedes earlier clean-staging/PG16 descriptions; production remains unchanged.

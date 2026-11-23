@@ -1,0 +1,11 @@
+[Unit]
+Description=Block staging external and production-network calls
+Before=somot-staging.service somot-staging-proof.service somot-staging-ocr.service
+After=network-pre.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/somot-staging-egress
+ExecReload=/usr/local/sbin/somot-staging-egress
+[Install]
+WantedBy=multi-user.target
