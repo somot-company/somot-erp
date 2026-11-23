@@ -24,3 +24,5 @@ User explicitly authorized migrating configured main somot_erp + matching filest
 ## Remaining gates / operation
 
 This opens the configured application for owner acceptance; it does not certify official1Dec business go-live. Approved opening balances/COGS mappings, real named-role workflow testing, staff Proof-channel membership, SMTP repair, scheduler activation, external integration acceptance and automatic offsite monitoring remain outstanding. Known643HOOT failures remain separately tracked. Do not run the old local main concurrently; if rollback needed, freeze server writers and restore matching code/DB/filestore coherently before restarting the local main. Do not delete historical archived companies/messages to hide test labels.
+
+Update23Nov: user requested removal of temporary production gateway. Production now opens native Odoo login directly over HTTPS; native login/DB-manager restrictions verified, staging BasicAuth retained. Historical gateway references above describe initial cutover only.
