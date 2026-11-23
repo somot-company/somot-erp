@@ -593,3 +593,7 @@ See CONTABO_STAGING_20261123.md. HTTPS/basic-auth/native login/assets,14custommo
 
 ### 2026-11-23 — Configured main now on production
 User-approved main somot_erp/filestore migrated (not UAT),56table parity before host/security changes. Production18port5433 sourcec2130a7; HTTPS/nativeadminlogin/assets/websocket/authenticatedbank/proof-channelRPC/OCR passed. Adminpasswordstrengthened;2testusersarchived; onlytheir3membershipsremoved. Actualproductionbackuprestore passed and offVPScopyverified. Localmainstopped/autostartdisabled, UATuntouched. Temporaryaccessgateway on erp.somot.work. SMTPauthnotverified(SMTPServerDisconnected); nativeemail/financialcronexecutorpaused; proofworker/backup/renewalactive. See PRODUCTION_MIGRATION_20261123.md for remaining rollout gates.
+
+
+## Staging production snapshot — 2026-11-23
+Staging is now a neutralized production snapshot, PostgreSQL 18:5433, with independent filestore, admin password and blocked outbound connectivity. See [STAGING_REFRESH_20261123.md](STAGING_REFRESH_20261123.md). This supersedes earlier clean-staging/PG16 descriptions; production remains unchanged.

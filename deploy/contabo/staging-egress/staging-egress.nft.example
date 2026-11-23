@@ -1,0 +1,10 @@
+flush table inet somot_staging_guard
+table inet somot_staging_guard {
+ chain output {
+  type filter hook output priority -10; policy accept;
+  meta skuid STAGING_UID ct state established,related accept
+  meta skuid STAGING_UID ip daddr 127.0.0.1 tcp dport { 8169, 8172 } accept
+  meta skuid STAGING_UID ip6 daddr ::1 tcp dport { 8169, 8172 } accept
+  meta skuid STAGING_UID reject with icmpx type admin-prohibited
+ }
+}
