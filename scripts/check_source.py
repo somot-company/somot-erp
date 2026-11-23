@@ -22,3 +22,20 @@ for base in ["custom-addons", "integration", "scripts", "deploy"]:
             ET.parse(path)
             counts["xml"] += 1
 print("PASS", counts)
+
+# Menus must not depend on actions created later in the module's data list.
+for manifest_path in (ROOT / "custom-addons").glob("*/__manifest__.py"):
+    module = manifest_path.parent.name
+    seen = set()
+    for item in ast.literal_eval(manifest_path.read_text()).get("data", []):
+        if not item.endswith(".xml"):
+            continue
+        for node in ET.parse(manifest_path.parent / item).iter():
+            action = node.get("action") if node.tag == "menuitem" else None
+            if action:
+                action = action if "." in action else module + "." + action
+                assert not action.startswith(module + ".") or action in seen, (module, item, "forward action", action)
+            identifier = node.get("id")
+            if identifier:
+                seen.add(identifier if "." in identifier else module + "." + identifier)
+print("PASS fresh-install menu action order")
