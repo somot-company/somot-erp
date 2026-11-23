@@ -26,6 +26,7 @@ class DeploymentTests(unittest.TestCase):
                 c = cfg["options"]
                 self.assertEqual(c["db_name"], f"somot_{name}")
                 self.assertEqual(c["http_port"], port)
+                self.assertEqual(c["db_port"], "5433" if name == "production" else "5432")
                 self.assertEqual(c["data_dir"], f"/var/lib/somot-{name}")
                 self.assertEqual(c["http_interface"], "127.0.0.1")
                 path.chmod(0o640)
