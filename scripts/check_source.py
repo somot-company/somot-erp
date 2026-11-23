@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 counts = {"python": 0, "xml": 0, "modules": 0}
-for base in ["custom-addons", "integration", "scripts"]:
+for base in ["custom-addons", "integration", "scripts", "deploy"]:
     for path in (ROOT / base).rglob("*"):
         if any(p in path.parts for p in ["node_modules", "__pycache__"]):
             continue

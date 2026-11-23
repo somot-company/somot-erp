@@ -14,3 +14,5 @@ This repository captures source, not an automatic migration or deployment.
 `requirements-runtime.lock.txt` records packages observed in the current Odoo environment for diagnosis. It is not a universally portable hosting lock. UI styles/assets ship as source; Odoo builds asset attachments on the target database. The chart bundle is committed; rebuild with `npm ci && npm run build` inside `custom-addons/somot_cash_dashboard/charts-src` when changing it.
 
 The standalone CI does not execute the full HOOT browser suite or database regression fixtures. Current browser failures and business acceptance are tracked in project documents.
+
+Contabo/somot.work server preparation is in [deploy/contabo](../deploy/contabo/README.md). This is a reviewed template package, not an installed deployment.
