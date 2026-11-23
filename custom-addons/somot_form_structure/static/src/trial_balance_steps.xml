@@ -1,0 +1,16 @@
+<templates xml:space="preserve">
+<t t-name="somot_form_structure.TrialBalanceSteps" t-inherit="web.FormView" t-inherit-mode="primary">
+ <xpath expr="//div[@t-ref='root']" position="attributes"><attribute name="t-att-data-sm-step">smSteps.index</attribute></xpath>
+ <xpath expr="//t[@t-component='props.Renderer'][@archInfo='archInfo']" position="before">
+  <nav class="sm-trial-stepper" aria-label="Form steps"><button t-foreach="smStepLabels" t-as="label" t-key="label" type="button" t-att-class="smSteps.index===label_index?'is-current':''" t-att-aria-current="smSteps.index===label_index?'step':undefined" t-att-disabled="label_index &gt; smSteps.index or smSteps.busy" t-on-click="()=>this.goStep(label_index)"><span class="sm-trial-step-number" t-esc="label_index+1"/><span t-esc="label"/></button></nav><div t-if="props.resModel==='account.payment.register' and smSteps.index===lastStep" class="sm-payment-summary"><div t-foreach="paymentSummary" t-as="item" t-key="item.label"><span t-esc="item.label"/><strong t-esc="item.value"/></div></div>
+ </xpath>
+ <xpath expr="//t[@t-set-slot='layout-buttons']/t[@t-if='env.inDialog']" position="replace">
+  <t t-if="env.inDialog"><div class="sm-trial-navigation">
+   <button t-if="smSteps.index &gt; 0" type="button" class="btn btn-light" t-on-click="previousStep" t-att-disabled="smSteps.busy">Back</button>
+   <button t-if="smSteps.index &lt; lastStep" type="button" class="btn btn-primary" t-on-click="nextStep" t-att-disabled="smSteps.busy or model.root.data.only_one_unaffected_earnings_account === false">Next <i class="fa fa-angle-right ms-1"/></button>
+   <button t-if="smSteps.index &lt; lastStep" type="button" class="btn btn-link" t-on-click="cancelSteps">Cancel</button>
+   <t t-if="smSteps.index===lastStep and footerArchInfo"><t t-component="props.Renderer" record="model.root" Compiler="props.Compiler" archInfo="footerArchInfo"/></t>
+  </div></t>
+ </xpath>
+</t>
+</templates>

@@ -1,0 +1,103 @@
+// Light-mode surface treatment only. Native layout, workflows and state colors stay intact.
+@if $o-webclient-color-scheme == bright {
+ @media screen {
+  body.somot-shell-active {
+   --sm-bg:#f3f6f4;
+   --sm-border:#e9efeb;
+   --sm-active:#e6f0e7;
+   --somot-workspace-bg:#f3f6f4;
+   --sm-flat-divider:#eef2ef;
+   --sm-flat-hover:#f4f8f4;
+   --sm-flat-selected:#e5f1e7;
+
+   // Navigation reads as two surfaces rather than stacked bordered bars.
+   .somot-shell-sidebar {border-inline-end:0;background:var(--sm-bg);}
+   .somot-shell-footer {border-top:0;}
+   .somot-shell-search {border-color:transparent;background:#fff;}
+   .somot-shell-search:focus-within {outline:2px solid #01613b;outline-offset:2px;}
+   .o_main_navbar {border:0;box-shadow:none;}
+   .o_control_panel {border-bottom:0;--ControlPanel-border-bottom:0;box-shadow:none;background:#fff;}
+   .o_control_panel .o_searchview {border-color:var(--sm-border);background:var(--sm-bg);box-shadow:none;}
+   .o_control_panel .o_searchview:focus-within {border-color:#01613b;box-shadow:0 0 0 2px #01613b18;}
+   .o_control_panel .o_cp_searchview>.dropdown-toggle {border-color:var(--sm-border);background:var(--sm-bg);}
+
+   // White documents and cards rest on a quiet green-grey workspace.
+   .o_form_sheet {border-color:transparent;box-shadow:none!important;background:#fff;}
+   .o_form_sheet_bg {border-bottom:0;background:var(--sm-bg);}
+   .o_form_statusbar {border-bottom:0;background:transparent;box-shadow:none;}
+   .o_kanban_record:not(.o_kanban_ghost) {border-color:transparent;box-shadow:none!important;}
+   .o_action_manager .card:not(.border-danger):not(.border-warning):not(.border-success) {border-color:transparent;box-shadow:none;}
+   .o_action_manager .card-header,.o_action_manager .card-footer {border-color:var(--sm-flat-divider);}
+
+   // Preserve table structure and selection while reducing the grid's visual weight.
+   .o_list_table {--table-border-color:var(--sm-flat-divider);}
+   .o_list_table thead {--table-bg:#eef3ef;background:#eef3ef;}
+   .o_list_table thead th {border-bottom-color:transparent;color:#6d7d72;font-weight:700;}
+   .o_list_table tbody td {border-bottom-color:var(--sm-flat-divider);}
+   .o_list_table tbody .o_data_row:not(.o_selected_row):not(.o_data_row_selected):hover {--table-bg:var(--sm-flat-hover);}
+   .o_list_table .o_data_row.o_selected_row {--table-bg:var(--sm-flat-selected);}
+   .o_list_table tfoot {border-top-color:var(--sm-flat-divider);}
+   .o_form_view .o_notebook>.o_notebook_headers {border-bottom-color:var(--sm-flat-divider);}
+   .o_form_view .o_notebook .nav-tabs {border-bottom-color:var(--sm-flat-divider);gap:4px;}
+   .o_form_view .o_notebook .nav-link:not(.active) {border-color:transparent;background:transparent;}
+   .o_form_view .o_notebook .nav-link.active {border-color:transparent;border-bottom:2px solid #01613b;background:transparent;color:#285e30;}
+
+   // Custom finance surfaces use the same treatment; no changes to their contents.
+   .somot-cash-overview {
+    --sc-border:var(--sm-flat-divider);
+    .sc-bank-panel {border-color:transparent;box-shadow:none;}
+    .sc-filters select,.sc-filters input,.sc-date-range {border-color:transparent;background:#fff;}
+    table th {background:#eef3ef;}
+    table th,table td {border-bottom-color:var(--sm-flat-divider);}
+    .sc-summary-note {border-top-color:var(--sm-flat-divider);}
+    .sc-summary-table .sc-net-column {background:#edf6ee;}
+    .sc-opening-warning {border-color:transparent;background:#fff6e4;}
+    .sc-attention {border-bottom-color:var(--sm-flat-divider);}
+   }
+   .somot-account-revenue-card {
+    .somot-card-primary {border-color:transparent;box-shadow:none;}
+    .somot-card-posted {border-color:var(--sm-flat-divider);}
+   }
+
+   // Outlines are meaningful on controls; retain invalid, focus and disabled states.
+   .btn {box-shadow:none;}
+   .btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible {
+    outline:2px solid #01613b;outline-offset:2px;
+   }
+  }
+ }
+}
+
+// So Mot forest sidebar trial. Navigation only; header and content remain light.
+@if $o-webclient-color-scheme == bright {
+ @media screen {
+  body.somot-shell-active {
+   .somot-shell-sidebar {background:#034b30;color:#dce8e0;border:0;}
+   .somot-shell-brand {margin:0 4px 4px;padding-inline:12px;border-radius:20px;background:transparent;}
+   .somot-shell-mark {color:#fed350;}
+   .somot-shell-close {color:#dce8e0;}
+   .somot-shell-search {background:#ffffff0d;border:1px solid #ffffff12;color:#b6cec1;
+    input {color:#f0f6f2; &::placeholder{color:#afc6b8;}}
+   }
+   .somot-shell-search:focus-within {border-color:#fed350;outline:2px solid #fed350;outline-offset:2px;}
+   .somot-app-group h2 {color:#9dbbab;}
+   .somot-shell-link {color:#dce8e0;background:transparent;
+    &:hover {color:#fff;background:#ffffff0d;}
+    &.is-active {color:#fff;background:#ffffff17;font-weight:800;
+     &::before {background:#fed350;width:3px;}
+    }
+    &:focus-visible {outline:2px solid #fed350;outline-offset:-2px;}
+   }
+   .somot-shell-footer {border:0;color:#eef5f0;
+    >div small {color:#afc6b8;}
+   }
+   .somot-shell-avatar {background:#ffffff17;color:#fff;}
+   .somot-shell-sidebar .somot-icons-credit {color:#afc6b8;
+    &:hover {color:#fff;}
+    &:focus-visible {outline:2px solid #fed350;outline-offset:2px;}
+   }
+   &.somot-shell-collapsed .somot-shell-brand {margin-inline:0;padding-inline:0;}
+   @media(max-width:767px){.somot-shell-brand .somot-shell-close {color:#dce8e0;}}
+  }
+ }
+}

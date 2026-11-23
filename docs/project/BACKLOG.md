@@ -1,0 +1,583 @@
+# Shared backlog
+Updated: 2026-11-17. Status: TODO unless stated otherwise. P0 blocks launch; P1 supports reliable launch; P2 can follow launch.
+
+| ID | Priority | Work | Acceptance / deliverable | Owner / confirmer |
+|---|---|---|---|---|
+| PR-01 | P0 | Company private Git repository, pinned Odoo/OCA/dependencies | Source reproducible; no credentials, database or filestore in Git | Jimmy + assistant / company admin |
+| PR-02 | P0 | test.somot.work and somot.work environments | Isolated databases/filestores, HTTPS, restart, access and deployment procedure verified | Jimmy + assistant / Peter |
+| PR-03 | P0 | Backup and recovery | Consistent DB + filestore, off-server copy, successful restore drill | Jimmy + assistant / admin |
+| PR-04 | P0 | Server integration authentication | Firestore works without personal local ADC; secrets outside source | Jimmy + assistant / admin |
+| PR-05 | P0 | Accounts and branch permissions | Named users; branch isolation and HO oversight tested, second admin | Jimmy + assistant / department leads |
+| PR-06 | P1 | Notifications and operational monitoring | SMTP/in-app notifications tested; failed jobs observable; staging cannot notify real users | Jimmy + assistant / treasurer |
+| DA-01 | P0 | Pantry master data | Lorie/Louis approve products, units, packaging, prices, suppliers and priority BOMs | Lorie/Louis/Ronalyn + Jimmy |
+| DA-02 | P0 | Accounting mappings and P&L | Accountant validates revenue, deductions, COGS, labor, expenses and internal elimination | Accounting + Jimmy / chief accountant |
+| DA-03 | P0 | Opening balances and cutover | Inventory quantity/value, AP, internal balances, bank/cash, outstanding receipts and actual petty cash signed | Accounting + unit leads / chief accountant |
+| DA-04 | P0 | Payroll phase-one method | Preview reconciles HR; agreed posting procedure includes employer contributions and 13th month | HR + accounting |
+| DA-05 | P1 | Asset register | Owners/location/cost/date recorded; useful lives approved or limitation documented | Unit leads + accounting |
+| UAT-01 | P0 | Pantry + pilot branch + Ayala tests | Purchase/receipt/bill/payment, sales/bank, petty, production, counts and P&L pass | Jimmy + department leads |
+| UAT-02 | P0 | Exceptions | Partial delivery, cancellation, return, duplicate import, mismatches and correction tested | Jimmy + assistant / accounting |
+| TR-01 | P0 | Training and SOP | Each role completes a practical exercise; concise guides and issue log available | Jimmy / department leads |
+| UX-01 | P1 | Usability blockers only | Navigation, text, scrolling and save/submit readable and usable on staff devices | Jimmy + assistant / pilot users |
+| UX-02 | P2 | Login and visual polish | Review current login animation/layout and submit concrete screenshots; preserve native authentication | Jimmy + assistant / Jimmy |
+| UX-03 | P2 | Remaining UI requests | Capture each new request with screen, expected result and acceptance before implementation | Jimmy + assistant |
+| GO-01 | P0 | Go/no-go and first-week support | No blocking errors; restore, permissions, training and opening-data approvals recorded | Jimmy / Peter + chief accountant |
+
+## Completed in this preparation task
+- DOC-01: Created persistent project status, rollout, backlog and handoff documents.
+- DOC-02: Added root AGENTS.md continuity instructions.
+- BK-01: Baseline backup: see BACKUP.md for actual result; do not mark restore-tested until a restore drill passes.
+
+## Change log
+- 2026-11-17: Initial backlog captured from working history; no implementation items above marked accepted without evidence.
+
+- 2026-11-17 UX-02: Login form contrast correction implemented (light surface, dark labels/inputs, green primary action). Native authentication unchanged. Frontend CSS compiled successfully; HTTP 200 and native CSRF/password fields verified. Visual acceptance pending Jimmy.
+
+- 2026-11-17 UX-02: Replaced login GIF with supplied Isometric data analysis Lottie JSON; locally hosted lottie-web 5.13.0 + MIT license. HTTP checks confirm JSON, new markup and initializer served; reduced-motion supported. Visual acceptance pending Jimmy.
+
+- 2026-11-17 UX-02: Login now flips into illustration area on right; welcome copy stays left. More opaque 97% white surface with 56px backdrop blur. Keyboard Escape/back, inert hidden side and reduced motion supported. HTTP markup/assets checked; visual acceptance pending Jimmy.
+
+- 2026-11-17 UX-02: Further reduced login form transparency at user request: 97% opacity -> 100% (opaque white); blur retained. Visual acceptance pending.
+
+- 2026-11-17 UX-02 clarification: Login surface 10% transparent (90% opacity), backdrop blur 50px (CSS blur uses length, not percent). Supersedes previous 100% opacity setting.
+
+- 2026-11-17 UX-02 visual correction: 60% white login glass with 50px blur; illustration retained behind form at 65% opacity so frosted transparency is visible. Overrides prior 90% surface setting; visual acceptance pending.
+
+- 2026-11-17 UX-02: Removed welcome paragraph; Login pill now beside tagline with frosted surface. Illustration hides on flip. Workspace title types once at 150ms/character then blinking caret; reduced-motion fallback. HTTP markup/CSS checks passed; visual acceptance pending.
+
+- 2026-11-17 UX-04: Finance dashboard v2 implemented on user approval for major interface experiment. Scoped theme SCSS, neutral sage workspace, forest bank card, five tinted KPI cards, revised bank/chart/table/attention/expense surfaces. All six metrics and XML data/action bindings preserved; OWL/action tests and backend asset compilation passed; HTTP 200. Visual/responsive acceptance pending user screenshots. Rollback: backups/finance_interface_v2_20261117. Production backlog unchanged.
+
+- 2026-11-17 UX-04: User-approved sage monochrome trial: sidebar #173C1A, dashboard workspace #A6CDA8, light gradient cards #EBF5EC/#D6E9D7, highlighted bank #397F3D. Table surfaces remain opaque near-white; bank logos and semantic warnings preserved. Chart secondary series distinguished by lighter dashed stroke. No data/action/binding changes. Asset compilation passed; visual acceptance pending. Rollback manifest: backups/finance_sage_20261117.
+
+- 2026-11-17 UX-04: User reverted color experiment: sage stylesheet removed from assets, original dark forest sidebar restored; finance v2 retains layout but uses light grey workspace and white KPI cards, forest bank highlight. Pastel expense categories neutralized. No data changes.
+
+- 2026-11-17 UX-04 correction: True neutral workspace #F4F5F7 applied to dashboard and surrounding kanban canvas; grey table headers, white cards. Module upgraded to refresh asset manifest. Compiled bundle verified: neutral grey present and sage background absent.
+
+- 2026-11-17 UX-04 clarification: Removed custom dashboard background color; dashboard and surrounding kanban now use shared --somot-workspace-bg token, matching other application pages. No independent grey/sage background. CSS compilation passed.
+
+- 2026-11-17 UX-04: Financial Overview header + six KPIs + Bank Accounts/Daily Movement now share one outer white container. Cash Flow/Needs Attention and Expenses remain below. Data/action bindings preserved; OWL and asset compilation passed. Backup finance_unified_container_20261117; visual acceptance pending.
+
+- 2026-11-17 UX-04: Reload kept in compact control grid; demo banner visually hidden (Exit Demo and tooltip retained); all six KPI icons moved to title row, amounts aligned right. OWL and asset checks passed; visual review pending.
+
+- 2026-11-17 UX-04: Removed bank-row logos; bank name/currency single-line with 48px divided rows. Bank and movement frames borderless; long rounded section/table headers. Shared --sf-pill-bg #F0F2F1 for dropdowns, switches and headers; active switch white. Existing actions preserved, OWL/assets passed. Visual acceptance pending. Backup finance_bank_compact_20261117.
+
+- 2026-11-17 UX-04 clarification: Removed pill fills from Bank Accounts/Daily Movement titles and bank table header. Stronger table separators and header weight. Controls share sage #EDF3EF; active segment white. CSS compilation passed; visual acceptance pending.
+
+- 2026-11-17 UX-04: Bank Accounts and Daily Movement wrapped in separate borderless sage-grey #EDF3EF inset panels, radius18/padding16; no data changes. CSS passed; visual review pending.
+
+- 2026-11-17 UX-04: Small layered-reference trial limited to Financial Overview heading + six KPIs: grey backing, white-rimmed light cards and soft lifted shadows; bank highlight retained. Banking/chart panels unchanged. CSS passed; user visual acceptance pending. Rollback finance_layer_trial_20261117.
+
+- 2026-11-17 UX-04: Layer refinement: white content canvas; full unified Financial Overview container grey #F1F2F1 including banking/chart area; inner panels near-white. CSS passed; visual acceptance pending.
+
+- 2026-11-17 UX-04: Grey container lightened to #F5F6F5; KPI surfaces slightly darker, white rim 1.5px, balanced low-opacity 0/0/12px shadow. CSS passed; visual review pending.
+
+- 2026-11-17 UX-04 correction: Removed green tint from layer surfaces: container #F5F5F5, KPI #F8F8F8 -> #F2F2F2, inner bank/chart #FCFCFC; neutral black shadows. White rim unchanged. CSS passed.
+
+- 2026-11-17 UX-04: Bank balance white rim opacity95%, 1.5px; six KPI shadows shifted to tight darker bottom contact shadow (0 5px 7px -4px). CSS passed; visual review pending.
+
+- 2026-11-17 UX-04: Five light KPI surfaces brightened to #FFFFFF -> #FCFCFC; bank highlight, rim and contact shadows retained. CSS passed.
+
+- 2026-11-17 UX-04: Trial concentric radial gradient on five light KPI cards: white center fading to neutral #F0F0F0 inner perimeter; existing rim/shadow retained. CSS passed; visual acceptance pending.
+
+- 2026-11-17 UX-04: Restored exact small layered trial requested by user: grey backing only on Financial Overview header + six KPIs, light white-rim cards and original lifted shadow, green bank. All subsequent full-container/surface/rim/shadow/radial trials removed. CSS passed; latest pre-restore source retained in finance_restore_layer_trial_20261117.
+
+- 2026-11-17 UX-04: Bank Accounts/Daily Movement now grey outer sections with rounded light inset table/chart cards; existing title placement, compact bank rows and actions preserved. CSS passed; visual acceptance pending. Backup bank_movement_layer_20261117.
+
+- 2026-11-17 UX-04: Movement SVG gradient strokes (income green/teal, outflow rose/lilac) and masked gradient areas fading 16% to 0. Data/path calculations unchanged. OWL/action and asset checks passed; visual acceptance pending. Backup movement_gradient_20261117.
+
+- 2026-11-17 UX-05: Implemented actual React/Recharts Area Chart with adapted MIT shadcn/ui Chart primitives in Daily Movement. Lazy local bundle, OWL lifecycle adapter, Shadow DOM styling, shared tooltip, green/rose gradient areas, series toggles, 7/30/all windows within selected global period; full selected days replace previous 14-active-day truncation. Currency/date/company RPCs unchanged. Real React SVG, mouse tooltip, presets, legend, empty/single-day, currency update and unmount tested in JSDOM; OWL adapter/asset upgrade and HTTP checks passed. Browser visual acceptance pending Jimmy. Backup movement_recharts_20261117.
+
+- 2026-11-17 UX-04: User-approved flattening: single neutral #F3F3F3 dashboard canvas, nested financial/bank/chart/expense surfaces transparent, white rims and card shadows removed, green Bank Balances preserved. Recharts and chart gradients unchanged; build/CSS passed. Backup finance_flat_20261117; visual acceptance pending.
+
+- 2026-11-17 UX-04 correction: Reversed transparent/flat-all experiment. Restored white KPI/table/chart/card surfaces; neutral #F5F5F5 financial backing, shared page background token; card shadows removed only. Bank highlight and Recharts preserved. CSS passed; visual acceptance pending.
+
+- 2026-11-17 UX-04: Split shared wrapper into three groups: financial header/KPIs, bank accounts, daily movement. Removed enclosing border; neutral backing and white inset data surfaces, no shadows. OWL/assets passed; visual acceptance pending. Backup finance_three_groups_20261117.
+
+- 2026-11-17 UX-04: Three group surfaces (Financial Overview, Bank Accounts, Daily Movement) changed to white; layout/content unchanged. CSS passed.
+
+- 2026-11-17 UX-04: Five KPI cards use neutral #F7F7F7 fill, 1px #E8E8E8 border, radius20 and no shadow; bank highlight unchanged. CSS passed.
+
+- 2026-11-17 UX-04: Removed border from five KPI cards; #F7F7F7 fill, radius20 and no shadow retained. CSS passed.
+
+- 2026-11-17 UX-05: Unified Movement controls inside React header: row1 currency switch left / date-window switch right; row2 plotted range left / full-period net amount right. Currency callback retains OWL state; net label explicitly selected-period. React tooltip/filter/currency/bridge tests and asset build passed; visual acceptance pending. Backup movement_header_20261117.
+
+- 2026-11-17 UX-05: Fixed lazy chart version mismatch risk: build now fingerprints runtime URL from bundle SHA256, forcing matching chart/header assets after changes. Real currency callback/render test passed; fingerprinted HTTP payload verified. User visual check pending.
+
+- 2026-11-18 UX-04: Added compact dark contact shadows to major Invoicing dashboard cards only (Financial Overview, Bank Accounts, Daily Movement, Cash Flow, Needs Attention, Expenses). Inner KPIs remain flat; colors/layout unchanged. CSS passed; visual acceptance pending. Backup dashboard_major_shadow_20261118.
+
+- 2026-11-18 UX-04: Unified Bank Accounts and Cash Flow inner table styling: transparent bold headers, outer 1px frame and single header divider; body row borders removed. CSS passed; visual acceptance pending. Backup dashboard_table_style_20261118.
+
+- 2026-11-18 UX-04: Replaced table outlines/header divider with shared #EDF3EF header and alternating white/#F6F8F6 body rows for Bank Accounts/Cash Flow. No borders; bold header retained. CSS passed.
+
+- 2026-11-18 UX-06: Standardized supplied brand palette (#163917/#3B7D3B/#FFFFFF, #FED350/#AD1F25), shared tokens/backend/login roles and exact legacy brand literals in 17 SCSS files. Neutral surfaces/layout retained; chart income aligned with green, outflow semantic contrast preserved. BRAND_COLORS.md records source inconsistency and usage rules. Backend/frontend compilation, contrast >=4.5, React/chart/OWL and HTTP tests passed; visual acceptance pending. Backup brand_system_20261118.
+
+- 2026-11-18 UX-06: User-requested emerald trial sampled from image #01613B with derived dark #034B30 and pale control #EDF5F1, replacing leaf-green UI roles. Neutral surfaces/layout retained; yellow/red unchanged. Backend/frontend builds passed, chart rebuilt with cache fingerprint. Official brand reference retained in BRAND_COLORS.md; trial visual acceptance pending. Backup emerald_trial_20261118.
+
+- 2026-11-18 UX-06: Applied reviewed finance palette: uniform dark KPI totals, emerald-tinted financial icons, consistent page/panel/KPI/mint roles, stronger enabled Actions and active-segment borders. Recharts uses fixed emerald and muted-purple series (no hue shift). All React/tooltip/legend/currency/OWL and backend asset checks passed. Source backup finance_color_refinement_20261118; visual acceptance pending.
+
+- 2026-11-18 UX-06: Dashboard decorative icons replaced with 9 actual Icons8 Pulsar Line local PNGs in #3B7D3B; tint filters disabled. Small light backing on Bank Balances icon for contrast. Bank logos/actions/sidebar unchanged. Source metadata/attribution retained. PNG color, OWL/assets and HTTP checks passed; visual review pending. Backup dashboard_line_icons_20261118.
+
+- 2026-11-18 UX-06: Bank Balances icon white, no pale backing; other dashboard icons remain Pulsar Line #3B7D3B. CSS passed.
+
+- 2026-11-18 UX-06: Applied user-approved three-level shared CSS hierarchy to sidebar/primary buttons/hero, secondary controls/table headers, and alternating rows/subtle surfaces. Native table selection excluded from stripe rules; chart controls consume inherited tokens. Theme upgrade, chart build, backend assets and HTTP passed; visual acceptance pending. Backup color_hierarchy_20261118.
+
+- 2026-11-18 UX-06 TEMPORARY: Grey hierarchy preview active via gray_preview.scss (charcoal #353535, secondary #E9E9E9, subtle #F5F5F5). Emerald source untouched. User intends immediate undo: remove gray_preview asset or restore manifest from backups/gray_preview_20261118, upgrade theme/rebuild assets. Chart series/semantic alerts retain meaning; CSS passed.
+
+- 2026-11-18 UX-06: Grey preview undone at user request. gray_preview.scss removed from asset list; compiled bundle confirms emerald #01613B hierarchy restored. Original source preserved.
+
+- 2026-11-18 UX-06 TEMPORARY: Fresh-green preview: sidebar/hero #00543C, primary controls/tabs/icons #008A45, chart income #00B14F. Neutral/mint/background/layout unchanged. Reversible CSS asset fresh_green_preview.scss and backup fresh_green_preview_20261118 (manifest, XML icon filter, chart sources/bridge). React chart tests and asset compile passed; visual acceptance pending. To undo restore backed-up files, rebuild chart and upgrade theme.
+
+- 2026-11-18 UX-06 TEMPORARY comparison: Swapped preview groups: sidebar/hero #008A45; primary buttons/tabs/icons #00543C. Chart income #00B14F unchanged. Previous trial saved in fresh_green_preview_20261118/fresh_green_before_swap.scss + dashboard_before_swap.xml. Assets passed.
+
+- 2026-11-18 UX-06: Reverted color-swap comparison only; fresh-green preview remains active with sidebar/hero #00543C, primary controls/icons #008A45 and chart income #00B14F. Assets passed.
+
+- 2026-11-18 UX-06: Buttons/tabs now #00543C like sidebar/hero; icon preview remains #008A45. Fixed legacy Net Flow header override so Cash Flow mint header spans all columns. CSS passed; visual acceptance pending.
+
+- 2026-11-18 UX-06: Mint secondary surfaces replaced with Odoo-like light grey #F1F2F3; subtle rows #F7F7F7, selected-control border #C8CDD0. Primary greens unchanged. Chart switch rails inherit shared token. CSS passed.
+
+- 2026-11-18 UX-06: Extended #F1F2F3 neutral grey to standard content canvases and dashboard; white document sheets/cards preserved. CSS passed.
+
+- 2026-11-18 UX-06 correction: Replaced guessed #F1F2F3 with actual installed Odoo $o-webclient-background-color ($o-gray-100 = #F8F9FA) for preview content canvases/neutral control surfaces. Native view background is white, workspace background grey. Uses Sass variable rather than guessed literal. CSS passed.
+
+- 2026-11-18 UX-04: Major card contact shadow minimized to 0 2px 3px -2px rgba(0,0,0,.16), replacing darker two-layer shadow. CSS passed.
+
+- 2026-11-18 UX-06: Slightly deeper neutral #F1F2F3 trial on light KPI cards, controls/switch rails and shared secondary roles; page canvas stays native #F8F9FA. Source backup subtle_gray_contrast_20261118. CSS passed; visual comparison pending.
+
+- 2026-11-18 UX-06: Lightened last neutral secondary-surface trial from #F1F2F3 to user-selected #F6F7F8; native page #F8F9FA unchanged. CSS passed.
+
+- 2026-11-18 UX-07 TEMPORARY: KPI-only neutral pastel gradients with top-right diffuse light (sales blue-grey, costs dusty peach, result sage, payables sand, collections lavender-grey; bank emerald). No layout/data/typography changes; dark totals retained, subtle inset highlight only. Scoped kpi_pastel_preview.scss appended to theme assets. Remove asset to undo; manifest backup kpi_pastel_light_20261118. CSS passed; visual acceptance pending.
+
+- 2026-11-18 UX-07: Removed radial spotlight/inset bevel; all six KPI cards use a slightly deeper lower-left to light upper-right linear gradient, including emerald bank. No shadow/border. CSS passed; visual acceptance pending.
+
+- 2026-11-18 UX-07: Increased saturation/brightness of KPI diagonal gradients: cyan, peach-orange, fresh sage, golden cream, lavender; brighter emerald bank. Direction and no-bevel treatment retained. Previous palette saved before_vivid.scss; CSS passed, visual acceptance pending.
+
+- 2026-11-18 UX-07: Six KPI icons moved to 96px thicker white 48%-opacity watermarks, lower-left partially cropped, with content above and pointer events disabled. Current gradient palette retained. Previous style before_watermark.scss; CSS passed, visual acceptance pending.
+
+- 2026-11-18 UX-07: User requested white KPI titles and monochromatic values: deep blue/orange/green/ochre/purple for five colored cards, pale mint bank value. Warning details retained. CSS passed; visual/readability review pending; previous before_white_titles.scss.
+
+- 2026-11-18 UX-07: Six KPI gradients changed to vertical, dark top -> light bottom; colors and text unchanged. CSS passed.
+
+- 2026-11-18 UX-07: Added 1px translucent white inset rim to six KPI cards, strongest on top (70%), faint sides/bottom. No layout change/external shadow. CSS passed.
+
+- 2026-11-18 UX-07: Upper KPI light rim increased to 2px (sides1.5px); watermark images tilted 10deg clockwise. CSS passed.
+
+- 2026-11-18 UX-07: Bank currency dropdown moved to footer replacing View accounts; new top-right diagonal arrow invokes existing reviewBanks navigation. Currency menu opens upward to remain in view; keyboard handlers retained. OWL/assets passed. Backup bank_card_currency_footer_20261118.
+
+- 2026-11-18 UX-07: Currency trigger transparent with white border; all six KPI detail buttons use consistent thicker 2.6px diagonal SVG arrows, native actions/demo disabled state retained. OWL/assets passed.
+
+- 2026-11-18 UX-07: Desktop KPI grid bank hero 1.5fr vs peers1fr; bank value approx15% larger. Approved palette/equal heights retained; smaller-screen grid unchanged. CSS passed; visual acceptance pending. Backup kpi_hero_proportion_20261118.
+
+- 2026-11-18 UX-08: Added Recent Transactions beside Movement, 4 single-line columns, latest8 posted/reconciled bank statement lines only; selected company/journal/currency/date scope reused without sudo. Opens linked journal entry; View all opens filtered reconciled list. Bank Accounts preserved below (same anchor from bank KPI). Demo uses fictional records and disables navigation. Real ORM tests verify pending exclusion, latest8 ordering/date/journal filters and signs; fixtures rolled back. OWL/assets passed. Backup recent_reconciled_20261118; visual acceptance pending.
+
+- 2026-11-18 UX-05: Money Out chart series/area/legend/tooltip changed to Costs card orange #FFAD79; Money In unchanged. Rebuilt local chart with new cache fingerprint and Odoo JS. Backup chart_outflow_orange_20261118.
+
+- 2026-11-18 UX-08: Recent Transactions adds Partner column (blank as dash), muted bank badges, in/out direction icons, emerald/orange signed values and hover detail arrow; single-line truncation preserved. TPBank suffix removed from dashboard display only, journal record unchanged. OWL/assets passed. Backup recent_table_enrichment_20261118.
+
+- 2026-11-18 UX-08: Bank Accounts adds per-bank Money In/Out using existing selected-period totals, no new accounting computation. Bank name font/color matches Recent Transactions. Bank badges uniformly 66x26px pills with centered labels. OWL/assets passed; visual acceptance pending. Backup bank_in_out_columns_20261118.
+
+- 2026-11-18 UX-08 correction: Removed bank-label badge fills in Recent Transactions; labels keep plain colored text. Bank Accounts name text matched recent table 14px/#18352C; disabled demo name opacity reset to1 (action remains disabled). CSS passed.
+
+- 2026-11-18 UX-08: Verified original Recent Transactions size15px in pre-enrichment backup; restored 15px across recent/bank tables, name/currency and plain bank labels. CSS passed.
+
+- 2026-11-18 UX-08: Bank Accounts name links use same bank identity colors as Recent Transactions labels (BPI burgundy, BDO/GCash/PNB blues, TPBank purple); 15px/no background retained, demo opacity remains1. OWL/assets passed.
+
+- 2026-11-18 UX-08: Bank Accounts bank-name weight increased to750, existing15px/brand colors retained. CSS passed. Per-bank chart ideas discussed only, not implemented.
+
+- 2026-11-18 UX-07: Six KPI values now count up smoothly over850ms on value change/mount; presentation-only formatter preserves currency signs/grouping/decimals and exact final string, supports multi-currency/negative/no-value. Reduced motion shows final immediately; frame cleanup on unmount/update and accessible fixed final label. Formatting, real OWL animation/reduced-motion and template/action tests passed; module/JS built. Backup kpi_countup_20261118; visual acceptance pending.
+
+- 2026-11-18: Applied the existing six-KPI gradients, bright inset rim, white headings and tilted white watermark icons to the four Expenses groups. Inner document cards and actions preserved. Backup: `backups/expense_kpi_style_20261118`.
+
+- 2026-11-18: Undid the Expenses KPI style preview at user request; restored the previous Expenses appearance.
+
+- 2026-11-18: Unified Recent Transactions, Bank Accounts and Cash Flow: 15px headers/body, dark-green bold headings, 44px table headers, 48px rows, white/gray stripes without borders. Cash Flow reduced cell padding without resizing currency flags. Backend assets compiled; visual acceptance pending. Backup: `backups/dashboard_table_unification_20261118`.
+
+- 2026-11-18: Revenue Overview now uses a client workspace with four currency-separated KPI totals, a permitted-unit selector, and one comparison table. Exact-unit summaries prevent parent/branch double counting; scoped server actions retain access checks. Prior kanban remains in source for rollback. Verified module upgrade, backend RPC and action domains, OWL template compilation, currency grouping/filter tests, asset build. User screenshot/visual acceptance pending. Current period remains month-to-date; chart deferred to next step. Backup: `backups/revenue_overview_workspace_20261118`.
+
+- 2026-11-18: Revenue Overview header and KPI row grouped into white summary container. Gross uses Bank Balances green, followed by blue, gold and purple; added tilted white watermark icons. Scoped toolbar sizing prevents wide-screen button wrapping; Overview menu sequence 0 verified first in both menu locations. OWL template and assets verified; screenshot acceptance pending. Backup: `backups/revenue_overview_header_20261118`.
+
+- 2026-11-18: Added Total Deduction KPI (Gross Sales minus Net Settlement, explanatory tooltip); restaurant parent filter labeled Restaurant All Branches and includes descendants, parent hidden from comparison rows. Normalized long dashes to short hyphens in 3 company names, preserving IDs and hierarchy; old names saved in `backups/revenue_deduction_names_20261118/company_names.json`. Verified backend KPI data/action domains, assets and OWL template/filter logic.
+
+- 2026-11-18: Added inclusive from/to date range and Apply to Revenue Overview; KPI/table queries and drill-down actions use applied dates, reversed ranges rejected. Unit dropdown ordered All Permitted Units, Restaurant All Branches, CWH, then branches; detail icon changed to chevron. Backend date/action tests and assets passed; visual review pending. Backup: `backups/revenue_date_picker_20261118`.
+
+- 2026-11-18: Replaced Revenue Overview native date inputs with Odoo useDateTimePicker range popover, matching Financial Overview calendar pill and explicit Apply behavior. Template and assets compiled; visual acceptance pending. Backup: `backups/revenue_native_date_picker_20261118`.
+
+- 2026-11-18: Added React/Recharts daily revenue bar chart to the left of Revenue by Unit (40/60 desktop, stacked narrow screens). Bars use Gross Sales green gradient #006B47 to #28AA76. Default 15 Days; 30/15/7 presets anchored to applied end date and Odoo Custom range. Gross/Net selector, unit filtering, separate currency selection, zero-filled dates and explicit empty/error states. Existing shared runtime extended without replacing Daily Movement area chart; cache fingerprints updated for both adapters. Verified OWL compile, React SVG/gradient/empty/unmount checks, daily aggregate/date scope, backend assets and module upgrade. Visual acceptance pending. Backup: `backups/revenue_bar_chart_20261118`.
+
+- 2026-11-18: Added Revenue Overview Preview Demo/Exit Demo with deterministic fictional daily sales, synchronized KPI and unit totals, range/unit filtering and demo banner. Demo generates display data only and blocks record drill-downs; no financial records are created. Backup: `backups/revenue_mock_preview_20261118`.
+
+- 2026-11-18: Moved Revenue Preview Demo beside the Revenue Overview title and allowed control-row wrapping to prevent clipping; restarted Odoo and rebuilt assets. Visual confirmation pending.
+
+- 2026-11-18: Revenue toolbar restored to one row on wide screens; removed demo warning strip while retaining Exit Demo. CWH overview now reads confirmed Sales Orders sold to company-branch partners, excluding tax, with Gross=Net and zero deductions (also in mock). CWH drill-down opens matching Sales Orders; bank receipts are not inferred from orders. Sales use existing access rules and selected date range/time zone; no source records changed. Verified CWH access/domain, totals identity, assets and mock tests; visual acceptance pending. Backup: `backups/revenue_cwh_sales_20261118`.
+
+- 2026-11-18: Created native spreadsheet dashboard 9, CWH Sales Overview, by copying Sales dashboard 3 (original preserved byte-for-byte). Scoped all pivots/lists/chart sources and linked views to CWH and branch customer partners; limited publication to CWH company. Kept native KPI formulas, previous-period comparisons and drill-downs; simplified filters to Period/Branch/Product/Category (30 days default), green bar sales trend, Sales by Branch horizontal chart, green category chart palette, enlarged spreadsheet table fonts and row spacing, removed lower marketing table cells. No transactional data written. Native data-source domains and readonly serialization verified; screenshot acceptance pending. Source snapshot and recreation script: `backups/native_cwh_dashboard_20261118`. New URL `/odoo/dashboards?dashboard_id=9`.
+
+- 2026-11-18: Installed somot_cwh_dashboard, replacing the existing Dashboards client action/menu and old `/odoo/dashboards` route content with an OWL CWH Sales workspace. Native Sales dashboards 3 and 9 unpublished, retained for rollback. Six KPIs: confirmed sales, open quotes, confirmed orders, average order, awaiting delivery (pending/started/partial), ready-to-invoice orders. React revenue bars, top branches/products/categories, recent orders, date/branch filters and scoped drill-downs. Preview Demo is display-only with blocked record links. All amounts exclude tax, converted into CWH currency at order date; confirmed sales include internal sales (not consolidated retail revenue). Tested actual OWL mount/demo toggle, backend rollback fixtures for amounts/quantities/prior comparison/quote-cancel-external exclusion and drill-down isolation, invalid dates/scope, module upgrade, native route and asset build. Visual acceptance pending. Backup/tests: `backups/cwh_custom_dashboard_20261118`. Production readiness plan unchanged.
+
+- 2026-11-18: CWH dashboard six KPI cards now match Invoicing gradients, white titles, monochromatic values, inset bright rim, tilted white watermark icons and arrow links. Added standard Icons8 Pulsar Line icons left of five panel titles and removed unrelated Font Awesome section icons. Actual OWL mount/demo rendering and asset build passed; visual acceptance pending. Backup: `backups/cwh_invoicing_style_20261118`.
+
+- 2026-11-18: Fixed CWH dashboard KPI/ranking drill-down TypeError: window action lacked views required by Odoo action preprocessing. Added explicit list/form views, awaited frontend doAction errors, fixed same custom action in Revenue CWH link. Verified all six KPI and three ranking actions against native get_views list/form loader and scoped domain queries; assets rebuilt and service restarted. Backup: `backups/cwh_action_views_fix_20261118`.
+
+- 2026-11-19: Fixed refresh routing for Central Ware House: canonical cwh-sales path on action 338 and component, legacy dashboards URL/tag aliases to same CWH component. Tab/action/heading renamed Central Ware House. Native noupdate records updated explicitly; unused auxiliary action path cleared to respect unique path constraint. Backend route/title/assets checks and legacy/canonical OWL registry/mount tests passed. Backup: `backups/cwh_reload_route_20261119`.
+
+- 2026-11-19: Added Revenue-only secondary navigation pilot in somot_theme: 64px app rail + collapsible 224px white app menu, grouped menu sections/search/current-page state, local remembered group/open preferences, mobile drawer, header submenu row hidden only in standalone So Mot Revenue. App rail labels/tooltips adapt without changing global collapse preference; exiting Revenue restores existing layout. All entries come from permission-filtered native menu service and use selectMenu actions; no access changes. Verified actual permitted-menu completeness, OWL mount/search/selection/collapse/mobile/app-exit cleanup and module/assets build. User screenshot acceptance pending. Backup: `backups/revenue_secondary_nav_20261119`.
+
+- 2026-11-19: Revenue navigation pilot v2 moves app shortcuts into a full-width #00543C header (white Pulsar icons, eight shortcuts, active indicator, All Apps searchable picker), removes vertical app rail, and positions 224px white secondary menu below header at left. Desktop content gains 64px; mobile uses All Apps + menu drawer. Scoped only to So Mot Revenue; other apps keep existing shell. Verified OWL mount, permitted-menu completeness, search/collapse/app-exit cleanup, header shortcut/All Apps selection and backend asset compilation. Browser screenshot acceptance pending. Backup: `backups/revenue_header_apps_20261119`.
+
+- 2026-11-19: Refined Revenue secondary navigation: links 15px/23px, group labels 12px, app title 18px; active item uses bold green text without background; removed right divider. Group toggles now accordion with one open at a time, normalized legacy preferences and preserved search access. Verified mounted menu/search/app-switch regressions plus accordion open/close assertions and assets. Backup: `backups/revenue_nav_refinement_20261119`.
+
+- 2026-11-19: Strengthened Revenue secondary-menu hierarchy: heavier/darker uppercase group headings, indented regular-weight child links, subtle guide line inside expanded group, quiet bold-green active item without fill. Right sidebar divider remains removed. CSS compilation passed; screenshot acceptance pending. Backup: `backups/revenue_nav_hierarchy_20261119`.
+
+- 2026-11-19: Increased Revenue secondary nav to 248px (content offset synchronized), group titles explicitly 15px/23px, weight 850, dark #202723 with override specificity. Restarted service and rebuilt assets after prior screenshot showed old styling. Backup: `backups/revenue_nav_group_size_20261119`.
+
+- 2026-11-19: Secondary menu child links enlarged to 17px/26px green #00543C, moderate 500 weight (700 current), 48px minimum row spacing; group spacing increased. CSS compiled. Backup: `backups/revenue_nav_child_readability_20261119`.
+
+- 2026-11-19: Revenue desktop secondary sidebar now spans full viewport height; green header starts at same left offset as content (248px open, 0 collapsed). App picker anchor follows content offset. Mobile drawer behavior retained. CSS compiled; visual confirmation pending. Backup: `backups/revenue_content_header_20261119`.
+
+- 2026-11-19: Restored Revenue pilot header to white with dark-green app icons/text and pale active/hover controls, preserving full-height secondary sidebar and content-width header. CSS compiled. Backup: `backups/revenue_white_header_20261119`.
+
+- 2026-11-19: Restored existing dark-green/gold logo.png at top of Revenue secondary sidebar (164px, original proportions). Existing app name/menu/search retained. Asset compilation passed; visual acceptance pending. Backup: `backups/revenue_sidebar_logo_20261119`.
+
+- 2026-11-19: Sidebar app title now opens searchable app picker with right chevron; Workspace subtitle moved below title. Removed desktop SM mark and left header toggle, kept mobile navigation access. Default desktop menu open to prevent saved collapsed preference hiding the only title switcher. Tested switcher bus/outside-click behavior, menu/app selection and asset build. Backup: `backups/revenue_app_switcher_20261119`.
+
+- 2026-11-19: Increased Revenue desktop sidebar from 248px to 372px (1.5x); header/content offsets inherit same width. Mobile width unchanged. CSS compiled. Backup: `backups/revenue_sidebar_372_20261119`.
+
+- 2026-11-19: Revenue desktop sidebar narrowed to 320px, synchronized header/content offsets. App-title switch fills header width and title stays on one line; Workspace subtitle remains below. CSS compiled. Backup: `backups/revenue_sidebar_320_20261119`.
+
+- 2026-11-19: Applied approved navigation style to all apps: white content-width header with app shortcuts/All Apps, full-height 320px sidebar with dark logo, one-line app-title switcher and Workspace subtitle, 17px green child menus and dark group headings, text-only active item, accordion groups. Preferences isolated per app in somot.workspace.navigation. Root-only actions included without duplicate action links; all menus sourced exclusively from native permitted menu tree. Verified actual OWL mounts for 13 permitted apps, complete native action coverage/no foreign menus, per-app group preferences, mobile drawer, header search/selection and assets. No accounting/access changes. Visual acceptance pending. Backup: `backups/global_workspace_navigation_20261119`. Production plan remains active.
+
+- 2026-11-19: Replaced header Chat and Activity glyphs with Icons8 Pulsar Line chat/clock at 24px, green #00543C, using alpha masks. Native buttons, labels, counters and behavior preserved. Verified transparent assets and CSS build. Backup: `backups/header_icons8_20261119`.
+
+- 2026-11-19: Compacted shared sidebar: logo 164→144px, reduced branding/header/search/group padding and spacing, child minimum row 48→40px with unchanged 17px type. Menu scrollbar hidden with scrolling retained. CSS compiled. Backup: `backups/sidebar_compact_spacing_20261119`.
+
+- 2026-11-19: Added 44px app icon beside sidebar title + Workspace subtitle; removed app shortcut strip and All Apps button from header. Sidebar title/chevron still opens permission-filtered searchable app picker, now anchored below title. All 13 permitted apps, menu completeness, picker search/selection/anchoring and assets tested. Header future-content proposal pending; no new header features added. Backup: `backups/sidebar_app_identity_20261119`.
+
+- 2026-11-19: Moved app icon/title/Workspace switcher from sidebar to left of content header; native desktop breadcrumbs follow it through an OWL portal with working native back callbacks, avoiding duplicate breadcrumb below. Create/search/filter controls retained; dialogs keep breadcrumbs inside their own control panels, mobile native breadcrumbs retained. Client dashboards without control panels use action-name fallback. Header 56px, sidebar retains logo/search/groups. Verified all 13 permitted app menus/header picker and actual native breadcrumb portal mount/back/duplicate/dialog tests, plus assets. Visual acceptance pending. Backup: `backups/header_app_breadcrumb_20261119`.
+
+- 2026-11-19: Returned app icon/title/Workspace switcher to sidebar at user request; kept native Odoo breadcrumbs in header. Assets compiled. Backup: `backups/sidebar_identity_return_20261119`.
+
+- 2026-11-19: Header breadcrumb prefixed by actual native menu-group ancestry (e.g. Orders › Quotations). Selected-menu origin retained through its native controller breadcrumb stack; direct action IDs resolve only unambiguous group paths. No fabricated prefix when missing/ambiguous. Native breadcrumb back callbacks preserved. All-app menu, group resolver/ambiguity and native portal/dialog regressions passed; assets compiled. Backup: `backups/breadcrumb_menu_group_20261119`.
+
+- 2026-11-19: Breadcrumb prefix now includes synthetic Workspace/Reports groups used by the sidebar for top-level actions, including root-only apps. Previously only native menu ancestry was shown. Resolver and 13-app regressions passed; JS rebuilt. Backup: `backups/workspace_breadcrumb_prefix_20261119`.
+
+- 2026-11-19: Trial dark green #00543C secondary sidebar across apps; gold logo, white app identity/links, pale group labels and gold text-only active link. White header and content unchanged. Source saved for undo in `backups/green_secondary_sidebar_20261119`; CSS compiled, visual acceptance pending.
+
+- 2026-11-19: Undid green secondary-sidebar trial at user request; restored exact preceding white-sidebar stylesheet, preserving layout/typography and native breadcrumbs. CSS compiled.
+
+- 2026-11-19: Trial header background #F8F9FA to match content canvas; sidebar remains white. CSS compiled. Undo source: `backups/header_f8f9fa_20261119`.
+
+- 2026-11-19: Native second-level control-panel toolbar background now #F8F9FA, matching header and content canvas across apps. CSS compiled. Backup: `backups/toolbar_f8f9fa_20261119`.
+
+- 2026-11-19: Removed sidebar logo placement (asset retained), moved app identity to top in 56px row matching primary header; search 38px with 10px vertical margins matching native control-row rhythm. Source backup: `backups/sidebar_top_alignment_20261119`. Assets compiled; exact visual alignment pending screenshot.
+
+- 2026-11-19: Wrapped sidebar app identity + menu search in one green gradient card (#006B47 → #28AA76), matching Gross Sales/Bank Balances inset rim, with white text/icons and translucent search. Assets compiled; visual acceptance pending. Backup: `backups/sidebar_identity_gradient_20261119`.
+
+- 2026-11-19: Undid gradient identity container; only menu search now uses green gradient. App title/icon return to white sidebar; 20px top padding and natural header/search heights replace two-header alignment rule. Assets compiled. Backup: `backups/sidebar_search_gradient_20261119`.
+
+- 2026-11-19: Restored sidebar XML/styles from immediately before logo removal (`backups/sidebar_top_alignment_20261119`): dark logo, app identity, gray menu search and compact spacing. Existing breadcrumb JS logic retained; gradient experiments removed. Assets compiled. Pre-restore backup: `backups/sidebar_restore_logo_20261119`.
+
+- 2026-11-19: Trial predominantly white sidebar with low-opacity green radial washes at top-left/bottom-right; menu typography/layout retained. CSS compiled. Backup: `backups/sidebar_soft_green_20261119`.
+
+- 2026-11-19: Increased sidebar gradient trial toward roughly 50/50 green/white visual coverage using three asymmetric, fixed color washes. Menu contrast retained; CSS compiled. Backup: `backups/sidebar_green_half_20261119`.
+
+- 2026-11-19: Removed both green sidebar wash previews; restored exact preceding white sidebar stylesheet. CSS compiled.
+
+- 2026-11-19: Trial swapped shell surfaces: sidebar #F8F9FA, content/header/control-panel canvas white. KPI/card/table colors untouched. CSS compiled; visual comparison pending. Undo source: `backups/sidebar_canvas_swap_20261119`.
+
+- 2026-11-19: Added consistent sidebar group icons across apps: Icons8 Pulsar Line glyphs #FED350 (18px) inside #00543C 28px tiles with 8px radius. Group-specific symbols and right-aligned accordion arrows; existing typography/surface preserved. Current all-app/breadcrumb regression and assets passed. Backup: `backups/sidebar_group_icons_20261119`.
+
+- 2026-11-19: Sidebar group icons only changed to Icons8 Puffy green #00543C, 26px on transparent 28px slot; removed gold-on-green tiles. Other application/financial/header icons unchanged. Nine assets locally downloaded with sources; current regression and assets passed. Backup: `backups/sidebar_puffy_icons_20261119`.
+
+- 2026-11-19: Applications picker-only 3D Stickle icon preview: 11 original-color Icons8 assets mapped to app types, 50px display in existing 3-column grid, no color filter and visible Icons8 attribution. Sidebar app identity and Puffy group icons unchanged. Source IDs/URLs recorded alongside assets. All-app/menu regression, PNG validation and asset compilation passed; user visual comparison pending. Backup: `backups/app_picker_stickle_20261119`.
+
+- 2026-11-19: Enlarged 3D app picker icons 50→80px, tiles 136px and popup 510px; two-column layout on narrow mobile. CSS compiled. Backup: `backups/app_picker_large_icons_20261119`.
+
+- 2026-11-19: Downloaded true 200x200 Icons8 3D Stickle PNG originals for all 11 app assets. Existing Applications popup expanded rightward to 800px with 200px display icons/244px tiles and responsive 2-column fallback. Original 100px assets retained. Validated all pixel dimensions and compiled assets. Backup: `backups/app_picker_200_20261119`.
+
+- 2026-11-19: Fixed oversized app-picker artwork still rendering tiny: legacy body+header img selector had greater specificity than previous 50/80/200px overrides and forced 23px. Added explicitly scoped picker img/tile overrides (200px/244px), preserving original colors and mobile sizing. CSS compiled. Backup: `backups/app_icon_size_override_20261119`.
+
+- 2026-11-19: Applications picker changed to centered 1120px responsive modal via OWL body portal, 4-column desktop app grid and 200px original-color icons. Soft blurred backdrop, native-permission app list/search, outside click/Escape close, focus entry/return and Tab boundary handling. Verified all-app menu regression and mounted dialog/search/inside-click/Escape/backdrop/selection; assets compiled. Backup: `backups/app_launcher_modal_20261119`.
+
+- 2026-11-19: Installed somot_workspace_home, a standalone /odoo/workspace landing based on existing login gradient, Nunito, gold logo and login-analysis Lottie. Two-column welcome/date/animation + original-color 3D app grid/search, native company/user menus; responsive single column on small screens. Apps use native permission-filtered menu service/selectMenu; sidebar Workspace Home link returns here. Default completed internal logins and default webclient opening target Workspace; explicit document redirects, MFA, portal and scoped PWA fallback preserved. Existing modal remains available. Tested actual OWL mount, permitted app count/search/empty/launch/double-click/PWA/animation cleanup, mocked controller redirect cases, action route/asset build and unauthenticated HTTP redirect. Browser screenshot and real credential login acceptance pending. No production hosting/data changes. Tests: `backups/workspace_home_20261119`.
+
+- 2026-11-19: Workspace Home visual refinement: explicit white greeting/mint name, native avatar constrained to 40px, compact 80px header, viewport-bounded desktop flex/grid layout with only app list scrolling and fixed panel heading/search/footer. App names 16px (15px mobile), reduced row gaps, short-screen welcome adjustments; mobile uses one page scroll. Existing OWL home app/search/launch/PWA/cleanup tests and backend assets passed; browser layout acceptance pending. Backup: `backups/workspace_home_refinement_20261119`.
+
+- 2026-11-19: Workspace Home removed date and visible So Mot Workspace labels; app gallery changed to horizontal cards with original-color icon, app title, short purpose description and enter arrow. Desktop uses viewport-filling rows based on permitted/filtered app count (3 columns, 2 on narrower desktop), no inner app scrolling; mobile retains natural page flow. Existing native app launch/search/PWA/cleanup regression and asset build passed. Screenshot fit/readability acceptance pending. Backup: `backups/workspace_app_cards_20261119`.
+
+- 2026-11-19: Removed per-app card fill/border and enter arrows; increased icons and copy spacing. Main app panel changed to white opacity 70% with 40px backdrop blur. Responsive sizing and all-app desktop grid retained. Assets compiled. Backup: `backups/workspace_glass_apps_20261119`.
+
+- 2026-11-19: Applied six exact user-selected Icons8 IDs for Settings/Discuss/Petty Cash/Invoicing/Apps/Employees in shared app-picker/home icon map; downloaded true 200px PNGs with source records. Workspace Find an application field now transparent with subtle bottom rule. Home regression and asset validation/build passed. Backup: `backups/workspace_selected_icons_20261119`.
+
+- 2026-11-19: Workspace glass panel white opacity increased to 80%, existing blur retained. Darkened app descriptions, search placeholder and secondary labels for readability. CSS compiled. Backup: `backups/workspace_contrast_80_20261119`.
+
+- 2026-11-19: Workspace app hover: icon rotates -5deg/scales 1.08 with 220ms transition, white 28% hover fill; no layout shift, disabled/touch/reduced-motion respected and keyboard focus highlight retained. CSS compiled. Backup: `backups/workspace_hover_20261119`.
+
+- 2026-11-19: In-app switcher below sidebar logo now uses compact Workspace Home layout/settings: 860px centered modal, 3-column horizontal icon/title/description items, 64px original-color icons, transparent app tiles/search, white 80% glass with 40px blur and identical rotate/scale/white hover. Descriptions shared via theme helper to prevent divergence; Home itself preserved. Reduced-motion and existing modal focus/Escape/backdrop behavior retained. Home and modal/all-app regression plus assets passed. Backup: `backups/compact_app_switcher_20261119`.
+
+- 2026-11-19: In-app switcher restored to anchored popover immediately right of sidebar app button; left edge follows sidebar boundary +8px, so desktop sidebar stays uncovered. Removed full-screen backdrop, modal focus trap and page scroll lock; retained compact glass/descriptions/hover, search focus, Escape/outside-click close. Width/columns adapt to available content and resize; mobile closes nav drawer before opening compact viewport popover. Verified actual mounted positioning/non-modal/outside-click/all-app selection plus Workspace Home regression and assets. Backup: `backups/app_switcher_content_popover_20261119`.
+
+- 2026-11-19: In-app app popover contrast increased: gray-green #DCE7E0 at 96% opacity, subtle green border and stronger short shadow to separate it from white pages. Workspace Home unchanged. CSS compiled. Backup: `backups/app_popover_contrast_20261119`.
+
+- 2026-11-19: App popover changed from opaque tint to 62% gray-green glass with 12px backdrop blur, preserving visible page shapes behind it and prior separation shadow. CSS compiled. Backup: `backups/app_popover_translucent_20261119`.
+
+- 2026-11-19: App popover tint opacity adjusted to 75%, retaining 12px blur. CSS compiled.
+
+- 2026-11-19: Applications popover polish implemented: rows 78px (72px on short desktop), descriptions 12px/darker, current-app green dot; Link Tracker uses distinct existing Icons8 Stickle clipboard asset. Glass remains 75%/12px blur. OWL popover/Home checks and backend asset build pass; visual acceptance pending Jimmy. Backup: backups/app_popover_polish_20261119.
+
+- 2026-11-19: Removed search field and Icons8 footer from in-app Applications popover per Jimmy; keyboard opening focus moves to Close. Home launcher unchanged. XML/assets pass; visual acceptance pending. Backup backups/app_popover_no_search_20261119.
+
+- 2026-11-19: Invoicing sidebar groups now have distinct Puffy green icons: customers/users, vendors/supplier, accounting/ledger, review/check, assets/safe, revenue/sales performance. Local PNGs and source metadata verified, backend assets built. Visual acceptance pending. Backup backups/invoicing_group_icons_20261119.
+
+- 2026-11-19: Login and Workspace share --sm-entry-background (150deg #01613B to #034B30), isolated from backend button overrides. Workspace mount animates header, welcome, panel and staggered apps in under 1.3s, with reduced-motion override and no interaction lock. Existing successful-login redirect preserved. Frontend/backend asset builds pass. Visual/login acceptance pending Jimmy; backup backups/workspace_login_entry_20261119.
+
+- 2026-11-19: Restored original Warehouse Metrics as dedicated Dashboard sidebar action at /odoo/warehouse-metrics, with native stock-manager permissions and separate lazy-loaded spreadsheet class. CWH sales unchanged. Module upgrade and report/action/menu/asset checks pass; browser acceptance pending. Backup backups/warehouse_metrics_access_20261119.
+
+- 2026-11-19 correction: Warehouse Metrics embedded in custom CWH dashboard: 4 matching gradient KPI cards, product available/reserved quantity table with share bars, location value table, negative-stock table. Native menu hidden. Current CWH internal-stock snapshot is independent of sales filters; mixed-unit share labeled and reserved value prorated per quant. Stock-manager permission enforced without sudo. Demo stock fixtures do not write records. Native totals/counts, sales-only privacy, CWH scope, XML/assets verified. Live CWH currently has zero quants; visual acceptance pending Jimmy. Backup backups/warehouse_metrics_custom_20261119.
+
+- 2026-11-19: Warehouse Metrics moved after Recent Orders at page bottom. Removed warehouse hero cards; compact statistic strip plus two stacked column charts (available/reserved quantity with unit selector, stock value by location). Negative-stock detail remains below. Existing sales sections unchanged. Actual OWL mount checks passed for final position, zero warehouse hero cards, both SVG charts, unit switching and numeric bars; assets build passed. Visual acceptance pending Jimmy. Backup/test backups/warehouse_charts_bottom_20261119.
+
+- 2026-11-19: Dashboard app now links to existing Invoicing Dashboard and So Mot Revenue Overview alongside Central Ware House. Reuses exact source actions and matching menu groups; original locations unchanged, no UI/data duplication. Module upgrade and action/group/parent assertions pass. User navigation acceptance pending. Backup backups/dashboard_shared_links_20261119.
+
+- 2026-11-19: Consolidated Dashboard opens Financial Overview first (sequence 0; root delegates to first permitted child), with named action/path financial-overview reusing native journal renderer/context plus scoped somot_financial_workspace marker. Secondary control panel hidden only for this consolidated screen; original Invoicing action unchanged. Native permissions retained; upgrade/default ordering/shared view/context/XML/assets checks pass; browser acceptance pending. Backup backups/financial_dashboard_default_20261119.
+
+- 2026-11-19: Header chat/activity triggers use 36px deep-green circles with white Icons8 masks; company selector uses matching green pill/white text. Dropdown content untouched; native notification badges preserved above triggers. CSS assets pass; visual acceptance pending. Backup backups/header_green_controls_20261119.
+
+- 2026-11-19: Reversible content-canvas gray preview #F8F9FA matching sidebar; existing dashboard panels/cards retained. CSS build passes; user comparison pending. Backup backups/content_gray_preview_20261119.
+
+- 2026-11-19: Scoped green/glass experiment on consolidated Financial Overview only: shared login gradient canvas, major panels white 80%/24px blur, translucent table layers; existing KPI colors and navigation retained. CSS compilation passed, screenshot acceptance pending. Undo: remove marked experiment block or backup backups/financial_green_glass_preview_20261119 (snapshot includes earlier header controls and gray-canvas preview).
+
+- 2026-11-19: Jimmy requested undo of Financial Overview green/glass experiment. Removed only marked experiment block; gray content canvas, white panels and previous header controls retained. CSS build passed.
+
+- 2026-11-19: Sidebar green gradient #08734F → #00543C → #03452F, white headings/icons, mint links and gold active text; gold logo variant and translucent search. Content remains gray and panels white. CSS assets pass; visual acceptance pending. Backup backups/sidebar_green_gradient_20261119.
+
+- 2026-11-19: Undid sidebar green-gradient experiment at Jimmy request; restored preceding gray sidebar/text/logo styles. Other changes retained. CSS assets passed.
+
+- 2026-11-19: Structural-border preview: sidebar right divider #DDE2DF, header bottom #E2E6E4; CWH large panels 1px #E3E7E5 and subtle heading separators, no KPI outlines. Panel shadows replaced by borders in CWH preview. CSS passes; visual acceptance pending. Backup backups/interface_border_preview_20261119.
+
+- 2026-11-19: Jimmy accepted structural dividers, requested removal of CWH outer panel outlines. Removed panel/summary borders only; sidebar/header and panel-heading separators retained. CSS build passed.
+
+- 2026-11-19: Removed header bottom divider at Jimmy request. Other accepted separators retained. CSS build passed.
+
+- 2026-11-19: Sidebar adopts Applications popover surface rgba(211,226,217,.75), blur12, white translucent right divider, small shadow and matching green typography/hover. Content unchanged. CSS build passes; user visual acceptance pending. Backup backups/sidebar_app_glass_20261119.
+
+- 2026-11-19: Floating menu-card experiment per Jimmy clarification: logo hidden, app identity/switch trigger moved to full-width header before native breadcrumbs; sidebar groups retained in long glass card (desktop left16/top72/bottom16/width288, radius22). Mobile drawer retained with inset card. Popup positioned below header trigger while staying over content. Real OWL tests passed 13-app menus/accordion/native switching, header trigger placement, breadcrumb helpers and popup outside click; CSS/JS assets pass. Visual acceptance pending; backup backups/floating_menu_header_app_20261119.
+
+- 2026-11-19: Jimmy requested undo of floating menu/header app experiment. Restored pre-experiment XML/JS/SCSS from backups/floating_menu_header_app_20261119: logo/app trigger back in full-height sidebar, previous glass surface and content styles retained. Backend CSS/JS build passed.
+
+- 2026-11-19: Applications popover and sidebar glass tint switched from green #D3E2D9 to neutral gray #E8EAEC at75%; blur12, white translucent borders, layout and green typography retained. Shadows neutralized. CSS compilation passed; visual acceptance pending. Backup backups/neutral_gray_glass_20261119.
+
+- 2026-11-19: Corrected sidebar/Applications glass base tint to requested #F8F9FA at75%, preserving blur and layout. CSS build passed.
+
+- 2026-11-19: Main content action-manager surface rounded22px (mobile14), white1px rim/inset highlight and subtle short shadow. Workspace Home excluded; content colors preserved. CSS build passed, visual/scrolling acceptance pending. Backup backups/content_rounded_surface_20261119.
+
+- 2026-11-19: Header now matches sidebar glass tint #F8F9FA at75%, blur12; existing controls and no-bottom-line retained. CSS build passed.
+
+- 2026-11-19: Removed large current-app icon from sidebar title switch, retained its click behavior. Header breadcrumb now starts with shared app icon25px/name, then group and native page breadcrumbs. Existing glass/header/content styling unchanged. XML/assets build pass; visual acceptance pending. Backup backups/header_breadcrumb_app_identity_20261119.
+
+- 2026-11-19: Fixed white breadcrumb app glyph inherited from old green-header image filter by rendering icon as exact #00543C CSS mask. Hierarchy: app15px/750 green, group/prior links15px/500 gray, current page16px/750 dark ink, quiet gray separators. CSS/assets pass; visual acceptance pending. Backup backups/breadcrumb_color_hierarchy_20261119.
+
+- 2026-11-19: Header breadcrumb size hierarchy revised: app19px/850 strongest, group/prior14px/500, current page15px/650. CSS build passed.
+
+- 2026-11-19: Breadcrumb alignment changed to common text baseline/26px line-height; app icon positioned separately to avoid shifting app text baseline. Preserved type sizes and weights. CSS compilation passed; screenshot acceptance pending.
+
+- 2026-11-19: Breadcrumb middle group label increased to15px per Jimmy; baseline alignment retained. CSS build passed.
+
+- 2026-11-19: Sidebar Find a menu field now white with subtle #E0E5E2 border and short shadow; restrained green focus retained. CSS build passed.
+
+- 2026-11-19: Sidebar search changed to plain white fully-rounded pill; border/shadow removed per Jimmy. CSS build passed.
+
+- 2026-11-19: Added subtle1px #E1E5E8 outline to white sidebar search pill per Jimmy, with slightly stronger focus border. CSS build passed.
+
+- 2026-11-19: Main content container outline changed to subtle1px #E1E5E8 matching sidebar search; radius, inset white highlight and short shadow retained. CSS build passed.
+
+- 2026-11-19: Cross-app content canvas audit standardized outer light-mode workspaces to #F8F9FA via final content_canvas.scss; corrected custom Workbench/Reconcile/Inventory & Order source colors and expanded payroll/form canvases. White inner sheets/cards and login/Home excluded. Theme upgrade, compiled asset ordering and21-target selector/exclusion checks pass. Visual acceptance pending; check routes documented in CONTENT_CANVAS_AUDIT_20261119.md. Backup backups/content_canvas_audit_20261119.
+
+- 2026-11-19: Small workspace polish: Workbench/Reconcile internal frames neutral #E1E5E8, rounded panels/tables and gray neutral table headers; Open Worksheet fields12px rounded40px min-height, initial Create Worksheet/Continue Draft buttons stacked equally with compact15px labels. Changes scoped to these workspaces and initial footer only; existing action/disabled bindings verified unchanged. XML/backend assets pass; visual acceptance pending. Backup backups/workspace_small_polish_20261119.
+
+- 2026-11-19: Corrected reconciliation polish to Jimmy minimal borderless preference: removed Workbench page title/subtitle header; refresh moved as compact icon beside source heading with binding preserved. Removed panel/table/row borders in both Workbench and bank Reconcile; field outlines retained. XML/bindings/assets verified. Backup backups/reconcile_borderless_20261119.
+
+- 2026-11-19: Open Worksheet select/date fields changed from12px rounding to full pill999px after screenshot clarification; consistent with footer buttons. CSS build passed.
+
+- 2026-11-19: Inventory & Order duplicate toolbar title removed. Right details use2-column labeled facts and compact count/order summaries; daily explanatory copy collapses under Count & cost guidance, finance review controls stay visible. Draft action labels shortened Submit Order/Submit Count, equal40px action row; click/disabled bindings unchanged. Daily and monthly actual-OWL suites, XML and assets pass. Visual acceptance pending. Backup backups/inventory_panel_layout_20261119.
+
+- 2026-11-19: Inventory & Order header changed mint to neutral #F6F7F8; dense rows with4px vertical padding,30px numeric inputs,36px header,15px body retained. Removed forced table/row height; cost metadata kept compact. CSS build passed; visual acceptance pending. Backup backups/inventory_compact_rows_20261119.
+
+- 2026-11-19: Worksheet facts changed to vertical icon-led rows, opening form labels also have icons; short divider under INV heading. Removed table-cell small metadata and daily/opening helper copy, simplified count caption. Monthly accounting-review controls retained. Actual OWL daily/monthly suites and backend assets passed. Backup backups/inventory_vertical_facts_20261119.
+
+- 2026-11-19: Inventory facts/opening form icons use local Icons8 Pulsar Line masks; short INV underline removed. Item table borderless white/gray stripes, one-line ellipsis cells, Unit immediately before Closing Count. Added scoped colgroup widths with pointer/keyboard resizing,64px minimum,1200px maximum and unmount listener cleanup; no persistence/business changes. Actual OWL daily/monthly suites and pointer/keyboard/order tests passed, assets built. Visual acceptance pending. Backup/tests backups/inventory_icons_columns_20261119.
+
+- 2026-11-19: Inventory item Code column removed from template and resizable-column configuration. Table/detail/filter scrollbars hidden with overflow functionality retained. Icons8 fact icons get32px rounded neutral tiles. Assets/XML checks passed; backup backups/inventory_no_code_icon_tiles_20261119.
+
+- 2026-11-19: Inventory information icon wrappers now transparent with1px #DCE3DF border and10px rounded corners; removed tile fill per Jimmy. CSS build passed.
+
+- 2026-11-19: Per Jimmy clarification, icons hidden in Open Worksheet creation fields; retained on INV facts with transparent circular1.5px #CBD6CF border. CSS build passed.
+
+- 2026-11-19: Table surface audit standardized legacy gray/sage headers/alternate rows to #F6F7F8, white base and #EEF1F3 hover via final table_surfaces.scss. Native lists/expanded payroll and six custom workspace contexts covered. Status/selected rows, badges, inputs, Home and border/height settings excluded. Upgrade/assets and seven-context selector tests pass; live visual acceptance pending. Check routes in TABLE_COLOR_AUDIT_20261119.md. Backup backups/table_neutral_audit_20261119.
+
+- 2026-11-19: Fixed auto-fullscreen report wizard dialogs (Trial Balance screenshot): model classifier now recognizes wizard/import/upload tokens separated by dot/underscore and nested action model fallback. Report wizards open compact/native-sized by default, manual expansion preserved, actual document workspaces unchanged. Tests cover7 OCA wizard model names, import/payment exceptions, document defaults, toggling/input identity, native escape/dismiss; assets pass. Visual acceptance pending. Backup/tests backups/report_wizard_compact_20261119.
+
+- 2026-11-19: Unified internal modals with Applications-style #F8F9FA75% glass, blur12 on content only,22px rounding, white edge and short neutral shadow. Removed page/backdrop blur/tint; compact dialogs anchored8px after sidebar under header, widths900/760/480 bounded by content viewport, mobile8px inset. All dialogs now default compact; manual workspace expansion retained. Native stack/focus/close behavior unchanged.14 state/toggle/input regression cases, theme upgrade/assets pass; visual acceptance pending. Backup/tests backups/modal_app_surface_20261119.
+
+- 2026-11-19: Authorized full popup-form structure programme inventoried94 popup actions/77 models,124 transient base forms,368 base form views total (overlapping). Model-level CSV assigns5 waves: MODAL_FORM_INVENTORY_20261119.csv; plan MODAL_FORM_STRUCTURE_PLAN.md. Wave1 six accounting-report forms restructured in isolated somot_form_structure module, not core edits; all original field occurrences/function attributes/buttons and combined view compilation verified, assets pass. Visual/report-output acceptance pending. Waves2–5 remain to review; production-readiness plan still active. Originals backups/modal_form_structure_wave1_20261119.
+
+- 2026-11-19: Jimmy approved step-by-step long forms, green headings, fewer nested surfaces/borders, rounded inputs and Icons8 circular-outline section icons. Standard saved FORM_STRUCTURE_STANDARD.md. Trial Balance only now3 stages (Period & Scope/Filters/Presentation), Next/Back retain values, native validity checks, original exports final-only.5 section icons, single-layer input styling. Field/button/view/assets tests, template-target checks and isolated actual-OWL navigation tests pass; real UI/report export acceptance pending. Other forms not yet stepped. Backup backups/trial_balance_steps_20261119.
+
+- 2026-11-20: Discuss-only flat/rounded pass via final theme discuss_flat.scss: neutral sidebar, pill search, rounded meeting/action controls and conversation rows, white rounded thread panel, single-outline20px composer, borderless16px pinned-message cards. Active/unread distinctions retained; call/message logic and non-Discuss Chatter unchanged. Theme upgrade/backend assets and JSDOM computed-style/state/exclusion checks pass; live conversation/mobile visual acceptance pending. Backup/test backups/discuss_flat_rounded_20261120.
+
+- 2026-11-20: Discuss right chat panel now full-size with zero margin/radius per Jimmy; rounded controls/composer retained. CSS build passed.
+
+- 2026-11-20: Discuss active-row correction: neutral #EDF0F2 fill, fixed12px radius on .item.btn (global pill button rule conflicted), transparent inner name/action/avatar wrappers prevent square inherited background corners. Unread indicators not clipped. CSS build passes; screenshot acceptance pending.
+
+- 2026-11-20: Discuss active conversation changed to white pill. Excluded simulated-dark call buttons from light neutral fills; call action groups use dark secondary backgrounds/white icons and joined rounded split controls with36px height, preserving native danger/success/primary colors. CSS build passes, live call visual acceptance pending. Backup backups/discuss_active_call_controls_20261120.
+
+- 2026-11-20: Discuss call fixes extended to global .o-discuss-CallActionList so fullscreen/portalled meeting controls receive same dark styling. Simulated-dark portalled call menus get dark backgrounds/white labels. New-meeting search button fixed36px circle with nonshrinking17x13 SVG. CSS build passes; fullscreen call and search-button screenshot acceptance pending. Backup backups/discuss_fullscreen_call_20261120.
+
+- 2026-11-20: App picker/Workspace app-grid hover changed from white28% to dark ink10% for stronger contrast; keyboard focus fill matches, icon motion retained. CSS build passed.
+
+- 2026-11-20: App-grid hover fill lightened10% ->5.5% ink in picker/Home. Workspace tiles stretch to allocated grid rows with bounded icon height and10px inner padding so artwork/hover share bounds; mobile90px minimum retained. CSS compilation passed; screenshot alignment acceptance pending. Backup backups/workspace_hover_alignment_20261120.
+
+- 2026-11-20: Modal scaffold backgrounds (action/form/sheet/notebook layers) cleared so outer glass is visible. Many2many tag fields now have one rounded18px tag-container boundary only; widget/autocomplete/input inner borders/fills removed, outer focus indication retained. Scoped to internal modal content, dropdown menus/status fills untouched. CSS build passes; screenshot acceptance pending. Backup backups/modal_layer_cleanup_20261120.
+
+- 2026-11-20: Applications popover exact CSS experiment per Jimmy: transparent rgba(248,249,250,0), no border, shadow0 1px 8px black16%, blur60px, radius21px. Scoped to app popover only; backup backups/app_picker_blur60_20261120. CSS build passed; visual acceptance pending.
+
+- 2026-11-20: Unified internal Odoo modal-content and Applications popover to #F8F9FA50% opacity with20px backdrop blur; page backdrop remains unblurred. Existing shapes/borders/positions retained. CSS build passed; backup backups/modal_glass50_blur20_20261120.
+
+- 2026-11-20: Modal and Applications popover glass updated to #F8F9FA80% opacity/50px blur, replacing50%/20px; positions and remaining styles retained. CSS build passed.
+
+- 2026-11-20: All internal modal variants now share Applications surface tokens: #F8F9FA80%,50px blur,21px radius,no border,shadow0 1px 8px black16%. Final high-specificity rules cover compact/normal/small/expanded and non-Odoo Bootstrap modal-content; modal header/body/footer surfaces clear. Sizing/position/native modal behavior retained. CSS build passed; screenshot acceptance pending. Backup backups/all_modal_application_surface_20261120.
+
+- 2026-11-20: Shared modal/Applications blur reduced50px ->20px, retaining80% opacity,21px radius,no border and existing shadow. CSS build passed.
+
+- 2026-11-20: Continued authorized Invoicing stepper work: GL/Aged Partner/Open Items3 stages, VAT/Journal Ledger2, Register Payment3 (method/amount-date/review). Trial Balance remains3. Shared controller supports variable stage count, current-stage validity, final error-step focus and readonly payment summary. Payment fields/buttons/warnings unchanged; seven server views/assets and actual-OWL step/value/error regressions pass. No posted-payment/send/report end-to-end claim; visual acceptance pending. Invoice Send custom controllers and remaining wave2 items still to review. Inventory CSV updated. Backup backups/invoicing_steps_wave2_20261120.
+
+- 2026-11-20: Shared popup shadow updated to black19%, vertical2px, blur5px (0 2px 5px rgba(0,0,0,.19)). Default compact modals now viewport-centered,24px desktop/8px mobile safety inset; Applications retains sidebar anchor. Manual expanded workspaces retain explicit expansion geometry. CSS build passed; visual acceptance pending. Backup backups/modal_center_shadow_20261120.
+
+- 2026-11-20: Main content outer border/inset rim removed, shadow matched modal0 2px 5px black19%; existing radius retained. CSS build passed.
+
+- 2026-11-20: Added content outer gutters8px top/sidebar and10px right/bottom, width recalculated from sidebar variable, to expose existing shadow otherwise at viewport/sidebar edge. Mobile6/8px insets; Home and print excluded. CSS build passes; live layout/shadow acceptance pending. Backup backups/content_shadow_gutter_20261120.
+
+- 2026-11-20: Backing shell surface visible around content gutters changed to #FAFBFB, leaving #F8F9FA content and Home unchanged. CSS build passed.
+
+- 2026-11-20: Search Filters/Group By/Favorites, Chat systray, Activities systray and company dropdown now share Applications surface tokens (#F8F9FA80%,blur20,radius21,border0,shadow0 2px 5px black19%). Cleared internal white menu layers; light hover/rounded items, activity empty text contrast improved. Native dropdown anchors/actions/selection preserved. CSS build passes; screenshot acceptance pending. Backup backups/header_popovers_app_style_20261120.
+
+- 2026-11-20: Hidden company dropdown and content-area descendant scrollbars using Firefox/WebKit rules, leaving overflow/scroll interaction unchanged. CSS build passed.
+
+- 2026-11-20: Native UserMenu redesigned with avatar/name/current login identity header, local Icons8 line glyphs for common native actions, rounded hover rows and restrained red logout styling. Uses existing Applications material; presence submenu matched. Registry ordering/visibility/actions unchanged; no invented upgrade/dark-mode features. Native-template inheritance targets, actual OWL identity/item/callback test, theme upgrade and assets passed. Live visual acceptance pending. Backup/tests backups/user_profile_menu_20261120.
+
+- 2026-11-20: Firebase batch sync implemented and seven transactional checks passed. User UAT: Daily Revenue > Sync / Preview Sales > All configured branches > date range > Preview > review per-branch rows > Confirm & Import. Live Firebase credentials and business acceptance remain pending; source authentication rollout blocker unchanged.
+
+- 2026-11-20 DA-04: Labor Breakdown implemented as read-only accounting proposal in Payroll Preview. Payroll remains unposted. Acceptance requires mapping unresolved deductions/payables, source location of 13th paid/adjustments, prior accrual balances and employer contribution completeness before creating draft journal entries.
+
+- 2026-11-20 DA-04: Payroll draft-generation and reviewed-posting gate implemented/tested. Remaining acceptance: confirm actual ER/EC completeness and prior accrued/posted payroll balances, inspect 7 unit drafts, then authorize Post; grouped payroll payment and bank reconciliation workflow still to implement/UAT. No real payroll posted.
+
+- 2026-11-20 UX: Removed runtime dashboard demo modes and native operational empty-view sample rows per user. Verify Financial Overview, CWH and Revenue Overview with live/empty data; no synthetic production records found/deleted. Historical test fixtures/backups remain available for developer QA, not exposed as runtime mock controls.
+
+
+### 2026-11-20 — isolated local UAT
+Created neutralized somot_uat_20261120 on port 8070, full five-branch UAT batch; see UAT_20261120.md. 29 exact bank/source pairs verified, 21 tagged posted entries balanced; cron/mail disabled. Local UAT only, no production/public rollout gate changed. Payroll import canonicalizes hyphen variants in Office/Pantry company mapping; verified by seven-unit synthetic imports.
+
+- 2026-11-20: Workbench badge class `progress` collided with Bootstrap progress-bar fixed height/overflow. Renamed to scoped `sw-in-progress` in both template branches and SCSS; set natural badge height and line-height. XML valid. Visual acceptance pending reload; no accounting changes.
+
+- 2026-11-21: Sidebar desktop width 320→296px, links 17→16px, groups 15→14px, app title 18→17px. Shared theme; compiled SCSS; visual acceptance pending. Mobile width and navigation behavior preserved.
+
+- 2026-11-21: Unified focus on visible rounded search/tag surfaces; secondary sidebar search now included. Nested editors lose duplicate rings, standalone controls retain focus and keyboard focus-visible remains. Emerald #008A45 / 2px 10% halo; invalid surfaces retain red. Focus asset moved after theme overrides. SCSS compiled; visual acceptance pending.
+
+- 2026-11-21: Reconcile Discuss-style split: hide outer control panel only; contiguous 360px neutral left selector and white right detail, single divider, no nested pane rounding. Inner matching search/Add all preserved. Responsive 300px/tablet and stacked/mobile retained. Both DB CSS bundles compiled; visual acceptance pending. No reconciliation/data changes.
+
+- 2026-11-21: Refined reconciliation sidebar to title + metadata/amount row; compact contiguous heading/actions (hide subtitle), reduced shortcuts/notebook gaps, removed inner table frames. CSS-only; native buttons/domains/accounting untouched. Compiled both DB bundles; user visual acceptance pending.
+
+- 2026-11-21: UAT-only reconciliation desk pilot via inherited view 3128 (key somot.reconcile.uat.pilot.20261121). Transaction summary, visible positive-receipt revenue-source tab, collapsed accounting, secondary actions, sticky source totals and guarded native Reconcile action. Shared CSS scoped to UAT-only class; production layout unchanged. Native get_view admin2 and CSS compilation passed. No transaction writes; multi-select bulk allocation/ranking changes deferred, existing Select Source/Link actions retained. User acceptance pending. Disable that view to undo.
+
+- 2026-11-21: UAT revenue reconciliation desk implemented. Bank-first source finder with branch/channel/date/reference filters, bounded 200-per-type scan and top 20 ranked candidates; explanatory reference/branch/amount/day reasons. Multi-select review with editable summary amounts/full POS amounts, apply via existing allocation wizard atomically, remove existing allocation via native method. Explicit company/ACL/UAT-only guards and row locks; no sudo on business data. Accounting entries/manual adjustment remain advanced tabs; native guarded Confirm & next retained. UI selectable Foodpanda 5,200 demonstrated with total and zero remainder, then deselected without writes. Backend 21 remaining UAT source/bank pairs + multi-source reconciliation, over-allocation atomic rollback, public-user rejection passed in savepoints. Fixed OWL String expression during live check. Full JS/CSS bundles compiled, UAT service restarted only. Outgoing/FX workflow redesign deferred; production view not activated. Final scroll containment CSS compiled; visual business acceptance pending. Backup and scripts: backups/reconcile_desk_20261121. Rollout P0 gates unchanged.
+
+- 2026-11-21: Shared-workflow UAT workspace now supports native accounting-entry allocations, source/entry outstanding balances separate from bank difference, one atomic Confirm & next, explicit checked/investigate gate and internal audit notes/history. Test suite: 21 remaining revenue pairs, 10,000 receivable matched to 8,000 bank leaves 2,000 open, 6,000+4,000 multi-entry, stale/no-match/unreviewed rejection; all business writes rolled back. UI blank regression traced to zero-height embedded flex desk: explicit bounded matching scrollport, compact top summary, reserved footer. Browser verified desk content returned; final candidate viewport acceptance pending. Import and bank statements use existing menus; period certification/approval remains deferred (not implied by completed transaction count). Production view not activated.
+
+- 2026-11-21: UAT reconciliation compact/readable pass: bank selector 35%→320px (280px tablet); main table/input/body 16px, secondary/labels 14px, transaction title 18px. Removed duplicate top amount-summary row, moved selected total to footer and company/account progress into collapsible Details, removed redundant finder heading; inline collapsed date filter. Native controls/accounting unchanged; full CSS compiled, visual acceptance pending. Backup backups/reconcile_compact_readable_20261121.
+
+- 2026-11-21: UAT reconciliation totals moved into top white bordered/shadowed stats cluster. Difference red while unmatched; both totals green when valid selection balances. Footer numbers removed. Details now anchored popover; allocation-type/company/progress inside, stable status/currency row. State tests default/partial/balanced/excess and full asset compilation passed; visual acceptance pending. No accounting changes. Backup backups/reconcile_stats_20261121.
+
+- 2026-11-21: UAT header now owns live bank/selected/difference metrics in one row beside transaction title; value above label, rounded soft fills without border/shadow. Original duplicated native header suppressed only when desk is present. Pending difference red and balanced pair green retained. Responsive wrap and full asset compilation verified; visual acceptance pending. Backup backups/reconcile_header_stats_20261121.
+
+
+### 2026-11-22 — Closing Count quantity application (UAT)
+
+Implemented manager-only Apply Count to Stock after submission, with reviewed native stock movements and before/after history. Enabled only in UAT branches; main database has not been upgraded or activated. Shared addon source changed. Supports same-day, untracked goods using periodic valuation and standard cost; stale counts, reserved stock conflicts and repeated application are blocked. Monthly Closing remains the official periodic COGS process; daily EST COGS remains preview.
+
+Verified in rollback tests: 100→80, 80→90, 90→0; no additional journal/analytic entries or standard-price change; duplicate application, stale preview, historical date, real-time valuation and insufficient unreserved quantity rejected. UAT views/assets validated. Persistent review fixture: sheet 36 / INV-20261122-00036, Pioneer Center, 100 current versus 80 counted, not applied. Business acceptance pending.
+
+
+### 2026-11-22 — Submit applies counted stock automatically (UAT)
+User removed separate manager approval. Submit now applies counted quantities atomically with count/order submission for enabled branches. Purchase-user sheet ACL and allowed-company checks precede narrowly elevated internal stock movement creation; no general stock-manager grant. Blank/order-only rows do not update stock. Existing safety guards retained. Verified with temporary purchase-only user (no stock-manager group): Submit 100→80, actor preserved, no journal; rolled back. UAT fixture36 now applied to80 without journal. Legacy submitted counts expose Update Stock recovery action, no review wizard. Main database not upgraded/activated; shared source changed. Business acceptance pending.
+
+
+### 2026-11-22 — Count/receipt/warehouse visibility (UAT)
+Legacy sheet22 Nov20 counts3 each were never stock-applied. Bread/noodles CWH184 and broth CWH64 differ from Pioneer warehouse10 each. Added warehouse-scoped On Hand Now and Received columns; receipts are completed inbound boundary moves on count date in Asia/Manila, cutoff at application/submission, excluding inventory adjustments and PO quantities. Historical unapplied counts flagged; no retroactive stock writes. Verified sheets22/36/39 and receipt10/local stock20 in rollback; assets compiled. Visual acceptance pending.
+
+
+### 2026-11-22 — Payment proof local OCR foundation
+Implemented integration/payment_proof Python reader, local Tesseract preprocessing/TSV OCR, labelled reference/amount/sender/recipient/date extraction, ambiguity warnings, leading-zero preservation, SHA256 image fingerprint and mandatory confirmation output. No chat capture, database proof records, bank matching or accounting writes yet. Ubuntu Tesseract+English installed locally; deployment README lists host/container dependencies and runtime check (Git push alone is insufficient). Nine parser tests passed plus actual Tesseract synthetic image extraction (reference001234567890, PHP5600, recipient). Real bank proof samples and UAT workflow integration remain pending.
+
+- Payment proof actual GCash sample tested: preprocessing grayscale produced phantom0 from copy icon; preserve RGB and avoid unnecessary resize, reject detached single-character ref suffix. Actual image now extracts ref408505842, amount620, dateNov22 2026 4:32AM. Currency and recipient remain manual confirmation; QRPH invoice must not replace bank reference. No proof DB record or branch assignment created.
+
+- 2026-11-22: Unimart proof7 resized1000px retained copy-icon phantom0 despite RGB. Added conservative TSV geometry filter requiring at least two aligned identifier rows with oversized square trailing0/O glyphs; lone/normal-width suffix remains unmodified. Raw OCR retained, icon bounding boxes/warning audited.14 parser/geometry tests pass incl genuine trailing0; actual attachment extracts408505842 /620. Repaired missing reference on review proof7 only, preserving user edits and status; correction notice posted to its original channel. No accounting/allocation change.
+
+- 2026-11-22: Payment Proofs moved from standalone root app into Invoicing/Accounting/Payment Proofs (direct inbox action, accounting users). Redundant Proof Inbox submenu inactive; receiving-bank setup under Invoicing/Configuration. Discuss upload/proof-review ACL and data unchanged. UAT module upgraded/menu path verified and service restarted; main not activated.
+
+- 2026-11-22: Fixed GCash Express Send inline footer parser: labelled ref followed by unlabelled Nov18 2026 time is split only on validated calendar date. Original OCR evidence retained; invalid dates/free text still rejected.18 parser tests pass; actual Catholic Trade attachment11 extracts3047405882108 /1087.00 /Nov18 2026. Missing reference/date repaired only while still review; user edits preserved, correction notice posted to originating chat. Worker reads new code each cycle; no financial allocations/postings changed.
+
+
+### 2026-11-22 — RapidOCR UAT trial and requested proof-chat cleanup
+User authorized clearing old proof chat and trying RapidOCR. Backup DB+filestore+chat snapshot in backups/proof_rapid_20261122. Scope five configured channels16–20 only: removed20 OCR notices, moved8 original message/image evidence into corresponding proof chatter; all8 proof records/images retained. No other chats or accounting changed. Four review proofs had OCR metadata refreshed; only untouched automatic/missing fields replaced, confirmed/manual edits preserved.
+
+Installed rapidocr3.10.0/onnxruntime1.32.0 in isolated venv-proof-ocr. Private mode0600 Unix socket service keeps model loaded; persistent UAT-only Odoo queue polls2s, replacing disabled20s timer. No generic UAT cron enabled. Set somot.proof_ocr_engine=rapidocr; main DB untouched. Seven real local samples returned ref+amount, inference0.7–2s; known references408505842 and3047405882108 match user images. Coverage is not independently established accuracy.21 parser tests and full rollback chat->RapidOCR->employee confirm->bank proof suggestion/ACL/duplicate checks passed. Services verified active. Deployment units/requirements/README included; worker/model installation is separate from code push. Business acceptance and wider blurry-image sample set remain pending.
+
+
+### 2026-11-22 — Guarded proof/image deletion and UAT retry reset
+User requested removing old images to release duplicate checks plus delete button. Added Delete Proof on form/list: owner may delete own unconfirmed proof; accounting may delete unlinked confirmed proof. Sheet/company ACL and row locks first. Blocks revenue links and confirmed proofs matching reconciled bank transactions. Removes exact proof notices/original image if unshared; shared origin messages preserved. Archived origin temporarily detached within transaction before native mail.thread unlink to respect proof message FK. Direct generic unlink still denied. Full rollback integration passed cross-branch/confirmed-owner/linked-source rejection, safe image deletion including archived proof chatter, and same-image reupload queued. UAT views validated. Backup DB+filestore backups/proof_delete_20261122. Removed explicitly scoped old IDs7–14/17 (9proofs/9images); no accounting changes. UAT services restarted; main DB untouched. UI acceptance pending.
+
+
+### 2026-11-22 — Reference-first auto-save and compact proof cards (UAT)
+User removed chat confirmation step. New uploads default PHP and Asia/Manila upload date; image date remains OCR evidence and editable date is explicit. Explicit OCR foreign currency is retained. Valid unique reference auto-saves (state confirmed displayed Saved, auto_recorded true, no human confirmer). Missing ref/duplicate remain needs-edit; no receiving-bank selection or amount required merely to store ref. No bank/revenue accounting posted. Bank mention is shown/editable as Bank label; never auto-assigned to receiving journal.
+
+Removed queued message; one styled Nunito card shows bank/status, amount, reference, branch/date and Edit/Details. Edit opens a native modal via scoped in-app link, saves metadata and updates the same message through native mail bus. Owner/accounting edits permitted only with native proof ACL; linked/reconciled history guarded. Reference-first bank suggestions now find unknown-journal proofs by ref, and distinguish reference/amount mismatch. Default financial reconciliation guards unchanged. Current queued proof33 processed into one card and old queued notice removed. Backup backups/proof_auto_card_20261122. Regression savepoint passed real RapidOCR -> auto-save/defaults -> modal owner edit/live message update without spam -> missing/duplicate guards -> cross-branch/other-owner denial -> unknown-bank ref hints/amount mismatch -> linked source edit/delete guard and delete/reupload. Forms/assets/JS syntax validated. UAT only, services restarted; browser visual/click acceptance pending.
+
+- 2026-11-22: Fixed Quick Edit direct ORM action missing views array (Odoo19 action_service _preprocessAction calls action.views.map). Explicit native view tuples now returned by action_quick_edit and Reconcile action_somot_payment_proof. Regression validates both descriptors and loads corresponding native views under encoder/account permissions; complete proof workflow rollback test passed. UAT web/queue restarted, no proof data edited. Browser click acceptance pending.
+
+- 2026-11-22: Proof card receipt styling per user: transparent card/containing bubble, dashed separators between content tiers, Saved Nunito700/14px, pencil/details icons only with accessible labels/tooltips. Employee Discuss/chat-window bubble fill retained, outline/tail outline removed. Current bot card bodies refreshed without proof metadata changes. Assets compiled; UAT services restarted. Visual acceptance pending.
+
+- 2026-11-22: Chat layout request: Discuss/chat-window avatar sidebar aligns to message bottom; sender header stays above bubble. Payment-proof bot bubble #F9F9FA, inner receipt card transparent; no-outline user styling retained. CSS compiled and UAT web restarted; visual acceptance pending. No data/workflow changes.
+
+- 2026-11-22: Proof amount centered green#008A45, icon actions aligned right. Discuss/chat-window rounded20px bubbles and circular avatars; existing native tail moved from top to bottom3px, flipped vertically while preserving native left/right positioning. Bot tail inherits#F9F9FA. Names stay above; no outlines restored. Assets compiled and UAT web restarted. Visual acceptance pending; no workflow/data changes.
+
+- 2026-11-22: IG-style consecutive bubble grouping: native author/thread/5minute squash criterion plus same-day boundary, explicit next-message prop; first lower-left5px, middle both-left5px, last upper-left5px (outer corners20px), mirrored right-side corners. Avatar/tail now rendered on final message only; author header remains first. Tight2px continuation gap, circular avatar preserved. No DOM measuring/mutation observers. Four grouping positions/append transition and exact native XML inheritance targets checked; JS syntax/assets compiled; UAT restarted. Browser visual acceptance pending. No proof/accounting changes.
+
+- 2026-11-22: Own messages now right-aligned in full Discuss as in floating chat: native isAlignedRight extended only for discuss.channel messages using current-user isSelfAuthored, core/avatar/text actions mirrored, author header aligned right. Existing right-side first/middle/last corner variables now apply. Other senders/bot remain left; email/chatter unchanged. JS syntax/assets compiled; UAT web restarted. Visual acceptance pending; no data changes.
+
+- 2026-11-22: Message action popup visual fix: scoped portalled menus containing pin/delete,6px outer inset,14px menu rounding, reset horizontal btn-group negative margins/corners,9px uniformly rounded36px action rows. Danger action transparent red normally, soft pink hover/focus; icon/text aligned16px Nunito500. Native action callbacks and delete confirmation untouched. CSS compiled and UAT web restarted; visual acceptance pending.
+
+- 2026-11-22: Fixed reactions remaining left after own-message right alignment. IG message core now uses separate header/bubble/reaction grid rows; avatar sits at bubble-row bottom regardless of reactions. Own-message reaction row aligns right, incoming left; native row-reverse/margins reset only within IG messages. Reaction pills24px/emoji16px/count12px, no border; add-reaction control24px. Native reaction handlers unchanged. CSS compiled and UAT web restarted; visual acceptance pending.
+
+- 2026-11-22: Petty Cash entry worksheet compact table pass: fixed layout within renderer viewport, bounded date/category/amount/receipt widths and flexible description, rows42px, reduced padding, one-line ellipsis. Empty native filler rows hidden only in this worksheet; edit row permits overflow for dropdowns, horizontal scroll retained on small screens. Metrics/actions/audit/financial workflow unchanged. Assets compiled and UAT web restarted; visual acceptance pending.
+
+- 2026-11-22: Reconcile sidebar empty state no longer passes raw action-help HTML into generic ActionHelper. Scoped native renderer extension displays plain status-specific title (Partial: No Partially Allocated Transactions) and filter guidance. No unescaped HTML rendering added; core/OCA unchanged. Exact ActionHelper inheritance target/XML validated and assets compiled; UAT web restarted. No reconciliation records changed; visual acceptance pending.
+
+
+### 2026-11-22 — Proof reference drives Transfer candidate ranking (UAT)
+Implemented approved step4. Reference lookup uses normalized bank-label/move ref token candidates plus full alphanumeric boundaries (spaces/hyphens supported), currency/route/company/proof ACL and±7day range. Ref+amount proofs identify branch; matching POS Transfer details are searched first before the general200row scan, then ranked above other branches and summaries with Proof Match/Proof Branch badges. Explicit branch/type/date/query filters retained; filter button narrows to proof branch+Transfers without selecting or writing allocations. Ref amount mismatch/conflicting branches/multiple source candidates are explained; no fast suggestion when ambiguous/limited. Unknown receiving journal allowed as existing reference-first workflow, never inferred from bank mention.
+
+Meaningful rollback regression: correct older receipt survives205newer wrong-branch receipts; two matches require choice; filters honored; amount/currency/ref substring guards; no new source link, journal or allocation from suggestion. Existing upload/auto-save/quick-edit/ACL/delete workflow regression passed. XML inheritance targets/JS syntax/assets validated, UAT web+queue restarted. No main activation or test transaction persistence. Browser business acceptance pending.
+
+- 2026-11-22: Reconcile reference clarity: header Bank Ref explicitly shows saved proof refs actually found in bank text, otherwise Not Identified (no guessed POS/import identifier). Candidate Source/Reference renamed Source/POS ID; separate Proof Ref column shows exact-amount proof branch candidate ref, clickable to open proof, dash when absent; ambiguous multiple-proof values labelled. Journal Entry mode retains its column layout.205row ranking/ref-field regression, XML targets and assets validated; UAT services restarted; visual acceptance pending.
+
+- 2026-11-23:7day reconciled payment-proof image retention implemented/tested UAT; weekly Sunday03:00Manila timer enabled. Keep production rollout separate; verify first scheduled purge and native filestore GC.
+
+- 2026-11-23: OCR24h receipt time and receiptdate implemented in Proof Inbox/QuickEdit; bounded POS time tie-breaker afterref/branch/amount tested UAT. Business acceptance of15minute suggestion window pending; never auto-confirm ontime.
+
+- 2026-11-23: Six receiving journals/ledgers,3distinctGCashwallets,OCR/import/reconcile/dashboardmappingimplementedandtestedUAT. Review historicalGCash17walletownership; obtain2newwalletopeningstatements. Browseracceptanceandcontrolledproductionmasterdatamigrationpending; donotcopymockbalancesorUATtransactions.
+
+- 2026-11-23: Mainmoduleupgrade/Proofinstallation/6bankconfigurationcompletewithoutUATtransactions. MainOCRworkeractive; weeklyretentionenabled; explicitproductionworkspaceflagretainsACLs. Remaining:staffProofchannelmembership,approvedopenings,visual/businessacceptanceandrestorevalidation.
+
+- 2026-11-23: P&LFinancialWorkspacelayoutimplementedmain/UAT;calculationASTandgroupreportrollbackregressionspassed. Visualacceptanceandperiodclosing/opening/COGSmasterdatarequirementsremainpending.
+
+- 2026-11-23: Activity systray counter now shares messaging badge red #D93645 / white numeral / pale border, fixing dark numeral on green. CSS-only; counts/actions unchanged. Main/UAT CSS bundles compiled successfully; web services active after refresh. Browser visual acceptance pending.
+
+### 2026-11-23 — First GitHub source preparation
+Private target somot-company/somot-erp approved. Initialized independent ERP Git root; excluded runtime/secrets/upstreams/UAT exports, pinned clean Odoo+7OCA revisions, added safe config/deployment/license inventory and isolated CI. Static checks152Python/71XML/14modules,35Python tests in fresh venv and2JS regressions pass. Limited candidate secret scan found no matches. See GITHUB_INITIAL_AUDIT.md. Remote publication and fresh-host Odoo acceptance pending;643browserfailures and rollout gates remain. No runtime/businessdata modified.

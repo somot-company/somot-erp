@@ -1,0 +1,180 @@
+.sm-proof-card {
+ min-width:260px;max-width:360px;padding:14px 16px;border-radius:16px;
+ background:transparent;color:#173e34;font-family:Nunito,sans-serif;
+ .sm-proof-card-top {display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:14px;font-weight:700;}
+ .sm-proof-card-status {font-family:Nunito,sans-serif;font-size:14px;font-weight:700;color:#00794b;}
+ .sm-proof-card-status.is-warning {color:#a05c00;}
+ .sm-proof-card-amount {text-align:center;color:#008a45;font-size:24px;line-height:1.35;font-weight:700;margin:0;padding:10px 0;}
+ .sm-proof-card-ref {display:flex;align-items:baseline;gap:12px;font-size:16px;overflow-wrap:anywhere;}
+ .sm-proof-card-ref>span {font-size:13px;color:#71847e;}
+ .sm-proof-card-meta {font-size:13px;color:#71847e;margin-top:0;padding:10px 0;}
+ .sm-proof-card-actions {display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px;font-size:18px;}
+ .sm-proof-card-top {padding-bottom:10px;}
+ .sm-proof-card-ref {padding:10px 0;}
+ .sm-proof-card-top,.sm-proof-card-amount,.sm-proof-card-ref,.sm-proof-card-meta {border-bottom:1px dashed rgba(69,105,91,.28);}
+ .sm-proof-card-actions>a {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:#00543c;text-decoration:none;}
+ .sm-proof-card-actions>a:hover,.sm-proof-card-actions>a:focus-visible {background:rgba(0,84,60,.07);}
+ .o-mail-Message-edited {display:none;}
+}
+.sm-proof-quick-form .o_input {font-family:Nunito,sans-serif;font-size:16px;}
+
+// The proof card stays transparent inside the bot bubble.
+.o-mail-Message:has(.sm-proof-card) {
+ .o-discuss-text-body {background:#f9f9fa !important;border-radius:16px;}
+ .o-mail-Message-bubble {background:#f9f9fa !important;border:0 !important;box-shadow:none !important;}
+ .o-mail-Message-bubbleTail {display:none;}
+}
+// Keep the employee's bubble color, remove its outline and tail outline.
+.o-mail-Discuss,.o-mail-ChatWindow {
+ .o-mail-Message-bubble {border:0 !important;box-shadow:none !important;}
+ .o-mail-Message-bubbleTailBorder {opacity:0;}
+}
+
+// Names remain in the header; avatars align to the bottom of the message bubble.
+.o-mail-Discuss,.o-mail-ChatWindow {
+ .o-mail-Message-core>.o-mail-Message-sidebar {align-self:flex-end;justify-content:flex-end;padding-bottom:0 !important;}
+ .o-mail-Message-avatarContainer {margin-bottom:0 !important;}
+ .o-mail-Message-header {margin-top:0;}
+ .o-mail-Message.o-selfAuthored .o-mail-Message-author {display:inline;}
+}
+
+// IG-style silhouette: rounded avatars and a small tail at the lower edge.
+.o-mail-Discuss,.o-mail-ChatWindow {
+ .o-mail-Message-avatarContainer,.o-mail-Message-avatar {border-radius:50% !important;}
+ .o-discuss-text-body:has(>.o-mail-Message-bubble),.o-mail-Message-bubble {border-radius:20px !important;}
+ .o-mail-Message-bubbleTail {top:auto !important;bottom:3px;}
+ .o-mail-Message-bubbleTail svg {transform:scaleY(-1);}
+ .o-mail-Message:has(.sm-proof-card) .o-mail-Message-bubbleTail {
+  display:flex !important;--o-message-bubble-bg:#f9f9fa;
+ }
+}
+
+// Connected bubbles: wide outside corners, small corners where the stack joins.
+.sm-ig-group {
+ --sm-ig-top-left:20px;--sm-ig-bottom-left:20px;
+ --sm-ig-top-right:20px;--sm-ig-bottom-right:20px;
+ &.sm-ig-first {--sm-ig-bottom-left:5px;}
+ &.sm-ig-middle {--sm-ig-top-left:5px;--sm-ig-bottom-left:5px;}
+ &.sm-ig-last {--sm-ig-top-left:5px;}
+ &.sm-ig-right {
+  &.sm-ig-first {--sm-ig-bottom-left:20px;--sm-ig-bottom-right:5px;}
+  &.sm-ig-middle {--sm-ig-top-left:20px;--sm-ig-bottom-left:20px;--sm-ig-top-right:5px;--sm-ig-bottom-right:5px;}
+  &.sm-ig-last {--sm-ig-top-left:20px;--sm-ig-top-right:5px;}
+ }
+ &.sm-ig-middle,&.sm-ig-last {padding-top:2px !important;margin-top:0 !important;}
+ // Native tail and avatar are rendered on the last bubble only by the template.
+ .o-mail-Message-avatarContainer {margin-top:0 !important;}
+}
+.o-mail-Discuss .sm-ig-group,.o-mail-ChatWindow .sm-ig-group {
+ .o-discuss-text-body:has(>.o-mail-Message-bubble),.o-mail-Message-bubble {
+  border-radius:var(--sm-ig-top-left) var(--sm-ig-top-right) var(--sm-ig-bottom-right) var(--sm-ig-bottom-left) !important;
+ }
+ .o-mail-Message-avatarContainer,.o-mail-Message-avatar {border-radius:50% !important;}
+}
+
+// Mirror the native floating-chat sender layout in the full Discuss workspace.
+.sm-ig-group.sm-ig-right {
+ .o-mail-Message-core,.o-mail-Message-textContent {flex-direction:row-reverse;}
+ .o-mail-Message-header {justify-content:flex-end;}
+ .o-mail-Message-author {display:inline !important;}
+}
+
+// Message overflow menus are portalled: reset horizontal btn-group corner
+// rules and theme pill buttons only inside this message-action menu.
+body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-ActionList-button[name="pin"],.o-mail-ActionList-button[name="delete"]) {
+ padding:6px !important;min-width:210px;border:0 !important;border-radius:14px !important;
+ background:rgba(249,249,250,.96) !important;backdrop-filter:blur(16px);
+ box-shadow:0 4px 16px rgba(24,53,44,.14) !important;
+ .o-mail-ActionList {gap:2px;}
+ .o-mail-ActionList-group.btn-group {display:flex;flex-direction:column;gap:2px;border:0;border-radius:0;background:transparent;}
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item {
+  box-sizing:border-box;width:100%;min-height:36px;margin:0 !important;padding:7px 10px !important;
+  border:0 !important;border-radius:9px !important;box-shadow:none !important;
+  background:transparent !important;color:#173e34 !important;gap:8px !important;
+  font-family:Nunito,sans-serif;font-size:16px;font-weight:700;line-height:22px;
+ }
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn:hover,
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn:focus-visible {background:var(--dropdown-link-hover-bg,rgba(0,0,0,.08)) !important;}
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn-danger {color:#c63c4a !important;}
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn-danger:hover,
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn-danger:focus-visible {background:var(--btn-hover-bg,var(--bs-btn-hover-bg,#dc3545)) !important;color:#fff !important;}
+ .o-mail-ActionList-button:focus-visible {outline-offset:-2px !important;}
+ .o-mail-ActionList-button i {width:18px;flex:0 0 18px;text-align:center;color:inherit;}
+ .o-mail-ActionList-actionLabel {margin:0 !important;}
+}
+
+// Header, bubble and reactions use separate rows. The avatar shares only the
+// bubble row, so reactions cannot push it below the bubble's bottom edge.
+.sm-ig-group {
+ --sm-chat-avatar-column:48px;
+ .o-mail-Message-core {display:grid !important;grid-template-columns:var(--sm-chat-avatar-column) minmax(0,1fr);align-items:start;}
+ .o-mail-Message-core>.o-min-width-0 {display:contents !important;}
+ .o-mail-Message-sidebar {grid-column:1;grid-row:2;align-self:end;}
+ .o-mail-Message-header {grid-column:2;grid-row:1;}
+ .o-mail-Message-contentContainer {grid-column:2;grid-row:2;min-width:0;}
+ .o-mail-MessageReactions {grid-column:2;grid-row:3;min-width:0;justify-content:flex-start;flex-direction:row !important;gap:3px;margin:2px 0 0 !important;}
+ &.sm-ig-right {
+  .o-mail-Message-core {grid-template-columns:minmax(0,1fr) var(--sm-chat-avatar-column);}
+  .o-mail-Message-sidebar {grid-column:2;}
+  .o-mail-Message-header,.o-mail-Message-contentContainer,.o-mail-MessageReactions {grid-column:1;}
+  .o-mail-MessageReactions {justify-content:flex-end;}
+ }
+ .o-mail-MessageReaction.btn {
+  height:24px;min-height:24px;line-height:20px;font-size:14px !important;
+  border:0 !important;box-shadow:none !important;padding:1px 6px !important;margin:0 !important;
+  background:rgba(234,240,237,.65) !important;border-radius:12px !important;gap:3px !important;
+ }
+ .o-mail-MessageReaction>span:first-child {font-size:16px;line-height:18px;}
+ .o-mail-MessageReaction>span.small {font-size:12px;font-weight:500;line-height:18px;}
+ .o-mail-MessageReactions>.o-mail-QuickReactionMenu-toggler {width:24px;height:24px;min-height:24px;margin:0 !important;padding:2px !important;border:0 !important;font-size:13px;}
+}
+.o-mail-ChatWindow .sm-ig-group {--sm-chat-avatar-column:36px;}
+
+.sm-proof-evidence {margin:6px 0 10px;padding:6px 0;border-bottom:1px solid rgba(24,53,44,.08);}
+.sm-proof-evidence-row {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;}
+.sm-proof-evidence-row small {font-size:13px;}
+.sm-proof-transfer-hint {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px;font-size:14px;color:#52675d;}
+.sm-proof-transfer-hint button {flex-shrink:0;font-size:13px;}
+.sm-proof-match-badge {display:inline-flex;align-items:center;margin-left:8px;padding:1px 7px;border-radius:12px;background:#f2f4f3;color:#52675d;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;}
+.sm-proof-match-badge.is-exact {color:#006c43;background:#e5f1eb;}
+
+.sm-bank-reference-inline {min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px Nunito,sans-serif;color:#647c76;}
+.sm-bank-reference-detail {display:flex;gap:12px;justify-content:space-between;padding-top:8px;}
+.sm-bank-reference-detail strong {overflow-wrap:anywhere;}
+
+body.somot-shell-active .somot-workflow-pilot .sm-desk-results table.sm-confidence-table:has(th.sm-confidence-column) {
+ th:nth-child(4) {width:22% !important;}
+ th.sm-confidence-column {width:88px !important;}
+ th:nth-child(6) {width:145px !important;text-align:right;}
+ th:last-child {width:34px !important;}
+ td.sm-confidence-cell {padding:0 8px !important;white-space:nowrap;vertical-align:middle;}
+ .sm-confidence-high {display:inline-flex;align-items:center;gap:4px;line-height:20px;height:24px;padding:1px 6px;border:1px solid #c9d8c6;border-radius:7px;background:#eef4eb;color:#547f49;font:700 14px Nunito,sans-serif;box-shadow:0 1px 2px #203c2010;cursor:pointer;}
+ .sm-confidence-high:hover {background:#e1eddc;}
+ .sm-confidence-bars {display:inline-flex;gap:2px;align-items:flex-end;height:12px;}
+ .sm-confidence-bars i {display:block;width:3px;background:currentColor;border-radius:1px;}
+ .sm-confidence-bars i:nth-child(1) {height:3px;}
+ .sm-confidence-bars i:nth-child(2) {height:6px;}
+ .sm-confidence-bars i:nth-child(3) {height:9px;}
+ .sm-confidence-bars i:nth-child(4) {height:12px;}
+}
+
+body.somot-shell-active .somot-workflow-pilot .sm-desk-results table tr.sm-high-match-row {
+ td, td>strong, td>span, td.sm-date-column, td.sm-desk-number, td.sm-desk-number>span,
+ .sm-confidence-high {font-family:Nunito,sans-serif !important;font-weight:700 !important;font-size:16px !important;color:#00875a !important;}
+}
+
+.sm-high-match-row {cursor:pointer;}
+.sm-proof-image-drawer {position:fixed;right:16px;top:84px;bottom:20px;width:420px;max-width:calc(100vw - 32px);z-index:1050;display:flex;align-items:center;justify-content:center;padding:32px 12px 12px;background:#f9f9fa;border-radius:18px;box-shadow:0 8px 36px #16352b26;overflow:auto;}
+.sm-proof-image-drawer img {display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;}
+.sm-proof-image-close {position:absolute;right:8px;top:6px;width:28px;height:28px;border:0;background:transparent;border-radius:50%;color:#52675d;cursor:pointer;}
+.sm-proof-image-close:hover {background:#e5ece8;}
+
+// Keep message-action menu geometry, but use the same native hover as other popups.
+body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-ActionList-button[name="pin"],.o-mail-ActionList-button[name="delete"]) {
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item:hover:not(:disabled),
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item:focus-visible:not(:disabled) {background:var(--dropdown-link-hover-bg,rgba(0,0,0,.08)) !important;box-shadow:none !important;}
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item.btn-danger:hover:not(:disabled),
+ .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item.btn-danger:focus-visible:not(:disabled) {background:var(--btn-hover-bg,var(--bs-btn-hover-bg,#dc3545)) !important;color:#fff !important;i,span{color:inherit !important;}}
+}
+
+body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-ActionList-button[name="pin"],.o-mail-ActionList-button[name="delete"]) .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item {border-radius:999px !important;}

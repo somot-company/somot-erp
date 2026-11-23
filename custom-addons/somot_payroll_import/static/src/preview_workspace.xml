@@ -1,0 +1,23 @@
+<templates xml:space="preserve">
+  <t t-name="somot_payroll_import.PreviewWorkspace" t-inherit="web.FormView" t-inherit-mode="primary">
+    <xpath expr="//div[hasclass('o_form_view_container')]" position="before">
+      <header t-if="!env.inDialog" class="spp-workspace-toolbar">
+        <button type="button" class="btn btn-light" t-on-click="backToList" title="Back to payroll list" aria-label="Back to payroll list">
+          <i class="fa fa-arrow-left"/>
+        </button>
+        <strong t-esc="model.root.data.name || 'Payroll Preview'"/>
+        <i class="fa fa-info-circle spp-preview-info" title="Preview only. No accounting entries or payments are created. Totals cover the full payroll period." aria-label="Preview information"/>
+        <span class="spp-toolbar-spacer"/>
+        <ViewButton record="model.root" string="'Import File'" clickParams="{type:'object',name:'action_new_import'}" className="'btn btn-secondary'" t-if="model.root.data.state !== 'draft'"/>
+        <ViewButton record="model.root" string="'Import &amp; Preview'" clickParams="{type:'object',name:'action_preview'}" className="'btn btn-secondary'" t-if="model.root.data.state === 'draft'"/>
+        <ViewButton record="model.root" string="'Employee Mapping'" clickParams="{type:'object',name:'action_directory'}" className="'btn btn-secondary'"/>
+        <button type="button" class="btn btn-light" t-on-click="toggleWorkspace" t-att-title="workspace.expanded ? 'Restore page layout' : 'Expand workspace'" aria-label="Toggle workspace size">
+          <i t-att-class="workspace.expanded ? 'fa fa-window-restore' : 'fa fa-expand'"/>
+        </button>
+        <button type="button" class="btn btn-light" t-on-click="backToList" title="Close preview" aria-label="Close preview">
+          <i class="fa fa-times"/>
+        </button>
+      </header>
+    </xpath>
+  </t>
+</templates>

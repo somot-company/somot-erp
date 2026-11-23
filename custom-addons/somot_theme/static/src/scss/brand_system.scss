@@ -1,0 +1,69 @@
+// Shared brand roles; no layout, typography or financial behavior changes.
+@media screen {
+ body.somot-shell-active {
+  --sm-primary:var(--sm-brand-green);--sm-accent:var(--sm-brand-yellow);
+  --somot-green:var(--sm-brand-dark);--somot-gold:var(--sm-brand-yellow);
+  --sm-focus:var(--sm-brand-green);--sm-focus-border:var(--sm-brand-green);
+  --sm-focus-halo:rgba(1,97,59,.12);--sm-focus-danger:var(--sm-brand-red);
+  .somot-shell-sidebar {background:var(--sm-brand-dark)!important;}
+  .somot-shell-link.is-active {background:rgba(255,255,255,.10)!important;color:#fff;}
+  .somot-shell-link.is-active:before {background:var(--sm-brand-yellow)!important;}
+  .somot-shell-sidebar .somot-shell-search:focus-within {border-color:var(--sm-brand-yellow)!important;}
+  .btn-primary {--bs-btn-bg:var(--sm-brand-green);--bs-btn-border-color:var(--sm-brand-green);background:var(--sm-brand-green)!important;border-color:var(--sm-brand-green)!important;color:#fff!important;}
+  .btn-primary:hover:not(:disabled),.btn-primary:active:not(:disabled) {background:var(--sm-brand-dark)!important;border-color:var(--sm-brand-dark)!important;}
+  .btn-outline-primary {color:var(--sm-brand-green);border-color:var(--sm-brand-green);}
+  .btn-outline-primary:hover:not(:disabled) {background:var(--sm-brand-green);border-color:var(--sm-brand-green);color:#fff;}
+  .text-primary {color:var(--sm-brand-green)!important;}
+  .btn-danger {background:var(--sm-brand-red);border-color:var(--sm-brand-red);}
+  .o_main_navbar .somot-section-active,.o_notebook .nav-link.active {color:var(--sm-brand-green)!important;}
+  .somot-cash-overview.sm-finance-v2 {
+   --sf-pill-bg:var(--sm-brand-tint);
+   .sf-identity h2,.sc-panel-title h3,.sf-needs-title h2,.sf-cash-panel .sc-top-toolbar>h2,.sf-workspace-heading h2 {color:var(--sm-brand-dark)!important;}
+   .sf-controls select,.sf-controls .sc-date-range,.sc-compact-filters select,.sf-flow-tabs,.sf-attention-tabs,.sf-workspace-segment {background:var(--sm-brand-tint)!important;}
+   .sf-controls .btn-primary {background:var(--sm-brand-green)!important;border-color:var(--sm-brand-green)!important;}
+   .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero {background:linear-gradient(135deg,var(--sm-brand-green),var(--sm-brand-dark))!important;}
+   .sf-reference-layout .sf-result .sf-value {color:var(--sm-brand-green)!important;}
+   .sf-reference-layout .sf-result .sf-negative {color:var(--sm-brand-red)!important;}
+   .sf-kpi-overdue {color:var(--sm-brand-red)!important;}
+   .sc-bank-table thead th,.sc-summary-table thead th {background:var(--sm-brand-tint)!important;color:var(--sm-brand-dark)!important;}
+   .sc-bank-table tbody tr:nth-child(even)>td,.sc-summary-table tbody tr:nth-child(even)>td {background:#f6f8f6!important;}
+   .sc-pending,.sf-review-list>button>strong,.sf-reconcile-frame>.sc-attention>strong {background:var(--sm-semantic-warning-bg)!important;color:var(--sm-semantic-warning-text)!important;}
+  }
+ }
+}
+
+/* Reviewed finance color roles: quiet totals, expressive status details. */
+body.somot-shell-active .o_account_dashboard_kanban_view:has(.sm-finance-v2),
+body.somot-shell-active .o_kanban_renderer:has(.sm-finance-v2),
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 {background:#f3f6f4!important;}
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
+ .sf-color-defs {position:absolute;pointer-events:none;overflow:hidden;}
+ .sf-financial-group,.sc-dashboard-grid .sc-bank-movement-card>.sc-grid-banks,
+ .sc-dashboard-grid .sc-bank-movement-card>.sc-grid-movement,
+ .sf-reference-aux>.sf-cash-panel,.sf-reference-aux>.sf-needs-panel,.sf-expense-workspace {background:#fff!important;}
+ .sf-financial-group .sf-reference-layout .sf-financial-stack .sf-metric {background:#f6f8f7!important;}
+ .sf-financial-group .sf-reference-layout .sf-financial-stack .sf-metric .sf-value {color:#18352c!important;}
+ .sf-financial-group .sf-metric-icon img,.sf-section-icon img,.sf-column-icon img {filter:url(#somot-finance-emerald)!important;}
+ .sf-bank-title .sf-hero-icon img {filter:brightness(0) invert(1);}
+ .sf-kpi-trend.unfavorable,.sf-kpi-overdue {color:#ad1f25!important;}
+ .sf-flow-tabs,.sf-attention-tabs,.sf-workspace-segment,.sf-controls select,.sf-controls .sc-date-range,.sc-compact-filters select,
+ .sc-bank-table thead th,.sc-summary-table thead th {background:#e6f1eb!important;}
+ .sf-attention-tabs button,.sf-workspace-segment button {border:1px solid transparent!important;}
+ .sf-attention-tabs button.active,.sf-workspace-segment button.active {background:#fff!important;color:#147451!important;border:1px solid #9fc3af!important;font-weight:750;}
+ .sf-bank-action:not(:disabled) {color:#147451!important;background:#e6f1eb!important;opacity:1;}
+ .sf-bank-action:not(:disabled):hover {background:#d6e8dd!important;color:#034b30!important;}
+ .sf-bank-action:disabled {opacity:.4!important;}
+}
+
+/* Native Icons8 Pulsar Line assets, supplied in the requested green. */
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
+ .sf-financial-group .sf-metric-icon img,.sf-section-icon img,.sf-column-icon img,
+ .sf-bank-title .sf-hero-icon img {filter:none!important;object-fit:contain;}
+ .sf-bank-title .sf-hero-icon {background:rgba(255,255,255,.95)!important;border-radius:7px!important;padding:3px;}
+ .sf-bank-title .sf-hero-icon img {width:18px!important;height:18px!important;}
+}
+
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
+ .sf-bank-title .sf-hero-icon {background:transparent!important;padding:0!important;}
+ .sf-bank-title .sf-hero-icon img {filter:brightness(0) invert(1)!important;width:24px!important;height:24px!important;}
+}

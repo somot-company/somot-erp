@@ -1,0 +1,333 @@
+<odoo>
+  <record id="fund_list" model="ir.ui.view">
+    <field name="name">Petty funds</field>
+    <field name="model">somot.petty.fund</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name" />
+        <field name="company_id" />
+        <field name="employee_id" />
+        <field name="currency_id" column_invisible="True" />
+        <field name="limit" />
+        <field name="book_balance" />
+        <field name="pending" />
+        <field name="available" />
+      </list>
+    </field>
+  </record>
+  <record id="fund_form" model="ir.ui.view">
+    <field name="name">Petty fund configuration</field>
+    <field name="model">somot.petty.fund</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_record_existing_opening" type="object" string="Record Existing Opening Balance" class="btn-primary" groups="somot_petty_cash.group_treasurer" invisible="opening_move_id" confirm="Record cash already held before the software cutover? This does not withhold cash sales or transfer money from a bank." />
+        </header>
+        <sheet>
+          <h1>
+            <field name="name" />
+          </h1>
+          <group>
+            <group>
+              <field name="company_id" />
+              <field name="employee_id" domain="[('company_id','=',company_id)]" />
+              <field name="currency_id" invisible="1" />
+              <field name="limit" />
+              <field name="active" />
+            </group>
+            <group>
+              <field name="account_id" groups="somot_petty_cash.group_treasurer" />
+              <field name="journal_id" groups="somot_petty_cash.group_treasurer" />
+              <field name="book_balance" />
+              <field name="pending" />
+              <field name="available" />
+            </group>
+          </group>
+          <group string="Existing Fund — Opening Balance" groups="somot_petty_cash.group_treasurer">
+            <field name="opening_balance" readonly="opening_move_id" />
+            <field name="opening_date" readonly="opening_move_id" />
+            <field name="opening_counterpart_id" readonly="opening_move_id" />
+            <field name="opening_note" readonly="opening_move_id" />
+            <field name="opening_move_id" />
+          </group>
+          <div class="alert alert-info">Record cash already held using Existing Opening Balance. No cash sales date is required. Cash sales are selected later, by treasury, for replenishment.</div>
+          <field name="batch_ids" readonly="1">
+            <list>
+              <field name="name" />
+              <field name="kind" />
+              <field name="amount" />
+              <field name="state" />
+            </list>
+          </field>
+        </sheet>
+        <chatter />
+      </form>
+    </field>
+  </record>
+  <record id="batch_list" model="ir.ui.view">
+    <field name="name">Petty batch list</field>
+    <field name="model">somot.petty.batch</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name" />
+        <field name="company_id" />
+        <field name="fund_id" />
+        <field name="kind" />
+        <field name="currency_id" column_invisible="True" />
+        <field name="spent_total" />
+        <field name="amount" />
+        <field name="transfer_date" />
+        <field name="state" widget="badge" />
+      </list>
+    </field>
+  </record>
+  <record id="batch_form" model="ir.ui.view">
+    <field name="name">Petty batch workflow</field>
+    <field name="model">somot.petty.batch</field>
+    <field name="arch" type="xml">
+      <form class="somot-petty-entry" js_class="somot_petty_audit">
+        <header>
+          <button name="action_save_draft" type="object" string="Save Draft" class="btn-secondary" invisible="state not in ('draft','returned')" />
+          <button name="action_submit" type="object" string="Submit Batch" class="btn-primary" invisible="state not in ('draft','returned')" />
+          <button name="action_return_for_correction" type="object" string="Return for Correction" groups="somot_petty_cash.group_treasurer" invisible="state != 'submitted'" />
+          <button name="action_approve" type="object" string="Approve Settlement / Reserve Cash" class="btn-primary" groups="somot_petty_cash.group_treasurer" invisible="state != 'submitted'" />
+          <button name="action_retain" type="object" string="Confirm Cash Retained" class="btn-primary" invisible="state != 'approved'" confirm="Confirm that cash was physically retained from the selected sales date? This posts a transfer, not another expense." />
+          <button name="action_cancel_reservation" type="object" string="Cancel Cash Reservation" groups="somot_petty_cash.group_treasurer" invisible="state != 'approved'" />
+          <button name="action_reverse_retention" type="object" string="Reverse Cash Retention" groups="somot_petty_cash.group_treasurer" invisible="state != 'retained'" confirm="Reverse only the cash transfer? Posted expenses remain unchanged." />
+          <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,retained" />
+        </header>
+        <sheet>
+          <h1>
+            <field name="name" readonly="1" />
+          </h1>
+          <div class="somot-petty-metrics">
+            <div>
+              <span>Cash on Hand</span>
+              <strong>
+                <field name="fund_cash_available" nolabel="1" />
+              </strong>
+            </div>
+            <div>
+              <span>This Batch</span>
+              <strong>
+                <field name="spent_total" nolabel="1" />
+              </strong>
+            </div>
+            <div>
+              <span>Awaiting Settlement</span>
+              <strong>
+                <field name="fund_pending" nolabel="1" />
+              </strong>
+            </div>
+          </div>
+          <div class="alert alert-info">Save your entries as a draft, then submit when every expense has a receipt. Pilot: purchases requiring VAT treatment must use Vendor Bills.</div>
+          <group>
+            <group>
+              <field name="fund_id" readonly="state != 'draft'" />
+              <field name="company_id" />
+              <field name="employee_id" />
+              <field name="kind" readonly="state != 'draft'" />
+              <field name="currency_id" invisible="1" />
+              <field name="opening_amount" invisible="kind != 'opening'" readonly="state != 'draft'" />
+            </group>
+            <group>
+              <field name="spent_total" invisible="kind == 'opening'" />
+              <field name="amount" />
+              <field name="source_id" groups="somot_petty_cash.group_treasurer" readonly="state in ('approved','retained','closed')" />
+              <field name="transfer_date" readonly="state in ('approved','retained','closed')" />
+              <field name="retention_move_id" groups="somot_petty_cash.group_treasurer" />
+            </group>
+          </group>
+          <field name="note" placeholder="Treasury review and replenishment instructions" readonly="state in ('approved','retained','closed')" />
+          <notebook>
+            <page string="Expenses" invisible="kind == 'opening'">
+              <group string="Shared Receipt Review" invisible="not receipt_duplicate_warning">
+                <field name="receipt_duplicate_warning" readonly="1" />
+                <field name="receipt_duplicate_note" groups="somot_petty_cash.group_treasurer" readonly="state != 'submitted'" placeholder="Confirm distinct items or explain why the same image is used; verify that no expense is claimed twice." />
+              </group>
+              <p class="text-muted" invisible="state not in ('draft','returned')">Type directly in the rows. Use Tab to move between cells, attach a receipt, then Save Draft. Submit Batch sends it for review.</p>
+              <field name="expense_ids" context="{'default_petty_batch_id':id,'default_company_id':company_id,'default_employee_id':employee_id,'default_payment_mode':'company_account'}">
+                <list editable="bottom" class="somot-petty-grid">
+                  <field name="petty_batch_state" column_invisible="True" />
+                  <field name="company_id" column_invisible="True" />
+                  <field name="employee_id" column_invisible="True" />
+                  <field name="payment_mode" column_invisible="True" />
+                  <field name="currency_id" column_invisible="True" />
+                  <field name="date" string="Date" readonly="parent.state not in ('draft','returned')" />
+                  <field name="name" string="Description" readonly="parent.state not in ('draft','returned')" />
+                  <field name="product_id" string="Category" domain="[('can_be_expensed','=',True),('petty_expense_category','=',True)]" options="{'no_create':True,'no_open':True}" readonly="parent.state not in ('draft','returned')" />
+                  <field name="total_amount_currency" string="Amount" sum="Batch Total" readonly="parent.state not in ('draft','returned')" />
+                  <field name="petty_receipt_ids" widget="somot_petty_receipts" readonly="parent.state not in ('draft','returned')" />
+                  <field name="petty_decision" string="Review" groups="somot_petty_cash.group_treasurer" readonly="parent.state != 'submitted'" />
+                  <field name="petty_decision" string="Review" groups="!somot_petty_cash.group_treasurer" readonly="1" />
+                  <field name="petty_review_note" string="Review Note" groups="somot_petty_cash.group_treasurer" readonly="parent.state != 'submitted'" optional="hide" />
+                  <field name="petty_review_note" string="Review Note" groups="!somot_petty_cash.group_treasurer" readonly="1" />
+                  <field name="petty_recovered" string="Recovered" optional="hide" />
+                  <field name="petty_move_id" optional="hide" />
+                </list>
+                <form>
+                  <sheet>
+                    <group>
+                      <field name="petty_batch_id" invisible="1" />
+                      <field name="petty_batch_state" invisible="1" />
+                      <field name="company_id" invisible="1" />
+                      <field name="employee_id" invisible="1" />
+                      <field name="payment_mode" invisible="1" />
+                      <field name="currency_id" invisible="1" />
+                      <field name="name" readonly="petty_batch_state not in ('draft','returned')" />
+                      <field name="date" readonly="petty_batch_state not in ('draft','returned')" />
+                      <field name="product_id" readonly="petty_batch_state not in ('draft','returned')" domain="[('can_be_expensed','=',True),('petty_expense_category','=',True)]" />
+                      <field name="total_amount_currency" readonly="petty_batch_state not in ('draft','returned')" />
+                      <field name="account_id" readonly="1" />
+                      <field name="tax_ids" readonly="1" />
+                      <field name="petty_receipt_ids" readonly="petty_batch_state not in ('draft','returned')" widget="many2many_binary" context="{'default_res_model':'hr.expense'}" />
+                      <field name="petty_decision" readonly="petty_batch_state != 'submitted'" groups="somot_petty_cash.group_treasurer" />
+                      <field name="petty_review_note" readonly="petty_batch_state != 'submitted'" groups="somot_petty_cash.group_treasurer" />
+                      <field name="petty_move_id" readonly="1" groups="somot_petty_cash.group_treasurer" />
+                      <field name="petty_recovered" readonly="1" />
+                      <button name="action_petty_recover" type="object" string="Confirm Refused Cash Recovered" groups="somot_petty_cash.group_treasurer" invisible="petty_decision != 'refuse' or petty_recovered" />
+                    </group>
+                  </sheet>
+                </form>
+              </field>
+            </page>
+            <page string="Approval Audit">
+              <group>
+                <field name="returned_into_id"/><field name="returned_expense_ids" readonly="1"><list create="0" delete="0"><field name="name"/><field name="total_amount_currency"/><field name="petty_batch_id" string="Current Draft / Batch"/></list></field><field name="correction_note" groups="somot_petty_cash.group_treasurer" />
+                <field name="reversal_move_id" groups="somot_petty_cash.group_treasurer" />
+                <field name="submitted_by" />
+                <field name="approved_by" />
+                <field name="approved_at" />
+                <field name="retained_by" />
+              </group>
+            </page>
+          </notebook>
+        </sheet>
+        <chatter />
+      </form>
+    </field>
+  </record>
+  <record id="action_funds" model="ir.actions.act_window">
+    <field name="name">Branch Funds</field>
+    <field name="res_model">somot.petty.fund</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="action_batches" model="ir.actions.act_window">
+    <field name="name">Petty Cash Batches</field>
+    <field name="res_model">somot.petty.batch</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <menuitem id="menu_petty" name="Petty Cash" parent="somot_revenue_control.menu_revenue_root" sequence="30" />
+  <menuitem id="menu_batches" name="Expense Batches" parent="menu_petty" action="action_batches" sequence="1" />
+  <menuitem id="menu_funds" name="Branch Funds" parent="menu_petty" action="action_funds" sequence="2" />
+  <menuitem id="menu_petty_accounting" name="Petty Cash" parent="somot_revenue_control.menu_revenue_accounting" sequence="30" />
+  <menuitem id="menu_batches_accounting" name="Expense Batches" parent="menu_petty_accounting" action="action_batches" sequence="1" />
+  <menuitem id="menu_funds_accounting" name="Branch Funds" parent="menu_petty_accounting" action="action_funds" sequence="2" />
+  <record id="cash_source_details" model="ir.ui.view">
+    <field name="name">Cash deposit after petty retention</field>
+    <field name="model">somot.revenue.day</field>
+    <field name="inherit_id" ref="somot_revenue_control.daily_hub_form" />
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='expectation_ids']/list" position="inside">
+        <field name="petty_reserved" optional="show" />
+        <field name="petty_retained" optional="show" />
+        <field name="bank_deposit_expected" optional="show" />
+      </xpath>
+    </field>
+  </record>
+  <menuitem id="menu_petty_app" name="Petty Cash" sequence="35" groups="somot_petty_cash.group_viewer" web_icon="hr_expense,static/description/icon.png" />
+  <menuitem id="menu_app_batches" name="Expense Batches" parent="menu_petty_app" action="action_batches" sequence="1" />
+  <menuitem id="menu_app_funds" name="Branch Funds" parent="menu_petty_app" action="action_funds" sequence="2" />
+  <record id="worksheet_form" model="ir.ui.view">
+    <field name="name">Petty cash full-page worksheet</field>
+    <field name="model">somot.petty.batch</field>
+    <field name="arch" type="xml">
+      <form class="somot-petty-entry somot-petty-worksheet" create="0" delete="0" js_class="somot_petty_worksheet">
+        <sheet>
+          <field name="receipt_duplicate_warning" invisible="1" />
+          <field name="state" invisible="1" />
+          <field name="currency_id" invisible="1" />
+          <field name="employee_id" invisible="1" />
+          <field name="company_id" invisible="1" />
+          <field name="fund_id" invisible="1" />
+          <div class="alert alert-warning py-2" invisible="not receipt_duplicate_warning">A receipt image is shared with other expense lines. You may submit this batch; treasury will verify the items before approval.</div>
+          <div class="somot-petty-stages">
+            <div class="somot-petty-stage somot-petty-cash">
+              <strong>
+                <field name="fund_cash_available" nolabel="1" />
+              </strong>
+              <span>Cash on Hand</span>
+            </div>
+            <div class="somot-petty-stage">
+              <strong>
+                <field name="sheet_to_submit" nolabel="1" />
+              </strong>
+              <span>To Submit</span>
+              <i class="fa fa-angle-right" aria-hidden="true" />
+            </div>
+            <div class="somot-petty-stage">
+              <strong>
+                <field name="sheet_waiting_approval" nolabel="1" />
+              </strong>
+              <span>Waiting Approval</span>
+              <i class="fa fa-angle-right" aria-hidden="true" />
+            </div>
+            <div class="somot-petty-stage">
+              <strong>
+                <field name="sheet_waiting_replenishment" nolabel="1" />
+              </strong>
+              <span>Waiting Replenishment</span>
+            </div>
+          </div>
+          <field name="expense_ids" context="{'default_petty_batch_id':id,'default_company_id':company_id,'default_employee_id':employee_id,'default_payment_mode':'company_account'}">
+            <list editable="bottom" class="somot-petty-grid">
+              <field name="petty_batch_state" column_invisible="True" />
+              <field name="company_id" column_invisible="True" />
+              <field name="employee_id" column_invisible="True" />
+              <field name="payment_mode" column_invisible="True" />
+              <field name="currency_id" column_invisible="True" />
+              <field name="date" string="Date" readonly="parent.state not in ('draft','returned')" />
+              <field name="name" string="Description" readonly="parent.state not in ('draft','returned')" />
+              <field name="product_id" string="Category" domain="[('can_be_expensed','=',True),('petty_expense_category','=',True)]" options="{'no_create':True,'no_open':True}" readonly="parent.state not in ('draft','returned')" />
+              <field name="total_amount_currency" string="Amount" sum="Batch Total" readonly="parent.state not in ('draft','returned')" />
+              <field name="petty_receipt_ids" widget="somot_petty_receipts" readonly="parent.state not in ('draft','returned')" />
+            </list>
+            <form>
+              <sheet>
+                <group>
+                  <field name="petty_batch_id" invisible="1" />
+                  <field name="petty_batch_state" invisible="1" />
+                  <field name="company_id" invisible="1" />
+                  <field name="employee_id" invisible="1" />
+                  <field name="payment_mode" invisible="1" />
+                  <field name="currency_id" invisible="1" />
+                  <field name="name" readonly="petty_batch_state not in ('draft','returned')" />
+                  <field name="date" readonly="petty_batch_state not in ('draft','returned')" />
+                  <field name="product_id" readonly="petty_batch_state not in ('draft','returned')" domain="[('can_be_expensed','=',True),('petty_expense_category','=',True)]" />
+                  <field name="total_amount_currency" readonly="petty_batch_state not in ('draft','returned')" />
+                  <field name="account_id" readonly="1" />
+                  <field name="tax_ids" readonly="1" />
+                  <field name="petty_receipt_ids" readonly="petty_batch_state not in ('draft','returned')" widget="somot_petty_receipts" context="{'default_res_model':'hr.expense'}" />
+                  <field name="petty_decision" readonly="petty_batch_state != 'submitted'" groups="somot_petty_cash.group_treasurer" />
+                  <field name="petty_review_note" readonly="petty_batch_state != 'submitted'" groups="somot_petty_cash.group_treasurer" />
+                  <field name="petty_move_id" readonly="1" groups="somot_petty_cash.group_treasurer" />
+                  <field name="petty_recovered" readonly="1" />
+                  <button name="action_petty_recover" type="object" string="Confirm Refused Cash Recovered" groups="somot_petty_cash.group_treasurer" invisible="petty_decision != 'refuse' or petty_recovered" />
+                </group>
+              </sheet>
+            </form>
+          </field>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_worksheet" model="ir.actions.server">
+    <field name="name">Petty Cash Worksheet</field>
+    <field name="model_id" ref="model_somot_petty_batch" />
+    <field name="state">code</field>
+    <field name="code">action = model.action_open_worksheet()</field>
+  </record>
+  <menuitem id="menu_app_worksheet" name="Expense Worksheet" parent="menu_petty_app" action="action_worksheet" sequence="0" />
+  <menuitem id="menu_revenue_worksheet" name="Expense Worksheet" parent="menu_petty" action="action_worksheet" sequence="0" />
+  <menuitem id="menu_accounting_worksheet" name="Expense Worksheet" parent="menu_petty_accounting" action="action_worksheet" sequence="0" />
+<record id="menu_petty_app" model="ir.ui.menu"><field name="group_ids" eval="[(6,0,[ref('group_viewer')])]"/></record></odoo>

@@ -1,0 +1,33 @@
+<templates xml:space="preserve">
+  <t t-name="somot_workspace_home.SidebarLink" t-inherit="somot_theme.RevenueSecondaryNav" t-inherit-mode="extension">
+    <xpath expr="//footer" position="replace"><footer><button type="button" class="somot-workspace-home-link" t-on-click="goWorkspace">Workspace Home <i class="fa fa-angle-right" aria-hidden="true"/></button></footer></xpath>
+  </t>
+  <t t-name="somot_workspace_home.Home">
+    <main class="sw-home">
+      <div class="sw-home-decoration" aria-hidden="true"><span class="sw-orbit sw-orbit-one"/><span class="sw-orbit sw-orbit-two"/><span class="sw-plus">+</span></div>
+      <header class="sw-home-top">
+        <a href="/odoo/workspace" class="sw-home-brand" aria-label="So Mot Workspace"><img src="/somot_theme/static/src/img/logo-gold.png" alt="So Mot Vietnamese Cuisine"/></a>
+        <div class="sw-home-account"><SwitchCompanyMenu/><span class="sw-account-divider"/><UserMenu/></div>
+      </header>
+      <div class="sw-home-layout">
+        <section class="sw-welcome">
+
+          <h1>Welcome back,<br/><span t-esc="name"/>.</h1>
+          <p class="sw-welcome-tagline">A better start to every shift.</p>
+          <p class="sw-welcome-description">Your team, your tools, one workspace.<br/>Choose an app and make today a great day.</p>
+          <div class="sw-welcome-animation" t-ref="animation" t-att-class="state.animationFailed?'is-hidden':''" aria-hidden="true"/>
+
+        </section>
+        <section class="sw-app-panel" aria-label="Applications">
+          <header><div><span class="sw-panel-eyebrow">READY WHEN YOU ARE</span><h2>Where would you like to start?</h2></div><span class="sw-app-count"><t t-esc="apps.length"/> apps</span></header>
+          <div class="sw-home-search"><i class="fa fa-search" aria-hidden="true"/><input type="search" t-ref="search" t-model="state.query" placeholder="Find an application…" aria-label="Find an application"/><button t-if="state.query" type="button" t-on-click="clearSearch" aria-label="Clear search">×</button></div>
+          <div class="sw-home-apps" t-att-style="gridStyle" t-att-aria-busy="state.busy">
+            <button t-foreach="filteredApps" t-as="app" t-key="app.id" type="button" class="sw-home-app" t-att-disabled="state.busy" t-on-click="()=>this.open(app)" t-att-title="app.name"><img t-att-src="icon(app)" alt=""/><span class="sw-app-copy"><strong t-esc="app.name"/><small t-esc="appDescription(app)"/></span></button>
+            <div t-if="!filteredApps.length" class="sw-home-empty"><h3>No applications found</h3><p>Try another name or clear your search.</p><button t-if="state.query" type="button" t-on-click="clearSearch">Show all apps</button></div>
+          </div>
+          <footer><a href="https://icons8.com/icons/3d-stickle" target="_blank" rel="noopener noreferrer">Icons by Icons8</a></footer>
+        </section>
+      </div>
+    </main>
+  </t>
+</templates>

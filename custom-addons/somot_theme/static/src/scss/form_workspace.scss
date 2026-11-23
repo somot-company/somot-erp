@@ -1,0 +1,35 @@
+/* Standard document forms share a workspace frame; native forms and commands remain mounted. */
+body.somot-shell-active .o_form_view.somot-form-workspace{
+ display:flex!important;flex-flow:column nowrap!important;min-width:0;min-height:0;
+ >.somot-form-workspace-toolbar{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:50px;padding:7px 16px;background:#fff;border-bottom:1px solid #e4ebe6;color:#205c3b;
+ strong{font-size:17px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.somot-workspace-spacer{flex:1;}.btn{padding:5px 9px;flex-shrink:0;}}
+ >.o_form_view_container{width:100%!important;flex:1 1 auto;min-width:0;min-height:0;height:auto!important;}
+ &.somot-form-workspace-expanded{position:fixed!important;inset:0 0 0 var(--sm-sidebar-width,232px);width:auto!important;height:100dvh!important;z-index:1030;background:#f6f7f8;
+  .o_form_renderer{width:100%!important;max-width:none!important;min-width:0;}
+  .o_form_sheet_bg{max-width:none!important;min-width:0;flex:1 1 auto;margin-inline:0;}
+  .o_form_sheet{width:100%!important;max-width:none!important;box-sizing:border-box;}
+  .o_content{min-height:0;}
+  .o_control_panel{flex-shrink:0;padding-block:7px;}
+ }
+}
+/* Dialogs and confirmations remain above forms, using the existing Odoo stack. */
+@media(max-width:767px){body.somot-shell-active .o_form_view.somot-form-workspace.somot-form-workspace-expanded{left:0;}.somot-form-workspace-toolbar strong{font-size:16px;}}
+@media print{body.somot-shell-active .o_form_view.somot-form-workspace{position:static!important;inset:auto!important;width:100%!important;height:auto!important;display:block!important;>.somot-form-workspace-toolbar{display:none!important;}}}
+
+/* Integrate workspace navigation into native Control Panel: no additional header row. */
+body.somot-shell-active .o_form_view.somot-form-workspace{
+ >.o_form_view_container{height:100%!important;}
+ .o_control_panel{background:white;gap:4px!important;padding:8px 16px!important;}
+ .o_control_panel_main{align-items:center!important;min-height:42px;}
+ .o_control_panel_main_buttons .somot-workspace-back{order:-1;background:transparent;}
+ .somot-workspace-navigation .btn,.somot-workspace-back{width:32px;height:32px;padding:5px;border:0;color:#52675d;flex-shrink:0;}
+ .somot-workspace-navigation .btn:hover,.somot-workspace-back:hover{background:#edf5f1;color:#205c3b;}
+ .o_control_panel_breadcrumbs{min-width:0;}
+ .o_control_panel_breadcrumbs .o_last_breadcrumb_item{font-size:16px!important;line-height:1.35;}
+ .o_control_panel_navigation{align-items:center;flex-grow:0!important;}
+ .o_form_statusbar{padding:8px 16px;min-height:48px;gap:10px;}
+ .o_statusbar_buttons{gap:6px;align-items:center;}
+ .o_statusbar_buttons>.btn{margin:0;}
+ .oe_title h1{font-size:24px;line-height:1.25;}
+ @media(max-width:767px){.o_control_panel{padding:7px 10px!important;}.o_control_panel_navigation{gap:2px!important;}}
+}

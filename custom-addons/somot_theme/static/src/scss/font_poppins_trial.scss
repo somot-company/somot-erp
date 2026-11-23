@@ -1,0 +1,8 @@
+@font-face{font-family:"Poppins";src:url("/somot_theme/static/src/fonts/Poppins-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap;}
+@font-face{font-family:"Poppins";src:url("/somot_theme/static/src/fonts/Poppins-Medium.ttf") format("truetype");font-style:normal;font-weight:500;font-display:swap;}
+@font-face{font-family:"Poppins";src:url("/somot_theme/static/src/fonts/Poppins-SemiBold.ttf") format("truetype");font-style:normal;font-weight:600;font-display:swap;}
+@font-face{font-family:"Poppins";src:url("/somot_theme/static/src/fonts/Poppins-Bold.ttf") format("truetype");font-style:normal;font-weight:700;font-display:swap;}
+@font-face{font-family:"Poppins";src:url("/somot_theme/static/src/fonts/Poppins-ExtraBold.ttf") format("truetype");font-style:normal;font-weight:800;font-display:swap;}
+@font-face{font-family:"Poppins";src:url("/somot_theme/static/src/fonts/Poppins-Black.ttf") format("truetype");font-style:normal;font-weight:900;font-display:swap;}
+body.somot-shell-active{--sm-font:"Poppins","Segoe UI",Arial,sans-serif;font-family:var(--sm-font);.o_web_client,.o_action_manager,.o_action,.o_content,.o_control_panel,.o_main_navbar,.somot-shell-sidebar,.somot-app-tooltip,.somot-cash-overview,.somot-cash-overview .sf-value,.somot-cash-overview .sf-balance-line strong,.somot-account-revenue-card,.o_list_view,.o_form_view,.o_kanban_view,.o_searchview,.btn,button,input,select,textarea{font-family:var(--sm-font);}}
+.somot-nav-dropdown,.o_switch_company_menu_dropdown,.o_user_menu_dropdown{font-family:"Poppins","Segoe UI",Arial,sans-serif;}

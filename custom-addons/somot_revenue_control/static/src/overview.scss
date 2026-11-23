@@ -1,0 +1,83 @@
+.sm-revenue-workspace {padding:24px;overflow:auto;height:100%;background:#f8f9fa;color:#18352c;font-size:15px;
+ .sm-revenue-toolbar,.sm-revenue-tools,.sm-revenue-table-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+ h1{font-size:24px;font-weight:800;color:#00543c;margin:0 0 6px;} h2{font-size:18px;font-weight:800;margin:0;}
+ .sm-revenue-toolbar>div>span,.sm-revenue-table-heading>span{color:#63746d;}
+ select{background:#f6f7f8;border:1px solid #e5e8e6;border-radius:24px;padding:9px 32px 9px 14px;max-width:320px;}
+ .sm-revenue-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0;}
+ .sm-revenue-kpi{padding:22px;border-radius:20px;min-height:140px;background:linear-gradient(to bottom,#67c7ee,#d9f3ff);box-shadow:inset 0 2px 0 #ffffffb8;}
+ .sm-revenue-kpi h2{color:#fff;font-size:16px;margin-bottom:24px;}.sm-revenue-kpi strong{display:block;font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;color:#13547a;}
+ .is-net{background:linear-gradient(to bottom,#78cfa1,#def5e5);strong{color:#175d38;}}.is-settlement{background:linear-gradient(to bottom,#f4ce62,#fff3be);strong{color:#73551a;}}.is-received{background:linear-gradient(to bottom,#a99aef,#ede6ff);strong{color:#513c88;}}
+ .sm-revenue-comparison{background:#fff;border-radius:22px;padding:20px;}.sm-revenue-table-heading{margin-bottom:18px;color:#00543c;}.sm-revenue-table-scroll{overflow:auto;border-radius:12px;}
+ table{width:100%;min-width:850px;border-collapse:collapse;}th,td{height:48px;padding:10px 12px;white-space:nowrap;text-align:right;font-size:15px;line-height:24px;border:0;}th{height:44px;background:#f6f7f8;color:#00543c;font-weight:800;}th:first-child,td:first-child{text-align:left;}tbody tr:nth-child(even){background:#f6f7f8;}td{font-variant-numeric:tabular-nums;}
+ .sm-revenue-unit,.sm-revenue-detail{border:0;background:transparent;color:#00543c;font:inherit;font-weight:700;}.sm-revenue-detail{font-size:22px;}.sm-revenue-footnote{font-size:13px;color:#63746d;margin:16px 0 0;}
+ @media(max-width:1000px){.sm-revenue-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}}@media(max-width:550px){padding:14px;.sm-revenue-metrics{grid-template-columns:1fr;}}
+}
+body.somot-shell-active .sm-revenue-workspace {
+ .sm-revenue-summary {background:#fff;border-radius:22px;padding:22px;margin-bottom:22px;box-shadow:0 2px 3px -2px rgba(0,0,0,.16);}
+ .sm-revenue-toolbar {display:flex !important;flex-wrap:nowrap !important;align-items:center !important;gap:20px;}
+ .sm-revenue-toolbar>div:first-child {flex:1 1 auto;min-width:200px;}
+ .sm-revenue-tools {display:flex !important;flex:0 0 auto !important;flex-wrap:nowrap !important;justify-content:flex-end !important;gap:8px !important;width:auto !important;}
+ .sm-revenue-tools select {width:250px !important;min-width:160px;max-width:250px;flex:0 1 250px !important;height:40px;margin:0 !important;}
+ .sm-revenue-tools .btn {width:auto !important;flex:0 0 auto !important;white-space:nowrap;min-height:40px;margin:0 !important;display:inline-flex !important;align-items:center;justify-content:center;}
+ .sm-revenue-metrics {margin:22px 0 0;}
+ .sm-revenue-kpi {position:relative;isolation:isolate;overflow:hidden;box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 1.5px 0 0 rgba(255,255,255,.3),inset -1.5px 0 0 rgba(255,255,255,.3),inset 0 -1.5px 0 rgba(255,255,255,.12);}
+ .sm-revenue-kpi h2,.sm-revenue-kpi strong {position:relative;z-index:1;}
+ .sm-revenue-kpi strong {text-align:right;}
+ .sm-revenue-kpi.is-gross {background:linear-gradient(to bottom,#006b47,#28aa76);strong{color:#d8ffeb;}}
+ .sm-revenue-kpi.is-net {background:linear-gradient(to bottom,#67c7ee,#d9f3ff);strong{color:#13547a;}}
+ .sm-revenue-watermark {position:absolute;left:-8px;bottom:-12px;width:96px;height:96px;opacity:.48;transform:rotate(10deg);pointer-events:none;z-index:0;filter:brightness(0) invert(1) drop-shadow(.65px 0 0 #fff) drop-shadow(-.65px 0 0 #fff) drop-shadow(0 .65px 0 #fff);}
+ @media(max-width:1100px){.sm-revenue-toolbar{flex-wrap:wrap !important;}.sm-revenue-tools{flex-wrap:wrap !important;justify-content:flex-start !important;}}
+ @media(max-width:550px){.sm-revenue-summary{padding:16px;}.sm-revenue-tools select{max-width:100%;}}
+}
+
+body.somot-shell-active .sm-revenue-workspace {
+ .sm-revenue-metrics{grid-template-columns:repeat(5,minmax(0,1fr));}
+ .sm-revenue-kpi.is-deduction{background:linear-gradient(to bottom,#ffad79,#ffe8d4);strong{color:#8a3d13;}}
+ @media(max-width:1200px){.sm-revenue-metrics{grid-template-columns:repeat(3,minmax(0,1fr));}}
+ @media(max-width:800px){.sm-revenue-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}}
+ @media(max-width:550px){.sm-revenue-metrics{grid-template-columns:1fr;}}
+}
+
+body.somot-shell-active .sm-revenue-workspace {
+ .sm-revenue-toolbar {display:grid !important;grid-template-columns:minmax(190px,1fr) auto;}
+ .sm-revenue-tools {gap:8px !important;}
+ .sm-revenue-tools select {width:220px !important;flex-basis:220px !important;}
+ .sm-revenue-date-range {display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;border-radius:24px;background:#f6f7f8;padding:0 12px;height:40px;}
+ .sm-revenue-date-range input {width:128px;min-width:0;background:transparent;border:0;box-shadow:none;color:#18352c;font:inherit;padding:4px 0;}
+ @media(max-width:1450px){.sm-revenue-toolbar{grid-template-columns:1fr !important;}.sm-revenue-tools{justify-content:flex-start !important;flex-wrap:wrap !important;}}
+ @media(max-width:550px){.sm-revenue-date-range{max-width:100%;}.sm-revenue-date-range input{width:120px;}}
+}
+
+body.somot-shell-active .sm-revenue-workspace .sm-revenue-tools .sm-revenue-range-button {
+ display:inline-flex !important;align-items:center;justify-content:space-between;gap:10px;
+ height:40px;padding:0 14px;flex:0 0 auto;white-space:nowrap;
+ border:0;border-radius:24px;background:#f6f7f8;color:#00543c;font:inherit;
+}
+
+body.somot-shell-active .sm-revenue-workspace {
+ .sm-revenue-lower{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:stretch;}
+ .sm-revenue-chart-panel{background:#fff;border-radius:22px;padding:20px;min-width:0;}
+ .sm-revenue-comparison{min-width:0;}
+ .sm-revenue-chart-panel select{width:auto !important;font-size:14px;padding:6px 12px;}
+ .sm-revenue-chart-presets{display:flex;gap:4px;flex-wrap:wrap;background:#f6f7f8;border-radius:24px;padding:4px;width:fit-content;}
+ .sm-revenue-chart-presets button{border:0;background:transparent;border-radius:20px;padding:6px 12px;color:#63746d;font:inherit;}
+ .sm-revenue-chart-presets button.active{background:#fff;color:#00543c;font-weight:750;}
+ .sm-revenue-chart-caption{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px;color:#63746d;font-size:13px;}
+ @media(max-width:1150px){.sm-revenue-lower{grid-template-columns:1fr;}}
+}
+
+.sm-revenue-workspace .sm-revenue-demo-note{margin-top:16px;padding:9px 14px;background:#fff5d8;color:#805c18;border-radius:12px;font-size:13px;}.sm-revenue-workspace .sm-revenue-unit:disabled{opacity:1;}
+
+body.somot-shell-active .sm-revenue-workspace {
+ .sm-revenue-identity{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+ .sm-revenue-identity .sm-revenue-demo-toggle{display:inline-flex !important;visibility:visible !important;opacity:1 !important;align-items:center;justify-content:center;white-space:nowrap;flex:0 0 auto;width:auto !important;min-height:36px;margin:0 !important;padding:7px 14px;border:1px solid #cbd5d0;border-radius:22px;background:#f6f7f8;color:#00543c;font-weight:750;}
+ .sm-revenue-toolbar{grid-template-columns:1fr !important;}
+ .sm-revenue-tools{justify-content:flex-start !important;flex-wrap:wrap !important;max-width:100%;}
+}
+
+body.somot-shell-active .sm-revenue-workspace {
+ .sm-revenue-toolbar{display:flex !important;flex-direction:row;flex-wrap:wrap !important;align-items:center;justify-content:space-between;gap:16px;}
+ .sm-revenue-toolbar>.sm-revenue-identity{flex:1 1 auto;min-width:280px;}
+ .sm-revenue-toolbar>.sm-revenue-tools{flex:0 1 auto !important;max-width:100%;justify-content:flex-end !important;flex-wrap:wrap !important;}
+ @media(min-width:1500px){.sm-revenue-toolbar{flex-wrap:nowrap !important;}.sm-revenue-toolbar>.sm-revenue-tools{flex-wrap:nowrap !important;}}
+}

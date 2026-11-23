@@ -1,0 +1,12 @@
+{
+  "clock.png": {
+    "source": "https://img.icons8.com/pulsar-line/48/00543c/clock.png",
+    "provider": "Icons8",
+    "style": "Pulsar Line"
+  },
+  "chat.png": {
+    "provider": "Icons8",
+    "style": "Pulsar Line",
+    "note": "Existing application icon reused"
+  }
+}

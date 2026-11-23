@@ -1,0 +1,57 @@
+// Reversible fresh-green preview. Remove this asset to restore previous UI colors.
+body.somot-shell-active {
+ --sm-level-1:#00543c;--sm-level-1-hover:#003e2c;
+ --sm-brand-green:#00543c;--sm-brand-dark:#00543c;--sm-primary:#00543c;
+ --sm-focus:#008a45;--sm-focus-border:#008a45;--sm-focus-halo:rgba(0,138,69,.12);
+ --sm-ui-icon:#008a45;--sm-data-in:#00b14f;
+ .somot-shell-sidebar {background:#00543c!important;}
+ .o_main_navbar .somot-section-active,.o_notebook .nav-link.active {color:#00543c!important;}
+ .somot-cash-overview.sm-finance-v2 {
+  .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero {background:#00543c!important;}
+  .sf-attention-tabs button.active,.sf-workspace-segment button.active {color:#00543c!important;}
+  .sf-bank-action:not(:disabled) {color:#008a45!important;}
+  .sf-financial-group .sf-metric-icon img,.sf-section-icon img,.sf-column-icon img {filter:url(#somot-finance-fresh-green)!important;}
+  .sf-bank-title .sf-hero-icon img {filter:brightness(0) invert(1)!important;}
+ }
+}
+
+/* Match the full Cash Flow header, including Net Flow's legacy special cell. */
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-reference-aux>.sf-cash-panel .sc-summary-table thead th,
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-reference-aux>.sf-cash-panel .sc-summary-table thead th.sc-net-column {
+ background:var(--sm-level-2,#e6f1eb)!important;
+ color:var(--sm-ui-ink,#18352c)!important;
+}
+
+/* Neutral Odoo-like subtle controls instead of mint. */
+body.somot-shell-active {
+ --sm-level-2:#{$o-webclient-background-color};--sm-level-3:#f7f7f7;--sm-brand-tint:#{$o-webclient-background-color};
+ --sm-control-selected-border:#c8cdd0;
+ .somot-cash-overview.sm-finance-v2 {
+  --sf-pill-bg:#{$o-webclient-background-color};
+  .sf-flow-tabs,.sf-attention-tabs,.sf-workspace-segment,.sf-controls select,
+  .sf-controls .sc-date-range,.sc-compact-filters select,
+  .sf-controls>.btn-light,.sf-bank-action:not(:disabled),
+  .sc-bank-table thead th,.sc-summary-table thead th {background:#{$o-webclient-background-color}!important;}
+  .sf-attention-tabs button.active,.sf-workspace-segment button.active {background:#fff!important;border-color:#c8cdd0!important;}
+ }
+}
+
+body.somot-shell-active {
+ --somot-workspace-bg:#{$o-webclient-background-color};
+ .o_action_manager,.o_action,.o_content,.o_list_view,.o_list_renderer,
+ .o_form_view,.o_form_renderer,.o_form_sheet_bg,.o_kanban_view,.o_kanban_renderer,
+ .o_graph_view,.o_pivot_view,.o_calendar_view,.o_calendar_renderer {background-color:#{$o-webclient-background-color}!important;}
+ .o_account_dashboard_kanban_view:has(.sm-finance-v2),
+ .o_kanban_renderer:has(.sm-finance-v2),.somot-cash-overview.sm-finance-v2 {background:#{$o-webclient-background-color}!important;}
+}
+
+/* Slightly deeper secondary surfaces; leave native #F8F9FA page canvas intact. */
+body.somot-shell-active {
+ --sm-level-2:#f6f7f8;--sm-level-3:#f6f7f8;--sm-brand-tint:#f6f7f8;
+ .somot-cash-overview.sm-finance-v2 {
+  --sf-pill-bg:#f6f7f8;
+  .sf-financial-group .sf-reference-layout .sf-financial-stack .sf-metric,
+  .sf-controls select,.sf-controls .sc-date-range,.sc-compact-filters select,
+  .sf-flow-tabs,.sf-attention-tabs,.sf-workspace-segment {background:#f6f7f8!important;}
+ }
+}

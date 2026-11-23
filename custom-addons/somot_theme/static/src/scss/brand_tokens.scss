@@ -1,0 +1,34 @@
+// So Mot approved digital palette. Ref: docs/project/BRAND_COLORS.md
+:root {
+ --sm-entry-background:linear-gradient(150deg,#01613b,#034b30);
+ --sm-brand-dark:#034b30;
+ --sm-brand-green:#01613b;
+ --sm-brand-yellow:#fed350;
+ --sm-brand-red:#ad1f25;
+ --sm-brand-white:#fff;
+ --sm-brand-tint:#e6f1eb;
+ --sm-neutral-page:#f3f6f4;
+ --sm-neutral-card:#fff;
+ --sm-neutral-subtle:#f6f8f7;
+ --sm-neutral-border:#e6e6e6;
+ --sm-semantic-warning-bg:#fff5d1;
+ --sm-semantic-warning-text:#745719;
+ --sm-semantic-danger-bg:#fae9e9;
+ --sm-semantic-success-bg:#eaf3ea;
+ --sm-data-in:#01613b;
+ --sm-data-out:#c65470;
+}
+
+:root {--sm-finance-ink:#18352c;--sm-finance-icon:#147451;--sm-data-in:#147451;--sm-data-out:#765d94;}
+
+// UI hierarchy: one source for all repeated surface roles.
+:root {
+ --sm-level-1:#01613b;
+ --sm-level-1-hover:#034b30;
+ --sm-level-2:#e6f1eb;
+ --sm-level-3:#f3f6f4;
+ --sm-surface-white:#fff;
+ --sm-ui-ink:#18352c;
+ --sm-ui-icon:#3b7d3b;
+ --sm-control-selected-border:#9fc3af;
+}

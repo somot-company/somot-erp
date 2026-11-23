@@ -1,0 +1,124 @@
+/* Payroll Preview only: full-width review tables, restrained metrics and controls. */
+.o_form_view:has(.somot-payroll-preview) .o_form_sheet_bg{padding:12px;}
+.somot-payroll-preview {
+ .o_form_sheet{max-width:none!important;width:100%!important;margin:0!important;padding:18px!important;border-radius:16px;}
+ .spp-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:3px;h1{font-size:20px;font-weight:800;color:#205c3b;margin:0;}}
+ .spp-period{display:flex;align-items:center;gap:8px;color:#52665a;font-size:var(--sm-type-body, 1rem);}
+ .spp-context{color:var(--sm-text-secondary, #52675d);font-size:var(--sm-type-secondary, .875rem);margin:4px 0 16px;}
+ .spp-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:14px 0;background:#f8faf9;border-radius:12px;margin-bottom:16px;}
+ .spp-total{padding:0 18px;border-right:1px solid #e4ebe6;min-width:0;>span{display:block;color:var(--sm-text-secondary, #52675d);font-size:var(--sm-type-secondary, .875rem);margin-bottom:5px;}.o_field_widget{font-size:22px;font-weight:800;color:#205c3b;margin:0;font-variant-numeric:tabular-nums;white-space:nowrap;} &:last-child{border:0;}}
+ .spp-filterbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;>.o_field_widget{flex:0 1 190px;min-width:150px;margin:0;background:#f5f7f6;border:1px solid #e4ebe6;border-radius:9px;padding:6px 9px;}.o_field_widget input,.o_field_widget select{background:transparent;border:0;box-shadow:none;font-size:var(--sm-type-body, 1rem);}.spp-total-note{margin-left:auto;font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #52675d);}}
+ .o_notebook_headers{margin-bottom:0!important;}.nav-link{font-size:var(--sm-type-body, 1rem);font-weight:600;}
+ .o_list_table{font-size:var(--sm-type-body, 1rem);thead th{font-size:var(--sm-type-secondary, .875rem);font-weight:700;background:#f5f7f6;padding:10px 12px;}tbody td{padding:9px 12px;vertical-align:middle;}thead{position:sticky;top:0;z-index:1;} .o_list_number{font-variant-numeric:tabular-nums;}}
+ .o_field_many2many{width:100%;}
+ .spp-employee{line-height:18px;strong{display:block;font-size:var(--sm-type-body, 1rem);font-weight:600;color:#34483d;}small{display:block;font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #52675d);}}
+ .spp-review-icon{color:#b27b24;font-size:var(--sm-type-body, 1rem);cursor:help;}
+ .spp-review-clear{color:var(--sm-text-secondary, #52675d);font-size:var(--sm-type-secondary, .875rem);}
+}
+@media(max-width:900px){.somot-payroll-preview{.spp-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0;}.spp-total:nth-child(2){border:0;}.spp-total .o_field_widget{font-size:19px;}.spp-total-note{width:100%;margin:0;}}}
+
+/* Match the native Odoo type scale; only the small secondary employee code is reduced. */
+.somot-payroll-preview {
+ .o_list_table{font-size:var(--body-font-size,1rem);thead th{font-size:var(--body-font-size,1rem);font-weight:700;}tbody td{font-size:var(--body-font-size,1rem);}}
+ .spp-employee strong{font-size:var(--body-font-size,1rem);line-height:1.4;font-weight:600;}
+ .spp-employee small{font-size:.875rem;line-height:1.4;}
+ .spp-filterbar .o_field_widget input,.spp-filterbar .o_field_widget select{font-size:var(--body-font-size,1rem);}
+ .spp-context,.spp-period,.spp-total>span{font-size:.9375rem;}
+ .spp-detail-layout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px;min-width:0;}
+ .spp-detail-layout.has-panel{grid-template-columns:minmax(0,1fr) minmax(340px,380px);}
+ .spp-detail-table{min-width:0;overflow:auto;}
+ .spp-detail-panel{border:1px solid #e4ebe6;border-radius:14px;background:#fff;max-height:72vh;overflow:auto;position:sticky;top:8px;font-size:var(--body-font-size,1rem);scrollbar-width:thin;}
+ .spp-panel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px;border-bottom:1px solid #edf2ef;background:#f8faf9;position:sticky;top:0;z-index:2;h3{margin:0 0 4px;font-size:1.05rem;font-weight:700;color:#205c3b;}span{font-size:.875rem;color:var(--sm-text-secondary, #52675d);}.btn{padding:0;min-width:28px;height:28px;font-size:22px;line-height:24px;}}
+ .spp-panel-section{padding:14px 16px;border-bottom:1px solid #edf2ef;h4{font-size:1rem;font-weight:700;color:#34483d;margin:0 0 10px;}p{font-size:.875rem;color:var(--sm-text-secondary, #52675d);line-height:1.5;margin:0 0 10px;}dl{margin:0;}dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:7px 0;}dt{font-weight:500;font-size:.9375rem;min-width:0;}dd{font-size:.9375rem;white-space:nowrap;margin:0;font-weight:600;font-variant-numeric:tabular-nums;}}
+ .spp-panel-warning{margin:12px 16px 0;padding:10px 12px;border-radius:8px;background:#fff6e5;color:#916a24;font-size:.875rem;}
+ .spp-panel-message{padding:18px;}
+ .spp-panel-footnote{padding:12px 16px;font-size:.875rem;color:var(--sm-text-secondary, #52675d);margin:0;}
+}
+@media(max-width:1100px){.somot-payroll-preview .spp-detail-layout.has-panel{grid-template-columns:minmax(0,1fr);}.somot-payroll-preview .spp-detail-panel{position:static;max-height:none;}}
+
+.spp-preview-page{display:flex;flex-direction:column;min-height:0;
+ .spp-workspace-toolbar{display:flex;align-items:center;gap:10px;flex:0 0 54px;padding:8px 16px;background:#fff;border-bottom:1px solid #e4ebe6;color:#205c3b;}
+ .spp-toolbar-spacer{flex:1;}.spp-workspace-toolbar .btn{padding:5px 9px;}
+ .o_form_view_container{flex:1;min-height:0;overflow:hidden;}
+}
+body.somot-shell-active .spp-preview-expanded{position:fixed!important;top:0;bottom:0;right:0;left:var(--sm-sidebar-width,232px);width:auto!important;height:100dvh!important;z-index:1030;background:#fff;
+ >.o_form_view_container{height:calc(100dvh - 54px);}
+ .o_form_view_container>.o_view_controller{height:100%;}
+ .o_content{min-height:0;overflow:auto;}
+ .o_form_statusbar{position:relative!important;top:auto!important;}
+ .spp-detail-panel{max-height:calc(100dvh - 200px);}
+}
+@media(max-width:767px){body.somot-shell-active .spp-preview-expanded{left:0;}}
+
+/* Payroll workspace: override Odoo XXL's forced horizontal form layout. */
+body.somot-shell-active .o_form_view.spp-preview-page{
+ display:flex!important;flex-flow:column nowrap!important;
+ >.spp-workspace-toolbar{width:100%;min-height:54px;flex:0 0 auto;justify-content:flex-start;strong{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .spp-preview-info{color:var(--sm-text-secondary, #52675d);font-size:var(--sm-type-body, 1rem);} .btn{white-space:nowrap;font-size:var(--sm-type-body, 1rem);}}
+ >.o_form_view_container{width:100%!important;min-width:0;flex:1 1 auto;min-height:0;height:auto!important;}
+ >.o_form_view_container>.o_control_panel{display:none!important;}
+ .o_form_statusbar{display:none!important;}
+ .o_form_sheet_bg{padding:12px!important;display:block!important;overflow:visible!important;}
+ .o_form_sheet{padding:12px 16px!important;min-height:0!important;}
+ .spp-title,.spp-context{display:none!important;}
+ .spp-totals{padding:10px 0;margin-bottom:12px;}
+ .spp-total{padding:0 16px;>span{font-size:var(--sm-type-body, 1rem);margin-bottom:3px;} .o_field_widget{font-size:22px;}}
+ .spp-review-area{position:relative;}
+ .spp-filterbar{position:absolute;top:0;right:0;z-index:3;margin:0;gap:6px;flex-wrap:nowrap;>.o_field_widget{flex:0 1 175px;min-width:110px;max-width:175px;padding:3px 8px;} .spp-total-note{display:none;}}
+ .o_notebook_headers{min-height:44px;padding-right:550px;}
+ .o_list_table tbody tr:not([class]){display:none;}
+ .o_list_renderer{min-height:0!important;}
+ .spp-detail-panel{max-height:calc(100dvh - 220px);}
+}
+@media(max-width:1200px){body.somot-shell-active .o_form_view.spp-preview-page{.spp-filterbar{position:static;margin-bottom:8px;flex-wrap:wrap;}.o_notebook_headers{padding-right:0;}}}
+@media(max-width:767px){body.somot-shell-active .o_form_view.spp-preview-page{>.spp-workspace-toolbar{flex-wrap:wrap;padding:8px;strong{max-width:55%;}}.spp-totals{grid-template-columns:repeat(2,minmax(0,1fr));}.spp-total{padding:5px 10px;}}}
+
+/* Use ultrawide workspace width instead of Odoo's standard document-width cap. */
+body.somot-shell-active .o_form_view.spp-preview-page{
+ .o_form_renderer,.o_form_sheet_bg{width:100%!important;max-width:none!important;min-width:0;margin-inline:0!important;}
+ .o_form_sheet{box-sizing:border-box;width:100%!important;max-width:none!important;}
+ .spp-detail-layout.has-panel{grid-template-columns:minmax(0,1fr) clamp(380px,24vw,480px);}
+ .spp-detail-table .o_list_table{width:100%!important;}
+}
+@media(max-width:1100px){body.somot-shell-active .o_form_view.spp-preview-page .spp-detail-layout.has-panel{grid-template-columns:minmax(0,1fr);}}
+
+/* Align both review surfaces and let employee details flow with the page. */
+body.somot-shell-active .o_form_view.spp-preview-page{
+ .spp-detail-layout{gap:16px;align-items:start;}
+ .spp-detail-table{border:1px solid #e4ebe6;border-radius:12px;overflow:auto;background:white;}
+ .spp-detail-table .o_list_renderer{margin:0!important;padding:0!important;}
+ .spp-detail-table .o_list_table{margin:0!important;border-collapse:separate;border-spacing:0;}
+ .spp-detail-table .o_list_table thead{position:static;}
+ .spp-detail-table .o_list_table thead th{background:#f5f7f6!important;color:#205c3b!important;font-weight:700;padding:14px 16px!important;height:52px;vertical-align:middle;border-bottom:1px solid #e4ebe6;}
+ .spp-detail-table .o_list_table tbody td{padding:12px 16px!important;}
+ .spp-detail-table .o_list_table th:first-child,.spp-detail-table .o_list_table td:first-child{padding-left:16px!important;}
+ .spp-detail-panel{position:static!important;top:auto!important;max-height:none!important;height:auto!important;overflow:visible!important;border-radius:12px;}
+ .spp-panel-header{position:static!important;background:#f5f7f6!important;padding:14px 16px;border-bottom:1px solid #e4ebe6;min-height:52px;border-radius:12px 12px 0 0;h3{color:#205c3b;font-weight:700;margin:0 0 4px;}}
+ .spp-panel-section{padding:16px;}
+}
+
+.somot-payroll-preview .spp-accounting-split {
+ h3 {font-size:16px;color:#00543C;font-weight:800;margin:22px 0 10px;}
+ table {font-size:14px;border:0;}
+ th,td {border:0;padding:8px 10px;vertical-align:top;}
+ thead,tfoot {background:#F6F7F8;color:#18352C;}
+ tbody tr:nth-child(even) {background:#F6F7F8;}
+ th:nth-child(3),th:nth-child(4),td:nth-child(3),td:nth-child(4) {text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+ p,li {font-size:14px;line-height:1.5;}
+}
+
+.somot-payroll-preview {
+ .spp-accounting-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0 16px;
+  h3 {margin:0 0 4px;color:#00543C;font-size:17px;font-weight:800;}
+  p {margin:0;color:#63746C;font-size:14px;}
+ }
+ .spp-accounting-actions {display:flex;gap:8px;align-items:center;
+  .btn {border-radius:999px;white-space:nowrap;padding:8px 16px;}
+ }
+ .spp-posting-review {display:flex;align-items:flex-start;gap:10px;background:#F6F7F8;border-radius:12px;padding:14px 16px;margin-top:16px;
+  >.o_field_widget {flex:0 0 auto;margin:0;width:auto;}
+  >label {margin:0;font-size:14px;font-weight:600;line-height:22px;max-width:none !important;white-space:normal !important;}
+ }
+ .spp-filterbar .o_field_selection select {min-width:140px;}
+ .spp-accounting-split .table {width:100%;}
+ .spp-accounting-split .table th:last-child,.spp-accounting-split .table td:last-child {max-width:380px;font-size:13px;color:#63746C;}
+}

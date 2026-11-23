@@ -1,0 +1,161 @@
+import calendar
+from odoo import api, fields, models
+from odoo.exceptions import AccessError, UserError
+from odoo.addons.somot_branch_inventory_order.models import Sheet as BaseSheet
+
+_LINK = object()
+
+class Closing(models.Model):
+    _inherit='somot.inventory.closing'
+    inventory_sheet_id=fields.Many2one('somot.inventory.sheet',readonly=True,copy=False,ondelete='restrict',check_company=True)
+    _one_sheet=models.Constraint('unique(inventory_sheet_id)','This worksheet already has a closing.')
+    @api.model_create_multi
+    def create(self,values):
+        if any(v.get('inventory_sheet_id') for v in values) and self.env.context.get('inventory_workspace_token') is not _LINK:
+            raise AccessError('The workspace assigns its closing link.')
+        return super().create(values)
+    def write(self,values):
+        if 'inventory_sheet_id' in values:raise AccessError('The inventory worksheet link is immutable.')
+        return super().write(values)
+    def action_close(self):
+        if self.filtered(lambda c:c.inventory_sheet_id and c.inventory_sheet_id.state!='submitted'):
+            raise UserError('Submit the inventory worksheet before closing its accounting valuation.')
+        return super().action_close()
+    def action_open_workspace(self):
+        self.ensure_one()
+        return self.inventory_sheet_id.action_open_workspace()
+
+class Sheet(models.Model):
+    _inherit='somot.inventory.sheet'
+    monthly_closing_ids=fields.One2many('somot.inventory.closing','inventory_sheet_id',readonly=True)
+    monthly_closing_state=fields.Selection([('draft','Awaiting Close'),('posted','Closed')],compute='_compute_monthly_closing_state',string='Month-end')
+
+    @api.depends('monthly_closing_ids.state')
+    def _compute_monthly_closing_state(self):
+        for sheet in self:sheet.monthly_closing_state=sheet.monthly_closing_ids[:1].state if sheet.monthly_closing_ids else False
+
+    def _workspace_closing(self):
+        self.ensure_one()
+        return self.monthly_closing_ids[:1]
+
+    @api.model
+    def open_workspace(self,company_id,warehouse_id,date,scope,mode='new',closing_kind='monthly'):
+        if scope=='monthly' and mode=='new':
+            day=fields.Date.to_date(date)
+            if not day or day.day!=calendar.monthrange(day.year,day.month)[1]:raise UserError('Monthly Closing requires a month-end date.')
+            if closing_kind not in ('monthly','opening'):raise UserError('Choose Initial Opening or Monthly Closing.')
+        data=super().open_workspace(company_id,warehouse_id,date,scope,mode)
+        sheet=self.browse(data['sheet']['id'])
+        if scope=='monthly' and mode=='new':
+            closing=self.env['somot.inventory.closing'].with_context(inventory_workspace_token=_LINK).create({'company_id':sheet.company_id.id,'warehouse_id':sheet.warehouse_id.id,'date':sheet.date,'kind':closing_kind,'inventory_sheet_id':sheet.id})
+            closing.action_load_products()
+            products=closing.line_ids.product_id
+            for offset in range(0,len(products),100):sheet.add_products(products[offset:offset+100].ids)
+        return self.get_workspace(sheet.id)
+
+    @api.model
+    def get_workspace(self,sheet_id=False):
+        data=super().get_workspace(sheet_id)
+        if not data.get('sheet'):return data
+        sheet=self.browse(data['sheet']['id']);closing=sheet._workspace_closing()
+        if not closing:return data
+        finance=self.env.su or self.env.user.has_group('account.group_account_user')
+        costs={l.product_id.id:l.unit_cost for l in closing.line_ids}
+        data['sheet']['closing']={'id':closing.id,'kind':closing.kind,'state':closing.state,'can_review':finance,'reviewed':closing.reviewed,'note':closing.note or '', 'value':closing.value if finance else False,'move_id':closing.move_id.id if finance else False}
+        allowed=set(closing.line_ids.product_id.ids)
+        data['categories']=[g for g in data.get('categories',[]) if any(l.product_id.categ_id.id==g['id'] for l in closing.line_ids)]
+        for row in data['sheet']['lines']:
+            row['required_count']=True
+            row['unit_cost']=costs.get(row['product_id'],0) if finance else None
+        return data
+
+    def action_refresh_monthly_products(self):
+        self.ensure_one();self._lock_draft()
+        closing=self._workspace_closing()
+        if not closing:raise UserError('No monthly closing is linked.')
+        closing.action_load_products();closing.write({'reviewed':False})
+        products=closing.line_ids.product_id-self.line_ids.product_id
+        for offset in range(0,len(products),100):self.add_products(products[offset:offset+100].ids)
+        return True
+
+    def action_submit(self):
+        for sheet in self:
+            closing=sheet._workspace_closing()
+            if closing:
+                sheet._lock_draft()
+                if sheet.line_ids.filtered(lambda l:not l.counted):raise UserError('Count every COGS product before submitting a monthly closing. Enter 0 for no stock.')
+                if sheet.line_ids.filtered(lambda l:l.order_qty):raise UserError('Monthly Closing is count-only. Use Daily Count & Order for purchases.')
+                if set(sheet.line_ids.product_id.ids)!=set(closing._goods().ids):raise UserError('The COGS catalogue changed. Load the missing products before submitting.')
+                closing.write({'reviewed':False})
+                for row in sheet.line_ids:
+                    line=closing.line_ids.filtered(lambda l:l.product_id==row.product_id)
+                    if not line:raise UserError('A product is missing from the closing valuation.')
+                    line.write({'quantity':row.uom_id._compute_quantity(row.count_qty,line.uom_id),'counted':True})
+        return super().action_submit()
+
+    def add_products(self,product_ids):
+        for sheet in self:
+            closing=sheet._workspace_closing()
+            if closing:
+                products=self.env['product.product'].browse(product_ids)
+                if products-closing._goods():raise UserError('Monthly Closing includes COGS products only.')
+                closing.action_load_products()
+        return super().add_products(product_ids)
+
+    @api.model
+    def search_products(self,company_id,query):
+        # Search is shared with daily counts; monthly UI only navigates its loaded COGS rows.
+        return super().search_products(company_id,query)
+
+    def save_workspace(self,lines,note=False,removed_ids=None):
+        self.ensure_one()
+        if self._workspace_closing() and removed_ids:raise UserError('Keep the complete COGS list for month-end. Count 0 for products not stocked.')
+        return super().save_workspace(lines,note,removed_ids)
+
+    def save_monthly_review(self,costs,note,reviewed=False):
+        self.ensure_one();self.check_access('write')
+        closing=self._workspace_closing()
+        if not closing:raise UserError('This is an operational count, not a monthly closing.')
+        closing._finance();closing._lock()
+        lookup={l.product_id.id:l for l in closing.line_ids}
+        seen=set()
+        for row in costs:
+            product_id=int(row['product_id'])
+            if product_id in seen or product_id not in lookup:raise UserError('Invalid closing cost row.')
+            seen.add(product_id);lookup[product_id].write({'unit_cost':float(row['unit_cost'])})
+        if set(lookup)!=seen:raise UserError('Review the complete COGS cost list.')
+        closing.write({'note':str(note or ''),'reviewed':bool(reviewed)})
+        return True
+
+    def action_close_monthly(self):
+        self.ensure_one();self.check_access('write')
+        closing=self._workspace_closing()
+        if not closing:raise UserError('No monthly closing is linked to this worksheet.')
+        closing.action_close()
+        return True
+
+    def _check_reset_to_draft(self):
+        okay,reason=super()._check_reset_to_draft()
+        if not okay:return okay,reason
+        closing=self._workspace_closing()
+        if closing and (closing.state!='draft' or closing.move_id):return False,'Inventory is already closed in accounting. Use a reviewed correction.'
+        return True,''
+
+    def action_reset_to_draft(self):
+        closing=self._workspace_closing()
+        result=super().action_reset_to_draft()
+        if closing:
+            closing.write({'reviewed':False})
+            closing.message_post(body='Worksheet reset to Draft for count correction. Existing accountant review has been cleared; no accounting entry was reversed.')
+        return result
+
+    def action_return_monthly_count(self):
+        self.ensure_one();self.check_access('write')
+        closing=self._workspace_closing();closing._finance();closing._lock()
+        if self.stock_count_applied:raise UserError('This count has updated physical stock. Create a new reviewed count for quantity corrections.')
+        if self.state!='submitted' or self.purchase_ids:raise UserError('Only a count-only monthly worksheet can be returned.')
+        # Private, finance-only transition; the ordinary daily submission remains immutable.
+        super(BaseSheet,self).write({'state':'draft','submitted_by':False,'submitted_at':False})
+        closing.write({'reviewed':False})
+        closing.message_post(body='Accountant returned this monthly count to Draft for correction. No accounting entry has been posted.')
+        return True

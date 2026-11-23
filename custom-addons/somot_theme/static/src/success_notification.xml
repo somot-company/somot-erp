@@ -1,0 +1,10 @@
+<templates xml:space="preserve">
+ <t t-name="somot_theme.SuccessNotificationAnimation" t-inherit="web.NotificationWowl" t-inherit-mode="extension">
+  <xpath expr="//div[@t-on-mouseenter='freeze']" position="attributes">
+   <attribute name="t-att-class">{'somot-success-center': props.type === 'success' &amp;&amp; !props.sticky &amp;&amp; !props.buttons.length}</attribute>
+  </xpath>
+  <xpath expr="//span[hasclass('o_notification_content')]" position="before">
+   <span t-if="props.type === 'success'" class="somot-success-badge" t-ref="somotSuccessBadge" aria-hidden="true"/>
+  </xpath>
+ </t>
+</templates>

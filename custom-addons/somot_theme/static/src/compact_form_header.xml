@@ -1,0 +1,14 @@
+<templates xml:space="preserve">
+<t t-name="somot_theme.CompactStatusBarButtons" t-inherit="web.StatusBarButtons" t-inherit-mode="extension">
+<xpath expr="//div[hasclass('o_statusbar_buttons')]" position="replace">
+<div class="o_statusbar_buttons sm-compact-statusbar-buttons d-flex align-items-center gap-2">
+<t t-set="directCount" t-value="env.isSmall ? 1 : 2"/>
+<t t-foreach="visibleSlotNames.slice(0,directCount)" t-as="slot" t-key="slot"><t t-slot="{{ slot }}"/></t>
+<Dropdown t-if="visibleSlotNames.length &gt; directCount" menuClass="'sm-form-actions-menu'" noClasses="true">
+<button type="button" class="btn btn-light sm-form-more" data-tooltip="More Actions" aria-label="More Actions"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="4" cy="9" r="1.5" fill="currentColor"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="14" cy="9" r="1.5" fill="currentColor"/></svg></button>
+<t t-set-slot="content"><t t-foreach="visibleSlotNames.slice(directCount)" t-as="slot" t-key="slot"><DropdownItem class="'o-dropdown-item-unstyled-button sm-form-overflow-action'"><t t-slot="{{ slot }}"/></DropdownItem></t></t>
+</Dropdown>
+</div>
+</xpath>
+</t>
+</templates>

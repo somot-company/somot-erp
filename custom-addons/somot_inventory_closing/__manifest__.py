@@ -1,0 +1,1 @@
+{'name':'So Mot Monthly COGS Closing','version':'19.0.2.0.0','license':'LGPL-3','depends':['somot_branch_inventory_order','somot_revenue_control'],'data':['security.xml','ir.model.access.csv','views.xml'],'installable':True}

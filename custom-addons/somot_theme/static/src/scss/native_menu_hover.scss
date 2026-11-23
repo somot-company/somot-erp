@@ -1,0 +1,17 @@
+// Native Odoo hover palette for light popup menus only. Active/selected states stay independent.
+@if $o-webclient-color-scheme == bright {
+ body.somot-shell-active {
+  :is(.o-dropdown--menu,.dropdown-menu):not(.o-simulateDarkTheme) {
+   :is(.dropdown-item,.o-dropdown-item,.o-mail-ActionList-button):not(.active):not(.selected):not(.sm-picker-selected):not(.is-current):not([aria-selected="true"]) {
+    &:not(:hover):not(:focus-visible):not(.focus):not(:active) {background:transparent !important;box-shadow:none !important;}
+    &:hover:not(:disabled),&:focus-visible:not(:disabled),&.focus:not(:disabled) {background:var(--dropdown-link-hover-bg,var(--bs-dropdown-link-hover-bg,#{$dropdown-link-hover-bg})) !important;box-shadow:none !important;}
+    &:is(.btn-danger,.text-danger):hover:not(:disabled),&:is(.btn-danger,.text-danger):focus-visible:not(:disabled),&:is(.btn-danger,.text-danger).focus:not(:disabled) {background:var(--btn-hover-bg,var(--bs-btn-hover-bg,#{$danger})) !important;color:#fff !important;i,span {color:inherit !important;}}
+   }
+  }
+  .o-dropdown--menu.sm-form-actions-menu .sm-form-overflow-action {
+   background:transparent !important;
+   .btn {background:transparent !important;box-shadow:none !important;}
+   &:hover,.btn:hover {background:var(--dropdown-link-hover-bg,var(--bs-dropdown-link-hover-bg,#{$dropdown-link-hover-bg})) !important;box-shadow:none !important;}
+  }
+ }
+}

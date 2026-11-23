@@ -1,0 +1,93 @@
+// One-step Nunito weight and size trial, scoped to the backend shell.
+body.somot-shell-active {
+ font-family:"Nunito",system-ui,sans-serif;font-weight:500;
+ .o_web_client,.o_action_manager,.o_content,.o_list_view,.o_form_view,.o_kanban_view{font-weight:500;}
+ .o_field_widget,.o_field_widget input,.o_field_widget textarea,.o_field_widget select,.o_searchview_input{font-weight:500;}
+ .o_list_table tbody td{font-weight:500;}
+ .o_list_table thead th,.o_form_label,.o_field_widget label{font-weight:700;}
+ .o_control_panel .o_last_breadcrumb_item{font-size:17px!important;font-weight:700;}
+ .o_main_navbar .o_menu_brand,.somot-mobile-app-name{font-size:21px;font-weight:900;}
+ .o_main_navbar .o_menu_sections{>.o_nav_entry,>.dropdown-toggle,>.o-dropdown{font-size:17px;font-weight:700;}.somot-section-active{font-weight:700!important;}}
+ .somot-shell-link{font-size:var(--sm-type-body, 1rem);font-weight:600;}.somot-shell-link.is-active{font-weight:800;}
+ .somot-app-group h2{font-size:var(--sm-type-secondary, .875rem);font-weight:700;}
+ .somot-shell-search input{font-size:var(--sm-type-body, 1rem);font-weight:500;}
+ .somot-shell-footer>div strong{font-size:var(--sm-type-body, 1rem);font-weight:800;}.somot-shell-footer>div small{font-size:var(--sm-type-secondary, .875rem);font-weight:500;}
+ .o_action_manager .btn{font-weight:800;}
+ .somot-cash-overview {
+  font-weight:500;
+  .sf-heading .sf-identity h2,.sf-workspace-heading>div>h2{font-size:19px;font-weight:800;}
+  .sf-bank-title h3,.sf-review-cell .sf-metric-top h3,.sf-reconcile-cell .sc-panel-title h3,
+  .sf-cash-panel .sc-top-toolbar>h2,.sc-dashboard-grid .sc-bank-movement-card .sc-panel-title h3{font-size:17px;font-weight:800;}
+  .sf-financial-stack .sf-metric-top h3{font-size:var(--sm-type-body, 1rem);font-weight:700;}
+  .sf-financial-stack .sf-value{font-size:25px;font-weight:900;}
+  .sf-bank-hero .sf-balance-line strong{font-size:27px;font-weight:900;}
+  .sf-balance-line>span{font-size:var(--sm-type-body, 1rem);font-weight:700;}
+  .sf-column-money strong,.sf-expense-amount{font-size:21px;font-weight:900;}
+  .sc-summary-table tbody td,.sc-bank-table tbody td{font-size:var(--sm-type-body, 1rem);font-weight:500;}
+  .sc-summary-table tbody td:first-child strong,.sc-bank-name .sc-name{font-size:var(--sm-type-body, 1rem);font-weight:700;}
+  .sc-summary-table tbody .sc-net-column strong,.sc-bank-table tbody td>strong{font-weight:800;}
+  .sc-summary-table thead th,.sc-bank-table thead th{font-size:var(--sm-type-body, 1rem);font-weight:700;}
+  .sc-bank-table tbody td small{font-size:var(--sm-type-body, 1rem);font-weight:500;}
+  .sf-review-cell .sf-review-list>button,.sf-reconcile-cell .sc-attention{font-size:var(--sm-type-body, 1rem);font-weight:500;}
+  .sf-expense-title{font-size:var(--sm-type-body, 1rem);font-weight:700;line-height:19px;min-height:38px;}
+  .sf-column-heading h3{font-size:var(--sm-type-body, 1rem);font-weight:800;}
+  .sf-column-money span,.sf-expense-unit,.sf-expense-card-foot,.sf-expense-basis,.sc-spark-dates{font-size:var(--sm-type-body, 1rem);font-weight:500;}
+  .sf-expense-value-row .sf-expense-basis{font-size:var(--sm-type-body, 1rem);font-weight:500;}
+  .sf-expense-status,.sf-status{font-size:var(--sm-type-secondary, .875rem);font-weight:600;}
+  .sf-controls select,.sf-controls .btn,.sf-controls .sc-date-range,.sf-cash-panel .sc-top-toolbar>.sc-compact-filters select{font-size:var(--sm-type-body, 1rem);font-weight:600;}
+ }
+}
+
+/* Distinct financial KPI amount colors; labels keep neutral text. */
+body.somot-shell-active .somot-cash-overview .sf-financial-stack {
+ .sf-sales .sf-value{color:#2563eb;}
+ .sf-costs .sf-value{color:#dc4c64;}
+ .sf-result .sf-value{color:#23834b;}
+}
+
+/* Financial summary outline and neutral Period Review icon treatment. */
+body.somot-shell-active .somot-cash-overview {
+ .sf-top-financials>.sf-financial-stack{border:1px solid #e4ebe6;}
+ .sf-review-cell .sf-metric-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border:1px solid #dce8df;border-radius:10px;background:transparent;img{width:24px;height:24px;object-fit:contain;}}
+}
+
+/* Shared pale green, taken from So Mot Revenue's Net Sales card. */
+body.somot-shell-active {
+ --somot-finance-tint:#e9ecef;
+ .somot-cash-overview {
+  .sf-top-financials>.sf-financial-stack{background:var(--somot-finance-tint);}
+  .sf-cash-panel .sc-summary-table thead th,
+  .sf-cash-panel .sc-summary-table thead th.sc-net-column,
+  .sc-dashboard-grid .sc-bank-table thead th{background:var(--somot-finance-tint);}
+ }
+}
+
+/* Neutral surfaces, So Mot headings and slightly stronger outlines. */
+body.somot-shell-active .somot-cash-overview {
+ .sf-top-financials>.sf-financial-stack{background:#fff;border-width:1.5px;}
+ .sf-cash-panel .sc-summary-table thead th,
+ .sf-cash-panel .sc-summary-table thead th.sc-net-column,
+ .sc-dashboard-grid .sc-bank-table thead th{background:#e9ecef;}
+ .sf-heading .sf-identity h2,.sf-workspace-heading>div>h2,
+ .sf-financial-stack .sf-metric-top h3,
+ .sf-review-cell .sf-metric-top h3,.sf-reconcile-cell .sc-panel-title h3,
+ .sf-cash-panel .sc-top-toolbar>h2,
+ .sc-dashboard-grid .sc-bank-movement-card .sc-panel-title h3,
+ .sf-column-heading h3{color:#205c3b;}
+ .sf-bank-title h3{color:#fff;}
+ .sf-section-icon,.sf-financial-stack .sf-metric-icon,
+ .sf-review-cell .sf-metric-icon,.sf-column-icon{border-width:1.5px;border-color:#cadbd0;}
+ .sf-bank-hero .sf-hero-icon{border-width:1.5px;border-color:#ffffff55;}
+ .sf-cash-panel>.sc-table-wrap,
+ .sf-review-cell .sf-review-list,
+ .sf-reconcile-cell .sf-reconcile-frame,
+ .sc-dashboard-grid .sc-bank-movement-card .sc-grid-banks>.sc-table-wrap,
+ .sc-dashboard-grid .sc-bank-movement-card .sc-movement-frame{border-width:1.5px;border-color:#d7e1db;}
+}
+
+/* Restore the initial light green-grey table heading surface. */
+body.somot-shell-active .somot-cash-overview {
+ .sf-cash-panel .sc-summary-table thead th,
+ .sf-cash-panel .sc-summary-table thead th.sc-net-column,
+ .sc-dashboard-grid .sc-bank-table thead th{background:#f5f7f6;}
+}

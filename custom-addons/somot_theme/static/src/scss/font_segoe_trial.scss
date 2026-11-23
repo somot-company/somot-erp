@@ -1,0 +1,11 @@
+// Native Windows Segoe UI trial. Preserve icon fonts and existing type scale.
+body.somot-shell-active{
+ --sm-font:"Segoe UI",-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ font-family:var(--sm-font);
+ .o_web_client,.o_action_manager,.o_action,.o_content,.o_control_panel,.o_main_navbar,
+ .somot-shell-sidebar,.somot-app-tooltip,.somot-cash-overview,
+ .somot-cash-overview .sf-value,.somot-cash-overview .sf-balance-line strong,
+ .somot-account-revenue-card,.o_list_view,.o_form_view,.o_kanban_view,.o_searchview,
+ .btn,button,input,select,textarea{font-family:var(--sm-font);}
+}
+.somot-nav-dropdown,.o_switch_company_menu_dropdown,.o_user_menu_dropdown{font-family:"Segoe UI",Arial,sans-serif;}

@@ -1,0 +1,44 @@
+{
+  "sources": [
+    {
+      "path": "odoo",
+      "url": "https://github.com/odoo/odoo.git",
+      "commit": "3828306014f63c07b769f0fb3cfce5eb7f7c50d3"
+    },
+    {
+      "path": "oca/account-financial-reporting",
+      "url": "https://github.com/OCA/account-financial-reporting.git",
+      "commit": "f48b4ea777c444256aa1c215ec3117d604b5feff"
+    },
+    {
+      "path": "oca/account-financial-tools",
+      "url": "https://github.com/OCA/account-financial-tools.git",
+      "commit": "a92ee0ae219bd8565c4fb14b6fdf5510ddfaf9da"
+    },
+    {
+      "path": "oca/account-reconcile",
+      "url": "https://github.com/OCA/account-reconcile.git",
+      "commit": "e3d99f3dc4a61f44167ce0ce70e9a0a6ad0b7540"
+    },
+    {
+      "path": "oca/bank-statement-import",
+      "url": "https://github.com/OCA/bank-statement-import.git",
+      "commit": "aa647ee5ea71187b81d3f52241b9f948908e6dd2"
+    },
+    {
+      "path": "oca/multi-company",
+      "url": "https://github.com/OCA/multi-company.git",
+      "commit": "695d847c05ada777064eff8ef42e57697bbd9b10"
+    },
+    {
+      "path": "oca/reporting-engine",
+      "url": "https://github.com/OCA/reporting-engine.git",
+      "commit": "c63f5358850c834cebfa3b75940901f587635e29"
+    },
+    {
+      "path": "oca/server-ux",
+      "url": "https://github.com/OCA/server-ux.git",
+      "commit": "b1d139bba74ed20639f6bb4d39de7320251ec6fc"
+    }
+  ]
+}

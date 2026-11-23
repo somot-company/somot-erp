@@ -1,0 +1,177 @@
+{
+  "provider": "Icons8",
+  "style": "Pulsar Gradient",
+  "pack": "https://icons8.com/icons/all--style-pulsar-gradient",
+  "license": "https://icons8.com/license",
+  "attribution": "Visible Icons by Icons8 link in sidebar",
+  "assets": [
+    {
+      "file": "folder-invoices.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/folder-invoices.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "dashboard.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/dashboard.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "combo-chart.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/combo-chart.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "chat.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/chat.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "statistics.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/statistics.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "factory.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/factory.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "warehouse.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/warehouse.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "banknotes.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/banknotes.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "exchange.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/exchange.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "billing.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/billing.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "bar-chart.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/bar-chart.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "money-box.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/money-box.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "purchase-order.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/purchase-order.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "settings.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/settings.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "calendar.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/calendar.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "money-transfer.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/money-transfer.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "shop.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/shop.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "bank-cards.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/bank-cards.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "open-box.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/open-box.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "shopping-bag.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/shopping-bag.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    {
+      "file": "conference.png",
+      "source": "https://img.icons8.com/pulsar-gradient/100/conference.png",
+      "dimensions": [
+        100,
+        100
+      ]
+    }
+  ]
+}

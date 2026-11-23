@@ -1,0 +1,14 @@
+{
+  "provider": "Icons8",
+  "assets": [
+    {
+      "file": "philippines.png",
+      "source": "https://img.icons8.com/color/48/philippines.png"
+    },
+    {
+      "file": "vietnam.png",
+      "source": "https://img.icons8.com/color/48/vietnam.png"
+    }
+  ],
+  "attribution": "Icons by Icons8 in sidebar"
+}

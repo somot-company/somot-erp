@@ -1,0 +1,29 @@
+// UI color hierarchy only. Preserve dimensions, state meaning and business logic.
+@media screen {
+ body.somot-shell-active {
+  --sm-primary:var(--sm-level-1);--sm-active:var(--sm-level-2);
+  --sm-brand-tint:var(--sm-level-2);--sm-neutral-subtle:var(--sm-level-3);
+  .somot-shell-sidebar {background:var(--sm-level-1)!important;}
+  .btn-primary {background:var(--sm-level-1)!important;border-color:var(--sm-level-1)!important;color:#fff!important;}
+  .btn-primary:hover:not(:disabled) {background:var(--sm-level-1-hover)!important;border-color:var(--sm-level-1-hover)!important;}
+  .btn-secondary,.btn-light {background:var(--sm-level-2)!important;color:var(--sm-ui-ink);border-color:transparent;}
+  .btn-secondary:hover:not(:disabled),.btn-light:hover:not(:disabled) {background:#d7e8dd!important;}
+  .o_control_panel .o_searchview,.o_control_panel .o_cp_searchview>.dropdown-toggle {background:var(--sm-level-3)!important;}
+  .o_list_table thead {--table-bg:var(--sm-level-2);--bs-table-bg:var(--sm-level-2);background:var(--sm-level-2)!important;}
+  .o_list_table thead th {background:var(--sm-level-2)!important;color:var(--sm-ui-ink);}
+  .o_list_table tbody .o_data_row:nth-child(even):not(.o_selected_row):not(.o_data_row_selected):not(.table-active) {--table-bg:var(--sm-level-3);--bs-table-bg:var(--sm-level-3);}
+  .o_list_table tbody .o_data_row:not(.o_selected_row):not(.o_data_row_selected):hover {--table-bg:var(--sm-level-2);--bs-table-bg:var(--sm-level-2);}
+  .somot-cash-overview.sm-finance-v2 {
+   --sf-pill-bg:var(--sm-level-2);
+   .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero {background:var(--sm-level-1)!important;}
+   .sf-financial-group .sf-reference-layout .sf-financial-stack .sf-metric {background:var(--sm-level-3)!important;}
+   .sf-controls select,.sf-controls .sc-date-range,.sc-compact-filters select,
+   .sf-flow-tabs,.sf-attention-tabs,.sf-workspace-segment,.sf-bank-action:not(:disabled),
+   .sc-bank-table thead th,.sc-summary-table thead th {background:var(--sm-level-2)!important;}
+   .sc-bank-table tbody tr:nth-child(even)>td,.sc-summary-table tbody tr:nth-child(even)>td {background:var(--sm-level-3)!important;}
+   .sc-bank-table tbody tr:nth-child(odd)>td,.sc-summary-table tbody tr:nth-child(odd)>td {background:var(--sm-surface-white)!important;}
+   .sf-workspace-board .sf-expense-column:nth-child(n) {background:var(--sm-level-3)!important;}
+   .sf-attention-tabs button.active,.sf-workspace-segment button.active {background:#fff!important;color:var(--sm-level-1)!important;border-color:var(--sm-control-selected-border)!important;}
+  }
+ }
+}

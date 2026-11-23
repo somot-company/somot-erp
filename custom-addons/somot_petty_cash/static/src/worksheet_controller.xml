@@ -1,0 +1,101 @@
+<templates xml:space="preserve">
+  <t t-name="somot_petty_cash.WorksheetForm" t-inherit="web.FormView" t-inherit-mode="primary">
+    <xpath expr="//t[@t-set-slot='control-panel-create-button']" position="replace">
+      <t t-set-slot="control-panel-create-button">
+        <div class="somot-petty-toolbar d-flex align-items-center gap-2 flex-wrap">
+          <t t-if="['draft','returned'].includes(model.root.data.state)">
+            <ViewButton record="model.root" string="'Save Draft'" className="'btn btn-secondary'" clickParams="{type:'object',name:'action_save_draft'}"/>
+            <ViewButton record="model.root" string="'Submit Batch'" className="'btn btn-primary'" clickParams="{type:'object',name:'action_submit'}"/>
+          </t>
+          <ViewButton record="model.root" string="'New Worksheet'" className="'btn btn-secondary'" clickParams="{type:'object',name:'action_new_worksheet'}"/>
+          <ViewButton record="model.root" string="'Batch History'" className="'btn btn-secondary'" clickParams="{type:'object',name:'action_batch_history'}"/>
+          <ViewButton record="model.root" string="'My Tasks'" className="'btn btn-secondary'" clickParams="{type:'object',name:'action_open_my_tasks'}"/>
+        </div>
+      </t>
+    </xpath>
+    <xpath expr="//Layout/t[@t-component='props.Renderer']" position="after">
+      <aside t-if="previewFile" class="somot-receipt-preview" aria-label="Receipt preview">
+        <div class="somot-receipt-preview-header">
+          <i class="fa fa-file-text-o" aria-hidden="true"/>
+          <span class="somot-receipt-filename" t-att-title="previewFile.name" t-esc="previewFile.name"/>
+          <div class="somot-receipt-navigation" t-if="receiptPreview.files.length &gt; 1">
+            <button type="button" class="btn btn-link" title="Previous receipt" t-att-disabled="receiptPreview.index === 0" t-on-click="previousReceipt">
+              <i class="fa fa-chevron-left"/>
+            </button>
+            <span>
+              <t t-esc="receiptPreview.index + 1"/> / <t t-esc="receiptPreview.files.length"/>
+            </span>
+            <button type="button" class="btn btn-link" title="Next receipt" t-att-disabled="receiptPreview.index === receiptPreview.files.length - 1" t-on-click="nextReceipt">
+              <i class="fa fa-chevron-right"/>
+            </button>
+          </div>
+          <button type="button" class="btn btn-link" title="Close preview (Esc)" aria-label="Close receipt preview" t-on-click="closeReceiptPreview">
+            <i class="fa fa-times"/>
+          </button>
+        </div>
+        <div class="somot-receipt-preview-body">
+          <img t-if="previewIsImage" t-att-src="previewURL" t-att-alt="previewFile.name"/>
+          <iframe t-elif="previewIsPDF" t-att-src="pdfPreviewURL" title="PDF receipt preview"/>
+          <div t-else="" class="p-4 text-center">Preview is available for images and PDF files.<br/>
+            <a t-att-href="previewURL" target="_blank" rel="noopener">Open file</a>
+          </div>
+        </div>
+      </aside>
+    </xpath>
+  <xpath expr="//Layout" position="inside">
+<t t-set-slot="control-panel-always-buttons"><button t-if="somotWorkspaceFormEligible" type="button" class="btn btn-light somot-workspace-back" t-on-click="somotBackFromWorkspace" title="Back" aria-label="Back"><i class="fa fa-arrow-left"/></button></t>
+<t t-set-slot="control-panel-navigation-additional"><div t-if="somotWorkspaceFormEligible" class="somot-workspace-navigation d-flex align-items-center gap-1"><button type="button" class="btn btn-light" t-on-click="somotToggleFormWorkspace" t-att-title="somotFormWorkspace.expanded ? 'Restore page layout' : 'Expand workspace'" t-att-aria-expanded="somotFormWorkspace.expanded" aria-label="Toggle workspace size"><i t-att-class="somotFormWorkspace.expanded ? 'fa fa-window-restore' : 'fa fa-expand'"/></button><button type="button" class="btn btn-light" t-on-click="somotBackFromWorkspace" title="Close workspace" aria-label="Close workspace"><i class="fa fa-times"/></button></div></t>
+</xpath></t>
+  <t t-name="somot_petty_cash.CompactReceipts">
+    <div class="somot-compact-receipts">
+      <button t-if="files.length" type="button" class="btn btn-link somot-receipt-eye" t-on-click.stop="openPreview" title="View receipt beside the worksheet" aria-label="View receipt">
+        <i class="fa fa-check text-success" aria-hidden="true"/>
+        <i class="fa fa-eye" aria-hidden="true"/>
+        <small t-if="files.length &gt; 1" t-esc="files.length"/>
+      </button>
+      <span t-elif="props.readonly" class="text-muted" title="No receipt">—</span>
+      <FileInput t-if="!props.readonly" multiUpload="true" onUpload.bind="onFileUploaded" resModel="props.record.resModel" resId="props.record.resId or 0">
+        <button type="button" class="btn btn-link" title="Attach receipt" aria-label="Attach receipt">
+          <i class="fa fa-paperclip"/>
+        </button>
+      </FileInput>
+      <button t-if="files.length and !props.readonly" type="button" class="btn btn-link somot-receipt-remove" title="Remove receipts" aria-label="Remove receipts" t-on-click.stop="clearReceipts">
+        <i class="fa fa-times"/>
+      </button>
+    </div>
+  </t>
+  <t t-name="somot_petty_cash.AuditForm" t-inherit="web.FormView" t-inherit-mode="primary">
+    <xpath expr="//Layout/t[@t-component='props.Renderer']" position="after">
+      <aside t-if="previewFile" class="somot-receipt-preview" aria-label="Receipt preview">
+        <div class="somot-receipt-preview-header">
+          <i class="fa fa-file-text-o" aria-hidden="true"/>
+          <span class="somot-receipt-filename" t-att-title="previewFile.name" t-esc="previewFile.name"/>
+          <div class="somot-receipt-navigation" t-if="receiptPreview.files.length &gt; 1">
+            <button type="button" class="btn btn-link" title="Previous receipt" t-att-disabled="receiptPreview.index === 0" t-on-click="previousReceipt">
+              <i class="fa fa-chevron-left"/>
+            </button>
+            <span>
+              <t t-esc="receiptPreview.index + 1"/> / <t t-esc="receiptPreview.files.length"/>
+            </span>
+            <button type="button" class="btn btn-link" title="Next receipt" t-att-disabled="receiptPreview.index === receiptPreview.files.length - 1" t-on-click="nextReceipt">
+              <i class="fa fa-chevron-right"/>
+            </button>
+          </div>
+          <button type="button" class="btn btn-link" title="Close preview (Esc)" aria-label="Close receipt preview" t-on-click="closeReceiptPreview">
+            <i class="fa fa-times"/>
+          </button>
+        </div>
+        <div class="somot-receipt-preview-body">
+          <img t-if="previewIsImage" t-att-src="previewURL" t-att-alt="previewFile.name"/>
+          <iframe t-elif="previewIsPDF" t-att-src="pdfPreviewURL" title="PDF receipt preview"/>
+          <div t-else="" class="p-4 text-center">Preview is available for images and PDF files.<br/>
+            <a t-att-href="previewURL" target="_blank" rel="noopener">Open file</a>
+          </div>
+        </div>
+      </aside>
+    </xpath>
+  <xpath expr="//Layout" position="inside">
+<t t-set-slot="control-panel-always-buttons"><button t-if="somotWorkspaceFormEligible" type="button" class="btn btn-light somot-workspace-back" t-on-click="somotBackFromWorkspace" title="Back" aria-label="Back"><i class="fa fa-arrow-left"/></button></t>
+<t t-set-slot="control-panel-navigation-additional"><div t-if="somotWorkspaceFormEligible" class="somot-workspace-navigation d-flex align-items-center gap-1"><button type="button" class="btn btn-light" t-on-click="somotToggleFormWorkspace" t-att-title="somotFormWorkspace.expanded ? 'Restore page layout' : 'Expand workspace'" t-att-aria-expanded="somotFormWorkspace.expanded" aria-label="Toggle workspace size"><i t-att-class="somotFormWorkspace.expanded ? 'fa fa-window-restore' : 'fa fa-expand'"/></button><button type="button" class="btn btn-light" t-on-click="somotBackFromWorkspace" title="Close workspace" aria-label="Close workspace"><i class="fa fa-times"/></button></div></t>
+</xpath></t>
+</templates>

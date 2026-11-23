@@ -1,0 +1,16 @@
+<templates xml:space="preserve">
+<t t-inherit="mail.Thread" t-inherit-mode="extension">
+ <xpath expr="//Message[@squashed]" position="attributes">
+  <attribute name="smGroupedNext">props.thread.model === 'discuss.channel' and messages[msg_index + 1] and !messages[msg_index + 1].isNotification and messages[msg_index + 1].dateDay === msg.dateDay and isSquashed(messages[msg_index + 1], msg)</attribute>
+  <attribute name="squashed">isSquashed(msg, prevMsg) and prevMsg.dateDay === msg.dateDay</attribute>
+ </xpath>
+</t>
+<t t-inherit="mail.Message" t-inherit-mode="extension">
+ <xpath expr="//div[hasclass('o-mail-Message-sidebar')]/t[@t-if='!props.squashed']" position="attributes">
+  <attribute name="t-if">isIgChat ? !props.smGroupedNext : !props.squashed</attribute>
+ </xpath>
+ <xpath expr="//div[hasclass('o-mail-Message-bubbleTail')]" position="attributes">
+  <attribute name="t-if">message.bubbleColor and (isIgChat ? !props.smGroupedNext : !props.squashed)</attribute>
+ </xpath>
+</t>
+</templates>

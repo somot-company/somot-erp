@@ -1,0 +1,81 @@
+// Discuss-only surface pass. Preserve message/call/unread semantics and native actions.
+@if $o-webclient-color-scheme == bright {
+ body.somot-shell-active .o_action_manager .o-mail-Discuss {
+  border-top:0 !important;background:#f8f9fa !important;
+  --mail-DiscussSidebar-itemActiveBgColor:#fff;
+  --mail-DiscussSidebar-itemActiveOutlineColor:transparent;
+  .o-mail-DiscussSidebar{background:#f8f9fa !important;border-right:0 !important;padding:8px;}
+  .o-mail-DiscussSearch{background:#f8f9fa !important;gap:8px;}
+  .o-mail-DiscussSearch-inputContainer{background:#fff;border:1px solid #e1e5e8 !important;border-radius:999px !important;min-height:38px;overflow:hidden;}
+  .o-mail-DiscussSearch-inputContainer input{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:999px !important;}
+  .o-mail-DiscussSearch>.btn{border-radius:999px !important;box-shadow:none !important;}
+  .o-mail-DiscussSidebar-item{border-radius:12px !important;border:0 !important;outline:0 !important;box-shadow:none !important;margin:2px 0;min-height:38px;}
+  .o-mail-DiscussSidebar-item:hover{background:#eef1f3 !important;}
+  .o-mail-DiscussSidebar-item.o-active{background:#e8eeeb !important;color:#00543c;}
+  .o-mail-DiscussSidebar-item.o-unread{font-weight:750;}
+  .o-mail-DiscussSidebar-item:focus-visible{outline:2px solid rgba(0,84,60,.35) !important;outline-offset:-2px;}
+  .o-mail-DiscussSidebar-badge{border-radius:999px;}
+  .o-mail-DiscussContent{background:#fff;border-radius:0;margin:0;height:100% !important;min-width:0;}
+  .o-mail-DiscussContent-header{background:#fff;border-bottom:1px solid #edf0f2 !important;padding-block:10px !important;min-height:58px;}
+  .o-mail-DiscussContent-threadAvatar img{border-radius:50% !important;}
+  .o-mail-Thread{background:#fff !important;}
+  .o-mail-Message{border-radius:12px !important;}
+  .o-mail-MessageCardList>.card{background:#f8f9fa;border:0 !important;box-shadow:none !important;border-radius:16px !important;overflow:hidden;}
+  .o-mail-Composer{padding:8px 16px 14px !important;background:transparent;}
+  .o-mail-Composer-inputContainer{background:#f8f9fa !important;border:1px solid #e1e5e8 !important;border-radius:20px !important;box-shadow:none !important;overflow:hidden;}
+  .o-mail-Composer-input,.o-mail-Composer-input:focus{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;}
+  .o-mail-Composer-inputContainer:focus-within{border-color:#b6cbbf !important;}
+  .o-mail-Composer-footer{background:transparent;border:0;}
+  .btn{box-shadow:none !important;border-radius:999px !important;}
+  .btn-light:not(.o-simulateDarkTheme),.btn-secondary:not(.o-simulateDarkTheme){background:#f6f7f8;border-color:transparent;}
+  .o-mail-DiscussContent-header .btn:has(>i:only-child),.o-mail-Composer .btn:has(>i:only-child){border-radius:50% !important;}
+  @media(max-width:767px){
+   .o-mail-DiscussContent{margin:0;border-radius:0;height:100% !important;}
+   .o-mail-Composer{padding-inline:8px !important;}
+  }
+ }
+}
+
+// One active-row surface: inner inherited backgrounds must not square its corners.
+body.somot-shell-active .o_action_manager .o-mail-Discuss {
+ .o-mail-DiscussSidebar-item.btn{border-radius:12px !important;}
+ .o-mail-DiscussSidebar-item.btn.o-active{background:#fff !important;color:#00543c !important;border-radius:999px !important;}
+ .o-mail-DiscussSidebar-item>.o-mail-DiscussSidebarChannel-itemMain,
+ .o-mail-DiscussSidebar-item .o-mail-DiscussSidebarChannel-actions{background:transparent !important;}
+ .o-mail-DiscussSidebarChannel-itemMain>[name="threadAvatar"]{background:transparent !important;}
+ .o-mail-DiscussSidebar-item.o-active .o-mail-DiscussSidebarChannel-itemName{filter:none;}
+}
+
+// Native call controls have a dark surface; do not inherit light app button fills.
+body.somot-shell-active .o-discuss-CallActionList {
+ .o-mail-ActionList-group{border-radius:999px !important;overflow:hidden;gap:0;margin-inline:3px;}
+ .o-mail-ActionList-button.o-inline{
+  display:inline-flex;align-items:center;justify-content:center;height:36px;min-height:36px;
+  padding:6px 10px !important;line-height:20px;flex-shrink:0;box-shadow:none !important;
+  border-radius:0 !important;
+ }
+ .o-mail-ActionList-button.btn-secondary{background:#303638 !important;color:#fff !important;border-color:transparent !important;}
+ .o-mail-ActionList-button.btn-secondary:hover{background:#424b4e !important;}
+ .o-mail-ActionList-button.o-first{border-radius:999px 0 0 999px !important;}
+ .o-mail-ActionList-button.o-last{border-radius:0 999px 999px 0 !important;}
+ .o-mail-ActionList-button.o-first.o-last{border-radius:50% !important;min-width:36px;}
+ .o-mail-ActionList-button i{color:inherit;line-height:1;flex-shrink:0;}
+}
+
+// Meeting controls/dropdowns are also portalled outside the action manager in fullscreen.
+body.somot-shell-active .o-discuss-dropdownMenu.o-simulateDarkTheme {
+ background:#252c31 !important;color:#fff !important;border-color:rgba(255,255,255,.15) !important;
+ border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.20);
+ .o-mail-ActionList-button.btn-secondary{background:transparent !important;color:#fff !important;border-color:transparent !important;box-shadow:none !important;}
+ .o-mail-ActionList-button.btn-secondary:hover,.o-mail-ActionList-button.btn-secondary:focus-visible{background:#3d474d !important;}
+ .o-mail-ActionList-actionLabel,.o-mail-ActionList-button i{color:inherit !important;}
+}
+body.somot-shell-active .o-mail-DiscussSearch>button[data-hotkey="m"] {
+ width:36px !important;min-width:36px !important;max-width:36px !important;
+ height:36px !important;min-height:36px !important;max-height:36px !important;
+ flex:0 0 36px !important;padding:0 !important;align-self:center;
+ display:inline-flex;align-items:center;justify-content:center;border-radius:50% !important;
+}
+body.somot-shell-active .o-mail-DiscussSearch>button[data-hotkey="m"]>svg {
+ display:block;width:17px !important;height:13px !important;min-width:17px;flex:0 0 17px;transform:none;
+}

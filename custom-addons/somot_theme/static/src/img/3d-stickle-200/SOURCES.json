@@ -1,0 +1,62 @@
+{
+  "provider": "Icons8",
+  "style": "3D Stickle",
+  "assets": {
+    "chat": {
+      "id": "ZXLrQei6IbJj",
+      "download": "https://img.icons8.com/?size=200&id=ZXLrQei6IbJj&format=png",
+      "source": "https://icons8.com/icon/ZXLrQei6IbJj"
+    },
+    "shopping": {
+      "id": "TGsUUNBPyMx1",
+      "download": "https://img.icons8.com/?size=200&id=TGsUUNBPyMx1&format=png",
+      "source": "https://icons8.com/icon/TGsUUNBPyMx1"
+    },
+    "analytics": {
+      "id": "fC0i2rNMtmUi",
+      "download": "https://img.icons8.com/?size=200&id=fC0i2rNMtmUi&format=png",
+      "source": "https://icons8.com/icon/fC0i2rNMtmUi"
+    },
+    "money": {
+      "id": "vxtuTSnYYwb0",
+      "download": "https://img.icons8.com/?size=200&id=vxtuTSnYYwb0&format=png",
+      "source": "https://icons8.com/icon/vxtuTSnYYwb0"
+    },
+    "wallet": {
+      "id": "rONQt4e8H14O",
+      "download": "https://img.icons8.com/?size=200&id=rONQt4e8H14O&format=png",
+      "source": "https://icons8.com/icon/rONQt4e8H14O"
+    },
+    "box": {
+      "id": "dqrZQzp8XMmL",
+      "download": "https://img.icons8.com/?size=200&id=dqrZQzp8XMmL&format=png",
+      "source": "https://icons8.com/icon/dqrZQzp8XMmL"
+    },
+    "tools": {
+      "id": "3DuyqyArhP1v",
+      "download": "https://img.icons8.com/?size=200&id=3DuyqyArhP1v&format=png",
+      "source": "https://icons8.com/icon/3DuyqyArhP1v"
+    },
+    "dashboard": {
+      "id": "zeW917fUq6mM",
+      "download": "https://img.icons8.com/?size=200&id=zeW917fUq6mM&format=png",
+      "source": "https://icons8.com/icon/zeW917fUq6mM"
+    },
+    "clipboard": {
+      "id": "aIYc70AmHn52",
+      "download": "https://img.icons8.com/?size=200&id=aIYc70AmHn52&format=png",
+      "source": "https://icons8.com/icon/aIYc70AmHn52"
+    },
+    "notes": {
+      "id": "Ch8jHW6Iyi3D",
+      "download": "https://img.icons8.com/?size=200&id=Ch8jHW6Iyi3D&format=png",
+      "source": "https://icons8.com/icon/Ch8jHW6Iyi3D"
+    },
+    "toolkit": {
+      "id": "OqTAK1sT9Dgz",
+      "download": "https://img.icons8.com/?size=200&id=OqTAK1sT9Dgz&format=png",
+      "source": "https://icons8.com/icon/OqTAK1sT9Dgz"
+    }
+  },
+  "resolution": "200x200"
+}

@@ -1,0 +1,40 @@
+// Flat, translucent task dialogs. Full document workspaces retain their existing frame.
+@media screen {
+ body.somot-shell-active .somot-soft-dialog{
+  >.modal{background:rgba(25,43,35,.18);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:24px!important;}
+  >.modal>.modal-dialog{width:900px;max-width:calc(100vw - 48px);margin:0 auto;min-height:calc(100dvh - 48px);}
+  .modal-content{background:rgba(255,255,255,.95)!important;border:1px solid rgba(255,255,255,.72)!important;border-radius:24px!important;box-shadow:0 16px 54px rgba(24,49,36,.14)!important;overflow:hidden;max-height:calc(100dvh - 48px);}
+  .modal-header{background:transparent!important;border-bottom:0!important;padding:22px 26px 12px;gap:10px;cursor:default;min-height:60px;}
+  .modal-title{font-size:18px!important;font-weight:800!important;color:#205c3b;}
+  .modal-header .btn-close{opacity:.65;}
+  .somot-dialog-size{border:0;background:transparent;border-radius:10px;padding:6px 9px;color:#52675d;}
+  .modal-body{background:transparent!important;padding:12px 26px 22px!important;overflow:auto;min-height:0;max-height:none;}
+  .modal-body .o_form_renderer,.modal-body .o_form_sheet_bg,.modal-body .o_form_sheet{background:transparent!important;max-width:none!important;min-height:0!important;box-shadow:none!important;border:0!important;}
+  .modal-body .o_form_renderer{height:auto!important;}
+  .modal-body .o_form_sheet_bg,.modal-body .o_form_sheet{padding:0!important;margin:0!important;width:100%!important;}
+  .modal-body h2{font-size:20px;font-weight:700;margin-bottom:12px;}
+  .modal-body .o_form_label{font-size:14px;color:#52675d;font-weight:700;}
+  .modal-body .o_input,.modal-body textarea.o_input{background:#f0f3f1;border:1px solid transparent;border-radius:12px;padding:9px 12px;color:#203b30;font-size:1rem;min-height:40px;}
+  .modal-body .o_input:focus{border-color:#01613b;outline:2px solid #01613b22;box-shadow:none;}
+  .modal-body .o_field_many2one .o_input_dropdown{border-radius:12px;}
+  .modal-footer{background:transparent!important;border-top:0!important;padding:4px 26px 24px;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
+  .modal-footer .btn{border-radius:14px;padding:10px 16px;font-size:1rem;min-height:42px;margin:0;font-weight:700;}
+  .modal-footer .btn-primary~.btn-primary{background:#e9f0eb;color:#205c3b;border-color:transparent;}
+  .modal-footer .btn-default,.modal-footer .btn-secondary{background:#eff2f0;border-color:transparent;color:#405b4d;}
+ }
+ body.somot-shell-active .somot-compact-dialog.somot-soft-dialog>.modal>.modal-dialog{width:760px;}
+ body.somot-shell-active .somot-soft-dialog:has(.modal-sm)>.modal>.modal-dialog{max-width:480px;}
+ @supports not (backdrop-filter:blur(5px)){body.somot-shell-active .somot-soft-dialog .modal-content{background:#fff!important;}}
+ @media(max-width:767px){body.somot-shell-active .somot-soft-dialog{
+  >.modal{padding:12px!important;}.modal-dialog{width:100%!important;max-width:none!important;min-height:calc(100dvh - 24px)!important;}
+  .modal-content{max-height:calc(100dvh - 24px);border-radius:18px!important;height:auto!important;}
+  .modal-header{padding:16px 18px 8px;}.modal-body{padding:10px 18px 16px!important;}.modal-footer{padding:4px 18px 18px;}
+ }}
+}
+
+@media screen{body.somot-shell-active .somot-compact-dialog.somot-soft-dialog{
+ .o_field_binary{display:block;width:100%;margin:12px 0;}
+ .o_field_binary label.o_select_file_button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:92px;padding:22px;background:#eaf2ed;color:#205c3b;border:0;border-radius:16px;font-size:1rem;font-weight:700;cursor:pointer;}
+ .o_field_binary label.o_select_file_button::before{content:"\f093";font-family:FontAwesome;font-size:22px;font-weight:normal;}
+ .o_field_binary label.o_select_file_button:hover{background:#dfece3;}
+}}

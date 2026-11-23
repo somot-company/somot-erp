@@ -1,0 +1,44 @@
+# Proposed rollout — target 1 December 2026
+Dates are targets, not promises. Hosting estimate: 3–5 working days after server, DNS and access are supplied. If prerequisites slip, replan UAT rather than remove checks.
+
+| Start | Due | Work / deliverable | Responsible | Confirmer |
+|---|---|---|---|---|
+| 17 Nov | 18 Nov | Release-one scope, issue list and owners | Jimmy + assistant | Peter |
+| 18 Nov | 20 Nov | Private Git; isolated test hosting, DNS/TLS | Jimmy + assistant | Admin/Peter |
+| 19 Nov | 23 Nov | Production preparation, authentication, notifications, backup/restore | Jimmy + assistant | Admin |
+| 18 Nov | 23 Nov | Pantry products/units/packaging/prices/priority BOMs | Lorie, Louis, Ronalyn + Jimmy | Business leads + accounting |
+| 20 Nov | 23 Nov | Named accounts and role/branch access | Jimmy + assistant | Department leads |
+| 23 Nov | 26 Nov | End-to-end UAT: Pantry, pilot branch, Ayala, accounting | Jimmy + department leads | Chief accountant + leads |
+| 24 Nov | 24 Nov | Pantry training, after test environment is available | Jimmy; Ronalyn/Lorie/Louis | Pantry lead |
+| 25 Nov | 25 Nov | One cashier champion per branch, practical session/Meet | Jimmy | Branch managers |
+| 26 Nov | 26 Nov | Bills, reconciliation, payments and petty cash training | Jimmy + accounting/treasurer | Chief accountant |
+| 27 Nov | 27 Nov | HR payroll training; SOPs; go/no-go review | Jimmy, Phil, chị Hoa | HR/accounting/Peter |
+| 23 Nov | 27 Nov | Opening templates, encoder assignments, asset register preparation | Jimmy + accounting | Chief accountant |
+| 30 Nov | 30 Nov | Closing counts and signed opening balances | All units + assigned accounting encoders | Unit leads + chief accountant |
+| 30 Nov evening | 1 Dec morning | First live orders; Pantry live fulfilment | Cashiers + Pantry | Operating leads |
+| 1 Dec | 7 Dec | Daily support, reconciliation and issue review | Jimmy + assistant + leads | Peter/accounting |
+
+Kitchen performs counts and requests; cashiers initially encode Inventory & Order. Assign accounting support before 30 Nov; Jimmy cannot encode all units alone overnight. Arrange staffing for 30 Nov (Philippines holiday).
+
+## Cutover checklist
+- November closing inventory becomes December beginning inventory, with quantities AND approved values.
+- Import old unpaid supplier bills, internal dues, undeposited cash, pending card/delivery receipts without recognizing November revenue/expenses again in December.
+- Replenish petty cash where actually paid; opening balance must reflect real cash, not a target fund limit.
+- Assets with incomplete accounting parameters remain pending approval; document P&L impact.
+- Freeze noncritical UI/features after 27 Nov. Back up before cutover and retain rollback procedure.
+
+## Go-live gates
+- No unresolved blocker or unexplained accounting difference.
+- Permissions verified using real role accounts.
+- Database + filestore restoration proven.
+- Staff can complete their practical workflows.
+- Chief accountant signs opening balances and P&L mappings; Peter confirms launch.
+- Production contains approved master data and balances, no UAT/mock transactions.
+
+
+### 2026-11-20 — isolated local UAT
+Created neutralized somot_uat_20261120 on port 8070, full five-branch UAT batch; see UAT_20261120.md. 29 exact bank/source pairs verified, 21 tagged posted entries balanced; cron/mail disabled. Local UAT only, no production/public rollout gate changed. Payroll import canonicalizes hyphen variants in Office/Pantry company mapping; verified by seven-unit synthetic imports.
+
+
+### 23 Nov — Main module synchronization authorized
+Main addons synchronized and Payment Proof installed; only approved receiving-bank/channel configuration copied. No UAT transactions or balances migrated. Database/filestore backup retained. Main HTTP/schema/API smoke checks passed. This does not satisfy opening-balance, restoration, staff-access training or business acceptance gates. Staff channel membership remains to be assigned by administrator.

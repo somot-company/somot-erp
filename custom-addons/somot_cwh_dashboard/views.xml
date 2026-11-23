@@ -1,0 +1,19 @@
+<odoo>
+<record id="action_cwh_sales" model="ir.actions.client"><field name="name">Central Ware House</field><field name="tag">somot_cwh_dashboard.overview</field><field name="path" eval="False"/></record>
+<record id="spreadsheet_dashboard.ir_actions_dashboard_action" model="ir.actions.client"><field name="name">Central Ware House</field><field name="tag">somot_cwh_dashboard.overview</field><field name="path">cwh-sales</field></record>
+<record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" model="ir.ui.menu"><field name="action" eval="False"/></record>
+<record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_dashboard" model="ir.ui.menu"><field name="name">Central Ware House</field><field name="action" ref="spreadsheet_dashboard.ir_actions_dashboard_action"/></record>
+<record id="action_warehouse_metrics" model="ir.actions.client">
+ <field name="name">Warehouse Metrics</field><field name="tag">somot_cwh_dashboard.warehouse_metrics</field>
+ <field name="path">warehouse-metrics</field>
+ <field name="params" eval="{'dashboard_id': ref('spreadsheet_dashboard_stock_account.spreadsheet_dashboard_warehouse_metrics')}"/>
+</record>
+<menuitem id="menu_warehouse_metrics" name="Warehouse Metrics" parent="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" action="action_warehouse_metrics" sequence="20" active="False" groups="stock.group_stock_manager"/>
+<record id="menu_warehouse_metrics" model="ir.ui.menu"><field name="active" eval="False"/></record>
+<record id="action_financial_overview" model="ir.actions.act_window">
+<field name="name">Financial Overview</field><field name="res_model">account.journal</field><field name="view_mode">kanban,form</field><field name="view_id" ref="account.account_journal_dashboard_kanban_view"/>
+<field name="context">{'search_default_dashboard':1, 'somot_financial_workspace':True}</field><field name="domain">[]</field><field name="path">financial-overview</field>
+</record>
+<menuitem id="menu_financial_overview" name="Financial Overview" parent="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" action="action_financial_overview" sequence="0" groups="account.group_account_basic"/>
+<menuitem id="menu_revenue_overview" name="So Mot Revenue Overview" parent="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" action="somot_revenue_control.action_revenue_overview" sequence="40" groups="account.group_account_user"/>
+</odoo>

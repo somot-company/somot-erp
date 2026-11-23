@@ -1,0 +1,46 @@
+// Shared Odoo statusbar presentation. Native radio buttons, selection callbacks,
+// disabled states and adaptive dropdowns remain in control of the workflow.
+.o_web_client .o_form_statusbar {
+ flex-wrap:wrap;
+ > .o_field_statusbar {flex:1 0 100%;width:100%;margin:4px 0 0;padding:6px 0;}
+}
+.o_web_client .o_field_statusbar > .o_statusbar_status.somot-progress-track {
+ --sm-progress-done:#2bb56d;--sm-progress-current:#5b4bff;--sm-progress-future:#8c9691;
+ width:100%;gap:0;align-items:stretch;background:#fff;border-radius:14px;
+ > .o_arrow_button:not(.dropdown-toggle):not(.d-none) {
+  display:flex;flex:1 1 140px;min-width:112px;max-width:none;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+  box-sizing:border-box;height:84px;position:relative;padding:8px 16px 4px !important;
+  margin:0 !important;border:0 !important;border-radius:0 !important;clip-path:none !important;background:transparent !important;text-align:start;color:#7e8782 !important;
+  &::before {display:none !important;}
+  &::after {display:block !important;content:"" !important;position:absolute;top:20px;bottom:auto;left:47px;right:8px;height:2px;margin:0;border:0;border-radius:2px;background:#dfe5e1;}
+  &.somot-progress-last::after {display:none !important;}
+  .somot-progress-node {display:flex;flex:0 0 24px;align-items:center;justify-content:center;width:24px;height:24px;margin-bottom:7px;border-radius:50%;background:var(--sm-progress-future);color:#fff;font-size:12px;box-shadow:0 0 0 4px #fff;}
+  .somot-progress-caption {display:block;font-size:9px !important;line-height:11px;font-weight:600;letter-spacing:.45px;color:#8b938e;}
+  .somot-progress-label {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;line-height:16px;font-size:12px !important;font-weight:700;color:#7c8580;max-width:100%;}
+  &.somot-progress-done {.somot-progress-node{background:var(--sm-progress-done);} .somot-progress-label{color:#263b2d;}&::after {background:var(--sm-progress-done);}}
+  &.somot-progress-current {.somot-progress-node{background:var(--sm-progress-current);} .somot-progress-label{color:#242c28;font-weight:800;}&::after {background:linear-gradient(to right,var(--sm-progress-current) 60%,#dfe5e1 60%);}}
+  &.somot-progress-exception {.somot-progress-node{background:#b68530;} .somot-progress-label{color:#825e20;}}
+  &:hover:not(:disabled) {background:#f7f9f8 !important;}
+  &:focus-visible {outline:2px solid var(--sm-progress-current);outline-offset:-2px;border-radius:8px !important;}
+ }
+ > .dropdown-toggle {height:42px;align-self:center;border-radius:12px !important;min-width:44px;}
+ .somot-progress-mobile-caption {font-size:10px;font-weight:700;opacity:.7;margin-inline-end:10px;}
+ @media(max-width:767px) {> .dropdown-toggle {width:100%;text-align:start;padding:10px 14px !important;}}
+}
+
+// Compact default: keep progress beside commands rather than reserving a full row.
+.o_web_client .o_form_statusbar {
+ > .o_field_statusbar {flex:0 1 auto;width:auto;max-width:100%;margin:0 0 0 auto;padding:0;min-width:0;}
+}
+.o_web_client .o_field_statusbar > .o_statusbar_status.somot-progress-track {
+ width:auto;gap:0;background:transparent;border-radius:0;
+ > .o_arrow_button:not(.dropdown-toggle):not(.d-none) {
+  flex:0 1 auto;min-width:76px;max-width:170px;height:48px;padding:3px 10px !important;
+  .somot-progress-node {width:18px;height:18px;flex-basis:18px;font-size:9px;margin-bottom:4px;box-shadow:0 0 0 3px #f5f7f6;}
+  .somot-progress-caption {display:none;}
+  .somot-progress-label {font-size:11px !important;line-height:13px;-webkit-line-clamp:2;}
+  &::after {top:12px;left:34px;right:3px;height:2px;}
+ }
+ > .dropdown-toggle {height:34px;min-width:32px;padding:6px 10px !important;}
+ @media(max-width:767px) {> .dropdown-toggle {width:auto;}}
+}

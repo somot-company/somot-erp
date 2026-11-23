@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_inventory_sheet,Inventory worksheet,model_somot_inventory_sheet,purchase.group_purchase_user,1,1,1,1
+access_inventory_line,Inventory row,model_somot_inventory_line,purchase.group_purchase_user,1,1,1,1
+access_inventory_stock_apply,Review physical stock count,model_somot_inventory_stock_apply,stock.group_stock_manager,1,1,1,1

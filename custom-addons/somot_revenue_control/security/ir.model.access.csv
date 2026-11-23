@@ -1,0 +1,34 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_somot_revenue_branch_map,somot.revenue.branch.map,model_somot_revenue_branch_map,account.group_account_manager,1,1,1,1
+read_somot_revenue_branch_map,somot.revenue.branch.map read,model_somot_revenue_branch_map,account.group_account_user,1,0,0,0
+access_somot_revenue_channel,somot.revenue.channel,model_somot_revenue_channel,account.group_account_manager,1,1,1,1
+read_somot_revenue_channel,somot.revenue.channel read,model_somot_revenue_channel,account.group_account_user,1,0,0,0
+access_somot_revenue_import,somot.revenue.import,model_somot_revenue_import,account.group_account_user,1,1,1,1
+access_somot_revenue_day,somot.revenue.day,model_somot_revenue_day,account.group_account_user,1,1,1,1
+access_somot_revenue_expectation,somot.revenue.expectation,model_somot_revenue_expectation,account.group_account_user,1,1,1,1
+access_somot_revenue_receipt,somot.revenue.receipt,model_somot_revenue_receipt,account.group_account_user,1,1,1,1
+access_somot_revenue_match,somot.revenue.match,model_somot_revenue_match,account.group_account_user,1,1,1,1
+access_somot_revenue_match_line,somot.revenue.match.line,model_somot_revenue_match_line,account.group_account_user,1,1,1,1
+access_somot_revenue_import_wizard,somot.revenue.import.wizard,model_somot_revenue_import_wizard,account.group_account_user,1,1,1,1
+access_somot_revenue_accounting_wizard,somot.revenue.accounting.wizard,model_somot_revenue_accounting_wizard,account.group_account_user,1,1,1,1
+access_somot_revenue_accounting_line,somot.revenue.accounting.line,model_somot_revenue_accounting_line,account.group_account_user,1,1,1,1
+access_bank_allocate,somot.revenue.bank.allocate,model_somot_revenue_bank_allocate,account.group_account_user,1,1,1,1
+access_firebase_source,firebase sources,model_somot_revenue_firebase_source,account.group_account_user,1,1,1,1
+access_firebase_sync,firebase sync,model_somot_revenue_firebase_sync,account.group_account_user,1,1,1,1
+access_management_revenue,Management Revenue,model_somot_revenue_management,account.group_account_user,1,1,1,0
+
+access_treasury_route_user,HO collection route read,model_somot_treasury_route,account.group_account_user,1,0,0,0
+access_treasury_route_manager,HO collection route configuration,model_somot_treasury_route,account.group_account_manager,1,1,1,1
+
+access_treasury_payment,HO payment allocations,model_somot_treasury_payment,account.group_account_user,1,1,1,1
+access_treasury_pay_wizard,HO pay wizard,model_somot_treasury_pay_wizard,account.group_account_user,1,1,1,1
+
+access_treasury_offset,HO internal settlement,model_somot_treasury_offset,account.group_account_user,1,1,1,1
+
+access_company_pnl,Company management PNL,model_somot_pnl_report,account.group_account_user,1,1,1,1
+access_company_pnl_line,Company PNL source lines,model_somot_pnl_report_line,account.group_account_user,1,1,1,1
+
+access_bill_ho_payment_wizard,Bill HO payment wizard,model_somot_bill_ho_payment_wizard,account.group_account_user,1,1,1,1
+
+access_supplier_payment_batch,Supplier payment batch,model_somot_supplier_payment_batch,account.group_account_user,1,1,1,1
+access_supplier_payment_line,Supplier payment line,model_somot_supplier_payment_line,account.group_account_user,1,1,1,1

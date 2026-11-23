@@ -1,0 +1,29 @@
+// Settings hierarchy only. Native font sizes, field widgets and layout stay intact.
+body.somot-shell-active .o_base_settings_view {
+ --settings__tab-bg:#F8F9FA;
+ --settings__tab-bg--active:transparent;
+ --settings__tab-color:#36564B;
+ --settings__title-bg:#F6F7F8;
+ .o_form_renderer {background:#F8F9FA !important;}
+ .settings_tab {
+  background:#F8F9FA !important;border:0 !important;
+  .tab {color:#36564B;
+   &:hover {background:#EEF1F3;}
+   &.selected {background:transparent !important;color:#00543C !important;font-weight:700;box-shadow:none !important;}
+  }
+ }
+ .settings {
+  background:#FFFFFF !important;
+  >.app_settings_block {
+   h2 {color:#00543C;font-weight:700;background:#F6F7F8 !important;
+    border:0 !important;position:sticky;top:0;z-index:2;}
+   h2 .o_highlight {color:inherit;}
+  }
+  .settingSearchHeader {background:#F6F7F8 !important;color:#00543C;}
+ }
+ .o_setting_right_pane {
+  border-left:0 !important;
+  .o_form_label {color:#18352C;}
+ }
+ // No added field frames, input padding, typography or widget dimensions here.
+}

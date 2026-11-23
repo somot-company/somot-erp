@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <record id="bpi_bizlink_xls_mapping" model="account.statement.import.sheet.mapping">
+    <field name="name">BPI BizLink - Transaction History XLS (check balances)</field>
+    <field name="header_lines_skip_count" eval="12"/>
+    <field name="footer_lines_skip_count" eval="0"/>
+    <field name="offset_column" eval="1"/>
+    <field name="no_header" eval="False"/>
+    <field name="timestamp_format">%m/%d/%Y</field>
+    <field name="timestamp_column">Date</field>
+    <field name="float_thousands_sep">comma</field>
+    <field name="float_decimal_sep">dot</field>
+    <field name="amount_type">distinct_credit_debit</field>
+    <field name="amount_debit_column">Credit</field>
+    <field name="amount_credit_column">Debit</field>
+    <field name="amount_inverse_sign" eval="False"/>
+    <field name="description_column">Transaction Description</field>
+    <field name="reference_column">Check Number,SBA Reference No.</field>
+    <field name="notes_column">Branch,Transaction Code</field>
+    <field name="balance_column" eval="False"/>
+    <field name="transaction_id_column" eval="False"/>
+    <field name="skip_empty_lines" eval="True"/>
+  </record>
+</odoo>

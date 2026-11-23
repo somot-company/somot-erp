@@ -1,0 +1,345 @@
+wave,model,scope,status,popup_actions,base_views
+2,account.account,Document form: quick-create/context review,To review,,account.view_account_form
+2,account.account.reconcile,Document form: quick-create/context review,To review,,account_reconcile_oca.account_account_reconcile_form_view
+2,account.account.tag,Document form: quick-create/context review,To review,,account.account_tag_view_form
+2,account.accrued.orders.wizard,Popup/wizard candidate,To review,Accrued Expense Entry | Accrued Revenue Entry | Accrued Revenue Entry,account.view_account_accrued_orders_wizard
+2,account.age.report.configuration,Document form: quick-create/context review,To review,,account_financial_report.aged_partner_report_configuration_form
+2,account.analytic.account,Document form: quick-create/context review,To review,,analytic.view_account_analytic_account_form
+2,account.analytic.distribution.model,Document form: quick-create/context review,To review,,analytic.account_analytic_distribution_model_form_view
+2,account.analytic.line,Document form: quick-create/context review,To review,,analytic.view_account_analytic_line_form
+2,account.analytic.plan,Document form: quick-create/context review,To review,,analytic.account_analytic_plan_form_view
+2,account.asset,Document form: quick-create/context review,To review,,account_asset_management.account_asset_view_form
+2,account.asset.compute,Popup/wizard candidate,To review,Compute Assets,account_asset_management.account_asset_compute_view_form | account_asset_management.account_asset_compute_view_form_result
+2,account.asset.group,Document form: quick-create/context review,To review,,account_asset_management.account_asset_group_view_form
+2,account.asset.profile,Document form: quick-create/context review,To review,,account_asset_management.account_asset_profile_view_form
+2,account.asset.remove,Popup/wizard candidate,To review,,account_asset_management.account_asset_remove_view_form
+2,account.automatic.entry.wizard,Popup/wizard candidate,To review,Transfer Journal Items,account.account_automatic_entry_wizard_form
+2,account.autopost.bills.wizard,Popup/wizard candidate,To review,,account.autopost_bills_wizard
+2,account.bank.statement,Popup/wizard candidate,To review,Edit Bank Statement,account_statement_base.view_bank_statement_form | account_reconcile_oca.account_bank_statement_form_edit
+2,account.bank.statement.line,Popup/wizard candidate,To review,Add Bank Statement Line,account_statement_base.account_bank_statement_line_form | account_reconcile_oca.bank_statement_line_form_add_view | account_reconcile_oca.bank_statement_line_form_reconcile_view
+2,account.cash.rounding,Document form: quick-create/context review,To review,,account.rounding_form_view
+2,account.financial.year.op,Popup/wizard candidate,To review,,account.setup_financial_year_opening_form
+2,account.fiscal.position,Document form: quick-create/context review,To review,,account.view_account_position_form
+2,account.full.reconcile,Document form: quick-create/context review,To review,,account.view_full_reconcile_form
+2,account.group,Document form: quick-create/context review,To review,,account.view_account_group_form
+2,account.incoterms,Document form: quick-create/context review,To review,,account.account_incoterms_form
+2,account.journal,Document form: quick-create/context review,To review,,account.view_account_journal_form
+2,account.journal.group,Document form: quick-create/context review,To review,,account.view_account_journal_group_form
+2,account.lock_exception,Document form: quick-create/context review,To review,,account.view_account_lock_exception_form
+2,account.merge.wizard,Popup/wizard candidate,To review,Merge accounts,account.account_merge_wizard_form
+2,account.move,Document form: quick-create/context review,To review,,account.view_move_form
+2,account.move.line,Document form: quick-create/context review,To review,,account.view_move_line_form
+2,account.move.reversal,Popup/wizard candidate,To review,Reverse,account.view_account_move_reversal
+2,account.move.send.batch.wizard,Popup/wizard candidate,To review,,account.account_move_send_batch_wizard_form
+2,account.move.send.wizard,Popup/wizard candidate,To review,,account.account_move_send_wizard_form
+2,account.payment,Document form: quick-create/context review,To review,,account.view_account_payment_form
+2,account.payment.register,Popup/wizard candidate,Step-by-step implemented 2026-11-20; visual acceptance pending,,account.view_account_payment_register_form
+2,account.payment.term,Document form: quick-create/context review,To review,,account.view_payment_term_form
+2,account.reconcile.model,Document form: quick-create/context review,To review,,account.view_account_reconcile_model_form
+2,account.resequence.wizard,Popup/wizard candidate,To review,Resequence,account.account_resequence_view
+2,account.secure.entries.wizard,Popup/wizard candidate,To review,Secure Journal Entries,account.view_account_secure_entries_wizard
+2,account.setup.bank.manual.config,Popup/wizard candidate,To review,,account.setup_bank_account_wizard | account.setup_credit_card_account_wizard
+4,account.statement.import,Popup/wizard candidate,To review,Import Bank Statement File,account_statement_import_file.account_statement_import_form
+4,account.statement.import.sheet.mapping,Document form: quick-create/context review,To review,,account_statement_import_sheet_file.account_statement_import_sheet_mapping_tree
+2,account.tax,Document form: quick-create/context review,To review,,account.view_tax_form
+2,account.tax.group,Document form: quick-create/context review,To review,,account.view_tax_group_form
+5,activity.statement.wizard,Popup/wizard candidate,To review,Partner Activity Statement,
+1,aged.partner.balance.report.wizard,Popup/wizard candidate,Step-by-step implemented 2026-11-20; visual acceptance pending,Aged Partner Balance,account_financial_report.aged_partner_balance_wizard
+5,auth.passkey.key,Document form: quick-create/context review,To review,,auth_passkey.auth_passkey_key_rename
+5,auth.passkey.key.create,Popup/wizard candidate,To review,Create Passkey Wizard,auth_passkey.auth_passkey_key_create_view_form
+5,auth_totp.wizard,Popup/wizard candidate,To review,,auth_totp.view_totp_wizard
+5,barcode.nomenclature,Document form: quick-create/context review,To review,,barcodes.view_barcode_nomenclature_form
+5,barcode.rule,Document form: quick-create/context review,To review,,barcodes.view_barcode_rule_form
+5,base.document.layout,Popup/wizard candidate,To review,Configure your document layout | Configure your document layout,web.view_base_document_layout
+5,base.enable.profiling.wizard,Popup/wizard candidate,To review,,base.enable_profiling_wizard
+4,base.import.module,Popup/wizard candidate,To review,Import Module,base_import_module.view_base_module_import
+4,base.language.export,Popup/wizard candidate,To review,Export Translation,base.wizard_lang_export
+4,base.language.import,Popup/wizard candidate,To review,Import Translation,base.view_base_import_language
+5,base.language.install,Popup/wizard candidate,To review,Add Languages,base.view_base_language_install | base.language_install_view_form_lang_switch
+5,base.module.install.request,Popup/wizard candidate,To review,,base_install_request.base_module_install_request_view_form
+5,base.module.install.review,Popup/wizard candidate,To review,You are about to install an extra application,base_install_request.base_module_install_review_view_form
+5,base.module.uninstall,Popup/wizard candidate,To review,,base.view_base_module_uninstall
+5,base.module.update,Popup/wizard candidate,To review,Module Update,base.view_base_module_update
+5,base.module.upgrade,Popup/wizard candidate,To review,Apply Schedule Upgrade | Module Upgrade Install,base.view_base_module_upgrade | base.view_base_module_upgrade_install
+5,base.partner.merge.automatic.wizard,Popup/wizard candidate,To review,Deduplicate Contacts | Merge,base.base_partner_merge_automatic_wizard_form
+5,bill.to.po.wizard,Popup/wizard candidate,To review,,purchase.bill_to_po_wizard_form
+5,change.password.own,Popup/wizard candidate,To review,,base.change_password_own_form
+5,change.password.wizard,Popup/wizard candidate,To review,Change Password,base.change_password_wizard_view
+5,change.production.qty,Popup/wizard candidate,To review,Change Quantity To Produce,mrp.view_change_production_qty_wizard
+5,confirm.stock.sms,Popup/wizard candidate,To review,,stock_sms.view_confirm_stock_sms
+5,crm.tag,Document form: quick-create/context review,To review,,sales_team.sales_team_crm_tag_view_form
+5,crm.team,Document form: quick-create/context review,To review,,sales_team.crm_team_view_form
+5,crm.team.member,Document form: quick-create/context review,To review,,sales_team.crm_team_member_view_form
+5,date.range,Document form: quick-create/context review,To review,,date_range.view_date_range_form_view
+5,date.range.generator,Popup/wizard candidate,To review,Generate Date Ranges,date_range.date_range_generator_view_form
+5,date.range.type,Document form: quick-create/context review,To review,,date_range.view_date_range_type_form_view
+5,decimal.precision,Document form: quick-create/context review,To review,,base.view_decimal_precision_form
+5,detailed.activity.statement.wizard,Popup/wizard candidate,To review,Partner Detailed Activity Statement,
+5,digest.digest,Document form: quick-create/context review,To review,,digest.digest_digest_view_form
+5,digest.tip,Document form: quick-create/context review,To review,,digest.digest_tip_view_form
+5,discuss.call.history,Document form: quick-create/context review,To review,,mail.discuss_call_history_view_form
+5,discuss.channel,Document form: quick-create/context review,To review,,mail.discuss_channel_view_form
+5,discuss.channel.member,Document form: quick-create/context review,To review,,mail.discuss_channel_member_view_form
+5,discuss.channel.rtc.session,Document form: quick-create/context review,To review,,mail.discuss_channel_rtc_session_view_form
+5,discuss.gif.favorite,Document form: quick-create/context review,To review,,mail.discuss_gif_favorite_view_form
+5,fetchmail.server,Document form: quick-create/context review,To review,,mail.view_email_server_form
+1,general.ledger.report.wizard,Popup/wizard candidate,Step-by-step implemented 2026-11-20; visual acceptance pending,General Ledger | General Ledger,account_financial_report.general_ledger_wizard
+4,hr.bank.account.allocation.wizard,Popup/wizard candidate,To review,Bank Account Allocations,hr.view_bank_account_allocation_wizard
+4,hr.contract.type,Document form: quick-create/context review,To review,,hr.hr_contract_type_view_form
+4,hr.department,Document form: quick-create/context review,To review,,hr.view_department_form
+4,hr.departure.reason,Document form: quick-create/context review,To review,,hr.hr_departure_reason_view_form
+4,hr.departure.wizard,Popup/wizard candidate,To review,,hr.hr_departure_wizard_view_form
+4,hr.employee,Document form: quick-create/context review,To review,,hr.view_employee_form
+4,hr.employee.category,Document form: quick-create/context review,To review,,hr.view_employee_category_form
+4,hr.employee.cv.wizard,Popup/wizard candidate,To review,Print Resume,hr_skills.hr_employee_cv_wizard_view_form
+4,hr.employee.public,Document form: quick-create/context review,To review,,hr.hr_employee_public_view_form
+4,hr.employee.skill,Document form: quick-create/context review,To review,,hr_skills.employee_skill_view_form
+4,hr.expense,Document form: quick-create/context review,To review,,hr_expense.hr_expense_view_form
+4,hr.expense.approve.duplicate,Popup/wizard candidate,To review,Validate Duplicate Expenses,hr_expense.hr_expense_approve_duplicate_view_form
+4,hr.expense.post.wizard,Popup/wizard candidate,To review,,hr_expense.hr_expense_post_wizard_view
+4,hr.expense.refuse.wizard,Popup/wizard candidate,To review,Refuse Expense,hr_expense.hr_expense_refuse_wizard_view_form
+4,hr.expense.split.wizard,Popup/wizard candidate,To review,,hr_expense.hr_expense_split
+4,hr.job,Document form: quick-create/context review,To review,,hr.view_hr_job_form
+4,hr.job.skill,Document form: quick-create/context review,To review,,hr_skills.hr_job_skill_view_form
+4,hr.resume.line,Document form: quick-create/context review,To review,,hr_skills.resume_line_view_form
+4,hr.skill,Document form: quick-create/context review,To review,,hr_skills.hr_skill_view_form
+4,hr.skill.level,Document form: quick-create/context review,To review,,hr_skills.employee_skill_level_view_form
+4,hr.skill.type,Document form: quick-create/context review,To review,,hr_skills.hr_employee_skill_type_view_form
+4,hr.version,Document form: quick-create/context review,To review,,hr.hr_contract_template_form_view
+4,hr.version.wizard,Popup/wizard candidate,To review,Contract Template Load,hr.hr_version_wizard_view_form
+4,hr.work.location,Document form: quick-create/context review,To review,,hr.hr_work_location_form_view
+5,iap.account,Document form: quick-create/context review,To review,,iap.iap_account_view_form
+5,ir.actions.act_window,Document form: quick-create/context review,To review,,base.view_window_action_form
+5,ir.actions.actions,Document form: quick-create/context review,To review,,base.action_view
+5,ir.actions.client,Document form: quick-create/context review,To review,,base.view_client_action_form
+5,ir.actions.report,Document form: quick-create/context review,To review,,base.act_report_xml_view
+5,ir.actions.server,Document form: quick-create/context review,To review,,base.view_server_action_form
+5,ir.actions.todo,Document form: quick-create/context review,To review,,base.config_wizard_step_view_form
+5,ir.asset,Document form: quick-create/context review,To review,,base.asset_view_form
+5,ir.attachment,Document form: quick-create/context review,To review,,base.view_attachment_form
+5,ir.config_parameter,Document form: quick-create/context review,To review,,base.view_ir_config_form
+5,ir.cron.trigger,Document form: quick-create/context review,To review,,base.ir_cron_trigger_view_form
+5,ir.default,Document form: quick-create/context review,To review,,base.ir_default_form_view
+5,ir.demo,Popup/wizard candidate,To review,Load demo data,base.demo_force_install_form
+5,ir.demo_failure,Popup/wizard candidate,To review,,base.demo_wizard_form_view
+5,ir.demo_failure.wizard,Popup/wizard candidate,To review,,base.demo_failures_dialog
+5,ir.embedded.actions,Document form: quick-create/context review,To review,,base.embedded_action_form
+5,ir.filters,Document form: quick-create/context review,To review,,base.ir_filters_view_form
+5,ir.logging,Document form: quick-create/context review,To review,,base.ir_logging_form_view
+5,ir.mail_server,Document form: quick-create/context review,To review,,base.ir_mail_server_form
+5,ir.model,Document form: quick-create/context review,To review,,base.view_model_form
+5,ir.model.access,Document form: quick-create/context review,To review,,base.ir_access_view_form
+5,ir.model.constraint,Document form: quick-create/context review,To review,,base.view_model_constraint_form
+5,ir.model.data,Document form: quick-create/context review,To review,,base.view_model_data_form
+5,ir.model.fields,Document form: quick-create/context review,To review,,base.view_model_fields_form
+5,ir.model.fields.selection,Document form: quick-create/context review,To review,,base.view_model_fields_selection_form
+5,ir.model.relation,Document form: quick-create/context review,To review,,base.view_model_relation_form
+5,ir.module.category,Document form: quick-create/context review,To review,,base.view_module_category_form
+5,ir.module.module,Document form: quick-create/context review,To review,,base.module_form
+5,ir.profile,Document form: quick-create/context review,To review,,base.ir_profile_view_form
+5,ir.rule,Document form: quick-create/context review,To review,,base.view_rule_form
+5,ir.sequence,Document form: quick-create/context review,To review,,base.sequence_view
+5,ir.ui.menu,Document form: quick-create/context review,To review,,base.edit_menu_access
+5,ir.ui.view,Document form: quick-create/context review,To review,,base.view_view_form
+5,ir.ui.view.custom,Document form: quick-create/context review,To review,,base.view_view_custom_form
+1,journal.ledger.report.wizard,Popup/wizard candidate,Step-by-step implemented 2026-11-20; visual acceptance pending,Journal Ledger,account_financial_report.journal_ledger_wizard
+5,l10n_ph_2307.wizard,Popup/wizard candidate,To review,BIR 2307 Report,l10n_ph.l10n_ph_2307_wizard_view_form
+5,link.tracker,Document form: quick-create/context review,To review,,link_tracker.link_tracker_view_form
+5,link.tracker.click,Document form: quick-create/context review,To review,,link_tracker.link_tracker_click_view_form
+5,lot.label.layout,Popup/wizard candidate,To review,,stock.lot_label_layout_form_picking
+5,mail.activity,Document form: quick-create/context review,To review,,mail.mail_activity_view_form_popup | mail.mail_activity_view_form_without_record_access
+5,mail.activity.plan,Document form: quick-create/context review,To review,,mail.mail_activity_plan_view_form
+5,mail.activity.plan.template,Document form: quick-create/context review,To review,,mail.mail_activity_plan_template_view_form
+5,mail.activity.schedule,Popup/wizard candidate,To review,Launch Plan,mail.mail_activity_schedule_view_form
+5,mail.activity.type,Document form: quick-create/context review,To review,,mail.mail_activity_type_view_form
+5,mail.alias,Document form: quick-create/context review,To review,,mail.mail_alias_view_form
+5,mail.alias.domain,Document form: quick-create/context review,To review,,mail.mail_alias_domain_view_form
+5,mail.blacklist,Document form: quick-create/context review,To review,,mail.mail_blacklist_view_form
+5,mail.blacklist.remove,Popup/wizard candidate,To review,,mail.mail_blacklist_remove_view_form
+5,mail.canned.response,Document form: quick-create/context review,To review,,mail.mail_canned_response_view_form
+5,mail.compose.message,Popup/wizard candidate,To review,Compose Email | Send email | Send email | Send receipt by email | Send receipts by email,mail.email_compose_message_wizard_form | mail.mail_compose_message_view_form_template_save
+5,mail.followers,Document form: quick-create/context review,To review,,mail.view_mail_subscription_form
+5,mail.followers.edit,Popup/wizard candidate,To review,Add/Remove Followers | Add/Remove Followers,mail.mail_followers_edit_form
+5,mail.guest,Document form: quick-create/context review,To review,,mail.mail_guest_view_form
+5,mail.ice.server,Document form: quick-create/context review,To review,,mail.view_ice_server_form
+5,mail.link.preview,Document form: quick-create/context review,To review,,mail.mail_link_preview_view_form
+5,mail.mail,Document form: quick-create/context review,To review,,mail.view_mail_form
+5,mail.message,Document form: quick-create/context review,To review,,mail.mail_message_view_form
+5,mail.message.reaction,Document form: quick-create/context review,To review,,mail.mail_message_reaction_view_form
+5,mail.message.schedule,Document form: quick-create/context review,To review,,mail.mail_message_schedule_view_form
+5,mail.message.subtype,Document form: quick-create/context review,To review,,mail.view_mail_message_subtype_form
+5,mail.notification,Document form: quick-create/context review,To review,,mail.mail_notification_view_form
+5,mail.scheduled.message,Document form: quick-create/context review,To review,,mail.mail_scheduled_message_view_form
+5,mail.template,Document form: quick-create/context review,To review,,mail.email_template_form
+5,mail.template.preview,Popup/wizard candidate,To review,Template Preview,mail.mail_template_preview_view_form
+5,mail.template.reset,Popup/wizard candidate,To review,Reset Mail Template,mail.mail_template_reset_view_form
+5,mail.tracking.value,Document form: quick-create/context review,To review,,mail.view_mail_tracking_value_form
+3,mrp.account.wip.accounting,Popup/wizard candidate,To review,Post WIP Accounting Entry,mrp_account.view_wip_accounting_form
+3,mrp.bom,Document form: quick-create/context review,To review,,mrp.mrp_bom_form_view
+3,mrp.bom.byproduct,Document form: quick-create/context review,To review,,mrp.mrp_bom_byproduct_form_view
+3,mrp.bom.line,Document form: quick-create/context review,To review,,mrp.mrp_bom_line_view_form
+3,mrp.consumption.warning,Popup/wizard candidate,To review,Consumption Warning,mrp.view_mrp_consumption_warning_form
+3,mrp.production,Document form: quick-create/context review,To review,,mrp.mrp_production_form_view
+3,mrp.production.backorder,Popup/wizard candidate,To review,You produced less than the initial demand,mrp.view_mrp_production_backorder_form
+3,mrp.production.serials,Popup/wizard candidate,To review,Assign Serial Numbers,mrp.view_mrp_production_serials_form
+3,mrp.production.split,Popup/wizard candidate,To review,Split production,mrp.view_mrp_production_split_form
+3,mrp.production.split.multi,Popup/wizard candidate,To review,Split productions,mrp.view_mrp_production_split_multi_form
+3,mrp.routing.workcenter,Document form: quick-create/context review,To review,,mrp.mrp_routing_workcenter_form_view
+3,mrp.unbuild,Document form: quick-create/context review,To review,,mrp.mrp_unbuild_form_view | mrp.mrp_unbuild_form_view_simplified
+3,mrp.workcenter,Document form: quick-create/context review,To review,,mrp.mrp_workcenter_view
+3,mrp.workcenter.productivity,Popup/wizard candidate,To review,Block Workcenter | Block Workcenter,mrp.oee_form_view | mrp.mrp_workcenter_block_wizard_form
+3,mrp.workcenter.productivity.loss,Document form: quick-create/context review,To review,,mrp.oee_loss_form_view
+3,mrp.workorder,Popup/wizard candidate,To review,Work Orders,mrp.mrp_production_workorder_form_view_inherit
+5,onboarding.onboarding,Document form: quick-create/context review,To review,,onboarding.onboarding_onboarding_view_form
+5,onboarding.onboarding.step,Document form: quick-create/context review,To review,,onboarding.onboarding_onboarding_step_view_form
+1,open.items.report.wizard,Popup/wizard candidate,Step-by-step implemented 2026-11-20; visual acceptance pending,Open Items | Open Items Partner,account_financial_report.open_items_wizard
+5,outstanding.statement.wizard,Popup/wizard candidate,To review,Partner Outstanding Statement,
+2,payment.capture.wizard,Popup/wizard candidate,To review,,payment.payment_capture_wizard_view_form
+2,payment.link.wizard,Popup/wizard candidate,To review,Generate a Payment Link | Generate a Payment Link,payment.payment_link_wizard_view_form
+2,payment.method,Document form: quick-create/context review,To review,,payment.payment_method_form
+2,payment.provider,Document form: quick-create/context review,To review,,payment.payment_provider_form
+2,payment.refund.wizard,Popup/wizard candidate,To review,,account_payment.payment_refund_wizard_view_form
+2,payment.token,Document form: quick-create/context review,To review,,payment.payment_token_form
+2,payment.transaction,Document form: quick-create/context review,To review,,payment.payment_transaction_form
+5,phone.blacklist,Document form: quick-create/context review,To review,,phone_validation.phone_blacklist_view_form
+5,phone.blacklist.remove,Popup/wizard candidate,To review,,phone_validation.phone_blacklist_remove_view_form
+5,picking.label.type,Popup/wizard candidate,To review,,stock.picking_label_type_form
+5,portal.share,Popup/wizard candidate,To review,Share Document,portal.portal_share_wizard
+5,portal.wizard,Popup/wizard candidate,To review,Grant portal access,portal.wizard_view
+5,privacy.log,Document form: quick-create/context review,To review,,privacy_lookup.privacy_log_view_form
+5,privacy.lookup.wizard,Popup/wizard candidate,To review,,privacy_lookup.privacy_lookup_wizard_view_form
+3,product.attribute,Document form: quick-create/context review,To review,,product.product_attribute_view_form
+3,product.category,Document form: quick-create/context review,To review,,product.product_category_form_view
+3,product.combo,Document form: quick-create/context review,To review,,product.product_combo_view_form
+3,product.document,Document form: quick-create/context review,To review,,product.product_document_form
+3,product.label.layout,Popup/wizard candidate,To review,Print Labels,product.product_label_layout_form
+3,product.pricelist,Document form: quick-create/context review,To review,,product.product_pricelist_view
+3,product.pricelist.item,Document form: quick-create/context review,To review,,product.product_pricelist_item_form_view
+3,product.product,Document form: quick-create/context review,To review,,hr_expense.product_product_expense_form_view | product.product_variant_easy_edit_view | product.product_product_view_form_normalized
+3,product.removal,Document form: quick-create/context review,To review,,stock.view_removal
+3,product.replenish,Popup/wizard candidate,To review,Low on stock? Let's replenish.,stock.view_product_replenish
+3,product.supplierinfo,Document form: quick-create/context review,To review,,product.product_supplierinfo_form_view
+3,product.tag,Document form: quick-create/context review,To review,,product.product_tag_form_view
+3,product.template,Document form: quick-create/context review,To review,,product.product_template_form_view
+3,product.template.attribute.line,Document form: quick-create/context review,To review,,product.product_template_attribute_line_form
+3,product.template.attribute.value,Document form: quick-create/context review,To review,,product.product_template_attribute_value_view_form
+3,product.value,Document form: quick-create/context review,To review,,stock_account.product_value_form_view
+3,purchase.order,Document form: quick-create/context review,To review,,purchase.purchase_order_form
+3,purchase.order.line,Document form: quick-create/context review,To review,,purchase.purchase_order_line_form2
+5,quotation.document,Document form: quick-create/context review,To review,,sale_pdf_quote_builder.quotation_document_form
+5,report.paperformat,Document form: quick-create/context review,To review,,base.paperformat_view_form
+5,res.bank,Document form: quick-create/context review,To review,,base.view_res_bank_form
+5,res.company,Document form: quick-create/context review,To review,,base.view_company_form | account.res_company_form_view_onboarding | account.res_company_form_view_onboarding_sale_tax | account.res_company_view_form_terms
+5,res.config,Popup/wizard candidate,To review,,base.res_config_view_base
+5,res.config.settings,Popup/wizard candidate,To review,,base.res_config_settings_view_form
+5,res.country,Document form: quick-create/context review,To review,,base.view_country_form
+5,res.country.group,Document form: quick-create/context review,To review,,base.view_country_group_form
+5,res.country.state,Document form: quick-create/context review,To review,,base.view_country_state_form
+5,res.currency,Document form: quick-create/context review,To review,,base.view_currency_form
+5,res.currency.rate,Document form: quick-create/context review,To review,,base.view_currency_rate_form
+5,res.device,Document form: quick-create/context review,To review,,base.res_device_view_form
+5,res.groups,Document form: quick-create/context review,To review,,base.view_groups_form | base.view_default_groups_form
+5,res.groups.privilege,Document form: quick-create/context review,To review,,base.view_res_groups_privilege_form
+5,res.lang,Document form: quick-create/context review,To review,,base.res_lang_form
+4,res.partner,Document form: quick-create/context review,To review,,base.view_partner_form | base.view_partner_simple_form | base.view_partner_address_form
+4,res.partner.bank,Document form: quick-create/context review,To review,,base.view_partner_bank_form
+4,res.partner.category,Document form: quick-create/context review,To review,,base.view_partner_category_form
+4,res.partner.industry,Document form: quick-create/context review,To review,,base.res_partner_industry_view_form
+5,res.role,Document form: quick-create/context review,To review,,mail.res_role_view_form
+4,res.users,Popup/wizard candidate,To review,Change My Preferences | Change my Preferences,base.view_users_simple_form | base.view_users_form | base.view_users_form_simple_modif
+4,res.users.apikeys.description,Popup/wizard candidate,To review,API Key: description input wizard,base.form_res_users_key_description
+4,res.users.apikeys.show,Document form: quick-create/context review,To review,,base.form_res_users_key_show
+4,res.users.identitycheck,Popup/wizard candidate,To review,,base.res_users_identitycheck_view_form
+4,res.users.settings,Document form: quick-create/context review,To review,,mail.res_users_settings_view_form
+5,reset.view.arch.wizard,Popup/wizard candidate,To review,Compare/Reset,base.reset_view_arch_wizard_view
+5,resource.calendar,Document form: quick-create/context review,To review,,resource.resource_calendar_form
+5,resource.calendar.attendance,Document form: quick-create/context review,To review,,resource.view_resource_calendar_attendance_form
+5,resource.calendar.leaves,Document form: quick-create/context review,To review,,resource.resource_calendar_leave_form
+5,resource.resource,Document form: quick-create/context review,To review,,resource.resource_resource_form
+3,sale.advance.payment.inv,Popup/wizard candidate,To review,Create invoice(s),sale.view_sale_advance_payment_inv
+3,sale.mass.cancel.orders,Popup/wizard candidate,To review,Cancel,sale.mass_cancel_orders_view_form
+3,sale.order,Document form: quick-create/context review,To review,,sale.view_order_form
+3,sale.order.discount,Popup/wizard candidate,To review,,sale.sale_order_line_wizard_form
+3,sale.order.line,Document form: quick-create/context review,To review,,sale.sale_order_line_view_form_readonly
+3,sale.order.template,Document form: quick-create/context review,To review,,sale_management.sale_order_template_view_form
+5,server.action.history.wizard,Popup/wizard candidate,To review,,base.server_action_history_wizard_view
+5,sms.account.code,Popup/wizard candidate,To review,,sms.sms_account_code_view_form
+5,sms.account.phone,Popup/wizard candidate,To review,,sms.sms_account_phone_view_form
+5,sms.account.sender,Popup/wizard candidate,To review,,sms.sms_account_sender_view_form
+5,sms.composer,Popup/wizard candidate,To review,Send SMS | Send SMS | Send SMS,sms.sms_composer_view_form
+5,sms.sms,Document form: quick-create/context review,To review,,sms.sms_tsms_view_form
+5,sms.template,Document form: quick-create/context review,To review,,sms.sms_template_view_form
+5,sms.template.preview,Popup/wizard candidate,To review,Template Preview,sms.sms_template_preview_form
+5,sms.template.reset,Popup/wizard candidate,To review,Reset SMS Template,sms.sms_template_reset_view_form
+5,snailmail.letter,Document form: quick-create/context review,To review,,snailmail.snailmail_letter_form
+5,somot.bill.ho.payment.wizard,Popup/wizard candidate,To review,,somot_revenue_control.bill_ho_payment_wizard
+3,somot.inventory.closing,Document form: quick-create/context review,To review,,somot_inventory_closing.closing_form
+3,somot.inventory.sheet,Document form: quick-create/context review,To review,,somot_branch_inventory_order.sheet_form
+4,somot.payroll.preview,Document form: quick-create/context review,To review,,somot_payroll_import.batch_form
+2,somot.petty.batch,Document form: quick-create/context review,To review,,somot_petty_cash.batch_form | somot_petty_cash.worksheet_form
+2,somot.petty.fund,Document form: quick-create/context review,To review,,somot_petty_cash.fund_form
+5,somot.pnl.report,Popup/wizard candidate,To review,,somot_revenue_control.consolidated_pnl_form
+5,somot.pnl.report.line,Popup/wizard candidate,To review,,somot_revenue_control.pnl_source_form
+5,somot.revenue.accounting.wizard,Popup/wizard candidate,To review,,somot_revenue_control.accounting_form
+5,somot.revenue.bank.allocate,Popup/wizard candidate,To review,,somot_revenue_control.bank_allocate_form
+5,somot.revenue.day,Document form: quick-create/context review,To review,,somot_revenue_control.day_form
+5,somot.revenue.expectation,Document form: quick-create/context review,To review,,somot_revenue_control.expectation_form
+5,somot.revenue.firebase.source,Document form: quick-create/context review,To review,,somot_revenue_control.firebase_source_form
+4,somot.revenue.firebase.sync,Popup/wizard candidate,To review,Sales Sync — Firebase,somot_revenue_control.firebase_sync_form
+4,somot.revenue.import,Document form: quick-create/context review,To review,,somot_revenue_control.batch_form
+4,somot.revenue.import.wizard,Popup/wizard candidate,To review,Import Revenue File,somot_revenue_control.import_form
+5,somot.revenue.management,Document form: quick-create/context review,To review,,somot_revenue_control.management_form
+5,somot.revenue.match,Document form: quick-create/context review,To review,,somot_revenue_control.match_form
+5,somot.revenue.receipt,Document form: quick-create/context review,To review,,somot_revenue_control.receipt_form
+5,somot.supplier.payment.batch,Document form: quick-create/context review,To review,,somot_revenue_control.supplier_payment_form
+2,somot.treasury.offset,Document form: quick-create/context review,To review,,somot_revenue_control.treasury_offset_form
+2,somot.treasury.pay.wizard,Popup/wizard candidate,To review,,somot_revenue_control.treasury_pay_wizard_form
+2,somot.treasury.payment,Document form: quick-create/context review,To review,,somot_revenue_control.treasury_payment_form
+2,somot.treasury.route,Document form: quick-create/context review,To review,,somot_revenue_control.treasury_route_form
+5,spreadsheet.dashboard,Document form: quick-create/context review,To review,,spreadsheet_dashboard.spreadsheet_dashboard_view_form
+5,spreadsheet.dashboard.group,Document form: quick-create/context review,To review,,spreadsheet_dashboard.spreadsheet_dashboard_container_view_form
+5,statement.common.wizard,Document form: quick-create/context review,To review,,partner_statement.statement_common_view
+3,stock.backorder.confirmation,Popup/wizard candidate,To review,,stock.view_backorder_confirmation
+3,stock.inventory.adjustment.name,Popup/wizard candidate,To review,Physical Inventory,stock.stock_inventory_adjustment_name_form_view
+3,stock.inventory.conflict,Popup/wizard candidate,To review,,stock.stock_inventory_conflict_form_view
+3,stock.inventory.warning,Popup/wizard candidate,To review,,stock.inventory_warning_reset_view | stock.inventory_warning_set_view
+3,stock.location,Document form: quick-create/context review,To review,,stock.view_location_form
+3,stock.lot,Document form: quick-create/context review,To review,,stock.view_production_lot_form
+3,stock.move,Document form: quick-create/context review,To review,,stock.view_move_form | stock.view_stock_move_operations
+3,stock.move.line,Document form: quick-create/context review,To review,,stock.view_move_line_form
+3,stock.orderpoint.snooze,Popup/wizard candidate,To review,Snooze,stock.view_stock_orderpoint_snooze
+3,stock.package,Document form: quick-create/context review,To review,,stock.stock_package_view_form
+3,stock.package.destination,Popup/wizard candidate,To review,,stock.stock_package_destination_form_view
+3,stock.package.type,Document form: quick-create/context review,To review,,stock.stock_package_type_form
+3,stock.picking,Document form: quick-create/context review,To review,,stock.view_picking_form
+3,stock.picking.type,Document form: quick-create/context review,To review,,stock.view_picking_type_form
+3,stock.put.in.pack,Popup/wizard candidate,To review,Put in Pack,stock.stock_put_in_pack_form
+3,stock.quant,Document form: quick-create/context review,To review,,stock.view_stock_quant_form_editable | stock.view_stock_quant_form
+3,stock.quant.relocate,Popup/wizard candidate,To review,,stock.stock_quant_relocate_view_form
+3,stock.quantity.history,Popup/wizard candidate,To review,Inventory at Date,stock.view_stock_quantity_history
+3,stock.reference,Document form: quick-create/context review,To review,,stock.stock_reference_form_view
+3,stock.replenishment.info,Popup/wizard candidate,To review,Replenishment Information,stock.view_stock_replenishment_info
+3,stock.replenishment.option,Popup/wizard candidate,To review,,stock.replenishment_option_warning_view
+3,stock.request.count,Popup/wizard candidate,To review,Inventory Request,stock.stock_inventory_request_count_form_view
+3,stock.return.picking,Popup/wizard candidate,To review,Return,stock.view_stock_return_picking_form
+3,stock.route,Document form: quick-create/context review,To review,,stock.stock_location_route_form_view
+3,stock.rule,Document form: quick-create/context review,To review,,stock.view_stock_rule_form
+3,stock.rules.report,Popup/wizard candidate,To review,Stock Rules Report,stock.view_stock_rules_report
+3,stock.scrap,Document form: quick-create/context review,To review,,stock.stock_scrap_form_view | stock.stock_scrap_form_view2
+3,stock.storage.category,Document form: quick-create/context review,To review,,stock.stock_storage_category_form
+3,stock.warehouse,Document form: quick-create/context review,To review,,stock.view_warehouse
+3,stock.warehouse.orderpoint,Document form: quick-create/context review,To review,,stock.view_warehouse_orderpoint_form
+3,stock.warn.insufficient.qty,Document form: quick-create/context review,To review,,stock.stock_warn_insufficient_qty_form_view
+1,trial.balance.report.wizard,Popup/wizard candidate,Implemented; visual acceptance pending,Trial Balance,account_financial_report.trial_balance_wizard
+5,uom.uom,Document form: quick-create/context review,To review,,uom.product_uom_form_view
+5,update.product.attribute.value,Popup/wizard candidate,To review,,product.update_product_attribute_value_form
+5,utm.campaign,Document form: quick-create/context review,To review,,utm.utm_campaign_view_form | utm.utm_campaign_view_form_quick_create
+5,utm.medium,Document form: quick-create/context review,To review,,utm.utm_medium_view_form
+5,utm.source,Document form: quick-create/context review,To review,,utm.utm_source_view_form
+5,utm.stage,Document form: quick-create/context review,To review,,utm.utm_stage_view_form
+5,validate.account.move,Popup/wizard candidate,To review,,account.validate_account_move_view
+1,vat.report.wizard,Popup/wizard candidate,Step-by-step implemented 2026-11-20; visual acceptance pending,VAT Report,account_financial_report.vat_report_wizard
+5,web_tour.tour,Document form: quick-create/context review,To review,,web_tour.tour_form
+5,wiz.account.asset.report,Popup/wizard candidate,To review,Financial Assets report,account_asset_management.wiz_account_asset_report_view_form
+5,wiz.asset.move.reverse,Popup/wizard candidate,To review,,account_asset_management.wiz_asset_move_reverse_view_form
+5,wizard.ir.model.menu.create,Popup/wizard candidate,To review,Create Menu,base.view_model_menu_create

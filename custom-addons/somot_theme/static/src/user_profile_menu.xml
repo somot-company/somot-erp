@@ -1,0 +1,13 @@
+<templates xml:space="preserve">
+<t t-name="somot_theme.UserProfileMenu" t-inherit="web.UserMenu" t-inherit-mode="extension">
+ <xpath expr="//Dropdown" position="attributes"><attribute name="menuClass">'somot-user-profile-menu'</attribute></xpath>
+ <xpath expr="//t[@t-set-slot='content']/t[@t-foreach]" position="before">
+  <div class="somot-profile-identity"><img t-att-src="source" alt=""/><div><strong t-esc="userName"/><small t-if="somotUserLogin" t-esc="somotUserLogin"/><span>So Mot Workspace</span></div></div>
+ </xpath>
+ <xpath expr="//DropdownItem" position="attributes"><attribute name="class">'somot-profile-item '+(element.id==='logout'?'is-logout':'')</attribute></xpath>
+ <xpath expr="//DropdownItem/div" position="before">
+  <span t-if="somotProfileIcon(element.id)" class="somot-profile-menu-icon" t-att-style="'--sm-profile-icon:url('+somotProfileIcon(element.id)+')'" aria-hidden="true"/>
+  <i t-elif="element.id==='logout'" class="fa fa-sign-out somot-profile-logout-icon" aria-hidden="true"/>
+ </xpath>
+</t>
+</templates>

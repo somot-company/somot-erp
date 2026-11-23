@@ -1,0 +1,25 @@
+# Unified Inventory & Order: COGS closing
+
+Use Purchase > Inventory & Order. The standalone Monthly COGS Closing menus are hidden; accounting valuation models remain behind the workspace.
+
+Daily Count & Order: blank worksheet, optional counts and supplier orders as before.
+Monthly Closing: choose a completed month-end date and either Initial Opening Inventory (once, preceding first reporting month) or Month-end Closing. The full eligible COGS catalogue loads automatically. Search filters the loaded rows, group selection filters only; monthly count rows cannot be removed and no purchase orders are created.
+
+Enter counts on the same spreadsheet. Blank means uncounted, explicit 0 means empty. Submit Monthly Count requires the complete COGS list. Refresh COGS List adds newly eligible products without clearing existing counts. Non-COGS cleaning/stationery/tools are excluded by the P&L category mapping.
+
+Accountant opens the same worksheet from History. Unit Cost and inventory value appear on the same grid for accounting users. Review company-currency costs per product base unit, excluding recoverable VAT; initial standard costs are references only. Enter valuation/coverage notes and check review, then Close Inventory. Save Review supports unfinished work. Return for Correction restores only unposted count-only monthly worksheets to Draft; no extra orders are generated. Posted closings are immutable.
+
+Initial opening posts inventory against reviewed migration clearing; month-end posts only the inventory change against mapped COGS. Existing purchases are not booked again. The P&L displays beginning inventory, purchases/other COGS movements and ending inventory. Missing valuations and consolidated Pantry margin in stock remain review warnings. No physical stock quantities are adjusted. No opening balances or costs are invented by installation.
+
+One warehouse/date valuation is allowed. Corrections after posting require accountant-led journal review; self-service reversal is outside this version. Native accounting locks apply. Daily consumption/COGS is not automatically calculated.
+
+
+## Historical daily COGS estimates
+
+Accounting users see Avg. Cost and Est. COGS on the existing Inventory & Order grid. Save/Refresh recalculates the draft observation; estimates never post accounting or change stock.quant. Each estimate displays the actual interval between count dates. Missing opening valuation/cost/counts are explicit, never substituted with selling price or current standard cost.
+
+The engine starts at the latest prior reviewed financial inventory valuation and replays company/warehouse receipt quantities, stock issues, and end-of-day count observations (Asia/Manila). Receiving cost allocates currently posted bill quantities to historical receipts of the linked PO line. Bill net subtotals are converted to base UoM and company currency. A late bill can reprice an open operational estimate; no incoming receipt after the requested day is included. Remaining unbilled receipt quantity uses discounted PO price and is marked Pending Bill. Multiple bill prices on the same PO line, credit notes, returns, nonrecoverable-tax allocation, negative stock and unexplained count gains require review instead of a fabricated precise cost. Landed cost/nonrecoverable tax policy requires accountant review.
+
+One-day P&L replaces the COGS ledger contribution with estimated consumption; it does not add purchase expense again. Valid consecutive daily observations are required per product; gaps are not compressed into one day. Incomplete COGS groups and dependent profit totals show Insufficient data. Weekly/monthly reports retain posted ledger costs plus reviewed inventory adjustments and are provisional without boundary valuations. Unit-level daily estimates can be shown across units, but consolidated cost/profit totals are withheld where internal margin review is needed.
+
+Refresh Historical Costs on an unposted Monthly Closing offers bill-based average suggestions and clears accountant review. Missing costs are not overwritten. Initial Opening Inventory still requires reviewed migration costs. Already closed valuation quantities/unit costs remain immutable. The system does not certify a full daily P&L merely because a single date is selected: payroll, rent and other period charges may also require accrual/allocation.

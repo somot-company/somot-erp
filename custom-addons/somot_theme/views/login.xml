@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <template id="login_layout" inherit_id="web.login_layout" name="So Mot Workspace login">
+    <xpath expr="//t[@t-set='body_classname']" position="attributes">
+      <attribute name="t-value">'somot_login'</attribute>
+    </xpath>
+    <xpath expr="//div[hasclass('container')]" position="replace">
+      <div class="somot-login-layout somot-login-illustrated">
+        <div class="somot-login-floating-icons" aria-hidden="true"><span class="somot-floating-icon somot-floating-shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z M8 12l3 3 5-6"/></svg></span><span class="somot-floating-icon somot-floating-trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-10 M15 5h6v6"/></svg></span><span class="somot-floating-icon somot-floating-chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10 M10 20V4 M16 20v-8 M22 20H2"/></svg></span><span class="somot-floating-icon somot-floating-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7Z M3 7l9 5 9-5 M12 12v9"/></svg></span><span class="somot-floating-icon somot-floating-receipt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z M9 8h6 M9 12h6"/></svg></span></div><section class="somot-login-access" aria-label="So Mot Workspace access"><div class="somot-login-intro"><img class="somot-login-intro-logo" src="/somot_theme/static/src/img/logo-gold.png" width="144" height="72" alt="So Mot Vietnamese Cuisine"/><h1>Welcome to <span class="somot-login-typewriter" aria-label="So Mot Workspace!"><span class="somot-login-typed-text" aria-hidden="true">So Mot Workspace!</span><span class="somot-login-caret" aria-hidden="true">|</span></span></h1><div class="somot-login-intro-actions"><h2>A better start to every shift.</h2><button type="button" class="somot-login-launch somot-login-open" aria-controls="somot-login-form-panel" aria-expanded="false">Login</button></div></div></section>
+      <section class="somot-login-illustration somot-login-flip" aria-label="So Mot team illustration" t-att-data-open="'true' if error or message or login or request.httprequest.path != '/web/login' else 'false'"><div class="somot-login-illustration-crop somot-login-lottie-frame somot-login-flip-front"><div class="somot-login-lottie" data-animation-path="/somot_theme/static/src/img/login-analysis.json" role="img" aria-label="Animated data analysis illustration"/></div><div class="somot-login-flip-back"><button type="button" class="somot-login-close" aria-label="Back to welcome">← Back to welcome</button><div t-attf-class="card border-0 mx-auto bg-100 {{login_card_classes}} o_database_list" style="" id="somot-login-form-panel">
+                    <div class="card-body">
+                        <header class="somot-login-card-heading"><img src="/somot_theme/static/src/img/logo-gold.png" alt="So Mot Vietnamese Cuisine" width="140" height="70"/><h1 class="somot-login-mobile-welcome">Welcome to So Mot Workspace!</h1><h2>Sign in to your workspace</h2><p>Use your So Mot account to continue.</p></header><t t-out="0"/>
+                        <div class="text-center small mt-4 pt-3 border-top" t-if="not disable_footer">
+                            <t t-if="not disable_database_manager">
+                                <a class="border-end pe-2 me-1" href="/web/database/manager">Manage Databases</a>
+                            </t>
+                            <a href="https://www.odoo.com?utm_source=db&amp;utm_medium=auth" target="_blank">Powered by <span>Odoo</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div></section></div>
+    </xpath>
+  </template>
+</odoo>

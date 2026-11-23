@@ -1,0 +1,67 @@
+// Single focus layer, shared by native Odoo controls and custom workspaces.
+@media screen {
+ body.somot-shell-active{
+  --sm-focus:#008a45;--sm-focus-border:#008a45;--sm-focus-halo:rgba(0,138,69,.10);--sm-focus-danger:#b83b49;
+  --bs-focus-ring-color:var(--sm-focus-halo);--bs-focus-ring-width:2px;
+  :is(button,.btn,a,[role="button"],[role="tab"],.dropdown-item,[tabindex]:not([tabindex="-1"])):focus:not(:focus-visible){outline:none!important;box-shadow:none!important;}
+  :is(button,.btn,a,[role="button"],[role="tab"],.dropdown-item,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--sm-focus)!important;outline-offset:2px!important;box-shadow:none!important;}
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]),textarea,select,.form-control,.form-select):focus{
+   outline:none!important;box-shadow:0 0 0 2px var(--sm-focus-halo)!important;border-color:var(--sm-focus-border)!important;
+  }
+  :is(input[type="checkbox"],input[type="radio"]):focus{outline:none!important;box-shadow:none!important;}
+  :is(input[type="checkbox"],input[type="radio"]):focus-visible{outline:2px solid var(--sm-focus)!important;outline-offset:2px!important;}
+  :is(.o_searchview,.somot-entry-search,.sw-search,.somot-sidebar-search,.somot-shell-search):focus-within{
+   outline:none!important;border-color:var(--sm-focus-border)!important;box-shadow:0 0 0 2px var(--sm-focus-halo)!important;
+   input:focus,textarea:focus{outline:none!important;border-color:transparent!important;box-shadow:none!important;}
+  }
+  .o_field_widget:focus-within{--o-input-border-color:var(--sm-focus-border);}
+  .o_field_invalid{--o-input-border-color:var(--sm-focus-danger)!important;}
+  :is(.o_field_invalid,.is-invalid) :is(input,textarea,select):focus,
+  :is(input,textarea,select):is(.is-invalid,[aria-invalid="true"]):focus{
+   border-color:var(--sm-focus-danger)!important;box-shadow:0 0 0 2px rgba(184,59,73,.12)!important;
+  }
+  .o_list_table :is(td,tr)[tabindex]:focus-visible{outline:2px solid var(--sm-focus)!important;outline-offset:-2px!important;box-shadow:none!important;}
+  .o_list_table :is(input,textarea,select):focus{box-shadow:inset 0 0 0 1px var(--sm-focus-border)!important;}
+  // Invalid cells keep their error accent even while editing inside a table.
+  .o_list_table :is(.o_field_invalid,.is-invalid) :is(input,textarea,select):focus,
+  .o_list_table :is(input,textarea,select):is(.o_field_invalid,.is-invalid,[aria-invalid="true"]):focus{border-color:var(--sm-focus-danger)!important;box-shadow:inset 0 0 0 1px var(--sm-focus-danger)!important;}
+  // A keyboard ring follows each button's native radius; no new border or layout shift.
+  .o_statusbar_status .o_arrow_button:focus-visible{outline-offset:-2px!important;}
+  .somot-shell-sidebar{
+   :is(button,a,[role="button"],[tabindex]):focus-visible{outline:2px solid #fed350!important;outline-offset:-2px!important;box-shadow:none!important;}
+   .somot-shell-search:focus-within{outline:none!important;border-color:#fed35099!important;box-shadow:0 0 0 1px #fed35033!important;}
+   .somot-shell-search input:focus{outline:none!important;border-color:transparent!important;box-shadow:none!important;}
+  }
+ }
+}
+
+// The visible rounded surface owns focus; nested editors never add another ring.
+@media screen {
+ body.somot-shell-active {
+  .somot-secondary-nav .somot-secondary-search,
+  :is(.o_searchview,.somot-entry-search,.sw-search,.somot-sidebar-search,.somot-shell-search,.o_tags_input) {
+   &:focus-within {outline:none !important;border-color:var(--sm-focus-border) !important;box-shadow:0 0 0 2px var(--sm-focus-halo) !important;}
+   :is(input,textarea,select,.o_input,.form-control,.o_input_dropdown,.o-autocomplete):focus,
+   :is(input,textarea,select,.o_input,.form-control,.o_input_dropdown,.o-autocomplete):focus-visible,
+   :is(.o_input_dropdown,.o-autocomplete):focus-within {
+    outline:none !important;box-shadow:none !important;border-color:transparent !important;
+   }
+  }
+  // Odoo can draw an extra bottom border through its input CSS variable.
+  :is(.o_searchview,.somot-secondary-search,.o_tags_input) {--o-input-border-color:transparent;}
+  :is(.o_searchview,.somot-secondary-search,.o_tags_input):has(:is(.is-invalid,[aria-invalid="true"],.o_field_invalid)):focus-within,
+  .o_field_invalid .o_tags_input:focus-within {
+   border-color:var(--sm-focus-danger) !important;box-shadow:0 0 0 2px rgba(184,59,73,.12) !important;
+  }
+ }
+}
+
+@media screen {
+ body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav .somot-secondary-search:focus-within {
+  border:1px solid #008a45 !important;box-shadow:0 0 0 2px rgba(0,138,69,.10) !important;
+ }
+ body.somot-shell-active .somot-secondary-nav .somot-secondary-search input:focus,
+ body.somot-shell-active .somot-secondary-nav .somot-secondary-search input:focus-visible {
+  border:0 !important;outline:0 !important;box-shadow:none !important;background:transparent !important;
+ }
+}

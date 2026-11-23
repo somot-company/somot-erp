@@ -1,0 +1,183 @@
+/* Login layout only. Native Odoo authentication, errors, OAuth and database choice remain intact. */
+body.somot_login{
+ font-family:"Nunito",system-ui,sans-serif;color:#fff;background:linear-gradient(165deg,#068562 0%,#075e55 48%,#013f4a 100%)!important;min-height:100vh;min-height:100svh;position:relative;isolation:isolate;
+ &::before,&::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(80px);}
+ &::before{width:400px;height:400px;left:5%;top:7%;background:rgba(52,211,153,.17);}
+ &::after{width:350px;height:350px;right:8%;bottom:10%;background:rgba(45,212,191,.1);}
+ #wrapwrap{background:transparent!important;min-height:100svh;}
+ #wrapwrap>main{display:flex;min-height:100svh;}
+ .somot-login-layout{width:100%;max-width:1200px;margin:auto;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:64px;padding:40px 32px;box-sizing:border-box;}
+ .somot-login-brand{display:flex;align-items:center;justify-content:center;min-width:0;}
+ .somot-login-brand-inner{width:100%;max-width:448px;}
+ .somot-login-eyebrow{display:block;color:#d0eee1;font-size:13px;font-weight:800;letter-spacing:2px;margin-bottom:24px;}
+ .somot-login-brand h1{font-size:40px;font-weight:900;letter-spacing:-1px;line-height:1.12;margin:0;color:#fff;span{display:block;color:#a7ead0;}}
+ .somot-login-description{max-width:360px;color:#def0e9;font-size:16px;font-weight:500;line-height:1.65;margin:22px 0 0;}
+ .somot-login-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:36px;padding-top:26px;border-top:1px solid #ffffff24;strong{display:block;font-size:18px;font-weight:800;margin-bottom:6px;}span{display:block;font-size:14px;line-height:1.5;color:#cce8df;}}
+ .somot-login-access{display:flex;align-items:center;justify-content:center;min-width:0;}
+ .o_database_list{width:100%;max-width:448px!important;margin:0!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:32px!important;background:rgba(255,255,255,.10)!important;backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);box-shadow:0 32px 64px -16px rgba(0,0,0,.3)!important;overflow:hidden;color:#fff;}
+ .o_database_list .card-body{padding:32px!important;}
+ .somot-login-card-heading{text-align:center;margin-bottom:24px;img{display:block;width:140px;height:auto;max-height:84px;object-fit:contain;margin:0 auto 22px;}h2{font-size:24px;font-weight:800;line-height:1.25;color:white;margin:0 0 8px;}p{font-size:14px;color:#e1efe9;line-height:1.5;margin:0;}}
+ .somot-login-mobile-welcome{display:none;}
+ .oe_login_form{max-width:none!important;margin:0!important;font-size:16px;}
+ .form-label,.col-form-label{font-size:14px;font-weight:700;color:#f0f7f4;margin-bottom:8px;}
+ .form-control{background:#ffffff0d!important;border:1px solid #ffffff33!important;border-radius:12px!important;color:white!important;min-height:48px;padding:12px 14px;font-size:16px;line-height:22px;box-shadow:none;}
+ .form-control::placeholder{color:#cbdfd7;opacity:1;}
+ .form-control:focus{border-color:#a7ead0!important;outline:none;box-shadow:0 0 0 2px #a7ead026!important;}
+ .form-control[readonly]{background:#ffffff12!important;}
+ .input-group{border-radius:12px;flex-wrap:nowrap;}
+ .input-group>.form-control:not(:last-child){border-radius:12px 0 0 12px!important;}
+ .input-group>.o_show_password,.input-group>a.btn{border:1px solid #ffffff33!important;border-left:0!important;border-radius:0 12px 12px 0!important;background:#ffffff0d;color:#e4f1ea;min-width:44px;}
+ .field-login{margin-bottom:20px!important;}
+ .oe_login_buttons{padding-top:22px!important;gap:10px;}
+ .oe_login_buttons>.btn-primary{min-height:48px;padding:12px 18px;background:#fff!important;border-color:#fff!important;color:#104e46!important;border-radius:12px;font-size:16px;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 20px #013f4a20;}
+ .oe_login_buttons>.btn-primary:hover{background:#edf8f2!important;}
+ :is(button,a):focus-visible{outline:2px solid #fed350;outline-offset:3px;}
+ .alert{font-size:14px;line-height:1.5;border-radius:12px;padding:12px 14px;margin-top:16px;}
+ .alert-danger{color:#fff1f0;background:#6a233d88;border:1px solid #ffb0bb66;}
+ .alert-success{color:#eafff2;background:#124b3d88;border:1px solid #a7ead055;}
+ a{color:#d8f5e8;text-underline-offset:3px;}a:hover{color:#fff;}
+ .card-body>.border-top{border-color:#ffffff24!important;padding-top:16px!important;margin-top:22px!important;color:#d4e9e0;font-size:13px;line-height:1.6;a{color:#d4e9e0;border-color:#ffffff33!important;}}
+ .o_login_auth,.o_login_oauth{color:#d4e9e0;}
+ @media(max-width:1023px){.somot-login-layout{gap:32px;padding:32px 24px;}.somot-login-brand h1{font-size:34px;}.somot-login-features{grid-template-columns:1fr;gap:16px;}}
+ @media(max-width:767px){.somot-login-layout{grid-template-columns:minmax(0,1fr);gap:0;padding:24px;}.somot-login-brand{display:none;}.o_database_list{max-width:448px!important;border-radius:28px!important;}.o_database_list .card-body{padding:26px 24px!important;}.somot-login-mobile-welcome{display:block;font-size:26px;font-weight:900;line-height:1.2;margin:0 0 12px;color:#fff;}.somot-login-card-heading h2{font-size:18px;}.somot-login-card-heading img{width:128px;margin-bottom:18px;}}
+ @media(max-width:374px){.somot-login-layout{padding:16px;}.o_database_list .card-body{padding:24px 18px!important;}}
+ @media(max-height:650px) and (min-width:768px){.somot-login-layout{padding-block:20px;}.o_database_list .card-body{padding:24px!important;}.somot-login-card-heading{margin-bottom:18px;img{width:112px;max-height:60px;margin-bottom:12px;}}}
+ @supports not (backdrop-filter:blur(40px)){.o_database_list{background:#246b62!important;}}
+}
+
+/* Animated welcome screen: crop the GIF's left half in CSS, preserving every frame and alpha. */
+body.somot_login{
+ .somot-login-illustrated{max-width:1600px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:72px;padding:32px 48px;}
+ .somot-login-illustration{display:flex;align-items:center;justify-content:center;min-width:0;}
+ .somot-login-illustration-crop{position:relative;overflow:hidden;aspect-ratio:8/9;width:100%;max-width:680px;}
+ .somot-login-team{position:absolute;top:0;left:0;width:200%;max-width:none;height:auto;display:block;}
+ .somot-login-access{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;max-width:500px;width:100%;margin-inline:auto;}
+ .somot-login-intro{width:100%;margin-bottom:30px;}
+ .somot-login-intro-logo{display:block;width:144px;height:auto;margin:0 0 32px;}
+ .somot-login-intro h1{font-size:44px;font-weight:900;line-height:1.12;letter-spacing:-1px;margin:0;color:#fff;span{display:block;color:#a7ead0;}}
+ .somot-login-intro h2{font-size:21px;font-weight:700;line-height:1.4;margin:26px 0 10px;color:#fff;}
+ .somot-login-intro p{font-size:17px;font-weight:500;line-height:1.65;color:#def0e9;max-width:430px;margin:0;}
+ .somot-login-gate{width:100%;max-width:448px;}
+ .somot-login-launch{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-width:160px;min-height:50px;padding:13px 24px;border-radius:14px;background:#fff;color:#104e46;font-size:17px;font-weight:800;line-height:24px;cursor:pointer;list-style:none;transition:background .15s;}
+ .somot-login-launch::-webkit-details-marker{display:none;}
+ .somot-login-launch::marker{content:'';}
+ .somot-login-launch:hover{background:#e6f5ed;}
+ .somot-login-launch:focus-visible{outline:2px solid #fed350;outline-offset:4px;}
+ .somot-login-back-label{display:none;}
+ .somot-login-gate[open]>.somot-login-launch{background:transparent;color:#e1f3e9;padding:6px 0;min-height:36px;min-width:0;font-size:14px;gap:10px;margin-bottom:12px;flex-direction:row-reverse;}
+ .somot-login-gate[open] .somot-login-back-label{display:inline;}
+ .somot-login-gate[open] .somot-login-launch-label{display:none;}
+ .somot-login-gate[open]>.somot-login-launch i{transform:rotate(180deg);}
+ .somot-login-access:has(.somot-login-gate[open]) .somot-login-intro{display:none;}
+ .somot-login-access .somot-login-mobile-welcome{display:none!important;}
+ @media(max-width:1100px){.somot-login-illustrated{gap:32px;padding-inline:24px;}.somot-login-intro h1{font-size:36px;}.somot-login-intro p{font-size:16px;}}
+ @media(max-height:800px) and (min-width:768px){.somot-login-illustration-crop{max-width:520px;}}
+ @media(max-height:650px) and (min-width:768px){.somot-login-illustration-crop{max-width:420px;}.somot-login-illustrated{padding-block:20px;}}
+ @media(max-width:767px){.somot-login-illustrated{grid-template-columns:minmax(0,1fr);padding:28px 24px;}.somot-login-illustration{display:none;}.somot-login-access{max-width:448px;}.somot-login-intro-logo{width:136px;margin-bottom:28px;}.somot-login-intro h1{font-size:36px;}.somot-login-intro h2{font-size:20px;}.somot-login-gate{max-width:none;}}
+ @media(prefers-reduced-motion:reduce){.somot-login-team{width:100%;height:100%;object-fit:contain;}.somot-login-launch{transition:none;}}
+}
+
+/* Typography leads the welcome screen; the animation is a quiet supporting visual. */
+body.somot_login{
+ .somot-login-illustrated{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:64px;max-width:1500px;padding:48px 64px;}
+ .somot-login-access{order:0;max-width:680px;align-items:flex-start;}
+ .somot-login-intro{margin-bottom:32px;}
+ .somot-login-intro-logo{width:160px;margin-bottom:40px;}
+ .somot-login-intro h1{font-size:clamp(46px,4.5vw,72px);font-weight:900;line-height:1.06;letter-spacing:-1.8px;max-width:700px;}
+ .somot-login-intro h1 span{color:#b6f0d5;}
+ .somot-login-intro h2{font-size:24px;line-height:1.4;margin:28px 0 12px;font-weight:700;}
+ .somot-login-intro p{font-size:18px;line-height:1.7;max-width:520px;color:#def0e9;}
+ .somot-login-launch{min-width:176px;min-height:52px;font-size:18px;}
+ .somot-login-illustration{order:1;justify-content:center;}
+ .somot-login-illustration-crop{max-width:440px;}
+ .somot-login-access:has(.somot-login-gate[open]){max-width:680px;}
+ .somot-login-gate[open]{max-width:448px;}
+ .somot-login-floating-icons{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;}
+ .somot-floating-icon{position:absolute;display:block;color:#dcfff2;opacity:.075;animation:somot-icon-drift 14s ease-in-out infinite;svg{display:block;width:100%;height:100%;}}
+ .somot-floating-shield{width:64px;height:64px;top:7%;left:4%;animation-delay:-2s;}
+ .somot-floating-trend{width:100px;height:100px;bottom:9%;left:12%;opacity:.05;animation-duration:18s;animation-delay:-7s;}
+ .somot-floating-chart{width:72px;height:72px;top:12%;right:7%;animation-duration:16s;animation-delay:-5s;}
+ .somot-floating-box{width:64px;height:64px;bottom:13%;right:5%;animation-delay:-10s;}
+ .somot-floating-receipt{width:50px;height:50px;top:46%;left:52%;opacity:.05;animation-duration:20s;animation-delay:-3s;}
+ @media(max-width:1100px){.somot-login-illustrated{padding:32px;gap:32px;}.somot-login-intro h1{font-size:48px;}.somot-login-intro h2{font-size:21px;}.somot-login-intro p{font-size:17px;}.somot-login-illustration-crop{max-width:340px;}}
+ @media(max-height:650px) and (min-width:768px){.somot-login-illustrated{padding-block:24px;}.somot-login-intro-logo{width:128px;margin-bottom:22px;}.somot-login-intro h1{font-size:46px;}.somot-login-intro h2{margin-top:20px;}.somot-login-illustration-crop{max-width:320px;}}
+ @media(max-width:767px){.somot-login-illustrated{grid-template-columns:minmax(0,1fr);padding:32px 24px;}.somot-login-access{max-width:500px;}.somot-login-intro h1{font-size:44px;letter-spacing:-1px;}.somot-login-intro-logo{width:140px;margin-bottom:32px;}.somot-login-intro h2{font-size:21px;}.somot-login-intro p{font-size:16px;}.somot-floating-trend{left:auto;right:5%;bottom:7%;}.somot-floating-receipt{display:none;}}
+ @media(max-width:374px){.somot-login-intro h1{font-size:38px;}.somot-login-illustrated{padding-inline:20px;}}
+ @media(prefers-reduced-motion:reduce){.somot-floating-icon{animation:none!important;}}
+}
+@keyframes somot-icon-drift{0%,100%{transform:translate3d(0,0,0) rotate(-5deg);}50%{transform:translate3d(10px,-18px,0) rotate(5deg);}}
+
+/* Light sign-in surface: keep contrast independent of the dark welcome screen. */
+body.somot_login #somot-login-form-panel {
+ background:rgba(255,255,255,.96)!important;
+ color:#203c34!important;
+ border:1px solid rgba(255,255,255,.65)!important;
+ box-shadow:0 20px 60px rgba(0,35,30,.18)!important;
+ .card-body {padding:28px 32px!important;}
+ .somot-login-card-heading {margin-bottom:24px;}
+ .somot-login-card-heading img {width:132px;margin-bottom:20px;}
+ .somot-login-card-heading h2 {color:#193e32!important;font-size:24px;font-weight:800;}
+ .somot-login-card-heading p {color:#52675d!important;font-size:14px;}
+ .form-label,.col-form-label {color:#294b3d!important;font-weight:700;}
+ .form-control {background:#fff!important;border:1px solid #cbd9d1!important;color:#203c34!important;}
+ .form-control::placeholder {color:#75867d!important;opacity:1;}
+ .form-control:focus {border-color:#01613b!important;box-shadow:0 0 0 3px rgba(1,97,59,.12)!important;}
+ .form-control[readonly] {background:#eef3ef!important;}
+ .input-group>.o_show_password,.input-group>a.btn {background:#fff!important;color:#52675d!important;border-color:#cbd9d1!important;}
+ a {color:#28653b!important;font-weight:600;}
+ a:hover {color:#184b2a!important;}
+ .oe_login_buttons>.btn-primary {background:#246341!important;border-color:#246341!important;color:#fff!important;box-shadow:none;}
+ .oe_login_buttons>.btn-primary:hover {background:#194e31!important;}
+ .o_login_auth,.o_login_oauth {color:#52675d!important;}
+ .btn-secondary,.btn-light {background:#fff!important;border:1px solid #cbd9d1!important;color:#294b3d!important;border-radius:12px;}
+ .card-body>.border-top {border-color:#dce5df!important;color:#65776c!important;a {color:#65776c!important;}}
+ .alert-danger {color:#84263a;background:#fff0f2;border-color:#f0cbd3;}
+ .alert-success {color:#235d3c;background:#eaf6ee;border-color:#c4e1ce;}
+ :is(button,a):focus-visible {outline:2px solid #01613b;outline-offset:3px;}
+ @media(max-width:767px){.card-body {padding:26px 24px!important;}}
+}
+
+body.somot_login .somot-login-lottie-frame {aspect-ratio:1;max-width:480px;overflow:visible;}
+body.somot_login .somot-login-lottie {width:100%;height:100%;}
+body.somot_login .somot-login-lottie svg {display:block;width:100%;height:100%;}
+
+/* Illustration and sign-in share the right-hand stage. */
+body.somot_login {
+ .somot-login-flip {display:grid!important;perspective:1400px;align-items:center;justify-items:center;width:100%;min-width:0;}
+ .somot-login-flip-front,.somot-login-flip-back {grid-area:1/1;width:100%;backface-visibility:hidden;transition:transform .65s cubic-bezier(.22,.7,.2,1),opacity .35s;transform-origin:center;}
+ .somot-login-flip-front {transform:rotateY(0);opacity:1;}
+ .somot-login-flip-back {max-width:448px;transform:rotateY(180deg);opacity:0;pointer-events:none;}
+ .somot-login-flip[data-open="true"] .somot-login-flip-front {transform:rotateY(-180deg);opacity:0;pointer-events:none;}
+ .somot-login-flip[data-open="true"] .somot-login-flip-back {transform:rotateY(0);opacity:1;pointer-events:auto;}
+ .somot-login-close {background:transparent;border:0;color:#e8f6ef;font-size:14px;font-weight:700;padding:8px 0;margin-bottom:12px;cursor:pointer;}
+ #somot-login-form-panel {background:rgba(255,255,255,.90)!important;backdrop-filter:blur(50px) saturate(115%);-webkit-backdrop-filter:blur(50px) saturate(115%);}
+ @media(max-width:767px){
+  .somot-login-illustrated {gap:24px;}
+  .somot-login-flip[data-open="false"] {display:none!important;}
+  .somot-login-flip-back {max-width:448px;}
+ }
+ @media(prefers-reduced-motion:reduce){.somot-login-flip-front,.somot-login-flip-back {transition:none;}}
+}
+
+/* Visible frosted glass: retain the artwork behind the sign-in surface. */
+body.somot_login {
+ #somot-login-form-panel {background:rgba(255,255,255,.60)!important;backdrop-filter:blur(50px) saturate(120%);-webkit-backdrop-filter:blur(50px) saturate(120%);border-color:rgba(255,255,255,.45)!important;}
+ #somot-login-form-panel .card-body {background:transparent!important;}
+ .somot-login-flip[data-open="true"] .somot-login-flip-front {transform:rotateY(0);opacity:.65;pointer-events:none;}
+ .somot-login-flip-back {position:relative;z-index:1;}
+}
+
+body.somot_login {
+ .somot-login-flip[data-open="true"] .somot-login-flip-front {transform:rotateY(-180deg);opacity:0;pointer-events:none;}
+ .somot-login-intro-actions {display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:28px;max-width:640px;}
+ .somot-login-intro-actions h2 {margin:0;font-size:24px;}
+ .somot-login-intro-actions .somot-login-open {flex:none;min-width:120px;min-height:48px;padding:11px 24px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.60);backdrop-filter:blur(50px);-webkit-backdrop-filter:blur(50px);color:#164b39;}
+ .somot-login-intro-actions .somot-login-open:hover {background:rgba(255,255,255,.75);}
+ .somot-login-intro h1 .somot-login-typewriter {display:block;}
+ .somot-login-intro h1 .somot-login-typed-text {display:inline;}
+ .somot-login-intro h1 .somot-login-caret {display:inline;color:#d5f6e4;font-weight:500;animation:somot-caret-blink 1s step-end infinite;}
+ @media(max-width:1100px){.somot-login-intro-actions h2 {font-size:21px;}}
+ @media(max-width:480px){.somot-login-intro-actions {gap:14px;align-items:flex-start;flex-direction:column;}}
+ @media(prefers-reduced-motion:reduce){.somot-login-caret {animation:none!important;}}
+}
+@keyframes somot-caret-blink {0%,100%{opacity:1;}50%{opacity:0;}}

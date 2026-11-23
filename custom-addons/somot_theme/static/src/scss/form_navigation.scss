@@ -1,0 +1,31 @@
+// Shared form components: preserve native scrolling, responsive overflow menus and state permissions.
+.o_web_client {
+ .o_form_view {
+  .o_form_sheet_bg, .o_form_sheet, .o_group, .o_field_x2many {min-width:0;}
+  .o_field_x2many {max-width:100%;}
+  .o_field_x2many .o_list_renderer {max-width:100%;min-width:0;}
+  .o_form_statusbar {gap:12px;flex-wrap:wrap;align-items:center;padding:10px 16px;}
+  .o_statusbar_buttons {gap:6px;flex-wrap:wrap;}
+  .o_form_sheet_bg, .o_list_renderer {scrollbar-width:thin;scrollbar-color:#aab9b0 transparent;}
+  .o_form_sheet_bg::-webkit-scrollbar, .o_list_renderer::-webkit-scrollbar {width:6px;height:6px;}
+  .o_form_sheet_bg::-webkit-scrollbar-thumb, .o_list_renderer::-webkit-scrollbar-thumb {background:#aab9b0;border-radius:8px;}
+  .o_form_sheet_bg::-webkit-scrollbar-button, .o_list_renderer::-webkit-scrollbar-button {display:none;width:0;height:0;}
+ }
+ .o_field_statusbar > .o_statusbar_status {
+  gap:4px;align-items:center;--o-statusbar-caret-width:0px;--o-statusbar-padding-x:12px;
+  > .o_arrow_button:not(.d-none) {
+   clip-path:none !important;margin:0 !important;border:0 !important;border-radius:10px !important;
+   background:transparent !important;color:#7b8981;padding:10px 13px 13px 31px !important;
+   font-size:14px;font-weight:600;min-height:42px;box-shadow:none !important;
+   &::before {content:"";position:absolute;inset:auto;left:12px;top:17px;width:8px;height:8px;clip-path:none !important;border-radius:50% !important;background:#c5d0c9 !important;}
+   &::after {content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;margin:0;border:0;border-radius:2px;background:#e4ebe6;}
+   &:hover:not(:disabled) {background:#f0f5f1 !important;color:#01613b;}
+   &:focus-visible {outline:2px solid #01613b;outline-offset:2px;}
+   &.o_arrow_button_current {background:#edf5ee !important;color:#285e30 !important;font-weight:800;
+    &::before {background:#01613b !important;box-shadow:0 0 0 3px #dcebdd;}
+    &::after {background:#01613b;height:3px;}
+   }
+   &.dropdown-toggle {padding:9px 13px !important; &::before {display:none;} &::after {display:none;}}
+  }
+ }
+}

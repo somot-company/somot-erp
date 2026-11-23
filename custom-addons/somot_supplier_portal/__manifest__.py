@@ -1,0 +1,1 @@
+{'name':'So Mot Direct Supplier Portal','version':'19.0.1.0.0','license':'LGPL-3','depends':['somot_branch_inventory_order','portal','somot_revenue_control','sale_management'],'data':['views.xml'],'installable':True}

@@ -1,0 +1,54 @@
+{
+  "provider": "Icons8",
+  "pack": "https://icons8.com/icons/all--style-pulsar-line",
+  "style": "Pulsar Line",
+  "color": "#3B7D3B",
+  "attribution": "Icons by Icons8 link in application sidebar",
+  "assets": [
+    {
+      "file": "bank-cards.png",
+      "source": "https://img.icons8.com/pulsar-line/48/3b7d3b/bank-cards.png",
+      "size": 627
+    },
+    {
+      "file": "banknotes.png",
+      "source": "https://img.icons8.com/pulsar-line/48/3b7d3b/banknotes.png",
+      "size": 894
+    },
+    {
+      "file": "bar-chart.png",
+      "source": "https://img.icons8.com/pulsar-line/48/3b7d3b/bar-chart.png",
+      "size": 506
+    },
+    {
+      "file": "billing.png",
+      "source": "https://img.icons8.com/pulsar-line/48/3b7d3b/billing.png",
+      "size": 1340
+    },
+    {
+      "file": "exchange.png",
+      "source": "https://img.icons8.com/pulsar-line/48/3b7d3b/exchange.png",
+      "size": 1377
+    },
+    {
+      "file": "folder-invoices.png",
+      "source": "https://img.icons8.com/pulsar-line/48/3b7d3b/folder-invoices.png",
+      "size": 528
+    },
+    {
+      "file": "money-transfer.png",
+      "source": "https://img.icons8.com/pulsar-line/48/3b7d3b/money-transfer.png",
+      "size": 1105
+    },
+    {
+      "file": "purchase-order.png",
+      "source": "https://img.icons8.com/pulsar-line/48/3b7d3b/purchase-order.png",
+      "size": 575
+    },
+    {
+      "file": "statistics.png",
+      "source": "https://img.icons8.com/pulsar-line/48/3b7d3b/statistics.png",
+      "size": 638
+    }
+  ]
+}

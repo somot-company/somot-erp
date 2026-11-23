@@ -1,0 +1,17 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+let extension,native=0;const pending={};
+const orm={read:async(model,ids)=>{if(model==='sale.order')return new Promise(resolve=>pending[ids[0]]=resolve);return [{id:ids[0],name:'Item',product_uom_qty:1,price_unit:10,price_subtotal:10,display_type:false}];}};
+const context={ListRenderer:function(){},useState:x=>x,useService:()=>orm,onWillUnmount:()=>{},formatMonetary:x=>String(x),patch:(target,value)=>{extension=value;Object.setPrototypeOf(value,{setup(){},onCellClicked(){native++;}})}};
+vm.runInNewContext(fs.readFileSync(require('path').resolve(__dirname,'../../custom-addons/somot_theme/static/src/list_quick_view.js'),'utf8').split('\n').filter(x=>!x.startsWith('import ')).join('\n'),context);
+(async()=>{const list={selection:[],context:{},model:{}};list.model.root=list;
+const c=Object.create(extension);c.props={list,archInfo:{}};c.env={};c.isInlineEditable=()=>false;c.setup();
+const a={id:'a',resId:1,resModel:'sale.order'},b={id:'b',resId:2,resModel:'sale.order'};
+const pa=c.smToggleQuickView(a),pb=c.smToggleQuickView(b);
+const doc=n=>[{order_line:[n],currency_id:[1,'PHP'],amount_total:n,amount_tax:0,amount_untaxed:n}];
+pending[2](doc(2));await pb;pending[1](doc(1));await pa;
+assert.strictEqual(c.smQuickView.key,'b');assert.strictEqual(c.smQuickView.data.total,2);
+await c.smToggleQuickView(b);assert.strictEqual(c.smQuickView.key,null);
+await c.onCellClicked(a,{}, {target:{closest:()=>({})}});assert.strictEqual(native,1);
+list.selection=[a];await c.onCellClicked(a,{}, {target:{closest:()=>null}});assert.strictEqual(native,2);
+console.log('PASS one expanded row, stale response rejected, toggle closes, input/selection preserve native actions');
+})().catch(e=>{console.error(e);process.exit(1)});

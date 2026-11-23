@@ -1,0 +1,61 @@
+{
+  "provider": "Icons8",
+  "style": "Pulsar Line",
+  "color": "ffffff",
+  "pack": "https://icons8.com/icons/new--style-pulsar-line--static--white",
+  "attribution": "Visible Icons by Icons8 link in sidebar",
+  "assets": [
+    {
+      "file": "banknotes.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/banknotes.png"
+    },
+    {
+      "file": "bar-chart.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/bar-chart.png"
+    },
+    {
+      "file": "billing.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/billing.png"
+    },
+    {
+      "file": "purchase-order.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/purchase-order.png"
+    },
+    {
+      "file": "shop.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/shop.png"
+    },
+    {
+      "file": "open-box.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/open-box.png"
+    },
+    {
+      "file": "factory.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/factory.png"
+    },
+    {
+      "file": "chat.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/chat.png"
+    },
+    {
+      "file": "conference.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/conference.png"
+    },
+    {
+      "file": "calendar.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/calendar.png"
+    },
+    {
+      "file": "dashboard.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/dashboard.png"
+    },
+    {
+      "file": "folder-invoices.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/folder-invoices.png"
+    },
+    {
+      "file": "settings.png",
+      "source": "https://img.icons8.com/pulsar-line/48/ffffff/settings.png"
+    }
+  ]
+}

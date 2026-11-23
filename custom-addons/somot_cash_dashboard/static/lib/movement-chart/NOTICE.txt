@@ -1,0 +1,1 @@
+So Mot Movement Chart: React 19.2.0, ReactDOM 19.2.0, Recharts 3.8.0, shadcn/ui Chart primitives. MIT licenses included. Full pinned dependencies: charts-src/package-lock.json. Generated asset built with npm run build.

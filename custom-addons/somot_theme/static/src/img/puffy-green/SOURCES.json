@@ -1,0 +1,21 @@
+{
+  "style": "Icons8 Puffy",
+  "color": "#00543C",
+  "sources": {
+    "dashboard": "https://img.icons8.com/puffy/48/00543c/dashboard.png",
+    "banknotes": "https://img.icons8.com/puffy/48/00543c/banknotes.png",
+    "clock": "https://img.icons8.com/puffy/48/00543c/clock.png",
+    "settings": "https://img.icons8.com/puffy/48/00543c/settings.png",
+    "bar-chart": "https://img.icons8.com/puffy/48/00543c/bar-chart.png",
+    "open-box": "https://img.icons8.com/puffy/48/00543c/open-box.png",
+    "purchase-order": "https://img.icons8.com/puffy/48/00543c/purchase-order.png",
+    "conference": "https://img.icons8.com/puffy/48/00543c/conference.png",
+    "folder-invoices": "https://img.icons8.com/puffy/48/00543c/folder-invoices.png",
+    "user-group-man-man": "https://img.icons8.com/puffy/48/00543c/user-group-man-man.png",
+    "supplier": "https://img.icons8.com/puffy/48/00543c/supplier.png",
+    "ledger": "https://img.icons8.com/puffy/48/00543c/ledger.png",
+    "checked": "https://img.icons8.com/puffy/48/00543c/checked.png",
+    "safe": "https://img.icons8.com/puffy/48/00543c/safe.png",
+    "sales-performance": "https://img.icons8.com/puffy/48/00543c/sales-performance.png"
+  }
+}

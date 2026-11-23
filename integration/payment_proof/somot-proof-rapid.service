@@ -1,0 +1,11 @@
+[Unit]
+Description=SO MOT private local RapidOCR worker
+[Service]
+Type=simple
+WorkingDirectory=/home/jimmy/projects/somot-erp
+ExecStart=/home/jimmy/projects/somot-erp/venv-proof-ocr/bin/python /home/jimmy/projects/somot-erp/custom-addons/somot_payment_proof/lib/rapid_server.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+[Install]
+WantedBy=default.target

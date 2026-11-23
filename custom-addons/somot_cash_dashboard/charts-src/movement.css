@@ -1,0 +1,26 @@
+:host{display:block;min-width:0;font-family:Nunito,system-ui,sans-serif;color:#294336;font-size:14px;line-height:1.4}*{box-sizing:border-box}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid #01613b;outline-offset:3px}.movement-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.movement-period{color:#607469;font-size:13px}.range-switch{display:inline-flex;background:#edf3ef;border-radius:999px;padding:3px;gap:2px}.range-switch button{border:0;background:transparent;color:#52715e;padding:5px 10px;border-radius:999px;font-size:13px}.range-switch button[aria-pressed=true]{background:#fff;color:#24543c;box-shadow:none}.sm-chart-container{width:100%;height:260px;min-height:260px;font-size:12px}.recharts-cartesian-axis-tick text{fill:#728277;font-family:Nunito,system-ui,sans-serif;font-size:12px}.recharts-layer,.recharts-surface{outline:none}.sm-chart-tooltip{min-width:210px;background:rgba(255,255,255,.97);border:1px solid #e5ece7;border-radius:12px;box-shadow:0 8px 25px #193c2520;padding:12px;color:#294336;font-size:14px}.sm-tooltip-date{font-weight:750;margin-bottom:8px}.sm-tooltip-row{display:flex;align-items:center;gap:8px;padding:4px 0}.sm-tooltip-row i{width:8px;height:8px;border-radius:50%;flex:none}.sm-tooltip-row>span{flex:1;color:#617267}.sm-tooltip-row strong{font-weight:750;font-variant-numeric:tabular-nums}.movement-legend{display:flex;justify-content:center;gap:16px;margin-top:14px}.movement-legend button{display:flex;align-items:center;gap:7px;background:transparent;border:0;padding:3px;color:#526c5a;font-size:14px}.movement-legend button[aria-pressed=false]{opacity:.4;text-decoration:line-through}.movement-legend i{height:8px;width:8px;border-radius:50%}.movement-empty{display:flex;align-items:center;justify-content:center;min-height:260px;color:#607469;text-align:center;padding:20px}@media(max-width:450px){.sm-chart-container{height:230px;min-height:230px}.range-switch button{padding:5px 8px}.movement-tools{gap:8px}.sm-chart-tooltip{min-width:185px}}
+.movement-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;margin:0 0 14px;min-height:34px}
+.currency-switch{display:inline-flex;align-items:center;background:#edf3ef;border-radius:999px;padding:3px;gap:2px}
+.currency-switch button{border:0;background:transparent;color:#52715e;padding:5px 13px;border-radius:999px;font-size:14px;line-height:20px}
+.currency-switch button[aria-pressed=true]{background:#fff;color:#24543c}
+.range-switch button{line-height:20px}
+.movement-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;min-height:48px}
+.movement-period{font-size:14px;line-height:20px}
+.movement-net{text-align:right;display:flex;flex-direction:column;gap:3px}
+.movement-net>span{font-size:13px;line-height:18px;color:#607469}
+.movement-net>strong{font-size:22px;line-height:28px;font-weight:800;color:#24613f;font-variant-numeric:tabular-nums}
+@media(max-width:400px){.currency-switch button{padding:5px 9px}.range-switch button{padding:5px 7px}.movement-net>strong{font-size:19px}.movement-net>span{font-size:12px}.movement-period{font-size:13px}}
+
+:host{color:#18352c}
+.range-switch,.currency-switch{background:#e6f1eb}
+.range-switch button,.currency-switch button{border:1px solid transparent}
+.range-switch button[aria-pressed=true],.currency-switch button[aria-pressed=true]{background:#fff;color:#147451;border-color:#9fc3af;font-weight:750;box-shadow:none}
+.range-switch button:hover,.currency-switch button:hover{color:#147451}
+.movement-net>strong{color:#18352c}
+
+/* Read shared Odoo hierarchy tokens through the Shadow DOM host. */
+.currency-switch,.range-switch{background:var(--sm-level-2,#e6f1eb)}
+.currency-switch button[aria-pressed=true],.range-switch button[aria-pressed=true]{background:var(--sm-surface-white,#fff);color:var(--sm-level-1,#01613b);border-color:var(--sm-control-selected-border,#9fc3af)}
+.movement-net>strong{color:var(--sm-ui-ink,#18352c)}
+
+.currency-switch button[aria-pressed=true],.range-switch button[aria-pressed=true]{color:var(--sm-level-1,#008a45)}

@@ -1,0 +1,41 @@
+# Upstream sources restored from upstream.lock.json; never vendor their histories.
+/odoo/
+/oca/
+# Runtime, credentials and databases
+/config/*
+!/config/odoo.conf.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+application_default_credentials.json
+/backups/
+/filestore/
+/data/
+/logs/
+*.log
+*.sql
+*.dump
+*.sqlite*
+*.zip
+*.tar
+*.tar.gz
+/venv*/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+.DS_Store
+.vscode/
+.idea/
+# Local execution results and real business-data exports
+/integration/single_entity_setup/seed_complete.json
+/integration/oca_accounting/admin_groups_before_dashboard_fix.json
+/integration/revenue_control/previews/
+*.bak
+*.orig
+*~

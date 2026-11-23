@@ -1,0 +1,13 @@
+[Unit]
+Description=SO MOT UAT payment proof queue worker only
+After=somot-proof-rapid.service
+Requires=somot-proof-rapid.service
+[Service]
+Type=simple
+WorkingDirectory=/home/jimmy/projects/somot-erp
+ExecStart=/home/jimmy/projects/somot-erp/venv-odoo19/bin/python /home/jimmy/projects/somot-erp/integration/payment_proof/run_uat_worker.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+[Install]
+WantedBy=default.target

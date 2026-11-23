@@ -1,0 +1,21 @@
+{
+  "name": "BPI BizLink - Transaction History XLS (check balances)",
+  "header_lines_skip_count": 12,
+  "footer_lines_skip_count": 0,
+  "offset_column": 1,
+  "no_header": false,
+  "timestamp_format": "%m/%d/%Y",
+  "timestamp_column": "Date",
+  "float_thousands_sep": "comma",
+  "float_decimal_sep": "dot",
+  "amount_type": "distinct_credit_debit",
+  "amount_debit_column": "Credit",
+  "amount_credit_column": "Debit",
+  "amount_inverse_sign": false,
+  "description_column": "Transaction Description",
+  "reference_column": "Check Number,SBA Reference No.",
+  "notes_column": "Branch,Transaction Code",
+  "balance_column": false,
+  "transaction_id_column": false,
+  "skip_empty_lines": true
+}

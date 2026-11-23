@@ -1,0 +1,36 @@
+// Final table palette, independent of legacy sage/gray experiments.
+// Surface colors only: preserve borders, row height, totals, badges and selections.
+@if $o-webclient-color-scheme == bright {
+ body.somot-shell-active:not(.somot-workspace-home) {
+  --sm-table-header:#f6f7f8;
+  --sm-table-stripe:#f6f7f8;
+  --sm-table-hover:#eef1f3;
+  --sm-table-body:#fff;
+  .o_action_manager,.somot-form-workspace-expanded,.spp-preview-expanded {
+   .o_list_table {
+    --table-bg:var(--sm-table-body);--table-striped-bg:var(--sm-table-stripe);--table-hover-bg:var(--sm-table-hover);
+    --bs-table-bg:var(--sm-table-body);--bs-table-striped-bg:var(--sm-table-stripe);--bs-table-hover-bg:var(--sm-table-hover);
+    >thead,>thead>tr>th{background-color:var(--sm-table-header) !important;--table-bg:var(--sm-table-header);}
+    >tbody>tr.o_data_row:not(.o_selected_row):not(.table-active):not(.table-success):not(.table-warning):not(.table-danger) {
+     >td{background-color:var(--sm-table-body) !important;}
+     &:nth-child(even)>td{background-color:var(--sm-table-stripe) !important;}
+     &:hover>td{background-color:var(--sm-table-hover) !important;}
+    }
+   }
+  }
+  // Custom data tables; never affect the colored status/source-list buttons.
+  .o_action_manager .somot-cash-overview.sm-finance-v2,
+  .o_action_manager .sm-cwh-dashboard,
+  .o_action_manager .sm-revenue-workspace,
+  .o_action_manager .somot-workbench,
+  .o_action_manager .somot-entry-workspace,
+  .o_action_manager .o_account_reconcile_oca {
+   table>thead>tr>th{background-color:var(--sm-table-header) !important;}
+   table>tbody>tr:not(.o_selected_row):not(.table-active):not(.table-success):not(.table-warning):not(.table-danger) {
+    >td{background-color:var(--sm-table-body) !important;}
+    &:nth-child(even)>td{background-color:var(--sm-table-stripe) !important;}
+    &:hover>td{background-color:var(--sm-table-hover) !important;}
+   }
+  }
+ }
+}

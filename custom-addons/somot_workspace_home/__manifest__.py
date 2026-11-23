@@ -1,0 +1,1 @@
+{'name': 'So Mot Workspace Home', 'version': '19.0.1.0.0', 'license': 'LGPL-3', 'depends': ['somot_theme'], 'data': ['views.xml'], 'assets': {'web.assets_backend': ['somot_workspace_home/static/src/home.js', 'somot_workspace_home/static/src/home.xml', 'somot_workspace_home/static/src/home.scss']}, 'installable': True}

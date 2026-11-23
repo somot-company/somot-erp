@@ -1,0 +1,11 @@
+// Structure only for audited report wizards; no global form layout rules.
+body.somot-shell-active .sm-structured-wizard {
+ .sm-wizard-section{margin:0 0 20px;}
+ .sm-wizard-section>.o_horizontal_separator{font-size:16px;font-weight:750;color:#18352c;margin:4px 0 12px;}
+ .sm-wizard-fields{margin-bottom:0;}
+ .sm-wizard-check-row{display:flex;align-items:center;gap:10px;min-height:32px;}
+ .sm-wizard-check-row>.o_field_widget{flex:0 0 auto;width:auto !important;margin:0;}
+ .sm-wizard-check-row>.o_form_label{margin:0;white-space:normal;line-height:22px;}
+ .sm-wizard-wide-field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+ .sm-wizard-wide-field>.o_field_widget{width:100%;}
+}

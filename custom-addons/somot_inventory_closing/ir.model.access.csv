@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+closing_purchase,closing purchase,model_somot_inventory_closing,purchase.group_purchase_user,1,1,1,1
+closing_finance,closing finance,model_somot_inventory_closing,account.group_account_user,1,1,1,1
+closing_line_purchase,closing line purchase,model_somot_inventory_closing_line,purchase.group_purchase_user,1,1,1,1
+closing_line_finance,closing line finance,model_somot_inventory_closing_line,account.group_account_user,1,1,1,1
+inventory_sheet_finance_read,inventory sheet finance read,somot_branch_inventory_order.model_somot_inventory_sheet,account.group_account_user,1,0,0,0
+inventory_count_finance_read,inventory count finance read,somot_branch_inventory_order.model_somot_inventory_line,account.group_account_user,1,0,0,0

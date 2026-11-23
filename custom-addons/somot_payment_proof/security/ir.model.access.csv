@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_payment_proof_user,Payment proof internal user,model_somot_payment_proof,base.group_user,1,1,0,0
+access_payment_proof_bank_user,Receiving bank names,model_somot_payment_proof_bank,base.group_user,1,0,0,0
+access_payment_proof_bank_account,Receiving bank config,model_somot_payment_proof_bank,account.group_account_manager,1,1,1,0
+access_payment_proof_edit_user,Quick edit own proof,model_somot_payment_proof_edit,base.group_user,1,1,1,0

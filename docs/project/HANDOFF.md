@@ -1,0 +1,18 @@
+# Technical handoff
+
+ERP: /home/jimmy/projects/somot-erp (WSL Ubuntu)
+Odoo: 19; database: somot_erp; service: user somot-odoo.service.
+Python: venv-odoo19/bin/python; entry: odoo/odoo-bin; config: config/odoo.conf.
+Custom addons: custom-addons/; OCA: oca/.
+
+Custom modules: somot_theme, somot_cash_dashboard, somot_revenue_control, somot_bank_import, somot_payroll_import, somot_petty_cash, somot_branch_inventory_order, somot_inventory_closing, somot_mrp_costing, somot_supplier_portal.
+
+- Inspect current source and applicable AGENTS.md before changes; historical notes are not proof of current behavior.
+- Extend custom modules; avoid Odoo/OCA core edits. Preserve native actions, access rules and company context.
+- Validate module upgrades, service health and relevant behavior. Static asset compilation alone is not visual acceptance.
+- User provides browser screenshots for visual QA. Record what was actually tested and any limitations.
+- Use coherent database + filestore backups before risky changes. A backup archive check is not a restore drill.
+- Never expose credentials or commit config secrets, ADC, database, filestore, logs or backups. Future Git setup must include reviewed exclusions.
+- No automatic production push, data cleanup or company restructure is authorized by these documents.
+
+Current login: somot_theme/views/login.xml, static/src/scss/login.scss; text left, cropped animated illustration right; native Login form revealed by details control. Nunito remains the selected font.

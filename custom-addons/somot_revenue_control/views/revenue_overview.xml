@@ -1,0 +1,101 @@
+<odoo>
+  <record id="revenue_overview_kanban" model="ir.ui.view">
+    <field name="name">So Mot Revenue Overview</field>
+    <field name="model">res.company</field>
+    <field name="arch" type="xml">
+      <kanban class="somot-revenue-overview" create="false" edit="false" delete="false" records_draggable="false" can_open="false">
+        <field name="name"/>
+        <field name="somot_revenue_card"/>
+        <field name="somot_revenue_summary"/>
+        <templates>
+          <t t-name="card">
+            <div t-if="record.somot_revenue_card.raw_value" class="somot-account-revenue-card">
+              <t t-set="revenue" t-value="record.somot_revenue_summary.raw_value"/>
+              <div class="somot-card-heading">
+                <a name="action_somot_revenue_report" type="object">So Mot Revenue</a>
+                <span>
+                  <field name="name"/>
+                </span>
+              </div>
+              <div class="somot-card-period">Month to date · <t t-esc="revenue.period"/></div>
+              <div class="somot-card-sales-pair">
+                <div class="somot-card-primary somot-card-gross">
+                  <div class="somot-card-metric-icon" aria-hidden="true">
+                    <i class="fa fa-line-chart"/>
+                  </div>
+                  <div class="somot-card-metric-value">
+                    <span>Gross Sales</span>
+                    <strong t-esc="revenue.gross_sales_display"/>
+                  </div>
+                </div>
+                <div class="somot-card-primary somot-card-net">
+                  <div class="somot-card-metric-icon" aria-hidden="true">
+                    <i class="fa fa-money"/>
+                  </div>
+                  <div class="somot-card-metric-value">
+                    <span>Net Sales</span>
+                    <strong t-esc="revenue.net_sales_display"/>
+                  </div>
+                </div>
+              </div>
+              <div class="somot-card-note"><t t-esc="revenue.count"/> confirmed source(s) · <t t-esc="revenue.pending_count || 0"/> synced source(s) awaiting confirmation</div>
+              <div class="somot-card-grid">
+                <div>
+                  <span>Marketing</span>
+                  <strong t-esc="revenue.marketing_display"/>
+                </div>
+                <div>
+                  <span>Sales Expenses</span>
+                  <strong t-esc="revenue.sales_expense_display"/>
+                </div>
+                <div>
+                  <span>Net Settlement</span>
+                  <strong t-esc="revenue.expected_display"/>
+                </div>
+                <div>
+                  <span>Bank Reconciled Receipts</span>
+                  <strong t-esc="revenue.received_display"/>
+                </div>
+              </div>
+              <div class="somot-card-posted">
+                <span>Net Sales — Posted to Accounting</span>
+                <strong t-esc="revenue.posted_net_sales_display"/>
+              </div>
+              <div t-if="!revenue.count" class="somot-card-note">No confirmed sources this month. Open Daily Revenue to review and confirm sales.</div>
+              <div t-if="revenue.needs_attention" class="somot-card-note text-warning"><t t-esc="revenue.needs_attention"/> confirmed source(s) changed or missing. Review before relying on totals.</div>
+              <div class="somot-card-actions">
+                <button name="action_somot_daily_revenue" type="object" string="Daily Revenue" class="btn btn-primary"/>
+                <button name="action_somot_revenue_report" type="object" string="Revenue P&amp;L" class="btn btn-secondary"/>
+              </div>
+              <small>Management confirmation, accounting posting and bank reconciliation are separate.</small>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+  <record id="action_revenue_overview" model="ir.actions.server">
+    <field name="name">Overview</field>
+    <field name="model_id" ref="account.model_account_journal"/>
+    <field name="state">code</field>
+    <field name="code">action = model.action_somot_revenue_overview()</field>
+  </record>
+  <menuitem id="menu_revenue_overview" name="Overview" parent="menu_revenue_root" action="action_revenue_overview" sequence="0" groups="account.group_account_user"/>
+  <menuitem id="menu_accounting_revenue_overview" name="Overview" parent="menu_revenue_accounting" action="action_revenue_overview" sequence="0" groups="account.group_account_user"/>
+  <record id="journal_revenue_card_moved" model="ir.ui.view">
+    <field name="name">Revenue cards moved to So Mot Revenue</field>
+    <field name="model">account.journal</field>
+    <field name="inherit_id" ref="journal_somot_revenue_card"/>
+    <field name="arch" type="xml">
+      <xpath expr="//div[@class='somot-account-revenue-card']" position="inside">
+        <span class="somot-revenue-card-moved d-none"/>
+      </xpath>
+    </field>
+  </record>
+  <record id="menu_management_revenue" model="ir.ui.menu">
+    <field name="sequence">999</field>
+  </record>
+  <record id="menu_root_management_revenue" model="ir.ui.menu">
+    <field name="sequence">999</field>
+  </record>
+<record id="menu_revenue_root" model="ir.ui.menu"><field name="name">So Mot Revenue</field></record><record id="menu_revenue_accounting" model="ir.ui.menu"><field name="name">So Mot Revenue</field></record></odoo>

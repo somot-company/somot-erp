@@ -1,0 +1,15 @@
+<odoo>
+<record id="product_quick_units_list" model="ir.ui.view"><field name="name">Product quick unit editing</field><field name="model">product.template</field><field name="arch" type="xml">
+ <list string="Quick Edit Units" editable="bottom" create="false" delete="false">
+  <field name="somot_unit_quick_locked" column_invisible="True"/>
+  <field name="name" string="Product" readonly="True"/>
+  <field name="default_code" readonly="True" optional="show"/>
+  <field name="uom_id" string="Base Unit" readonly="somot_unit_quick_locked" options="{'no_create':True,'no_create_edit':True,'no_open':True}"/>
+  <field name="uom_ids" string="Packagings / Other Units" widget="many2many_tags" domain="[('id','!=',uom_id)]" options="{'no_create':True,'no_create_edit':True,'no_open':True}"/>
+  <field name="somot_unit_quick_status" readonly="True" optional="show"/>
+  <field name="categ_id" readonly="True" optional="hide"/>
+ <button name="action_somot_open_product_units" type="object" icon="fa-external-link" title="Open product details" string="Details"/></list>
+</field></record>
+<record id="action_product_quick_units" model="ir.actions.act_window"><field name="name">Quick Edit Units</field><field name="res_model">product.template</field><field name="view_mode">list,form</field><field name="view_id" ref="product_quick_units_list"/><field name="search_view_id" ref="product.product_template_search_view"/><field name="domain">[('type','=','consu')]</field><field name="context">{'somot_unit_quick_edit':True}</field></record>
+<record id="product_list_quick_units_button" model="ir.ui.view"><field name="name">Product list quick unit editing shortcut</field><field name="model">product.template</field><field name="inherit_id" ref="product.product_template_tree_view"/><field name="arch" type="xml"><xpath expr="//list" position="inside"><header><button name="%(action_product_quick_units)d" type="action" string="Quick Edit Units" display="always" groups="stock.group_stock_manager"/></header></xpath></field></record>
+</odoo>

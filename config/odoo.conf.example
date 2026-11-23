@@ -1,0 +1,15 @@
+[options]
+; Copy to config/odoo.conf (ignored); replace placeholders locally.
+admin_passwd = CHANGE_ME_LOCAL_ONLY
+db_host = False
+db_port = False
+db_user = odoo
+db_password = False
+db_name = somot_erp
+http_interface = 127.0.0.1
+http_port = 8069
+list_db = False
+proxy_mode = False
+addons_path = /srv/somot-erp/odoo/addons,/srv/somot-erp/oca/multi-company,/srv/somot-erp/oca/server-ux,/srv/somot-erp/oca/account-financial-tools,/srv/somot-erp/oca/account-financial-reporting,/srv/somot-erp/oca/reporting-engine,/srv/somot-erp/oca/bank-statement-import,/srv/somot-erp/oca/account-reconcile,/srv/somot-erp/custom-addons
+data_dir = /var/lib/somot-erp
+logfile = /var/log/somot-erp/odoo.log

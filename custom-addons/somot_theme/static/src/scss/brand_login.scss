@@ -1,0 +1,9 @@
+body.somot_login {
+ background:var(--sm-entry-background)!important;
+ #somot-login-form-panel {
+  .somot-login-card-heading h2,.form-label,.col-form-label {color:var(--sm-brand-dark)!important;}
+  .oe_login_buttons>.btn-primary {background:var(--sm-brand-green)!important;border-color:var(--sm-brand-green)!important;}
+  .oe_login_buttons>.btn-primary:hover {background:var(--sm-brand-dark)!important;}
+  a {color:var(--sm-brand-green)!important;}
+ }
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=SO MOT Odoo 19
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/jimmy/projects/somot-erp
+Environment="VIRTUAL_ENV=/home/jimmy/projects/somot-erp/venv-odoo19"
+Environment="PATH=/home/jimmy/projects/somot-erp/venv-odoo19/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStart=/home/jimmy/projects/somot-erp/venv-odoo19/bin/python /home/jimmy/projects/somot-erp/odoo/odoo-bin -c /home/jimmy/projects/somot-erp/config/odoo.conf
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=45
+
+[Install]
+WantedBy=default.target

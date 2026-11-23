@@ -1,0 +1,92 @@
+import * as React from "react";
+import {createRoot, type Root} from "react-dom/client";
+import {Bar, BarChart, Area, AreaChart, CartesianGrid, XAxis, YAxis} from "recharts";
+import {ChartContainer, ChartTooltip, ChartTooltipContent} from "./chart";
+import styles from "./movement.css";
+
+type Day = {date:string; in_amount:number; out_amount:number};
+type Props = {days:Day[]; currency:string; net?:string; currencies?:{id:string;currency:string}[]; onCurrencyChange?:(id:string)=>void};
+const config = {
+ in_amount:{label:"Money In",color:"#00B14F"},
+ out_amount:{label:"Money Out",color:"#FFAD79"},
+};
+const dateLabel = (date:string) => new Intl.DateTimeFormat("en",{day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"));
+const money = (value:number,currency:string) => new Intl.NumberFormat(currency==="VND"?"vi-VN":"en-PH",{style:"currency",currency,maximumFractionDigits:currency==="VND"?0:2}).format(value);
+export function selectDays(days:Day[],range:string) {
+ const sorted=days.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ if(range==="all" || !sorted.length)return sorted;
+ const end=Date.parse(sorted[sorted.length-1].date+"T00:00:00Z");
+ const start=end-(Number(range)-1)*86400000;
+ return sorted.filter(d=>Date.parse(d.date+"T00:00:00Z")>=start);
+}
+function Movement({days,currency,net,currencies=[],onCurrencyChange}:Props) {
+ const [range,setRange]=React.useState("all");
+ const [visible,setVisible]=React.useState({in_amount:true,out_amount:true});
+ const id=React.useId().replace(/[^a-zA-Z0-9_-]/g,"");
+ const data=React.useMemo(()=>selectDays(days,range),[days,range]);
+ const reduceMotion=typeof matchMedia!=="undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+ return <div className="movement-card">
+  <div className="movement-tools">
+   <div className="currency-switch" role="group" aria-label="Movement currency">
+    {currencies.map(item=><button key={item.id} type="button" aria-pressed={item.currency===currency} onClick={()=>onCurrencyChange?.(item.id)}>{item.currency}</button>)}
+   </div>
+   <div className="range-switch" role="group" aria-label="Chart date window">
+    {[["7","7 days"],["30","30 days"],["all","All"]].map(([value,label])=><button key={value} type="button" aria-pressed={range===value} onClick={()=>setRange(value)}>{label}</button>)}
+   </div>
+  </div>
+  <div className="movement-summary">
+   <span className="movement-period">{data.length?`${dateLabel(data[0].date)} – ${dateLabel(data[data.length-1].date)}`:"Selected period"}</span>
+   <div className="movement-net"><span>Net movement · selected period</span><strong>{net||"—"}</strong></div>
+  </div>
+  {data.length?<ChartContainer config={config} className="sm-chart-container" initialDimension={{width:500,height:260}}>
+   <AreaChart accessibilityLayer data={data} margin={{top:12,right:12,bottom:0,left:0}}>
+    <defs>
+     <linearGradient id={id+"-in"} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#00B14F" stopOpacity={.22}/><stop offset="100%" stopColor="#00B14F" stopOpacity={.015}/></linearGradient>
+     <linearGradient id={id+"-out"} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#FFAD79" stopOpacity={.18}/><stop offset="100%" stopColor="#FFAD79" stopOpacity={.015}/></linearGradient>
+    </defs>
+    <CartesianGrid vertical={false} stroke="#e5ebe7" strokeDasharray="3 5"/>
+    <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={12} minTickGap={35} tickFormatter={dateLabel}/>
+    <YAxis axisLine={false} tickLine={false} width={48} tickCount={4} tickMargin={8} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(v)}/>
+    <ChartTooltip cursor={{stroke:"#b5c6bb",strokeDasharray:"3 4"}} content={<ChartTooltipContent className="sm-chart-tooltip" labelClassName="sm-tooltip-date" labelFormatter={(_,payload)=>dateLabel(payload[0].payload.date)} formatter={(value,name,item)=><div className="sm-tooltip-row"><i style={{background:config[item.dataKey as keyof typeof config]?.color}}/><span>{config[item.dataKey as keyof typeof config]?.label||name}</span><strong>{money(Number(value),currency)}</strong></div>}/>}/>
+    <Area dataKey="in_amount" name="in_amount" type="monotone" hide={!visible.in_amount} stroke="#00B14F" fill={`url(#${id}-in)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationDuration={450}/>
+    <Area dataKey="out_amount" name="out_amount" type="monotone" hide={!visible.out_amount} stroke="#FFAD79" fill={`url(#${id}-out)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationDuration={450}/>
+   </AreaChart>
+  </ChartContainer>:<div className="movement-empty">No statement activity in this period.</div>}
+  <div className="movement-legend" role="group" aria-label="Visible chart series">
+   {Object.entries(config).map(([key,value])=><button type="button" key={key} aria-pressed={visible[key]} onClick={()=>setVisible(v=>({...v,[key]:!v[key]}))}><i style={{background:value.color}}/>{value.label}</button>)}
+  </div>
+ </div>;
+}
+function RevenueBars({days,currency}:Props) {
+ const id=React.useId().replace(/:/g,"");
+ const reduceMotion=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const hasData=days.some(d=>d.in_amount!==0);
+ return <div className="movement-chart" aria-label="Daily revenue bar chart">
+ {hasData?<ChartContainer config={{in_amount:{label:"Revenue",color:"#006b47"}}} className="sm-chart-container" initialDimension={{width:500,height:300}}>
+ <BarChart accessibilityLayer data={days} margin={{top:16,right:8,left:0,bottom:8}}>
+ <defs><linearGradient id={id+"-revenue"} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#006b47"/><stop offset="100%" stopColor="#28aa76"/></linearGradient></defs>
+ <CartesianGrid vertical={false} stroke="#e5ebe7" strokeDasharray="3 5"/>
+ <XAxis dataKey="date" axisLine={false} tickLine={false} minTickGap={24} tickFormatter={dateLabel}/>
+ <YAxis axisLine={false} tickLine={false} width={48} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact"}).format(v)}/>
+ <ChartTooltip cursor={{fill:"#f0f4f2"}} content={<ChartTooltipContent labelFormatter={(_,payload)=>dateLabel(payload[0].payload.date)} formatter={value=><strong>{money(Number(value),currency)}</strong>}/>}/>
+ <Bar dataKey="in_amount" fill={`url(#${id}-revenue)`} radius={[5,5,0,0]} maxBarSize={30} isAnimationActive={!reduceMotion} animationDuration={450}/>
+ </BarChart></ChartContainer>:<div className="movement-empty">No confirmed revenue in this period.</div>}
+ </div>;
+}
+class ChartBoundary extends React.Component<React.PropsWithChildren,{failed:boolean}> {
+ state={failed:false};
+ static getDerivedStateFromError(){return {failed:true};}
+ render(){return this.state.failed?<div className="movement-empty" role="status">Chart could not be displayed. Refresh to retry.</div>:this.props.children;}
+}
+const roots=new WeakMap<HTMLElement,Root>();
+export function render(host:HTMLElement,props:Props & {kind?:string}) {
+ let root=roots.get(host);
+ if(!root){
+  const shadow=host.shadowRoot||host.attachShadow({mode:"open"});
+  const css=document.createElement("style");css.textContent=styles;shadow.append(css);
+  const node=document.createElement("div");node.className="sm-chart-root";shadow.append(node);
+  root=createRoot(node);roots.set(host,root);
+ }
+ root.render(<ChartBoundary>{props.kind==="revenue"?<RevenueBars {...props}/>:<Movement key={props.currency} {...props}/>}</ChartBoundary>);
+}
+export function unmount(host:HTMLElement){const root=roots.get(host);if(root){root.unmount();roots.delete(host);host.shadowRoot?.replaceChildren();}}
