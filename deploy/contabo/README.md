@@ -97,3 +97,5 @@ Renderer/preflight isolation tests pass; Python AST/XML checks pass; backup scri
 ## First host build dependency finding
 
 Ubuntu24.04 uses Python3.12: pinned Odoo installs PyPDF2 for that interpreter, but the custom TPBank importer explicitly requires pypdf. Application extras now pin pypdf5.4.0 (same version as the audited local runtime), so fresh host builds do not rely on an incidental Python3.14 dependency.
+
+Fresh staging install exposed a missing somot_form_structure dependency on l10n_account_withholding_tax: the payment view already uses its fields, so the dependency is now explicit. No tax calculations or accounts changed. Backup archive listing runs as root (reader only), since root-private backup directories intentionally cannot be read by the postgres OS user. PostgreSQL dump/restore database operations still use postgres privileges.
