@@ -19,6 +19,8 @@ jobs:
           node-version: '22'
       - run: pip install -r integration/payment_proof/requirements.txt
       - run: python scripts/check_source.py
+      - run: python -m unittest discover -s deploy/contabo -p 'test_*.py'
+      - run: bash -n deploy/contabo/backup.sh
       - run: python -m unittest discover -s integration/payment_proof -p 'test_*.py'
       - run: node integration/payment_proof/test_inline_quick_view.cjs
       - run: node integration/payment_proof/test_header_portal.cjs
