@@ -37,7 +37,7 @@ else
     [[ "$disk_count" == 0 ]] || { echo "Missing attachment filestore" >&2; exit 1; }
     tar -czf "$folder/filestore.tar.gz" --files-from /dev/null
 fi
-runuser -u postgres -- pg_restore --list "$folder/database.dump" > "$folder/database.contents"
+pg_restore --list "$folder/database.dump" > "$folder/database.contents"
 tar -tzf "$folder/filestore.tar.gz" > "$folder/filestore.contents"
 printf 'environment=%s\ndatabase=%s\nutc=%s\n' "$environment" "$database" "$(date -u +%FT%TZ)" > "$folder/manifest.txt"
 git -c safe.directory="/srv/somot/$environment/app" -C "/srv/somot/$environment/app" rev-parse HEAD >> "$folder/manifest.txt"
