@@ -1,0 +1,23 @@
+{
+  "server_ipv4": "5.104.86.186",
+  "environments": [
+    {
+      "name": "production",
+      "domain": "erp.somot.work",
+      "database": "somot_production",
+      "http_port": 8069,
+      "gevent_port": 8072,
+      "workers": 4,
+      "cron_threads": 1
+    },
+    {
+      "name": "staging",
+      "domain": "staging-erp.somot.work",
+      "database": "somot_staging",
+      "http_port": 8169,
+      "gevent_port": 8172,
+      "workers": 2,
+      "cron_threads": 0
+    }
+  ]
+}
