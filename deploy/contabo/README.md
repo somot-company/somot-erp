@@ -99,3 +99,7 @@ Renderer/preflight isolation tests pass; Python AST/XML checks pass; backup scri
 Ubuntu24.04 uses Python3.12: pinned Odoo installs PyPDF2 for that interpreter, but the custom TPBank importer explicitly requires pypdf. Application extras now pin pypdf5.4.0 (same version as the audited local runtime), so fresh host builds do not rely on an incidental Python3.14 dependency.
 
 Fresh staging install exposed a missing somot_form_structure dependency on l10n_account_withholding_tax: the payment view already uses its fields, so the dependency is now explicit. No tax calculations or accounts changed. Backup archive listing runs as root (reader only), since root-private backup directories intentionally cannot be read by the postgres OS user. PostgreSQL dump/restore database operations still use postgres privileges.
+
+## Configured-main migration PostgreSQL versions
+
+The actual local somot_erp source is PostgreSQL18.6; never restore its dump into PostgreSQL16. Contabo production uses a separate18/main cluster on loopback5433, while existing staging16/main stays on5432. Provision PostgreSQL18 from verified PGDG packages before initializing/restoring production; expected PGDG signing-key fingerprint B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8. Backups read each environment's private Odoo config, verify DB/user, resolve that cluster's major version and use matching pg_dump/pg_restore binaries and port. Old PG16 production placeholder is retained, renamed/locked; it is not the active production DB.
