@@ -581,3 +581,6 @@ Meaningful rollback regression: correct older receipt survives205newer wrong-bra
 
 ### 2026-11-23 — First GitHub source preparation
 Private target somot-company/somot-erp approved. Initialized independent ERP Git root; excluded runtime/secrets/upstreams/UAT exports, pinned clean Odoo+7OCA revisions, added safe config/deployment/license inventory and isolated CI. Static checks152Python/71XML/14modules,35Python tests in fresh venv and2JS regressions pass. Limited candidate secret scan found no matches. See GITHUB_INITIAL_AUDIT.md. Remote publication and fresh-host Odoo acceptance pending;643browserfailures and rollout gates remain. No runtime/businessdata modified.
+
+### 2026-11-23 — GitHub publication and environment branches
+User authorized private repo creation/push and production/staging/develop separation. Prepared promotion policy, CI, CODEOWNERS and runtime separation guidance. Branches start from same baseline; live8069/8070 still share originalsource, no service/deployment changes. Remote publication/protection verification in progress.

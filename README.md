@@ -36,6 +36,10 @@ node integration/payment_proof/test_header_portal.cjs
 
 These are static and isolated parser/UI-patch checks, not a full Odoo installation or accounting acceptance test. `verify_*.py` scripts need an explicitly prepared UAT database; some depend on local fixtures/backups. Do not run them on production.
 
+## Branch flow
+
+`codex/*` → `develop` → `staging` → `production`, using pull requests and source checks. See [environment separation](docs/ENVIRONMENTS.md). No automatic deployment is configured.
+
 ## Release status
 
 See [STATUS](docs/project/STATUS.md), [BACKLOG](docs/project/BACKLOG.md) and [ROLLOUT](docs/project/ROLLOUT.md). Existing full browser suite: 643 failures remain under investigation; do not treat this first source snapshot as a production-ready release. Opening balances, role testing, restore drill and business acceptance remain gates.

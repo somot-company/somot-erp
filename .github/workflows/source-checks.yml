@@ -5,6 +5,7 @@ permissions:
 jobs:
   isolated-checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,3 +19,18 @@ jobs:
       - run: python -m unittest discover -s integration/payment_proof -p 'test_*.py'
       - run: node integration/payment_proof/test_inline_quick_view.cjs
       - run: node integration/payment_proof/test_header_portal.cjs
+  promotion-policy:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate promotion direction
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ "$BASE_BRANCH" == "production" && "$HEAD_BRANCH" != "staging" ]]; then
+            echo "Production promotion must come from staging."; exit 1
+          fi
+          if [[ "$BASE_BRANCH" == "staging" && "$HEAD_BRANCH" != "develop" ]]; then
+            echo "Staging promotion must come from develop."; exit 1
+          fi
