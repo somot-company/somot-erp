@@ -42,7 +42,7 @@ python3 -m unittest discover -s deploy/contabo -p 'test_*.py'
 python3 deploy/contabo/render.py --settings deploy/contabo/settings.example.json --output /tmp/somot-contabo-review
 ```
 
-Renderer refuses invalid hostnames, duplicate DBs/ports, staging cron and nonempty output directories. Generated Odoo config contains a deliberate master-password placeholder. Install config as root:matching-runtime-group mode0640 and replace with a unique strong value (24+ characters) through a private editor; preflight refuses placeholders/world-readable config. Actual secrets never enter Git. Create matching role/DB and data directories with runtime-user ownership before starting.
+Renderer refuses invalid hostnames, duplicate DBs/ports, staging cron and nonempty output directories. Generated Odoo config contains a deliberate master-password placeholder. Keep `/etc/somot` root-owned mode0751 so matching users can traverse but cannot list it. Install config as root:matching-runtime-group mode0640 and replace with a unique strong value (24+ characters) through a private editor; preflight refuses placeholders/world-readable config. Actual secrets never enter Git. Create matching role/DB and data directories with runtime-user ownership before starting.
 
 Install reviewed `.service` files in `/etc/systemd/system`, but do not enable/start until the DB and filestore are ready. OCR and queue are opt-in. `somot-<env>-ocr` and `somot-<env>-proof` share only that environment's private runtime directory. Persistent queue requires `somot.deployment_environment` exactly production/staging and `somot.uat_environment` true only on staging; disable the native proof-processing cron if using the persistent queue. Do not run both schedulers. Staging queue also stays off until explicitly testing OCR.
 
@@ -93,3 +93,7 @@ Verify HTTPS/login/host routing, staging BasicAuth, hidden database manager/list
 ## Local verification evidence
 
 Renderer/preflight isolation tests pass; Python AST/XML checks pass; backup script passes bash syntax check. Rendered HTTPS nginx templates passed a real nginx1.28.3 config test in an isolated temporary directory with temporary self-signed certs, loopback high ports and local log/temp paths. This is not certificate issuance or target Ubuntu24.04 nginx validation. systemd-analyze found expected absent target executables/backup paths on the development machine, no syntax warnings. Target systemd/runtime/backup restore and PDF validation remain pending.
+
+## First host build dependency finding
+
+Ubuntu24.04 uses Python3.12: pinned Odoo installs PyPDF2 for that interpreter, but the custom TPBank importer explicitly requires pypdf. Application extras now pin pypdf5.4.0 (same version as the audited local runtime), so fresh host builds do not rely on an incidental Python3.14 dependency.
