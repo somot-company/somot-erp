@@ -553,3 +553,11 @@ See CONTABO_STAGING_20261123.md. HTTPS/basic-auth/native login/assets,14custommo
 
 ### 2026-11-23 — Configured main now on production
 User-approved main somot_erp/filestore migrated (not UAT),56table parity before host/security changes. Production18port5433 sourcec2130a7; HTTPS/nativeadminlogin/assets/websocket/authenticatedbank/proof-channelRPC/OCR passed. Adminpasswordstrengthened;2testusersarchived; onlytheir3membershipsremoved. Actualproductionbackuprestore passed and offVPScopyverified. Localmainstopped/autostartdisabled, UATuntouched. Temporaryaccessgateway on erp.somot.work. SMTPauthnotverified(SMTPServerDisconnected); nativeemail/financialcronexecutorpaused; proofworker/backup/renewalactive. See PRODUCTION_MIGRATION_20261123.md for remaining rollout gates.
+
+
+### 2026-11-23 — Browser branding (local UAT)
+SO MOT favicon, tab fallback, app name and green #005640 browser/PWA chrome implemented in somot_theme through inherited QWeb/controllers and native title-service wrapper. Action titles/unread counters preserved. Local UAT DB+filestore backed up; theme upgrade and web/proof service restart passed. Live login title/favicon, manifest name/colors and icon HTTP checks passed; JS action/counter regression passed. Installed browser apps may cache previous identity until reopened/updated. Production/staging deployment and visual acceptance remain pending; no business data or SMTP changed.
+
+- Browser favicon follow-up: preserve source logo alpha on transparent canvas; installed-app icons retain solid white background. Favicon URL version bumped to invalidate cache.
+
+- Desktop titlebar follow-up: installed-app PNG icons now also preserve transparent alpha; manifest icon URLs and Apple touch icon bumped to v2. Existing installed applications may require browser-driven icon refresh or reinstallation. Supersedes solid app icon note.
