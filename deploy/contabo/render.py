@@ -32,6 +32,8 @@ def validate(settings):
             if type(port) is not int or not 1024 <= port <= 65535 or port in used_ports:
                 raise ValueError("Invalid/duplicate port")
             used_ports.add(port)
+        if type(env.get("db_port", 5432)) is not int or not 1024 <= env.get("db_port", 5432) <= 65535:
+            raise ValueError("Invalid database port")
         if type(env["workers"]) is not int or not 1 <= env["workers"] <= 8:
             raise ValueError("Workers must be 1..8")
         if type(env["cron_threads"]) is not int or not 0 <= env["cron_threads"] <= 2:
@@ -62,7 +64,7 @@ def render(settings, output):
 ; MUST replace master password on the server before starting. Never commit it.
 admin_passwd = __SET_STRONG_MASTER_PASSWORD__
 db_host = False
-db_port = False
+db_port = {env.get("db_port", 5432)}
 db_user = {user}
 db_password = False
 db_name = {db}
