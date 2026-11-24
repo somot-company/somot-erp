@@ -15,12 +15,24 @@
   --sm-header-height:calc(48px + var(--sm-mobile-safe-top));
   .o_main_navbar {height:var(--sm-header-height) !important;min-height:var(--sm-header-height) !important;padding-top:var(--sm-mobile-safe-top) !important;padding-inline:8px !important;gap:6px !important;}
   .o_main_navbar .o_menu_toggle,.o_main_navbar .somot-shell-toggle,.o_main_navbar .somot-secondary-toggle {display:none !important;}
-  .o_main_navbar .somot-header-apps {flex:1 1 auto;min-width:0;}
+  .o_main_navbar .somot-header-apps {order:-90;flex:1 1 auto;min-width:0;}
+  .o_main_navbar .somot-header-trail {display:flex;justify-content:flex-start;width:100%;}
+  .o_main_navbar .somot-breadcrumb-app {display:flex !important;align-items:center;gap:8px;min-width:0;color:#183b30;font:800 16px "Nunito",sans-serif;}
+  .o_main_navbar .somot-breadcrumb-app>span:last-child {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .o_main_navbar .somot-breadcrumb-app-icon {display:block !important;flex:0 0 26px;width:26px;height:26px;background:#005640;mask-image:var(--somot-breadcrumb-icon);mask-size:contain;mask-repeat:no-repeat;mask-position:center;-webkit-mask-image:var(--somot-breadcrumb-icon);-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;}
+  .o_main_navbar .somot-header-breadcrumbs,.o_main_navbar .somot-header-menu-group,.o_main_navbar .somot-header-trail-separator,.o_main_navbar .somot-mobile-app-name {display:none !important;}
+  --sm-mobile-subnav-height:0px;
+  &:has(.sm-mobile-subnav):not(.somot-workspace-home) {--sm-mobile-subnav-height:44px;}
+  .sm-mobile-subnav {position:fixed;top:var(--sm-header-height);inset-inline:0;z-index:1030;display:flex;height:44px;gap:4px;overflow-x:auto;white-space:nowrap;background:#fff;padding:0 10px;scrollbar-width:none;}
+  .sm-mobile-subnav>button {flex:0 0 auto;min-height:44px;padding:10px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#6b7c74;font:700 14px "Nunito",sans-serif;}
+  .sm-mobile-subnav>button.is-active {color:#005640;}
+  &.somot-workspace-home .sm-mobile-subnav {display:none;}
+
   .o_main_navbar .somot-header-trail {min-width:0;max-width:100%;}
   .o_main_navbar .somot-header-breadcrumbs {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-  .o_main_navbar > .sm-mobile-header-back {order:-100;margin-inline:0 4px !important;align-self:center;}
-  .sm-mobile-header-back {display:flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#183b30;font-size:28px;}
-  .o_action_manager {box-sizing:border-box;padding-bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;scroll-padding-bottom:var(--sm-mobile-dock-height);}
+  .o_main_navbar > .sm-mobile-header-back {order:-100;margin-inline:0 !important;align-self:center;}
+  .sm-mobile-header-back {display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:40px;border:0;border-radius:50%;background:transparent;color:#183b30;font-size:28px;}
+  .o_action_manager {box-sizing:border-box;padding-top:var(--sm-mobile-subnav-height) !important;padding-bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;scroll-padding-bottom:var(--sm-mobile-dock-height);}
   .sm-mobile-dock {
    position:fixed;inset-inline:0;bottom:var(--sm-mobile-bottom-offset,0px);z-index:1042;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
    min-height:var(--sm-mobile-dock-height);height:var(--sm-mobile-dock-height);box-sizing:border-box;
@@ -80,10 +92,33 @@
     &.active {color:#005640 !important;box-shadow:none !important;}
    }
   }
+  // One icon baseline and one label baseline for all five dock controls.
+  .sm-mobile-dock {
+   .sm-mobile-tab,.sm-mobile-tab-native {min-height:56px;}
+   .sm-mobile-tab {display:grid;grid-template-rows:28px 18px;gap:4px;justify-items:center;align-content:center;padding:3px 0;background:transparent !important;}
+   .sm-mobile-tab>.sm-mobile-icon {width:28px;height:28px;}
+   .sm-mobile-tab>span,.sm-mobile-tab-label {height:18px;line-height:18px;font-size:11px;font-weight:700;white-space:nowrap;}
+   .sm-mobile-tab-native button {padding:4px 0 22px !important;background:transparent !important;}
+   .sm-mobile-tab-native button::before {top:3px;width:28px;height:28px;left:calc(50% - 14px);}
+   .sm-mobile-tab-label {bottom:3px;}
+   .sm-mobile-tab.is-active,.sm-mobile-tab-native:has(button[aria-current="page"]),.sm-mobile-tab-native:has(button[aria-expanded="true"]) {color:#fed350 !important;background:transparent !important;}
+   .sm-mobile-tab.is-active>span,.sm-mobile-tab-native:has(button[aria-current="page"]) .sm-mobile-tab-label,.sm-mobile-tab-native:has(button[aria-expanded="true"]) .sm-mobile-tab-label {color:#fed350 !important;font-weight:800;}
+   .sm-mobile-tab.is-active>.sm-mobile-icon,.sm-mobile-tab-native button[aria-current="page"]::before,.sm-mobile-tab-native button[aria-expanded="true"]::before {filter:brightness(0) saturate(100%) invert(83%) sepia(66%) saturate(812%) hue-rotate(349deg) brightness(105%) contrast(99%);}
+  }
+  .o_main_navbar .somot-header-apps {max-width:none !important;width:auto !important;margin-inline:0 auto !important;}
+  .o_main_navbar .somot-header-trail {align-items:center !important;gap:0 !important;}
+  .o_main_navbar .somot-breadcrumb-app {align-items:center !important;line-height:28px;max-width:100%;}
+  .o_main_navbar .somot-breadcrumb-app-icon {width:28px;height:28px;flex-basis:28px;align-self:center;}
+  .o_main_navbar .somot-breadcrumb-app>span:last-child {white-space:normal;line-height:20px;}
+  .o_main_navbar .o_menu_brand,.o_main_navbar .somot-header-page-fallback,.o_main_navbar .somot-header-breadcrumbs,.o_main_navbar .somot-header-menu-group {display:none !important;}
+  .o_main_navbar .o_navbar_breadcrumbs {display:none !important;}
+  .sm-mobile-app-identity {display:flex;align-items:center;gap:6px;flex:1;min-width:0;width:100%;}
+  .sm-mobile-app-identity>img {display:block;width:28px;height:28px;object-fit:contain;flex:0 0 28px;filter:none !important;opacity:1 !important;}
+  .sm-mobile-app-identity>span {max-width:none !important;font:800 16px/22px "Nunito",sans-serif;color:#183b30;white-space:normal;overflow-wrap:anywhere;}
   .sm-mobile-apps-backdrop {position:fixed;inset:0;z-index:1040;border:0;background:transparent;}
   .sm-mobile-apps-panel {
    position:fixed;inset-inline:12px;bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px) + 12px);
-   z-index:1041;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-dock-height) - 24px);
+   z-index:1041;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-subnav-height) - var(--sm-mobile-dock-height) - 24px);
    display:flex;flex-direction:column;overflow:hidden;padding:4px 0;background:transparent;
    backdrop-filter:none;-webkit-backdrop-filter:none;
    border:0;border-radius:0;box-shadow:none;
@@ -94,11 +129,11 @@
   }
   .sm-mobile-apps-rail {
    display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;min-height:156px;
-   padding:24px calc(50% - 44px) 12px;scroll-snap-type:x mandatory;
+   padding:24px calc(50% - 44px) 12px;scroll-snap-type:none;
    overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
    &::-webkit-scrollbar {display:none;}
-   >button {display:flex;flex:0 0 88px;flex-direction:column;align-items:center;gap:12px;min-width:0;padding:8px 0;border:0;border-radius:16px;background:transparent;color:#6b7c74;font-family:inherit;font-size:14px;font-weight:700;line-height:1.25;scroll-snap-align:center;}
-   .sm-mobile-app-icon {width:64px;height:64px;object-fit:contain;flex-shrink:0;transform:scale(var(--sm-app-scale,.82));opacity:var(--sm-app-opacity,.65);transition:none;will-change:transform;transform-origin:center;}
+   >button {display:flex;flex:0 0 88px;flex-direction:column;align-items:center;gap:12px;min-width:0;padding:8px 0;border:0;border-radius:16px;background:transparent;color:#6b7c74;font-family:inherit;font-size:14px;font-weight:700;line-height:1.25;}
+   .sm-mobile-app-icon {width:64px;height:64px;object-fit:contain;flex-shrink:0;transform:scale(var(--sm-app-scale,.82));opacity:1;transition:none;transform-origin:center;}
    >button>span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%;text-align:center;}
    >button.is-focused {color:#005640;}
    >button.is-active>span {font-weight:800;}
@@ -118,11 +153,11 @@
    .o_user_menu button {border:0;background:transparent;padding:0;}
    .o_user_avatar {width:36px;height:36px;border-radius:50% !important;}
   }
-  .o-mail-systrayFullscreenDropdownMenu {position:fixed !important;top:var(--sm-header-height) !important;bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;left:0 !important;right:0 !important;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-dock-height)) !important;height:auto !important;transform:none !important;border-radius:18px 18px 0 0 !important;}
+  .o-mail-systrayFullscreenDropdownMenu {position:fixed !important;top:calc(var(--sm-header-height) + var(--sm-mobile-subnav-height)) !important;bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;left:0 !important;right:0 !important;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-subnav-height) - var(--sm-mobile-dock-height)) !important;height:auto !important;transform:none !important;border-radius:18px 18px 0 0 !important;}
   // Chat windows are portalled outside the action manager: reserve the dock here too.
   .o-mail-ChatWindow.o-mobile {
-   top:var(--sm-header-height) !important;bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;
-   height:auto !important;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-dock-height)) !important;
+   top:calc(var(--sm-header-height) + var(--sm-mobile-subnav-height)) !important;bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;
+   height:auto !important;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-subnav-height) - var(--sm-mobile-dock-height)) !important;
    min-height:0;width:100% !important;
    >.overflow-auto {min-height:0;}
    .o-mail-Composer {flex-shrink:0;padding-bottom:10px !important;}
