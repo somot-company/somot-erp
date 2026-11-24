@@ -1,9 +1,10 @@
 // Every rule is mobile-only. Native desktop navbar and systray stay unchanged.
 @media screen and (max-width: 767px) {
  body.somot-shell-active {
-  --sm-mobile-dock-height:calc(64px + env(safe-area-inset-bottom, 0px));
-  --sm-header-height:48px;
-  .o_main_navbar {height:48px !important;min-height:48px !important;padding-inline:8px !important;gap:6px !important;}
+  --sm-mobile-dock-height:calc(74px + env(safe-area-inset-bottom, 0px));
+  --sm-mobile-safe-top:0px;
+  --sm-header-height:calc(48px + var(--sm-mobile-safe-top));
+  .o_main_navbar {height:var(--sm-header-height) !important;min-height:var(--sm-header-height) !important;padding-top:var(--sm-mobile-safe-top) !important;padding-inline:8px !important;gap:6px !important;}
   .o_main_navbar .o_menu_toggle,.o_main_navbar .somot-shell-toggle,.o_main_navbar .somot-secondary-toggle {display:none !important;}
   .o_main_navbar .somot-header-apps {flex:1 1 auto;min-width:0;}
   .o_main_navbar .somot-header-trail {min-width:0;max-width:100%;}
@@ -13,7 +14,7 @@
   .sm-mobile-dock {
    position:fixed;inset-inline:0;bottom:0;z-index:1042;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
    min-height:var(--sm-mobile-dock-height);height:var(--sm-mobile-dock-height);box-sizing:border-box;
-   padding:4px calc(8px + env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) calc(8px + env(safe-area-inset-left, 0px));
+   padding:4px calc(8px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
    background:rgba(249,250,249,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
    border-top:1px solid #dfe7e2;box-shadow:0 -2px 12px #183b3008;
    font-family:"Nunito",sans-serif;
@@ -46,8 +47,24 @@
    .o_user_menu button {border:0;background:transparent;padding:0;}
    .o_user_avatar {width:36px;height:36px;border-radius:50% !important;}
   }
-  .o-mail-systrayFullscreenDropdownMenu {position:fixed !important;top:48px !important;bottom:var(--sm-mobile-dock-height) !important;left:0 !important;right:0 !important;max-height:calc(100dvh - 48px - var(--sm-mobile-dock-height)) !important;height:auto !important;transform:none !important;border-radius:18px 18px 0 0 !important;}
+  .o-mail-systrayFullscreenDropdownMenu {position:fixed !important;top:var(--sm-header-height) !important;bottom:var(--sm-mobile-dock-height) !important;left:0 !important;right:0 !important;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-dock-height)) !important;height:auto !important;transform:none !important;border-radius:18px 18px 0 0 !important;}
+  // Chat windows are portalled outside the action manager: reserve the dock here too.
+  .o-mail-ChatWindow.o-mobile {
+   top:var(--sm-header-height) !important;bottom:var(--sm-mobile-dock-height) !important;
+   height:auto !important;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-dock-height)) !important;
+   min-height:0;width:100% !important;
+   >.overflow-auto {min-height:0;}
+   .o-mail-Composer {flex-shrink:0;padding-bottom:10px !important;}
+  }
   &:has(.o_dialog:not(.o_inactive_modal)) {.sm-mobile-dock,.sm-mobile-account-sheet,.sm-mobile-account-backdrop {display:none;}}
   &.somot-mobile-keyboard {--sm-mobile-dock-height:0px;.sm-mobile-dock {display:none !important;}}
+ }
+}
+
+// Installed iPhone/iPad app: paint behind the system status bar, keep controls below it.
+@media screen and (max-width:767px) and (display-mode:standalone) {
+ body.somot-shell-active {
+  --sm-mobile-safe-top:env(safe-area-inset-top, 0px);
+  &::before {content:"";position:fixed;top:0;left:0;right:0;height:var(--sm-mobile-safe-top);background:#005640;z-index:1043;pointer-events:none;}
  }
 }
