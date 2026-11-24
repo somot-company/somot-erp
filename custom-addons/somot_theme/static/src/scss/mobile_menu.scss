@@ -12,8 +12,13 @@
   height:var(--sm-mobile-viewport-height,100dvh) !important;max-height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
   --sm-mobile-dock-height:calc(64px + env(safe-area-inset-bottom, 0px));
   --sm-mobile-safe-top:0px;
-  --sm-header-height:calc(48px + var(--sm-mobile-safe-top));
+  --sm-header-height:calc(56px + var(--sm-mobile-safe-top));
   .o_main_navbar {height:var(--sm-header-height) !important;min-height:var(--sm-header-height) !important;padding-top:var(--sm-mobile-safe-top) !important;padding-inline:8px !important;gap:6px !important;}
+  >.o_navbar {position:relative;z-index:1031;flex:0 0 var(--sm-header-height);height:var(--sm-header-height);min-height:var(--sm-header-height);}
+  &.somot-revenue-nav-active {
+   --sm-header-height:calc(56px + var(--sm-mobile-safe-top));
+   .o_main_navbar {height:var(--sm-header-height) !important;min-height:var(--sm-header-height) !important;box-sizing:border-box;}
+  }
   .o_main_navbar .o_menu_toggle,.o_main_navbar .somot-shell-toggle,.o_main_navbar .somot-secondary-toggle {display:none !important;}
   .o_main_navbar .somot-header-apps {order:-90;flex:1 1 auto;min-width:0;}
   .o_main_navbar .somot-header-trail {display:flex;justify-content:flex-start;width:100%;}
@@ -23,7 +28,7 @@
   .o_main_navbar .somot-header-breadcrumbs,.o_main_navbar .somot-header-menu-group,.o_main_navbar .somot-header-trail-separator,.o_main_navbar .somot-mobile-app-name {display:none !important;}
   --sm-mobile-subnav-height:0px;
   &:has(.sm-mobile-subnav):not(.somot-workspace-home) {--sm-mobile-subnav-height:44px;}
-  .sm-mobile-subnav {position:fixed;top:var(--sm-header-height);inset-inline:0;z-index:1030;display:flex;height:44px;gap:4px;overflow-x:auto;white-space:nowrap;background:#fff;padding:0 10px;scrollbar-width:none;}
+  .sm-mobile-subnav {position:relative;top:auto;flex:0 0 44px;inset-inline:0;z-index:1030;display:flex;height:44px;gap:4px;overflow-x:auto;white-space:nowrap;background:#fff;padding:0 10px;scrollbar-width:none;}
   .sm-mobile-subnav>button {flex:0 0 auto;min-height:44px;padding:10px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#6b7c74;font:700 14px "Nunito",sans-serif;}
   .sm-mobile-subnav>button.is-active {color:#005640;}
   &.somot-workspace-home .sm-mobile-subnav {display:none;}
@@ -32,7 +37,7 @@
   .o_main_navbar .somot-header-breadcrumbs {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
   .o_main_navbar > .sm-mobile-header-back {order:-100;margin-inline:0 !important;align-self:center;}
   .sm-mobile-header-back {display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:40px;border:0;border-radius:50%;background:transparent;color:#183b30;font-size:28px;}
-  .o_action_manager {box-sizing:border-box;padding-top:var(--sm-mobile-subnav-height) !important;padding-bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;scroll-padding-bottom:var(--sm-mobile-dock-height);}
+  .o_action_manager {box-sizing:border-box;padding-top:0 !important;padding-bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;scroll-padding-bottom:var(--sm-mobile-dock-height);}
   .sm-mobile-dock {
    position:fixed;inset-inline:0;bottom:var(--sm-mobile-bottom-offset,0px);z-index:1042;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
    min-height:var(--sm-mobile-dock-height);height:var(--sm-mobile-dock-height);box-sizing:border-box;
