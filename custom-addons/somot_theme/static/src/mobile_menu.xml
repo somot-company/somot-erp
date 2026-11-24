@@ -1,0 +1,13 @@
+<templates xml:space="preserve">
+<t t-name="somot_theme.MobileMenuShell" t-inherit="web.WebClient" t-inherit-mode="extension">
+ <xpath expr="//SoMotSidebar" position="after"><SoMotMobileMenu/></xpath>
+</t>
+<t t-name="somot_theme.MobileNativeMenu" t-inherit="web.NavBar" t-inherit-mode="extension">
+ <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="attributes"><attribute name="t-if">!this.ui.isSmall</attribute></xpath>
+</t>
+<t t-name="somot_theme.MobileMenu">
+ <button t-if="ui.isSmall" type="button" class="somot-mobile-menu d-print-none" t-att-aria-label="expanded ? 'Close SO MOT menu' : 'Open SO MOT menu'" t-att-aria-controls="controls" t-att-aria-expanded="expanded ? 'true' : 'false'" t-on-click="toggle">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path t-att-d="expanded ? 'M6 6l12 12M6 18L18 6' : 'M4 6h16M4 12h16M4 18h16'"/></svg><span>Menu</span>
+ </button>
+</t>
+</templates>
