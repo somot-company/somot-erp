@@ -450,3 +450,13 @@ body.somot-shell-active .o_account_reconcile_oca .o_account_reconcile_oca_info {
   .o_horizontal_separator {font-size:13px !important;text-transform:none;color:#62776c;margin:16px 0 8px !important;}
  }
 }
+
+// Keep both panes in place and prevent actions against the previous bank while loading.
+.somot-sidebar-ref {position:relative;}
+.sm-bank-updating {position:absolute;right:18px;top:78px;font-size:12px;color:#65776c;display:flex;gap:6px;align-items:center;}
+.o_account_reconcile_oca:has(.somot-sidebar-ref[aria-busy="true"]) {
+    .o_account_reconcile_oca_info {pointer-events:none;opacity:.6;}
+    .o_account_reconcile_oca_selector .o_kanban_record,
+    .somot-sidebar-controls,.somot-sidebar-search,.somot-sidebar-status {pointer-events:none;}
+}
+@media (prefers-reduced-motion: reduce) {.sm-bank-updating .fa-spin {animation:none;}}

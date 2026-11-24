@@ -24,6 +24,7 @@ jobs:
       - run: python -m unittest discover -s integration/payment_proof -p 'test_*.py'
       - run: node integration/payment_proof/test_inline_quick_view.cjs
       - run: node integration/payment_proof/test_header_portal.cjs
+      - run: node integration/payment_proof/test_bank_switch.cjs
   promotion-policy:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
