@@ -42,3 +42,5 @@ Replaced full action.doAction bank navigation and cosmetic fade with native With
 
 ### 2026-11-24 — Mobile menu staging pilot
 Owner requested staging for phone review, superseding local-UAT-first for this UI change. Below768px only: omit native Odoo AppsMenu, hide duplicate top custom toggles and render one SO MOT bottom-right Menu button outside navbar containing blocks. It dispatches existing app/sidebar toggle events with safe-area offsets and correct expanded/controls labels. Desktop DOM/styles unchanged except an inactive component registration; no mobile stylesheet rules outside the breakpoint. Production/local UAT deployment not authorized for this change. Staging visual review pending.
+
+- Mobile menu deployed on staging98a00f2 after backup; compiled JS/CSS delivered200 and services healthy. Desktop exclusion verified in component/CSS tests; phone visual acceptance pending. Production and local UAT unchanged. See MOBILE_MENU_STAGING_20261124.md.
