@@ -13,6 +13,7 @@ export class SoMotMobileMenu extends Component {
         this.ui = useState(useService("ui"));
         this.action = useService("action");
         this.menu = useService("menu");
+        this.mailStore = useState(useService("mail.store"));
         this.appsRail = useRef("apps-rail");
         this.dock = useRef("mobile-dock");
         this.viewportFrame = null;
@@ -20,11 +21,12 @@ export class SoMotMobileMenu extends Component {
         this.railIdle = null;
         this.railDragging = false;
         this.focusedApp = null;
+        this.railVisuals = new WeakMap();
         this.pwa = useService("pwa");
-        this.state = useState({revision: 0, accountOpen: false, keyboardOpen: false, appsOpen: false, busy: false});
+        this.state = useState({revision: 0, accountOpen: false, keyboardOpen: false, appsOpen: false, busy: false, messagesOpening: false, dockSelection: null});
         useBus(this.env.bus, "SOMOT:SHELL:STATE", () => this.state.revision++);
         useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
-            if (this.panelPage !== this.pageKey) {this.state.accountOpen = false; this.state.appsOpen = false;}
+            if (this.panelPage !== this.pageKey) {this.state.accountOpen = false; this.state.appsOpen = false; this.state.dockSelection = null;}
             this.state.revision++;
             this.scheduleViewport();
         });
@@ -101,6 +103,33 @@ export class SoMotMobileMenu extends Component {
         const item = registry.category("systray").get(key, null);
         return item && (!item.isDisplayed || item.isDisplayed(this.env)) ? item : null;
     }
+    get messagesCounter() {return this.mailStore.globalCounter || 0;}
+    get isDiscussActive() {return Boolean(this.mailStore.discuss.isActive);}
+    get messagesActive() {return this.isDiscussActive && !this.state.appsOpen && !this.state.accountOpen && (!this.state.dockSelection || this.state.dockSelection === "messages");}
+    onTasksClicked() {this.closePanels(); this.state.dockSelection = "tasks";}
+    async openMessages() {
+        if (!this.ui.isSmall || this.state.messagesOpening) return;
+        this.closePanels();
+        this.state.dockSelection = "messages";
+        this.state.messagesOpening = true;
+        try {
+            const discuss = this.mailStore.discuss;
+            const windows = [...(this.mailStore.chatHub?.opened || [])];
+            const hadConversation = Boolean(discuss.thread || windows.length);
+            await Promise.all(windows.map(window => window.close()));
+            if (!discuss.isActive) {
+                const app = this.menu.getApps().find(app => /mail\.menu_root/.test(app.xmlid || ""));
+                const target = app && firstActionMenu(this.menu.getMenuAsTree(app.id));
+                if (target) await this.menu.selectMenu(target);
+                else await this.action.doAction("mail.action_discuss", {additionalContext:{active_id:false}});
+                discuss.activeTab = "chat";
+                discuss.thread = undefined;
+            } else if (hadConversation) {
+                discuss.activeTab = "chat";
+                discuss.thread = undefined;
+            }
+        } finally {this.state.messagesOpening = false;}
+    }
     get messaging() {return this.item("mail.messaging_menu");}
     get activities() {return this.item("mail.activity_menu");}
     get companyMenu() {return this.item("SwitchCompanyMenu");}
@@ -174,7 +203,7 @@ export class SoMotMobileMenu extends Component {
         if (!closest) return;
         const appId = Number(closest.button.dataset.appId);
         // Never interrupt a finger gesture, momentum or scroll-snap settling.
-        if (recenter && !this.railDragging && this.apps.length > 1 && closest.button.dataset.cycle !== undefined && closest.button.dataset.cycle !== "2") {
+        if (recenter && !this.railDragging && this.apps.length > 1 && closest.button.dataset.cycle !== undefined && ["0", "4"].includes(closest.button.dataset.cycle)) {
             const middle = items.find(item => item.button.dataset.cycle === "2" && Number(item.button.dataset.appId) === appId);
             if (middle) {
                 rail.scrollBy({left:middle.left - closest.left, behavior:"instant"});
@@ -184,9 +213,13 @@ export class SoMotMobileMenu extends Component {
         }
         for (const {button, distance} of items) {
             const emphasis = Math.max(0, 1 - distance / 140);
-            button.style.setProperty("--sm-app-scale", String(0.82 + emphasis * 0.4));
-            button.style.setProperty("--sm-app-opacity", String(0.65 + emphasis * 0.35));
-            button.classList?.toggle("is-focused", Number(button.dataset.appId) === appId);
+            const scale = (0.82 + emphasis * 0.4).toFixed(2);
+            // Fractional resting offsets must not continuously invalidate Safari image layers.
+            if (this.railVisuals.get(button) !== scale) {
+                button.style.setProperty("--sm-app-scale", scale);
+                this.railVisuals.set(button, scale);
+            }
+            if (this.focusedApp !== appId) button.classList?.toggle("is-focused", Number(button.dataset.appId) === appId);
         }
         // Non-reactive: scrolling must not re-render the Owl tree.
         this.focusedApp = appId;
@@ -204,6 +237,7 @@ export class SoMotMobileMenu extends Component {
         const open = !this.state.appsOpen;
         this.closePanels();
         this.panelPage = this.pageKey;
+        this.state.dockSelection = open ? "apps" : null;
         this.state.appsOpen = open;
     }
     toggleAccount(mode = "profile") {
@@ -211,6 +245,7 @@ export class SoMotMobileMenu extends Component {
         const open = this.state.accountOpen !== mode;
         this.closePanels();
         this.panelPage = this.pageKey;
+        this.state.dockSelection = open ? mode : null;
         this.state.accountOpen = open ? mode : false;
     }
     back() {
