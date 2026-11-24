@@ -90,3 +90,7 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - 2026-11-24: Found remaining right-hand mobile title in native web.ControlPanel Breadcrumbs t-portal to .o_navbar_breadcrumbs (separate from custom desktop breadcrumb). Added mobile condition to that native branch plus mobile-only target hiding. Confirmed on actual local UAT Inventory PWA window after reload: header now shows Inventory + Back, no Inventory Overview in navbar; screenshot/AX verified. Desktop branch retained; staging unchanged.
 
 - 2026-11-24: Fixed invisible mobile header icon caused by legacy .somot-header-apps img brightness/invert filter. New mobile identity img overrides filter:none/opacity1; icon-name gap6px and Back width32px with no extra trailing margin. Mobile-only local; Sass passes, staging unchanged.
+
+- 2026-11-24: Owner reported unintended zoom after edge-to-edge change. Restored native user-scalable=no and maximum-scale=1 while retaining viewport-fit=cover for backend/login/scoped installer. Local combined views verify exactly one viewport tag and all constraints. Browser/OS may override zoom limits; on-device confirmation pending. Staging unchanged.
+
+- 2026-11-24: Owner reports mobile subnav overlaps app header. Replaced fixed subnav with non-shrinking normal-flow row below navbar, removed duplicate action padding; explicitly reserves56px+safe-top navbar height and overrides legacy revenue header height. Bundled with restored no-zoom viewport for owner-authorized staging deployment.
