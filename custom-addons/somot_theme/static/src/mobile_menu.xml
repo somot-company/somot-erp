@@ -1,13 +1,22 @@
 <templates xml:space="preserve">
-<t t-name="somot_theme.MobileMenuShell" t-inherit="web.WebClient" t-inherit-mode="extension">
- <xpath expr="//SoMotSidebar" position="after"><SoMotMobileMenu/></xpath>
-</t>
+<t t-name="somot_theme.MobileMenuShell" t-inherit="web.WebClient" t-inherit-mode="extension"><xpath expr="//SoMotSidebar" position="after"><SoMotMobileMenu/></xpath></t>
 <t t-name="somot_theme.MobileNativeMenu" t-inherit="web.NavBar" t-inherit-mode="extension">
  <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="attributes"><attribute name="t-if">!this.ui.isSmall</attribute></xpath>
+ <xpath expr="//div[hasclass('o_menu_systray')]//ErrorHandler" position="attributes"><attribute name="t-if">!this.ui.isSmall or !['mail.messaging_menu','mail.activity_menu','SwitchCompanyMenu','web.user_menu','burger_menu'].includes(item.key)</attribute></xpath>
+ <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="before"><button t-if="this.ui.isSmall" class="sm-mobile-header-back" type="button" aria-label="Back" t-on-click="()=&gt;this.env.bus.trigger('SOMOT:MOBILE:BACK')"><i class="fa fa-angle-left" aria-hidden="true"/></button></xpath>
 </t>
-<t t-name="somot_theme.MobileMenu">
- <button t-if="ui.isSmall" type="button" class="somot-mobile-menu d-print-none" t-att-aria-label="expanded ? 'Close SO MOT menu' : 'Open SO MOT menu'" t-att-aria-controls="controls" t-att-aria-expanded="expanded ? 'true' : 'false'" t-on-click="toggle">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path t-att-d="expanded ? 'M6 6l12 12M6 18L18 6' : 'M4 6h16M4 12h16M4 18h16'"/></svg><span>Menu</span>
- </button>
-</t>
+<t t-name="somot_theme.MobileMenu"><t t-if="ui.isSmall">
+ <button t-if="state.accountOpen" class="sm-mobile-account-backdrop" type="button" aria-label="Close account panel" t-on-click="()=&gt;state.accountOpen=false"/>
+ <section t-if="state.accountOpen" id="sm-mobile-account-panel" class="sm-mobile-account-sheet" role="dialog" aria-modal="true" aria-label="Account and company">
+  <header><strong>Account</strong><button type="button" aria-label="Close account panel" t-on-click="()=&gt;state.accountOpen=false">×</button></header>
+  <div class="sm-mobile-account-row"><span>Company / Branch</span><t t-if="companyMenu" t-component="companyMenu.Component" t-props="companyMenu.props || {}"/></div>
+  <div class="sm-mobile-account-row"><span>Profile &amp; Settings</span><t t-if="userMenu" t-component="userMenu.Component" t-props="userMenu.props || {}"/></div>
+ </section>
+ <nav class="sm-mobile-dock d-print-none" aria-label="Mobile navigation">
+  <button type="button" t-att-class="'somot-mobile-menu sm-mobile-tab '+(expanded?'is-active':'')" t-att-aria-label="expanded ? 'Close SO MOT menu' : 'Open SO MOT menu'" t-att-aria-controls="controls" t-att-aria-expanded="expanded ? 'true' : 'false'" t-on-click="toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
+  <div class="sm-mobile-tab-native" t-on-click.capture="closePanels"><t t-if="messaging" t-component="messaging.Component" t-props="messaging.props || {}"/><button t-else="" type="button" disabled="true" aria-label="Messages unavailable"><i class="fa fa-comments-o" aria-hidden="true"/></button><span class="sm-mobile-tab-label">Messages</span></div>
+  <div class="sm-mobile-tab-native" t-on-click.capture="closePanels"><t t-if="activities" t-component="activities.Component" t-props="activities.props || {}"/><button t-else="" type="button" disabled="true" aria-label="Tasks unavailable"><i class="fa fa-clock-o" aria-hidden="true"/></button><span class="sm-mobile-tab-label">Tasks</span></div>
+  <button type="button" t-att-class="'sm-mobile-tab '+(state.accountOpen?'is-active':'')" aria-controls="sm-mobile-account-panel" t-att-aria-expanded="state.accountOpen ? 'true' : 'false'" t-on-click="toggleAccount"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Account</span></button>
+ </nav>
+</t></t>
 </templates>
