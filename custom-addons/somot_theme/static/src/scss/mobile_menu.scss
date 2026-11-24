@@ -3,7 +3,7 @@
  // The root canvas also paints the OS safe areas; keep the dock edge green.
  html:has(body.somot-shell-active) {
   height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
-  background:linear-gradient(to bottom,#f8f9fa 0%,#f8f9fa 50%,#005640 50%,#005640 100%) !important;
+  background:#005640 !important;
  }
  html:has(body.somot-workspace-home) {background:#005640 !important;}
 
@@ -117,6 +117,9 @@
   .o_main_navbar .somot-breadcrumb-app>span:last-child {white-space:normal;line-height:20px;}
   .o_main_navbar .o_menu_brand,.o_main_navbar .somot-header-page-fallback,.o_main_navbar .somot-header-breadcrumbs,.o_main_navbar .somot-header-menu-group {display:none !important;}
   .o_main_navbar .o_navbar_breadcrumbs {display:none !important;}
+  .sm-mobile-discuss-more {display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#005640;font-size:20px;}
+  .sm-mobile-discuss-options {max-width:calc(100vw - 24px);max-height:calc(100dvh - var(--sm-header-height) - 24px);overflow-y:auto;}
+  .sm-mobile-discuss-options .dropdown-item {font-family:"Nunito",sans-serif;font-size:16px;font-weight:700;}
   .sm-mobile-app-identity {display:flex;align-items:center;gap:6px;flex:1;min-width:0;width:100%;}
   .sm-mobile-app-identity>img {display:block;width:28px;height:28px;object-fit:contain;flex:0 0 28px;filter:none !important;opacity:1 !important;}
   .sm-mobile-app-identity>span {max-width:none !important;font:800 16px/22px "Nunito",sans-serif;color:#183b30;white-space:normal;overflow-wrap:anywhere;}
@@ -167,6 +170,25 @@
    >.overflow-auto {min-height:0;}
    .o-mail-Composer {flex-shrink:0;padding-bottom:10px !important;}
   }
+  // Mobile uses the full width; desktop's outer rounded canvas stays desktop-only.
+  &:not(.somot-workspace-home) {
+   >.o_action_manager {margin:0 !important;width:100% !important;max-width:none !important;padding-inline:0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;}
+   .o_action_manager>.o_action,.o_action_manager .o_view_controller,.o_action_manager .o_content {margin-inline:0 !important;border-radius:0 !important;box-shadow:none !important;}
+   .o_action_manager .o_form_sheet_bg {padding-inline:0 !important;border:0 !important;}
+   .o_action_manager .o_form_sheet {margin:0 !important;width:100% !important;max-width:none !important;min-width:0 !important;border-radius:0 !important;box-shadow:none !important;padding-inline:12px !important;}
+   .o_action_manager .o_control_panel {margin:0 !important;border-radius:0 !important;box-shadow:none !important;padding-inline:8px !important;}
+  }
+  &,&.somot-revenue-nav-active {
+   .o_main_navbar {--sm-text:#fff;--NavBar-entry-color:#fff;--NavBar-brand-color:#fff;background:#005640 !important;color:#fff !important;}
+  }
+  .sm-mobile-header-back,.sm-mobile-app-identity>span,.sm-mobile-discuss-more {color:#fff !important;}
+  .sm-mobile-app-identity>img {filter:brightness(0) invert(1) !important;}
+  .sm-mobile-subnav {background:#005640 !important;}
+  .sm-mobile-subnav>button {color:#ffffffc9;}
+  .sm-mobile-subnav>button.is-active {color:#fed350;font-weight:800;}
+  .o-mail-MessagingMenu-navbar {background:#005640 !important;}
+  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab {color:#ffffffc9 !important;}
+  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab.active {color:#fed350 !important;font-weight:800;}
   &:has(.o_dialog:not(.o_inactive_modal)) {.sm-mobile-dock,.sm-mobile-account-sheet,.sm-mobile-account-backdrop,.sm-mobile-apps-panel,.sm-mobile-apps-backdrop {display:none;}}
   &.somot-mobile-keyboard {--sm-mobile-dock-height:0px;.sm-mobile-dock {display:none !important;}}
  }

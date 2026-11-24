@@ -1,4 +1,6 @@
 /** @odoo-module **/
+import { Dropdown } from "@web/core/dropdown/dropdown";
+import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { View } from "@web/views/view";
 import { patch } from "@web/core/utils/patch";
 import { Component, useState, useRef, useEffect, onWillUnmount, useExternalListener } from "@odoo/owl";
@@ -21,6 +23,7 @@ export class RevenueSecondaryNav extends Component {
  static template="somot_theme.RevenueSecondaryNav";static props={};
  setup(){this.menu=useService("menu");this.action=useService("action");this.ui=useState(useService("ui"));this.preferences={};try{this.preferences=JSON.parse(browser.localStorage.getItem("somot.workspace.navigation")||"{}");}catch{}this.state=useState({revision:0,open:true,mobileOpen:false,query:"",closed:{},selected:0,busy:false});this.normalizedApp=0;useBus(this.env.bus,"MENUS:APP-CHANGED",()=>this.sync());useBus(this.env.bus,"ACTION_MANAGER:UI-UPDATED",()=>this.sync());useBus(this.env.bus,"SOMOT:SECONDARY:TOGGLE",()=>this.toggle());useBus(this.env.bus,"SOMOT:SECONDARY:CLOSE",()=>this.state.mobileOpen=false);useExternalListener(window,"keydown",e=>{if(e.key==="Escape")this.state.mobileOpen=false;});useEffect(()=>{this.normalizeGroups();document.body.classList.toggle("somot-revenue-nav-active",this.active);document.body.classList.toggle("somot-revenue-nav-open",this.active&&this.state.open&&!this.ui.isSmall);document.body.classList.toggle("somot-revenue-nav-mobile",this.active&&this.state.mobileOpen&&this.ui.isSmall);this.env.bus.trigger("SOMOT:SHELL:STATE",{expanded:this.active?this.state.open:(this.ui.isSmall?document.body.classList.contains("somot-shell-mobile-open"):!document.body.classList.contains("somot-shell-collapsed"))});},()=>[this.active,this.state.open,this.state.mobileOpen,this.ui.isSmall]);onWillUnmount(()=>document.body.classList.remove("somot-revenue-nav-active","somot-revenue-nav-open","somot-revenue-nav-mobile"));}
  get active(){this.state.revision;return revenueNavPilot(this.menu.getCurrentApp());}
+ get showMobileSections(){return this.action.currentController?.action?.tag !== "mail.action_discuss";}
  get mobileItems(){return this.groups.flatMap(group=>group.items.map(item=>({...item,group:group.name})));}
  get appIcon(){const app=this.menu.getCurrentApp();return app?SoMotSidebar.prototype.iconImage.call(this,app):null;}
  get appIconPath(){const app=this.menu.getCurrentApp();return app?SoMotSidebar.prototype.iconPath.call(this,app):"";}
@@ -38,7 +41,7 @@ export class RevenueSecondaryNav extends Component {
 WebClient.components={...WebClient.components,RevenueSecondaryNav};
 
 export class RevenueHeaderApps extends Component {
- static template="somot_theme.RevenueHeaderApps";static props={};
+ static template="somot_theme.RevenueHeaderApps";static props={};static components={Dropdown,DropdownItem};
  setup(){this.menu=useService("menu");this.action=useService("action");this.pwa=useService("pwa");this.ui=useState(useService("ui"));this.host=useRef("header-apps");this.menuOrigin=null;useBus(this.env.bus,"SOMOT:NAV:SELECTED",({detail})=>{this.menuOrigin=detail;this.state.revision++;});useBus(this.env.bus,"ACTION_MANAGER:UI-UPDATED",()=>this.state.revision++);this.state=useState({revision:0,open:false,query:"",busy:false,pickerTop:68,pickerLeft:16,pickerWidth:860,pickerColumns:3});useBus(this.env.bus,"SOMOT:APPS:OPEN",({detail})=>{if(this.active){this.state.query="";this.pickerAnchor=detail?.anchor;this.positionPicker(this.pickerAnchor);if(window.innerWidth<768)this.env.bus.trigger("SOMOT:SECONDARY:CLOSE");this.state.open=true;}});useBus(this.env.bus,"MENUS:APP-CHANGED",()=>{this.state.revision++;this.state.open=false;});useExternalListener(window,"keydown",e=>{if(e.key==="Escape")this.state.open=false;});useExternalListener(window,"click",e=>{if(this.state.open&&!e.target.closest(".somot-app-title-switch, .somot-app-launcher"))this.state.open=false;});useEffect(()=>{if(!this.state.open)return;const previous=document.activeElement;const frame=requestAnimationFrame(()=>document.querySelector(".somot-app-popover header button")?.focus());return ()=>{cancelAnimationFrame(frame);if(document.activeElement===document.body||document.activeElement?.closest(".somot-app-launcher"))previous?.focus?.();};},()=>[this.state.open]);useExternalListener(window,"resize",()=>{if(this.state.open)this.positionPicker(this.pickerAnchor);});}
 
 
@@ -46,6 +49,9 @@ export class RevenueHeaderApps extends Component {
  closeOnBackdrop(event){if(event.target===event.currentTarget)this.state.open=false;}
  get active(){this.state.revision;return revenueNavPilot(this.menu.getCurrentApp());}
  get currentApp(){this.state.revision;return this.menu.getCurrentApp();}
+ get showDiscussOptions(){this.state.revision;return this.ui.isSmall && this.action.currentController?.action?.tag === "mail.action_discuss";}
+ get discussItems(){const app=this.currentApp;return app?flattenMenu(this.menu.getMenuAsTree(app.id)):[];}
+ async selectDiscussItem(item){if(this.state.busy)return;this.state.busy=true;try{await this.menu.selectMenu(item.id);}finally{this.state.busy=false;}}
  get breadcrumbAppIcon(){return this.currentApp?SoMotSidebar.prototype.iconImage.call(this,this.currentApp):null;}
  get breadcrumbAppIconPath(){return this.currentApp?SoMotSidebar.prototype.iconPath.call(this,this.currentApp):'';}
 
