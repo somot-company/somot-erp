@@ -14,12 +14,12 @@ function fixture(fail=false) {
     const events=[];
     const query=[{searchItemId:17}];
     const controller={props:{context:{active_id:1}},initialLoad:true,selectedRecordIndex:9,
-      async selectRecord(){events.push("select");},async updateJournalInfo(){events.push("balance");}};
+      async selectRecord(record){events.push("select");this.state.selectedRecordId=record.resId;},async updateJournalInfo(){events.push("balance");}};
     const search={globalContext:{active_id:1,allowed_company_ids:[1],somot_bank_entry:true},globalDomain:[["journal_id","=",1]],globalGroupBy:[],globalOrderBy:[],query,
       async reload(config){events.push("reload");Object.assign(this,{globalContext:config.context,globalDomain:config.domain});},
       trigger(){events.push("update");if(this.globalContext.active_id===2){queueMicrotask(()=>{controller.props.context=this.globalContext;controller.model.load({context:this.globalContext,domain:this.globalDomain}).catch(()=>{});});}}};
     const originalLoad=function(params){events.push("load");assert.equal(params.context.active_id,2);assert.equal(params.context.allowed_company_ids[0],1);return data;};
-    controller.model={load:originalLoad};controller.env={searchModel:search};
+    controller.state={selectedRecordId:99};controller.updateURL=(id)=>{controller.url=id;};controller.model={load:originalLoad,root:{records:[{resId:23},{resId:24}]}};controller.env={searchModel:search};
     return {controller,search,events,query,originalLoad,resolveLoad,rejectLoad};
 }
 (async()=>{
@@ -30,6 +30,12 @@ function fixture(fail=false) {
     assert.equal(f.search.query,f.query);assert.equal(f.search.globalContext.somot_bank_entry,true);
     assert.deepEqual(f.events,["reload","update","load","select","balance"]);
     assert.equal(f.controller.selectedRecordIndex,-1);
+    assert.equal(f.controller.state.selectedRecordId,23);
+    assert.equal(f.controller.somotBankEntrance.recordId,23);
+    const empty=fixture();empty.controller.model.root.records=[];
+    const emptyLoad=sandbox.reloadBankSearch(empty.controller,{domain:[],context:{active_id:2}});await tick();empty.resolveLoad();await emptyLoad;
+    assert.equal(empty.controller.state.selectedRecordId,false);assert.equal(empty.controller.url,false);assert.equal(empty.controller.somotBankEntrance,null);
+    assert(!empty.events.includes("select"));
     const bad=fixture();const failed=sandbox.reloadBankSearch(bad.controller,{domain:[],context:{active_id:2}});await tick();bad.rejectLoad(Error("offline"));
     await assert.rejects(failed,/offline/);assert.equal(bad.search.globalContext.active_id,1);assert.equal(bad.controller.model.load,bad.originalLoad);assert(!bad.events.includes("select"));
     const sidebar=Object.create(sandbox.BankSidebar.prototype);
