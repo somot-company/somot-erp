@@ -1,0 +1,1 @@
+{'name': 'SO MOT Vendor Bill OCR', 'version': '19.0.1.0.0', 'license': 'AGPL-3', 'depends': ['account', 'purchase', 'somot_payment_proof'], 'data': ['security/ir.model.access.csv', 'views/bill_ocr.xml'], 'summary': 'Review locally extracted bill headers before applying to draft vendor bills', 'installable': True}

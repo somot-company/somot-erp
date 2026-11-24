@@ -56,3 +56,9 @@ Captured local UAT auth_signup.set_password_email body into somot_theme/data/new
 
 ### 2026-11-24 — In-place reconcile bank switching
 Replaced full action.doAction bank navigation and cosmetic fade with native WithSearch context/domain update and one awaited model load. Server journal validation and company access retained; dirty accounting forms save through native guard; failed save cancels switch. Existing shell/filter DOM remains mounted, query/date/status filters retained, prior-bank interaction blocked while pending, failure restores prior search and bank label. Regression covers single load, preserved context/filters, failure and unsaved-form guards. Browser staging acceptance pending; production unchanged.
+
+
+### 2026-11-24 — Vendor Bill OCR header pilot
+New somot_bill_ocr extension reuses private RapidOCR worker. Draft-only upload/review/apply workflow populates header fields conservatively and attaches original evidence. No auto-post/payment or master-data creation. Six parser tests and source checks passed. Local UAT installation/integration acceptance in progress; real Miracle image not yet supplied. See VENDOR_BILL_OCR_PILOT.md.
+
+- Pilot verification complete on local UAT: 6 parser + 6 Odoo transaction tests pass; actual RapidOCR demo header/attachment and duplicate-block check pass. Synthetic draft463 retained with original DEMO image and no lines/posting/payment. Real Miracle document and visual acceptance pending; server environments unchanged.

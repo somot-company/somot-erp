@@ -1,0 +1,12 @@
+<odoo>
+<record id="bill_ocr_form" model="ir.ui.view"><field name="name">somot.bill.ocr.wizard.form</field><field name="model">somot.bill.ocr.wizard</field><field name="arch" type="xml">
+<form string="Read Vendor Bill"><field name="state" invisible="1"/><field name="company_id" invisible="1"/><field name="document_digest" invisible="1"/>
+<div class="alert alert-info">Read a bill locally, then check the extracted details. Applying keeps the bill in Draft and never creates a payment.</div>
+<group><field name="bill_id"/><field name="document" filename="filename"/><field name="filename" invisible="1"/></group>
+<group invisible="state != 'review'" col="2"><group string="Vendor &amp; Reference"><field name="partner_id" options="{'no_create':True}"/><field name="vendor_text"/><field name="bill_reference"/><field name="utility_account"/><field name="payment_reference"/><field name="partner_bank_id" domain="[('partner_id.commercial_partner_id','=',partner_id)]" options="{'no_create':True}"/><field name="bank_text"/></group><group string="Dates &amp; Currency"><field name="bill_date"/><field name="accounting_date"/><field name="due_date"/><field name="payment_term_id" options="{'no_create':True}"/><field name="currency_id" options="{'no_create':True}"/><field name="detected_total"/></group></group>
+<div class="alert alert-warning" invisible="state != 'review'"><field name="warnings" nolabel="1"/></div>
+<notebook invisible="state != 'review'"><page string="Extracted Text"><field name="raw_text" nolabel="1"/></page><page string="Field Evidence"><field name="evidence" nolabel="1"/></page></notebook>
+<footer><button name="action_read" type="object" string="Read Document" class="btn-primary"/><button name="action_apply" type="object" string="Apply to Draft Bill" class="btn-primary" invisible="state != 'review'"/><button string="Cancel" special="cancel"/></footer>
+</form></field></record>
+<record id="bill_ocr_button" model="ir.ui.view"><field name="name">account.move.bill.ocr.button</field><field name="model">account.move</field><field name="inherit_id" ref="account.view_move_form"/><field name="arch" type="xml"><xpath expr="//header" position="inside"><button name="action_somot_read_bill" type="object" string="Read Bill with OCR" groups="account.group_account_invoice" invisible="state != 'draft' or move_type != 'in_invoice'"/></xpath></field></record>
+</odoo>
