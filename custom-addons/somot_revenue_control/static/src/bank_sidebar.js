@@ -8,6 +8,53 @@ import { getCurrency } from "@web/core/currency";
 import { formatMonetary } from "@web/views/fields/formatters";
 import { ReconcileRenderer } from "@account_reconcile_oca/views/reconcile_kanban/reconcile_renderer.esm";
 
+// Update WithSearch in place so the existing controller/sidebar stay mounted.
+// Await the one model load started by its normal props update (no second query).
+export async function reloadBankSearch(controller, action) {
+    const search = controller.env.searchModel;
+    const previous = {
+        context: search.globalContext, domain: search.globalDomain,
+        groupBy: search.globalGroupBy, orderBy: search.globalOrderBy,
+    };
+    const model = controller.model;
+    const originalLoad = model.load;
+    let restoreLoad;
+    try {
+        await search.reload({
+            ...previous,
+            context: {...previous.context, ...action.context},
+            domain: action.domain,
+        });
+        const loaded = new Promise((resolve, reject) => {
+            model.load = function (...args) {
+                model.load = originalLoad;
+                try {
+                    const result = originalLoad.apply(this, args);
+                    Promise.resolve(result).then(resolve, reject);
+                    return result;
+                } catch (error) {
+                    reject(error);
+                    throw error;
+                }
+            };
+            restoreLoad = () => { model.load = originalLoad; };
+        });
+        search.trigger("update");
+        await loaded;
+        controller.initialLoad = false;
+        controller.selectedRecordIndex = -1;
+        await controller.selectRecord();
+        await controller.updateJournalInfo();
+    } catch (error) {
+        restoreLoad?.();
+        await search.reload(previous);
+        search.trigger("update");
+        throw error;
+    } finally {
+        restoreLoad?.();
+    }
+}
+
 export class BankSidebar extends Component {
     static template = "somot_revenue_control.BankSidebar";
     static props = { controller: Object };
@@ -32,7 +79,7 @@ export class BankSidebar extends Component {
         });
         onWillUnmount(()=>this.scrollHeaderObserver?.disconnect());
         this.orm = useService("orm");
-        this.action = useService("action");
+        this.notification = useService("notification");
         this.state = useState({ journals: [], journalId: 0, range: [false, false], draftRange: [false, false], calendar: false, rangeIndex: 0, busy: false });
         onWillStart(async () => {
             this.state.journals = await this.orm.searchRead("account.journal", [["type", "in", this.props.controller.props.context.somot_bank_entry ? ["bank"] : ["bank", "cash"]]], ["display_name", "current_statement_balance", "currency_id", "company_currency_id"], {order: "name"});
@@ -96,16 +143,19 @@ export class BankSidebar extends Component {
         if (!id || id === this.state.journalId || this.state.busy) return;
         this.state.busy = true;
         try {
-            const action = await this.orm.call("account.bank.statement.line", "action_somot_switch_bank", [id]);
-            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            // Never wrap an asynchronous Odoo action in a View Transition:
-            // browser DOM-update deadlines can expire while RPC/assets load.
-            await this.action.doAction(action);
-            if (!reduceMotion) {
-                document.querySelector(".o_account_reconcile_oca")?.animate(
-                    [{opacity: 0.85}, {opacity: 1}], {duration: 140, easing: "ease-out"}
-                );
+            const controller = this.props.controller;
+            const form = controller.form_controller?.model?.root;
+            if (form && await form.isDirty()) {
+                const saved = await form.save({noReload: true, stayInEdition: true, useSaveErrorDialog: true});
+                if (saved === false) return;
             }
+            // Keep server journal validation and access checks, without opening a new action.
+            const action = await this.orm.call("account.bank.statement.line", "action_somot_switch_bank", [id]);
+            await reloadBankSearch(controller, action);
+            this.state.journalId = id;
+            this.state.calendar = false;
+        } catch (error) {
+            this.notification.add(error.data?.message || error.message || "Could not switch bank. Please try again.", {type: "danger"});
         } finally { this.state.busy = false; }
     }
 }
