@@ -56,3 +56,7 @@ Captured local UAT auth_signup.set_password_email body into somot_theme/data/new
 
 ### 2026-11-24 — In-place reconcile bank switching
 Replaced full action.doAction bank navigation and cosmetic fade with native WithSearch context/domain update and one awaited model load. Server journal validation and company access retained; dirty accounting forms save through native guard; failed save cancels switch. Existing shell/filter DOM remains mounted, query/date/status filters retained, prior-bank interaction blocked while pending, failure restores prior search and bank label. Regression covers single load, preserved context/filters, failure and unsaved-form guards. Browser staging acceptance pending; production unchanged.
+
+
+### 2026-11-24 — Auto-open and transaction entrance
+Bank switch explicitly selects the first currently filtered transaction; empty banks clear prior selected ID and URL. One-time mounted transaction entrance reveals heading, controls, first ten rows and footer in staggered sequence; controls use opacity only to preserve measured header alignment, rows translate 10px without layout changes. Reduced-motion skips entrance and unmount cancels animations. Existing candidate rank animation retained. Selection/empty-bank and animation regressions pass. Local UAT deployment; server production unchanged.

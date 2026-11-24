@@ -57,6 +57,29 @@ export class ReconcileDesk extends Component {
     ));
    }
   };
+  // Run once per mounted transaction, never on filter/search or amount updates.
+  onMounted(()=>{
+   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   const root=this.root.el;
+   const groups=[
+    [".sm-workflow-heading",0],
+    [".sm-workflow-modes,.sm-completed-actions",70],
+    [".sm-desk-filters",130],
+    [".sm-desk-results thead,.sm-desk-linked h4",180],
+    [".sm-workflow-footer,.sm-desk-balanced",300],
+   ];
+   this.entranceAnimations=[];
+   const reveal=(element,delay,slide=false)=>{
+    if(!element?.animate)return;
+    this.entranceAnimations.push(element.animate(
+     [{opacity:0,transform:slide?"translateY(10px)":"none"},{opacity:1,transform:slide?"translateY(0)":"none"}],
+     {duration:420,delay,easing:"cubic-bezier(.22,.75,.25,1)",fill:"backwards"}
+    ));
+   };
+   for(const [selector,delay] of groups)for(const element of root.querySelectorAll(selector))reveal(element,delay);
+   [...root.querySelectorAll(".sm-desk-results tbody tr,.sm-desk-linked .sm-desk-selected-row")].slice(0,10).forEach((row,index)=>reveal(row,210+index*45,true));
+  });
+  onWillUnmount(()=>this.entranceAnimations?.forEach(animation=>animation.cancel()));
   onMounted(this.animateCandidates);onPatched(this.animateCandidates);
   onWillUnmount(()=>this.rowAnimations?.forEach(a=>a.cancel()));
   this.alignRegions=()=>{cancelAnimationFrame(this.alignFrame);this.alignFrame=requestAnimationFrame(()=>{if(this.dead||!this.root.el)return;const frame=this.root.el.closest(".o_account_reconcile_oca");const side=frame?.querySelector(".somot-sidebar-ref");const body=this.root.el.querySelector(".sm-desk-results tbody");if(!side)return;const origin=side.getBoundingClientRect().top;const modes=this.root.el.querySelector(".sm-workflow-modes");const filters=this.root.el.querySelector(".sm-desk-filters");for(const [name,el,center] of [["--sm-left-controls-top",modes,true],["--sm-left-search-top",filters,false]]){if(el){const rect=el.getBoundingClientRect();const px=Math.round(rect.top-origin+(center?(rect.height-38)/2:0))+"px";if(side.style.getPropertyValue(name)!==px)side.style.setProperty(name,px);}}if(body){const height=Math.ceil(body.getBoundingClientRect().top-origin);if(height>0&&height<500&&side.style.minHeight!==height+"px")side.style.minHeight=height+"px";}});};

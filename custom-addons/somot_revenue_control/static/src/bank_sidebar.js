@@ -43,7 +43,14 @@ export async function reloadBankSearch(controller, action) {
         await loaded;
         controller.initialLoad = false;
         controller.selectedRecordIndex = -1;
-        await controller.selectRecord();
+        const first = model.root.records[0];
+        if (first) {
+            await controller.selectRecord(first);
+        } else {
+            controller.state.selectedRecordId = false;
+            controller.selectedRecordIndex = -1;
+            controller.updateURL(false);
+        }
         await controller.updateJournalInfo();
     } catch (error) {
         restoreLoad?.();
