@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
+const base=path.join(__dirname,'../../custom-addons/somot_theme/static/src');
+const source=fs.readFileSync(path.join(base,'mobile_menu.js'),'utf8').replace(/^import .*;$/gm,'').replace('export class','class');
+const classes=new Set();const events=[];const callbacks=[];const ui={isSmall:true};
+const sandbox={Component:class{},useState:x=>x,useService:()=>ui,useBus:(bus,event,callback)=>callbacks.push(callback),WebClient:{components:{}},document:{body:{classList:{contains:c=>classes.has(c)}}}};
+vm.createContext(sandbox);vm.runInContext(source+';globalThis.Menu=SoMotMobileMenu',sandbox);
+const menu=new sandbox.Menu();menu.env={bus:{trigger:event=>events.push(event)}};menu.setup();
+assert.equal(menu.controls,'somot-app-sidebar');assert.equal(menu.expanded,false);menu.toggle();assert.equal(events.pop(),'SOMOT:SHELL:TOGGLE');
+classes.add('somot-revenue-nav-active');assert.equal(menu.controls,'somot-revenue-navigation');menu.toggle();assert.equal(events.pop(),'SOMOT:SECONDARY:TOGGLE');
+classes.add('somot-revenue-nav-mobile');callbacks[0]();assert.equal(menu.expanded,true);
+classes.delete('somot-revenue-nav-mobile');callbacks[0]();assert.equal(menu.expanded,false);
+ui.isSmall=false;menu.toggle();assert.equal(events.length,0);
+const xml=fs.readFileSync(path.join(base,'mobile_menu.xml'),'utf8');assert(xml.includes('t-if="ui.isSmall"'));assert(xml.includes('!this.ui.isSmall'));
+const css=fs.readFileSync(path.join(base,'scss/mobile_menu.scss'),'utf8');assert(css.includes('@media screen and (max-width: 767px)'));assert(css.includes('safe-area-inset-bottom'));assert(css.includes('safe-area-inset-right'));
+console.log('Mobile menu routing, open/close ARIA, desktop guard and mobile-only breakpoint passed');
