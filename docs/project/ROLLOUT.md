@@ -60,3 +60,7 @@ Replaced full action.doAction bank navigation and cosmetic fade with native With
 
 ### 2026-11-24 — Mobile menu staging pilot
 Owner requested staging for phone review, superseding local-UAT-first for this UI change. Below768px only: omit native Odoo AppsMenu, hide duplicate top custom toggles and render one SO MOT bottom-right Menu button outside navbar containing blocks. It dispatches existing app/sidebar toggle events with safe-area offsets and correct expanded/controls labels. Desktop DOM/styles unchanged except an inactive component registration; no mobile stylesheet rules outside the breakpoint. Production/local UAT deployment not authorized for this change. Staging visual review pending.
+
+
+### 2026-11-24 — Staging phone access/loading
+Owner-requested extra Nginx BasicAuth removal retains native Odoo login/TLS and staging isolation. Staging-only gzip/HTTP2 enabled; measured main JS transfer6.91MB→1.51MB, two warm test-machine downloads1.36/1.69s. Red neutralization banner hidden below768px only via staging QWeb override; flags/cron/egress/noindex retained. Production and local UAT untouched. See STAGING_MOBILE_ACCESS_20261124.md.
