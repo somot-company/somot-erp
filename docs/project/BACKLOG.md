@@ -615,3 +615,5 @@ Owner requested staging for phone review, superseding local-UAT-first for this U
 
 ### 2026-11-24 — Mobile bottom navigation staging pilot
 Owner accepted replacing floating Menu with fixed four-item bottom navigation: Menu, native Messages, native Activities/Tasks and Account. Mobile header omits those duplicated native systray entries, retains other native items (e.g. active calls), and adds native action-history Back. Account sheet hosts native company/user menus; no permission or data model changes. Native unread/activity counters preserved. All styles below768px; action content reserves dock+safe-area height. VisualViewport/focus hides dock for software keyboard; desktop DOM excludes dock and native desktop items remain. Component routing/keyboard/desktop tests and SCSS compile pass; staging phone acceptance pending.
+
+- 2026-11-24: Mobile chat inset fix: dock reserves 10px extra bottom padding plus iOS safe area; portalled mobile ChatWindow explicitly ends above dock with a shrinkable scroll area and non-shrinking composer. Local UAT only; phone visual/keyboard acceptance pending. Desktop and production/staging unchanged.

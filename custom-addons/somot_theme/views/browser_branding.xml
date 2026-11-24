@@ -7,6 +7,13 @@
     </xpath>
   </template>
   <template id="browser_bootstrap" inherit_id="web.webclient_bootstrap" name="SO MOT app window">
+    <xpath expr="//meta[@name='viewport']" position="attributes">
+      <attribute name="content">width=device-width, initial-scale=1, viewport-fit=cover</attribute>
+    </xpath>
+    <xpath expr="//meta[@name='theme-color']" position="after">
+      <meta name="apple-mobile-web-app-capable" content="yes"/>
+      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    </xpath>
     <xpath expr="//meta[@name='theme-color']" position="attributes"><attribute name="content">#005640</attribute></xpath>
     <xpath expr="//link[@rel='apple-touch-icon']" position="attributes"><attribute name="href">/somot_theme/static/src/img/app-icon-192.png?v=2</attribute></xpath>
   </template>
