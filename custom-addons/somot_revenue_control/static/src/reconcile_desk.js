@@ -57,9 +57,13 @@ export class ReconcileDesk extends Component {
     ));
    }
   };
-  // Run once per mounted transaction, never on filter/search or amount updates.
+  // Only a bank switch arms this one-shot reveal, for either reconciliation state.
   onMounted(()=>{
-   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   const controller=this.env.parentController;
+   const entrance=controller?.somotBankEntrance;
+   if(!entrance)return;
+   controller.somotBankEntrance=null;
+   if(entrance.recordId!==this.bankId||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
    const root=this.root.el;
    const groups=[
     [".sm-workflow-heading",0],

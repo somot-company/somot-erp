@@ -611,3 +611,5 @@ Replaced full action.doAction bank navigation and cosmetic fade with native With
 
 ### 2026-11-24 — Auto-open and transaction entrance
 Bank switch explicitly selects the first currently filtered transaction; empty banks clear prior selected ID and URL. One-time mounted transaction entrance reveals heading, controls, first ten rows and footer in staggered sequence; controls use opacity only to preserve measured header alignment, rows translate 10px without layout changes. Reduced-motion skips entrance and unmount cancels animations. Existing candidate rank animation retained. Selection/empty-bank and animation regressions pass. Local UAT deployment; server production unchanged.
+
+- Entrance clarification: one-shot stagger is armed only by a bank switch and consumed on its auto-opened transaction, whether reconciled or pending. Ordinary transaction selection retains the unchanged legacy FLIP row-position animation, with no section reveal. Empty/failed switches clear the marker; reduced-motion consumes it without animation. Behaviour regression passed for both reconciliation states.

@@ -31,9 +31,10 @@ function fixture(fail=false) {
     assert.deepEqual(f.events,["reload","update","load","select","balance"]);
     assert.equal(f.controller.selectedRecordIndex,-1);
     assert.equal(f.controller.state.selectedRecordId,23);
+    assert.equal(f.controller.somotBankEntrance.recordId,23);
     const empty=fixture();empty.controller.model.root.records=[];
     const emptyLoad=sandbox.reloadBankSearch(empty.controller,{domain:[],context:{active_id:2}});await tick();empty.resolveLoad();await emptyLoad;
-    assert.equal(empty.controller.state.selectedRecordId,false);assert.equal(empty.controller.url,false);
+    assert.equal(empty.controller.state.selectedRecordId,false);assert.equal(empty.controller.url,false);assert.equal(empty.controller.somotBankEntrance,null);
     assert(!empty.events.includes("select"));
     const bad=fixture();const failed=sandbox.reloadBankSearch(bad.controller,{domain:[],context:{active_id:2}});await tick();bad.rejectLoad(Error("offline"));
     await assert.rejects(failed,/offline/);assert.equal(bad.search.globalContext.active_id,1);assert.equal(bad.controller.model.load,bad.originalLoad);assert(!bad.events.includes("select"));
