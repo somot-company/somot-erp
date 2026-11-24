@@ -1,6 +1,14 @@
 // Every rule is mobile-only. Native desktop navbar and systray stay unchanged.
 @media screen and (max-width: 767px) {
+ // The root canvas also paints the OS safe areas; keep the dock edge green.
+ html:has(body.somot-shell-active) {
+  height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
+  background:linear-gradient(to bottom,#f8f9fa 0%,#f8f9fa 50%,#005640 50%,#005640 100%) !important;
+ }
+ html:has(body.somot-workspace-home) {background:#005640 !important;}
+
  body.somot-shell-active {
+  position:relative;margin:0;min-height:0;
   height:var(--sm-mobile-viewport-height,100dvh) !important;max-height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
   --sm-mobile-dock-height:calc(64px + env(safe-area-inset-bottom, 0px));
   --sm-mobile-safe-top:0px;
@@ -90,7 +98,7 @@
    overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
    &::-webkit-scrollbar {display:none;}
    >button {display:flex;flex:0 0 88px;flex-direction:column;align-items:center;gap:12px;min-width:0;padding:8px 0;border:0;border-radius:16px;background:transparent;color:#6b7c74;font-family:inherit;font-size:14px;font-weight:700;line-height:1.25;scroll-snap-align:center;}
-   .sm-mobile-app-icon {width:64px;height:64px;object-fit:contain;flex-shrink:0;transform:scale(var(--sm-app-scale,.82));opacity:var(--sm-app-opacity,.65);transition:transform 100ms linear,opacity 100ms linear;transform-origin:center;}
+   .sm-mobile-app-icon {width:64px;height:64px;object-fit:contain;flex-shrink:0;transform:scale(var(--sm-app-scale,.82));opacity:var(--sm-app-opacity,.65);transition:none;will-change:transform;transform-origin:center;}
    >button>span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%;text-align:center;}
    >button.is-focused {color:#005640;}
    >button.is-active>span {font-weight:800;}
@@ -128,6 +136,12 @@
 @media screen and (max-width:767px) and (display-mode:standalone) {
  body.somot-shell-active {
   --sm-mobile-safe-top:env(safe-area-inset-top, 0px);
+  .sm-mobile-dock {position:absolute;bottom:0;}
+  &.somot-workspace-home .sw-home-top {
+   padding-top:calc(18px + env(safe-area-inset-top,0px));
+   min-height:calc(80px + env(safe-area-inset-top,0px));
+  }
+
 
  }
 }
