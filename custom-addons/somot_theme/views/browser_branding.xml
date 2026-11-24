@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
   <template id="browser_layout" inherit_id="web.layout" name="SO MOT browser identity">
+    <xpath expr="//head" position="inside">
+      <meta name="apple-mobile-web-app-capable" content="yes"/>
+      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    </xpath>
     <xpath expr="//head/title" position="attributes"><attribute name="t-esc">title if title and title != 'Odoo' else 'SO MOT'</attribute></xpath>
     <xpath expr="//head/link[@rel='shortcut icon']" position="attributes">
       <attribute name="t-att-href">'/somot_theme/static/src/img/favicon.ico?v=2'</attribute>
@@ -10,11 +14,18 @@
     <xpath expr="//meta[@name='viewport']" position="attributes">
       <attribute name="content">width=device-width, initial-scale=1, viewport-fit=cover</attribute>
     </xpath>
-    <xpath expr="//meta[@name='theme-color']" position="after">
-      <meta name="apple-mobile-web-app-capable" content="yes"/>
-      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-    </xpath>
     <xpath expr="//meta[@name='theme-color']" position="attributes"><attribute name="content">#005640</attribute></xpath>
     <xpath expr="//link[@rel='apple-touch-icon']" position="attributes"><attribute name="href">/somot_theme/static/src/img/app-icon-192.png?v=2</attribute></xpath>
+  </template>
+  <template id="ios_frontend_viewport" inherit_id="web.frontend_layout" name="SO MOT iOS login viewport">
+    <xpath expr="//meta[@name='viewport']" position="attributes">
+      <attribute name="content">width=device-width, initial-scale=1, viewport-fit=cover</attribute>
+    </xpath>
+  </template>
+  <template id="ios_scoped_viewport" inherit_id="web.webclient_scoped_app" name="SO MOT iOS install viewport">
+    <xpath expr="//meta[@name='viewport']" position="attributes">
+      <attribute name="content">width=device-width, initial-scale=1, viewport-fit=cover</attribute>
+    </xpath>
+    <xpath expr="//meta[@name='viewport']" position="after"><meta name="theme-color" content="#005640"/></xpath>
   </template>
 </odoo>
