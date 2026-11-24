@@ -38,6 +38,9 @@ def validate(settings):
             raise ValueError("Workers must be 1..8")
         if type(env["cron_threads"]) is not int or not 0 <= env["cron_threads"] <= 2:
             raise ValueError("Cron threads must be 0..2")
+        for option in ("basic_auth", "http2", "compress_assets"):
+            if option in env and type(env[option]) is not bool:
+                raise ValueError("HTTP options must be booleans")
         if name == "staging" and env["cron_threads"] != 0:
             raise ValueError("Staging cron must remain disabled initially")
     return envs
@@ -138,7 +141,7 @@ ExecStart={root}/venv-odoo/bin/python {root}/odoo/odoo-bin shell -c /etc/somot/{
 [Install]
 WantedBy=multi-user.target
 """)
-        auth = "" if name == "production" else "        auth_basic \"SO MOT staging\";\n        auth_basic_user_file /etc/somot/staging.htpasswd;\n"
+        auth = f'        auth_basic "SO MOT {name}";\n        auth_basic_user_file /etc/somot/{name}.htpasswd;\n' if env.get("basic_auth", name == "staging") else ""
         web = f"""    location = /web/database {{ return 404; }}
     location ^~ /web/database/ {{ return 404; }}
     location / {{
@@ -173,6 +176,13 @@ server {{
     location / {{ return 503; }}
 }}
 """)
+        http2 = " http2" if env.get("http2", False) else ""
+        compression = """    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript text/javascript application/json image/svg+xml;
+""" if env.get("compress_assets", False) else ""
         write(f"nginx/{name}-https.conf", f"""server {{
     listen 80;
     server_name {domain};
@@ -180,13 +190,13 @@ server {{
     location / {{ return 301 https://$host$request_uri; }}
 }}
 server {{
-    listen 443 ssl;
+    listen 443 ssl{http2};
     server_name {domain};
     ssl_certificate /etc/letsencrypt/live/{domain}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/{domain}/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     client_max_body_size 20m;
-    add_header X-Content-Type-Options nosniff always;
+{compression}    add_header X-Content-Type-Options nosniff always;
 {web}}}
 """)
         write(f"backup/{user}-backup.service", f"""[Unit]

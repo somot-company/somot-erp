@@ -19,7 +19,10 @@
       "gevent_port": 8172,
       "workers": 2,
       "cron_threads": 0,
-      "db_port": 5432
+      "db_port": 5433,
+      "basic_auth": false,
+      "http2": true,
+      "compress_assets": true
     }
   ]
 }

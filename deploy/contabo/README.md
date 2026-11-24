@@ -103,3 +103,6 @@ Fresh staging install exposed a missing somot_form_structure dependency on l10n_
 ## Configured-main migration PostgreSQL versions
 
 The actual local somot_erp source is PostgreSQL18.6; never restore its dump into PostgreSQL16. Contabo production uses a separate18/main cluster on loopback5433, while existing staging16/main stays on5432. Provision PostgreSQL18 from verified PGDG packages before initializing/restoring production; expected PGDG signing-key fingerprint B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8. Backups read each environment's private Odoo config, verify DB/user, resolve that cluster's major version and use matching pg_dump/pg_restore binaries and port. Old PG16 production placeholder is retained, renamed/locked; it is not the active production DB.
+
+
+Staging mobile access (24 Nov): current settings explicitly disable the redundant HTTP BasicAuth layer while retaining native Odoo login, enable staging-only HTTP/2 and gzip, and target cloned stagingPG18:5433. Default provisioning still enables staging BasicAuth when the option is omitted. See docs/project/STAGING_MOBILE_ACCESS_20261124.md for measured performance, neutralized-banner mobile-only override, and rollback.

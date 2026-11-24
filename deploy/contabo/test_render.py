@@ -26,7 +26,7 @@ class DeploymentTests(unittest.TestCase):
                 c = cfg["options"]
                 self.assertEqual(c["db_name"], f"somot_{name}")
                 self.assertEqual(c["http_port"], port)
-                self.assertEqual(c["db_port"], "5433" if name == "production" else "5432")
+                self.assertEqual(c["db_port"], "5433")
                 self.assertEqual(c["data_dir"], f"/var/lib/somot-{name}")
                 self.assertEqual(c["http_interface"], "127.0.0.1")
                 path.chmod(0o640)
@@ -36,7 +36,21 @@ class DeploymentTests(unittest.TestCase):
                 nginx = (Path(folder) / "nginx" / f"{name}-https.conf").read_text()
                 self.assertIn("/websocket", nginx)
                 self.assertIn("/web/database/", nginx)
-                self.assertEqual("auth_basic_user_file" in nginx, name == "staging")
+                self.assertNotIn("auth_basic_user_file", nginx)
+                if name == "staging":
+                    self.assertIn("listen 443 ssl http2", nginx)
+                    self.assertIn("gzip_types text/plain text/css application/javascript", nginx)
+                else:
+                    self.assertNotIn("gzip_types", nginx)
+                    self.assertNotIn("ssl http2", nginx)
+    def test_staging_auth_remains_default_unless_explicitly_disabled(self):
+        settings = self.settings()
+        del settings['environments'][1]['basic_auth']
+        with tempfile.TemporaryDirectory() as folder:
+            module.render(settings, folder)
+            self.assertIn('auth_basic_user_file', (Path(folder)/'nginx/staging-https.conf').read_text())
+        settings['environments'][1]['basic_auth'] = 'false'
+        with self.assertRaises(ValueError): module.validate(settings)
     def test_reject_injection_and_collisions(self):
         for key, value in [("domain", "a.test; return 200"), ("database", "x;DROP"), ("http_port", 8169), ("workers", 0)]:
             settings = self.settings()
