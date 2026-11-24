@@ -10,3 +10,7 @@ The supplied user screenshot is a blank form, not an invoice. A real Miracle bil
 
 ## Verified on 24 November
 Local UAT module installed after coherent DB+filestore backup. Six parser unit tests pass; six Odoo transaction tests pass (draft/evidence, changed file, foreign vendor bank, duplicate reference, public-user ACL and company-context guard). A generated image explicitly labelled UAT OCR DEMO passed real private RapidOCR extraction of vendor, invoice/reference/date/due date, recipient bank, customer account, currency, total and remittance reference. The technical duplicate test was rolled back. Exactly one synthetic header-only draft was retained for owner review, account.move 463; no invoice lines, posting or payment. Real Miracle receipt accuracy and actual browser UI acceptance remain pending.
+
+
+### Canceled by owner — 2026-11-24
+Vendor Bill OCR pilot withdrawn. Native module uninstalled from local UAT, current DB backed up, unused demo vendor/bank removed, source quarantined outside live addons. PR30 closed without merge. No staging/production installation occurred. Existing Payment Proof OCR and reconciliation features remain unchanged. Prototype code on this closed branch is historical only.

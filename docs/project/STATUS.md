@@ -577,3 +577,7 @@ Replaced full action.doAction bank navigation and cosmetic fade with native With
 New somot_bill_ocr extension reuses private RapidOCR worker. Draft-only upload/review/apply workflow populates header fields conservatively and attaches original evidence. No auto-post/payment or master-data creation. Six parser tests and source checks passed. Local UAT installation/integration acceptance in progress; real Miracle image not yet supplied. See VENDOR_BILL_OCR_PILOT.md.
 
 - Pilot verification complete on local UAT: 6 parser + 6 Odoo transaction tests pass; actual RapidOCR demo header/attachment and duplicate-block check pass. Synthetic draft463 retained with original DEMO image and no lines/posting/payment. Real Miracle document and visual acceptance pending; server environments unchanged.
+
+
+### Canceled by owner — 2026-11-24
+Vendor Bill OCR pilot withdrawn. Native module uninstalled from local UAT, current DB backed up, unused demo vendor/bank removed, source quarantined outside live addons. PR30 closed without merge. No staging/production installation occurred. Existing Payment Proof OCR and reconciliation features remain unchanged. Prototype code on this closed branch is historical only.
