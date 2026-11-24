@@ -15,8 +15,8 @@
  <t t-if="state.appsOpen">
   <button class="sm-mobile-apps-backdrop" type="button" aria-label="Close apps" t-on-click="()=&gt;state.appsOpen=false"/>
   <section id="sm-mobile-apps-panel" class="sm-mobile-apps-panel" role="dialog" aria-modal="true" aria-label="Apps">
-   <div class="sm-mobile-apps-grid sm-mobile-apps-rail" t-ref="apps-rail" t-on-scroll="onRailScroll" aria-label="Swipe to choose an app">
-    <t t-foreach="railApps" t-as="entry" t-key="entry.key"><t t-set="app" t-value="entry.app"/><button type="button" t-att-class="(isCurrentApp(app)?'is-active ':'')+(state.focusedApp===app.id?'is-focused':'')" t-att-data-app-id="app.id" t-att-data-cycle="entry.cycle" t-att-tabindex="entry.cycle===2 ? 0 : -1" t-on-keydown="(event)=&gt;this.onAppKeydown(event)" t-att-aria-current="isCurrentApp(app) and entry.cycle===2 ? 'page':undefined" t-att-disabled="state.busy" t-on-click="()=&gt;this.openApp(app)" t-att-title="app.name"><img class="sm-mobile-app-icon" t-att-src="appIcon(app)" alt=""/><span t-esc="app.name"/></button></t>
+   <div class="sm-mobile-apps-grid sm-mobile-apps-rail" t-ref="apps-rail" t-on-scroll="onRailScroll" t-on-pointerdown="onRailPointerDown" t-on-pointerup="onRailPointerUp" t-on-pointercancel="onRailPointerUp" aria-label="Swipe to choose an app">
+    <t t-foreach="railApps" t-as="entry" t-key="entry.key"><t t-set="app" t-value="entry.app"/><button type="button" t-att-class="isCurrentApp(app)?'is-active':''" t-att-data-app-id="app.id" t-att-data-cycle="entry.cycle" t-att-tabindex="entry.cycle===2 ? 0 : -1" t-on-keydown="(event)=&gt;this.onAppKeydown(event)" t-att-aria-current="isCurrentApp(app) and entry.cycle===2 ? 'page':undefined" t-att-disabled="state.busy" t-on-click="()=&gt;this.openApp(app)" t-att-title="app.name"><img class="sm-mobile-app-icon" t-att-src="appIcon(app)" alt=""/><span t-esc="app.name"/></button></t>
    </div>
   </section>
  </t>

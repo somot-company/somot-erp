@@ -17,8 +17,11 @@ export class SoMotMobileMenu extends Component {
         this.dock = useRef("mobile-dock");
         this.viewportFrame = null;
         this.railFrame = null;
+        this.railIdle = null;
+        this.railDragging = false;
+        this.focusedApp = null;
         this.pwa = useService("pwa");
-        this.state = useState({revision: 0, accountOpen: false, keyboardOpen: false, appsOpen: false, busy: false, focusedApp: null});
+        this.state = useState({revision: 0, accountOpen: false, keyboardOpen: false, appsOpen: false, busy: false});
         useBus(this.env.bus, "SOMOT:SHELL:STATE", () => this.state.revision++);
         useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
             if (this.panelPage !== this.pageKey) {this.state.accountOpen = false; this.state.appsOpen = false;}
@@ -49,7 +52,7 @@ export class SoMotMobileMenu extends Component {
             const active = rail.querySelector('[data-cycle="2"][aria-current="page"]') || rail.querySelector('[data-cycle="2"]') || rail.querySelector("button");
             if (active) this.centerApp(active, "instant");
             this.updateRail();
-            return () => {if (this.railFrame !== null) cancelAnimationFrame(this.railFrame); this.railFrame = null;};
+            return () => {if (this.railFrame !== null) cancelAnimationFrame(this.railFrame); this.railFrame = null; clearTimeout(this.railIdle); this.railDragging = false;};
         }, () => [this.state.appsOpen]);
         useExternalListener(window, "resize", () => {this.updateRail(); this.scheduleViewport();});
         useExternalListener(window, "pageshow", this.updateKeyboard);
@@ -60,6 +63,7 @@ export class SoMotMobileMenu extends Component {
             if (this.viewportFrame !== null) cancelAnimationFrame(this.viewportFrame);
             document.body.style.removeProperty("--sm-mobile-bottom-offset");
             document.body.style.removeProperty("--sm-mobile-viewport-height");
+            document.documentElement.style.removeProperty("--sm-mobile-viewport-height");
         });
     }
     get pageKey() {
@@ -75,17 +79,23 @@ export class SoMotMobileMenu extends Component {
         if (!this.ui.isSmall) {
             style.removeProperty("--sm-mobile-bottom-offset");
             style.removeProperty("--sm-mobile-viewport-height");
+            document.documentElement.style.removeProperty("--sm-mobile-viewport-height");
             return;
         }
         const viewport = window.visualViewport;
         if (viewport && Math.abs((viewport.scale || 1) - 1) > 0.01) return;
         const visibleHeight = viewport?.height || window.innerHeight;
-        style.setProperty("--sm-mobile-viewport-height", `${visibleHeight}px`);
+        const standalone = Boolean(window.navigator?.standalone || window.matchMedia?.("(display-mode: standalone)").matches);
+        const screenMatches = Math.abs((window.screen?.width || 0) - window.innerWidth) <= 2;
+        // iOS installed apps can under-report the web viewport by a status-bar inset.
+        // Use the full screen only for a same-width, unzoomed installed app without keyboard.
+        const canvasHeight = standalone && screenMatches && !this.state.keyboardOpen
+            ? Math.max(visibleHeight, window.innerHeight, window.screen.height)
+            : visibleHeight;
+        style.setProperty("--sm-mobile-viewport-height", `${canvasHeight}px`);
+        document.documentElement.style.setProperty("--sm-mobile-viewport-height", `${canvasHeight}px`);
         style.setProperty("--sm-mobile-bottom-offset", "0px");
-        if (this.state.keyboardOpen || !this.dock.el) return;
-        const visibleBottom = (viewport?.offsetTop || 0) + visibleHeight;
-        const dockBottom = this.dock.el.getBoundingClientRect().bottom;
-        if (dockBottom > 0) style.setProperty("--sm-mobile-bottom-offset", `${Math.round(dockBottom - visibleBottom)}px`);
+
     }
     item(key) {
         const item = registry.category("systray").get(key, null);
@@ -137,35 +147,49 @@ export class SoMotMobileMenu extends Component {
         const item = button.getBoundingClientRect();
         rail.scrollBy({left: item.left + item.width / 2 - box.left - box.width / 2, behavior});
     }
-    onRailScroll() {
-        if (this.railFrame !== null) return;
-        this.railFrame = requestAnimationFrame(() => {this.railFrame = null; this.updateRail();});
+    onRailPointerDown() {this.railDragging = true; clearTimeout(this.railIdle);}
+    onRailPointerUp() {this.railDragging = false; this.scheduleRailIdle();}
+    scheduleRailIdle() {
+        clearTimeout(this.railIdle);
+        this.railIdle = setTimeout(() => {
+            if (!this.railDragging && this.state.appsOpen) this.updateRail(true);
+        }, 180);
     }
-    updateRail(recenter = true) {
+    onRailScroll() {
+        this.scheduleRailIdle();
+        if (this.railFrame !== null) return;
+        this.railFrame = requestAnimationFrame(() => {this.railFrame = null; this.updateRail(false);});
+    }
+    updateRail(recenter = false) {
         const rail = this.appsRail.el;
         if (!rail) return;
         const box = rail.getBoundingClientRect();
         const center = box.left + box.width / 2;
-        let closest = null, closestButton = null, nearest = Infinity;
-        for (const button of rail.querySelectorAll("button[data-app-id]")) {
+        // Complete all layout reads before changing any icon styles.
+        const items = Array.from(rail.querySelectorAll("button[data-app-id]"), button => {
             const rect = button.getBoundingClientRect();
-            const distance = Math.abs(rect.left + rect.width / 2 - center);
-            const emphasis = Math.max(0, 1 - distance / 140);
-            button.style.setProperty("--sm-app-scale", String(0.82 + emphasis * 0.4));
-            button.style.setProperty("--sm-app-opacity", String(0.65 + emphasis * 0.35));
-            if (distance < nearest) {nearest = distance; closest = Number(button.dataset.appId); closestButton = button;}
-        }
-        // Equivalent copies keep the visible position unchanged while resetting the scroll range.
-        if (recenter && this.apps.length > 1 && closestButton && closestButton.dataset.cycle !== undefined && closestButton.dataset.cycle !== "2") {
-            const middle = rail.querySelector(`[data-cycle="2"][data-app-id="${closest}"]`);
+            return {button, left:rect.left, distance:Math.abs(rect.left + rect.width / 2 - center)};
+        });
+        const closest = items.reduce((best, item) => !best || item.distance < best.distance ? item : best, null);
+        if (!closest) return;
+        const appId = Number(closest.button.dataset.appId);
+        // Never interrupt a finger gesture, momentum or scroll-snap settling.
+        if (recenter && !this.railDragging && this.apps.length > 1 && closest.button.dataset.cycle !== undefined && closest.button.dataset.cycle !== "2") {
+            const middle = items.find(item => item.button.dataset.cycle === "2" && Number(item.button.dataset.appId) === appId);
             if (middle) {
-                const delta = middle.getBoundingClientRect().left - closestButton.getBoundingClientRect().left;
-                rail.scrollBy({left: delta, behavior: "instant"});
+                rail.scrollBy({left:middle.left - closest.left, behavior:"instant"});
                 this.updateRail(false);
                 return;
             }
         }
-        if (closest !== this.state.focusedApp) this.state.focusedApp = closest;
+        for (const {button, distance} of items) {
+            const emphasis = Math.max(0, 1 - distance / 140);
+            button.style.setProperty("--sm-app-scale", String(0.82 + emphasis * 0.4));
+            button.style.setProperty("--sm-app-opacity", String(0.65 + emphasis * 0.35));
+            button.classList?.toggle("is-focused", Number(button.dataset.appId) === appId);
+        }
+        // Non-reactive: scrolling must not re-render the Owl tree.
+        this.focusedApp = appId;
     }
     async openApp(app) {
         if (this.state.busy) return;
