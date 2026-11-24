@@ -10,7 +10,7 @@
  body.somot-shell-active {
   position:relative;margin:0;min-height:0;
   height:var(--sm-mobile-viewport-height,100dvh) !important;max-height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
-  --sm-mobile-dock-height:calc(64px + env(safe-area-inset-bottom, 0px));
+  --sm-mobile-dock-height:calc(74px + env(safe-area-inset-bottom, 0px));
   --sm-mobile-safe-top:0px;
   --sm-header-height:calc(56px + var(--sm-mobile-safe-top));
   .o_main_navbar {height:var(--sm-header-height) !important;min-height:var(--sm-header-height) !important;padding-top:var(--sm-mobile-safe-top) !important;padding-inline:8px !important;gap:6px !important;}
@@ -27,7 +27,7 @@
   .o_main_navbar .somot-breadcrumb-app-icon {display:block !important;flex:0 0 26px;width:26px;height:26px;background:#005640;mask-image:var(--somot-breadcrumb-icon);mask-size:contain;mask-repeat:no-repeat;mask-position:center;-webkit-mask-image:var(--somot-breadcrumb-icon);-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;}
   .o_main_navbar .somot-header-breadcrumbs,.o_main_navbar .somot-header-menu-group,.o_main_navbar .somot-header-trail-separator,.o_main_navbar .somot-mobile-app-name {display:none !important;}
   --sm-mobile-subnav-height:0px;
-  &:has(.sm-mobile-subnav):not(.somot-workspace-home) {--sm-mobile-subnav-height:44px;}
+  &:has(.sm-mobile-subnav):not(.somot-workspace-home) {--sm-mobile-subnav-height:56px;}
   .sm-mobile-subnav {position:relative;top:auto;flex:0 0 44px;inset-inline:0;z-index:1030;display:flex;height:44px;gap:4px;overflow-x:auto;white-space:nowrap;background:#fff;padding:0 10px;scrollbar-width:none;}
   .sm-mobile-subnav>button {flex:0 0 auto;min-height:44px;padding:10px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#6b7c74;font:700 14px "Nunito",sans-serif;}
   .sm-mobile-subnav>button.is-active {color:#005640;}
@@ -41,7 +41,7 @@
   .sm-mobile-dock {
    position:fixed;inset-inline:0;bottom:var(--sm-mobile-bottom-offset,0px);z-index:1042;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
    min-height:var(--sm-mobile-dock-height);height:var(--sm-mobile-dock-height);box-sizing:border-box;
-   padding:4px calc(8px + env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+   padding:14px calc(8px + env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
    background:#005640;
    border-top:0;box-shadow:0 -2px 12px #183b3008;
    font-family:"Nunito",sans-serif;
@@ -189,6 +189,22 @@
   .o-mail-MessagingMenu-navbar {background:#005640 !important;}
   .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab {color:#ffffffc9 !important;}
   .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab.active {color:#fed350 !important;font-weight:800;}
+  // Soft edges at the boundaries of the two green navigation areas.
+  >.o_navbar {border-radius:0 0 18px 18px;box-shadow:0 3px 10px #173b3012;overflow:hidden;}
+  &:has(.sm-mobile-subnav):not(.somot-workspace-home) {
+   >.o_navbar {border-radius:0 0 18px 18px;box-shadow:0 3px 10px #173b3012;}
+   .sm-mobile-subnav {border-radius:14px;box-shadow:0 2px 8px #173b3010;margin:6px 8px;inset-inline:auto;}
+  }
+  .o_action_manager {padding-top:6px !important;padding-bottom:calc(var(--sm-mobile-dock-height) + 6px) !important;}
+  .o-mail-MessagingMenu-navbar {border-radius:0 0 18px 18px;box-shadow:0 3px 10px #173b3012;margin-bottom:6px !important;}
+  .sm-mobile-dock {border-radius:18px 18px 0 0;box-shadow:0 -3px 12px #173b3014;}
+  // Independent text tabs with a single green pill for the current section.
+  .sm-mobile-subnav {background:#fff !important;box-shadow:none !important;align-items:center;gap:4px;}
+  .sm-mobile-subnav>button {min-height:34px;height:34px;padding:6px 14px;color:#005640 !important;border-radius:999px;background:transparent;}
+  .sm-mobile-subnav>button.is-active {background:#005640 !important;color:#fff !important;font-weight:800;}
+  .o-mail-MessagingMenu-navbar {background:#fff !important;box-shadow:none;align-items:center;}
+  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab {min-height:34px;padding:6px 10px !important;border-radius:999px !important;color:#005640 !important;}
+  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab.active {background:#005640 !important;color:#fff !important;font-weight:800;}
   &:has(.o_dialog:not(.o_inactive_modal)) {.sm-mobile-dock,.sm-mobile-account-sheet,.sm-mobile-account-backdrop,.sm-mobile-apps-panel,.sm-mobile-apps-backdrop {display:none;}}
   &.somot-mobile-keyboard {--sm-mobile-dock-height:0px;.sm-mobile-dock {display:none !important;}}
  }
