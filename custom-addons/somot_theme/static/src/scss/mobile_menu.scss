@@ -10,8 +10,8 @@
  body.somot-shell-active {
   position:relative;margin:0;min-height:0;
   height:var(--sm-mobile-viewport-height,100dvh) !important;max-height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
-  --sm-mobile-dock-gap:calc(10px + env(safe-area-inset-bottom, 0px));
-  --sm-mobile-dock-height:calc(74px + var(--sm-mobile-dock-gap));
+  --sm-mobile-dock-gap:calc(8px + env(safe-area-inset-bottom, 0px));
+  --sm-mobile-dock-height:calc(54px + var(--sm-mobile-dock-gap));
   --sm-mobile-safe-top:0px;
   --sm-header-height:calc(56px + var(--sm-mobile-safe-top));
   .o_main_navbar {height:var(--sm-header-height) !important;min-height:var(--sm-header-height) !important;padding-top:var(--sm-mobile-safe-top) !important;padding-inline:8px !important;gap:6px !important;}
@@ -230,6 +230,35 @@
   }
   .sm-mobile-app-identity>img {filter:brightness(0) saturate(100%) invert(23%) sepia(43%) saturate(1100%) hue-rotate(113deg) brightness(87%) contrast(105%) !important;}
   .sm-mobile-header-back,.sm-mobile-discuss-more {color:#005640 !important;}
+  // User pill specification: outer safe-area spacing, compact 54px inner surface.
+  .sm-mobile-dock {
+   inset-inline:14px;height:54px;min-height:54px;border-radius:9999px;
+   background-color:#1e1f20;padding:0 10px 0 16px;
+   display:flex;align-items:center;justify-content:space-between;
+  }
+  .sm-mobile-dock>.sm-mobile-tab,.sm-mobile-dock>.sm-mobile-tab-native {
+   flex:1 1 0;min-width:0;min-height:44px;height:44px;
+  }
+  .sm-mobile-dock>.sm-mobile-tab {grid-template-rows:24px 16px;gap:2px;padding:1px 0;}
+  .sm-mobile-dock .sm-mobile-tab>.sm-mobile-icon {width:24px;height:24px;}
+  .sm-mobile-dock .sm-mobile-tab>span,.sm-mobile-dock .sm-mobile-tab-label {height:16px;line-height:16px;font-size:10px;}
+  .sm-mobile-dock .sm-mobile-tab-native button {padding:1px 0 18px !important;}
+  .sm-mobile-dock .sm-mobile-tab-native button::before {top:1px;width:24px;height:24px;left:calc(50% - 12px);}
+  .sm-mobile-dock .sm-mobile-tab-label {bottom:1px;}
+  // Green glass pill: 80% opacity, directional white rim, no separate backing plate.
+  .sm-mobile-dock {
+   background:transparent;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+   border:0;isolation:isolate;
+  }
+  .sm-mobile-dock::after {
+   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;padding:1px;
+   background:linear-gradient(to top right,rgba(255,255,255,.85),rgba(255,255,255,.18) 52%,rgba(255,255,255,.06));
+   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+   -webkit-mask-composite:xor;mask-composite:exclude;
+  }
+  .sm-mobile-dock .sm-mobile-tab,.sm-mobile-dock .sm-mobile-tab-native,.sm-mobile-dock .sm-mobile-tab>span,.sm-mobile-dock .sm-mobile-tab-label,.sm-mobile-dock .sm-mobile-tab-native button {color:#005640 !important;}
+  .sm-mobile-dock .sm-mobile-icon,.sm-mobile-dock .sm-mobile-tab-native button::before {filter:brightness(0) saturate(100%) invert(23%) sepia(43%) saturate(1100%) hue-rotate(113deg) brightness(87%) contrast(105%) !important;}
+  .sm-mobile-dock .sm-mobile-tab.is-active>span,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-current="page"]) .sm-mobile-tab-label,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-expanded="true"]) .sm-mobile-tab-label {color:#005640 !important;font-weight:800;}
   &:has(.o_dialog:not(.o_inactive_modal)) {.sm-mobile-dock,.sm-mobile-account-sheet,.sm-mobile-account-backdrop,.sm-mobile-apps-panel,.sm-mobile-apps-backdrop {display:none;}}
   &.somot-mobile-keyboard {--sm-mobile-dock-height:0px;.sm-mobile-dock {display:none !important;}}
  }
