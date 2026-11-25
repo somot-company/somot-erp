@@ -3,14 +3,15 @@
  // The root canvas also paints the OS safe areas; keep the dock edge green.
  html:has(body.somot-shell-active) {
   height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
-  background:#005640 !important;
+  background:#f8f9fa !important;
  }
  html:has(body.somot-workspace-home) {background:#005640 !important;}
 
  body.somot-shell-active {
   position:relative;margin:0;min-height:0;
   height:var(--sm-mobile-viewport-height,100dvh) !important;max-height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
-  --sm-mobile-dock-height:calc(74px + env(safe-area-inset-bottom, 0px));
+  --sm-mobile-dock-gap:calc(10px + env(safe-area-inset-bottom, 0px));
+  --sm-mobile-dock-height:calc(74px + var(--sm-mobile-dock-gap));
   --sm-mobile-safe-top:0px;
   --sm-header-height:calc(56px + var(--sm-mobile-safe-top));
   .o_main_navbar {height:var(--sm-header-height) !important;min-height:var(--sm-header-height) !important;padding-top:var(--sm-mobile-safe-top) !important;padding-inline:8px !important;gap:6px !important;}
@@ -205,6 +206,30 @@
   .o-mail-MessagingMenu-navbar {background:#fff !important;box-shadow:none;align-items:center;}
   .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab {min-height:34px;padding:6px 10px !important;border-radius:999px !important;color:#005640 !important;}
   .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab.active {background:#005640 !important;color:#fff !important;font-weight:800;}
+  // Only the green pill paints navigation; the space around it shows the page.
+  .sm-mobile-dock {
+   inset-inline:10px;bottom:calc(var(--sm-mobile-dock-gap) + var(--sm-mobile-bottom-offset,0px));
+   height:74px;min-height:74px;padding:14px 8px 4px;
+   border:0;border-radius:999px;box-shadow:0 4px 16px #173b3024;
+  }
+  &,&.somot-revenue-nav-active {
+   .o_main_navbar {--sm-text:#183b30;--NavBar-entry-color:#183b30;--NavBar-brand-color:#183b30;background:#f8f9fa !important;color:#183b30 !important;}
+  }
+  .sm-mobile-header-back,.sm-mobile-app-identity>span,.sm-mobile-discuss-more {color:#183b30 !important;}
+  .sm-mobile-app-identity>img {filter:none !important;}
+  &.somot-workspace-home .o_action_manager {padding-bottom:0 !important;}
+  &.somot-workspace-home .sw-home {padding-bottom:calc(var(--sm-mobile-dock-height) + 6px);box-sizing:border-box;}
+  // Reserve scroll space inside content, not as a backing strip behind the pill.
+  .o_action_manager {padding-bottom:0 !important;}
+  .o_action_manager .o_content {padding-bottom:calc(var(--sm-mobile-dock-height) + 6px) !important;scroll-padding-bottom:var(--sm-mobile-dock-height);}
+  .o_action_manager .o-mail-MessagingMenu-list {padding-bottom:calc(var(--sm-mobile-dock-height) + 6px) !important;scroll-padding-bottom:var(--sm-mobile-dock-height);}
+  .o_action_manager .o-mail-Discuss .o-mail-MessagingMenu {max-height:none;min-height:0;}
+  &,&.somot-revenue-nav-active {
+   >.o_navbar {background:transparent !important;box-shadow:none !important;border:0 !important;border-radius:0 !important;}
+   .o_main_navbar {background:transparent !important;box-shadow:none !important;border:0 !important;}
+  }
+  .sm-mobile-app-identity>img {filter:brightness(0) saturate(100%) invert(23%) sepia(43%) saturate(1100%) hue-rotate(113deg) brightness(87%) contrast(105%) !important;}
+  .sm-mobile-header-back,.sm-mobile-discuss-more {color:#005640 !important;}
   &:has(.o_dialog:not(.o_inactive_modal)) {.sm-mobile-dock,.sm-mobile-account-sheet,.sm-mobile-account-backdrop,.sm-mobile-apps-panel,.sm-mobile-apps-backdrop {display:none;}}
   &.somot-mobile-keyboard {--sm-mobile-dock-height:0px;.sm-mobile-dock {display:none !important;}}
  }
@@ -214,7 +239,7 @@
 @media screen and (max-width:767px) and (display-mode:standalone) {
  body.somot-shell-active {
   --sm-mobile-safe-top:env(safe-area-inset-top, 0px);
-  .sm-mobile-dock {position:absolute;bottom:0;}
+  .sm-mobile-dock {position:absolute;bottom:var(--sm-mobile-dock-gap);}
   &.somot-workspace-home .sw-home-top {
    padding-top:calc(18px + env(safe-area-inset-top,0px));
    min-height:calc(80px + env(safe-area-inset-top,0px));
