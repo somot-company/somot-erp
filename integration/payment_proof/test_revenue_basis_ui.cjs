@@ -1,11 +1,13 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../../custom-addons/somot_revenue_control/static/src/overview.js'),'utf8').replace(/^import .*;$/gm,'').replace('export class RevenueOverview','class RevenueOverview')+'\nglobalThis.View=RevenueOverview';
 const sandbox={Component:class{},RevenueBarChart:class{},registry:{category:()=>({add(){}})}};
-vm.createContext(sandbox);vm.runInContext(src,sandbox);
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../../custom-addons/somot_revenue_control/static/src/dashboard_money.js'),'utf8').replace('export function','function'),sandbox);
+vm.runInContext(src,sandbox);
 const view=new sandbox.View();let rows=[{is_cwh:true,currency_id:1,currency_name:'PHP',gross_sales:6400,received:0,unavailable_metrics:['received']}];
 Object.defineProperty(view,'rows',{get:()=>rows});
 assert.equal(view.cwhOnly,true);assert.equal(view.metrics[0].label,'Posted Sales');assert.equal(view.totals('received')[0].value,'—');
 rows.push({is_cwh:false,currency_id:1,currency_name:'PHP',gross_sales:100,received:100});
 assert.equal(view.cwhOnly,false);assert.equal(view.totals('received')[0].value,'—');
-rows=rows.filter(r=>!r.is_cwh);assert.equal(view.totals('received')[0].value,'100.00 ₱');
+rows=rows.filter(r=>!r.is_cwh);assert.equal(view.totals('received')[0].value,'₱100.00');
 console.log('PASS revenue UI: posted labels, unavailable CWH receipts and honest mixed totals; restaurant-only receipts retained');
