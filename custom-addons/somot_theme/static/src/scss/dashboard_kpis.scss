@@ -229,3 +229,36 @@ body.somot-shell-active {
   .sf-result-info {display:inline-flex;flex:0 0 16px;width:16px;height:16px;margin-left:5px;svg {width:16px;height:16px;}}
  }
 }
+
+// Locally hosted Puffy Filled silhouettes match the starting gradient shade.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+   .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link {color:#fff!important;}
+   .sf-bank-currency-footer {display:flex;align-items:center;height:30px;min-height:30px;margin-top:auto;padding-top:10px;position:relative;z-index:5;}
+   .sf-bank-currency-footer>.sf-balance-hover {position:relative!important;top:auto!important;right:auto!important;left:auto!important;margin:0!important;}
+   .sf-bank-currency-footer .sf-balance-trigger {border:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;padding:0!important;height:28px!important;min-height:28px!important;}
+   .sf-bank-currency-footer .sf-balance-options {top:auto!important;bottom:calc(100% + 6px)!important;left:0!important;right:auto!important;}
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials .sf-financial-stack .sf-metric-top .sf-metric-icon,
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-card-watermark,
+  .sm-cwh-dashboard .cwh-kpis .cwh-kpi-icon,
+  .sm-revenue-workspace .sm-revenue-metrics .sm-revenue-watermark {
+   display:block!important;position:absolute!important;top:auto!important;bottom:-12px!important;left:auto!important;right:-8px!important;
+   width:96px!important;height:96px!important;opacity:1!important;pointer-events:none;z-index:0;
+   background:var(--sm-kpi-shade)!important;filter:none!important;transform:rotate(10deg)!important;
+   -webkit-mask-image:var(--sm-card-icon);mask-image:var(--sm-card-icon);
+   -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+   -webkit-mask-position:center;mask-position:center;
+   img {display:none!important;}
+  }
+ }
+}
+@media screen and (max-width:767px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+  .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link {color:#fff!important;}
+  .sf-bank-currency-footer {margin-top:auto;position:relative;z-index:5;}
+  .sf-bank-currency-footer .sf-balance-trigger {border:0!important;box-shadow:none!important;background:transparent!important;color:#fff!important;}
+ }
+ .cwh-kpi-icon {display:none;}
+}
