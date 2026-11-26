@@ -1,9 +1,9 @@
 <templates xml:space="preserve">
 <t t-name="somot_revenue_control.BankHeader" t-inherit="account_reconcile_oca.ReconcileRenderer" t-inherit-mode="extension"><xpath expr="//div[@t-if='env.parentController.journalId']" position="replace"><BankSidebar controller="env.parentController"/></xpath></t>
 <t t-name="somot_revenue_control.BankSidebar">
-<section class="somot-sidebar-tools somot-sidebar-ref" t-ref="bankFilters" aria-label="Bank statement filters">
+<section class="somot-sidebar-tools somot-sidebar-ref" t-ref="bankFilters" aria-label="Bank statement filters" t-att-aria-busy="state.busy ? 'true' : 'false'">
 <div class="somot-sidebar-title"><strong><i class="fa fa-bank me-2"/>Bank Statement</strong><strong class="somot-current-balance" t-att-title="state.journalId ? 'Current statement balance' : 'Current statement balances across available journals'"><span class="sm-bank-balance-native" t-esc="balance"/><span class="sm-bank-balance-leading" t-esc="balanceLeading"/></strong></div>
-<div class="sm-bank-balance-caption" t-esc="balanceCaption"/>
+<div class="sm-bank-balance-caption" t-esc="balanceCaption"/><span t-if="state.busy" class="sm-bank-updating" role="status"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Updating bank…</span>
 <div class="somot-sidebar-controls">
 <label class="somot-bank-select">Account<Dropdown menuClass="'sm-glass-picker-menu'" disabled="state.busy"><button type="button" class="sm-custom-picker sm-bank-custom" t-att-disabled="state.busy" aria-label="Bank Account"><span t-esc="bankLabel"/><i class="fa fa-angle-down sm-custom-chevron" aria-hidden="true"/></button><t t-set-slot="content"><DropdownItem t-foreach="state.journals" t-as="journal" t-key="journal.id" onSelected="()=&gt;this.switchBank({target:{value:journal.id}})" class="state.journalId===journal.id?'sm-picker-selected':''"><t t-esc="journal.display_name"/></DropdownItem></t></Dropdown></label>
 <div class="somot-range-control"><label>Period</label><button type="button" class="somot-range-trigger" t-on-click="openCalendar" t-att-aria-expanded="state.calendar"><i class="fa fa-calendar-o"/><span t-esc="periodLabel"/><span class="sm-date-picker-chevron" aria-hidden="true"><i class="fa fa-angle-down"/></span></button></div>

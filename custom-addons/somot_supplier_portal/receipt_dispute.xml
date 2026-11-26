@@ -1,0 +1,39 @@
+<odoo>
+ <record id="receipt_case_wizard_form" model="ir.ui.view"><field name="name">somot.receipt.case.wizard.form</field><field name="model">somot.receipt.case.wizard</field><field name="arch" type="xml">
+  <form string="Delivery Quantity Review"><field name="supplier_side" invisible="1"/><field name="sale_id" invisible="1"/>
+   <div class="alert alert-info">This review records a delivery difference. It does not change received stock, invoice amounts or payments. Validate actual receipts separately. Notes and evidence are shared with the supplying company / supplier.</div>
+   <group><field name="purchase_id" invisible="supplier_side"/><field name="case_state"/><field name="summary" nolabel="1" colspan="2"/><field name="previous_note" invisible="not previous_note"/><field name="operation" invisible="1"/><field name="note" placeholder="Explain quantities, delivery proof and the agreement reached..."/><field name="attachment_ids" widget="many2many_binary"/></group>
+   <footer>
+    <button name="action_report" type="object" string="Report Short Receipt" class="btn-primary" invisible="supplier_side or case_state not in (False,'none','received')"/>
+    <button name="action_accept" type="object" string="Accept Shortage" class="btn-primary" invisible="not supplier_side or case_state not in ('reported','disputed')"/>
+    <button name="action_dispute" type="object" string="Dispute: Delivered in Full" class="btn-secondary" invisible="not supplier_side or case_state not in ('reported','disputed')"/>
+    <button name="action_backorder" type="object" string="Agree Replacement / Backorder" class="btn-primary" invisible="supplier_side or case_state != 'accepted'"/>
+    <button name="action_close_shortage" type="object" string="Close Case by Agreement" invisible="supplier_side or case_state != 'accepted'" confirm="Close this review by agreement? Open stock backorders and invoices still require their normal processing."/>
+    <button name="action_received" type="object" string="Resolve: Receipt Completed" invisible="supplier_side or case_state not in ('reported','disputed','accepted','backorder')"/>
+    <button string="Cancel" special="cancel"/>
+   </footer>
+  </form>
+ </field></record>
+ <record id="purchase_receipt_case" model="ir.ui.view"><field name="name">purchase.receipt.case</field><field name="model">purchase.order</field><field name="inherit_id" ref="purchase.purchase_order_form"/><field name="arch" type="xml">
+  <xpath expr="//header" position="inside"><button name="action_receipt_case" type="object" string="Delivery Quantity Review" invisible="state not in ('purchase','done')" groups="purchase.group_purchase_user"/></xpath>
+  <xpath expr="//sheet" position="inside"><group string="Delivery Quantity Review" invisible="somot_receipt_case_state in (False,'none')"><field name="somot_receipt_case_state"/><field name="somot_receipt_case_summary"/><field name="somot_receipt_case_note"/></group></xpath>
+ </field></record>
+ <record id="sale_receipt_case" model="ir.ui.view"><field name="name">sale.receipt.case</field><field name="model">sale.order</field><field name="inherit_id" ref="sale.view_order_form"/><field name="arch" type="xml">
+  <xpath expr="//header" position="inside"><button name="action_receipt_case" type="object" string="Branch Receipt Review" invisible="state != 'sale' or somot_receipt_case_state in (False,'none')" groups="sales_team.group_sale_salesman"/></xpath>
+  <xpath expr="//sheet" position="inside"><group string="Branch Receipt Review" invisible="somot_receipt_case_state in (False,'none')"><field name="somot_receipt_case_state"/></group></xpath>
+ </field></record>
+ <template id="portal_receipt_case" inherit_id="somot_supplier_portal.detail">
+  <xpath expr="//form[1]" position="before">
+   <section t-if="supply['receipt_case_state'] != 'none'" class="p-3 border rounded mb-4">
+    <h5>Delivery Quantity Review: <t t-out="supply['receipt_case_label']"/></h5>
+    <p style="white-space:pre-line" t-out="supply['receipt_case_summary']"/><p t-out="supply['receipt_case_note']"/>
+    <form t-if="supply['receipt_case_state'] in ('reported','disputed')" t-att-action="'/my/supply-orders/%s/receipt-review'%supply['id']" method="post" enctype="multipart/form-data">
+     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+     <label>Response / explanation</label><textarea name="note" class="form-control mb-2" required="required" maxlength="8000"/>
+     <label>Delivery evidence (required when disputing)</label><input type="file" name="proofs" multiple="multiple" accept="image/jpeg,image/png,image/webp,application/pdf" class="form-control mb-2"/>
+     <button type="submit" name="operation" value="accept" class="btn btn-primary me-2">Accept Shortage</button><button type="submit" name="operation" value="dispute" class="btn btn-outline-primary">Dispute: Delivered in Full</button>
+    </form>
+   </section>
+  </xpath>
+ </template>
+</odoo>

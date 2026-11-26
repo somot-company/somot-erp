@@ -75,7 +75,7 @@ class Sheet(models.Model):
     def _load_products(self):
         self._lock_draft()
         goods=self.env['product.product'].with_company(self.company_id).search([
-            ('type','=','consu'),('active','=',True),('company_id','in',[False,self.company_id.id]),'|',('purchase_ok','=',True),('sale_ok','=',True)])
+            ('type','=','consu'),('active','=',True),('company_id','in',[False,self.company_id.id]),'|','|',('purchase_ok','=',True),('sale_ok','=',True),('somot_count_only','=',True)])
         ranks={'daily':1,'weekly':2,'monthly':3}
         goods=goods.filtered(lambda p:ranks[p.somot_count_frequency or p.categ_id.somot_count_frequency or 'monthly']<=ranks[self.scope])
         existing=set(self.line_ids.product_id.ids)
@@ -89,7 +89,7 @@ class Sheet(models.Model):
             sheet=self.browse(int(sheet_id)).exists()
             if not sheet:raise UserError(_('Worksheet not found.'))
             sheet.check_access('read')
-            goods=self.env['product.product'].search([('type','=','consu'),('active','=',True),('company_id','in',[False,sheet.company_id.id]),'|',('purchase_ok','=',True),('sale_ok','=',True)])
+            goods=self.env['product.product'].search([('type','=','consu'),('active','=',True),('company_id','in',[False,sheet.company_id.id]),'|','|',('purchase_ok','=',True),('sale_ok','=',True),('somot_count_only','=',True)])
             data['categories']=[{'id':cat.id,'name':cat.name,'full_name':cat.complete_name} for cat in goods.categ_id.sorted('complete_name')]
             # Never use sudo: history and related purchase links retain native company rules.
             previous=self.env['somot.inventory.line'].search([('sheet_id.company_id','=',sheet.company_id.id),('sheet_id.warehouse_id','=',sheet.warehouse_id.id),('sheet_id.state','=','submitted'),('sheet_id.date','<',sheet.date),('counted','=',True)],order='id desc')
@@ -98,7 +98,7 @@ class Sheet(models.Model):
             lines=[]
             for line in sheet.line_ids.sorted(lambda l:(l.product_id.categ_id.complete_name,l.product_id.display_name)):
                 old=lookup.get(line.product_id.id)
-                lines.append({'id':line.id,'product_id':line.product_id.id,'code':line.product_id.default_code or '', 'name':line.product_id.display_name,'category':line.product_id.categ_id.complete_name,'supplier':(line.product_id.somot_order_supplier_id or sheet.supplier_id).display_name,'uom':line.uom_id.display_name,'required_count':line.required_count,'counted':line.counted,'count_qty':line.count_qty,'order_qty':line.order_qty,'previous_qty':old.count_qty if old else False,'previous_uom':old.uom_id.display_name if old else '', 'previous_date':str(old.sheet_id.date) if old else ''})
+                lines.append({'id':line.id,'product_id':line.product_id.id,'code':line.product_id.default_code or '', 'name':line.product_id.display_name,'category':line.product_id.categ_id.complete_name,'supplier':(line.product_id.somot_order_supplier_id or sheet.supplier_id).display_name,'uom':line.uom_id.display_name,'required_count':line.required_count,'counted':line.counted,'count_qty':line.count_qty,'order_qty':line.order_qty,'count_only':line.product_id.somot_count_only,'previous_qty':old.count_qty if old else False,'previous_uom':old.uom_id.display_name if old else '', 'previous_date':str(old.sheet_id.date) if old else ''})
             data['sheet']={'id':sheet.id,'name':sheet.name,'company_id':sheet.company_id.id,'branch':sheet.company_id.name,'warehouse_id':sheet.warehouse_id.id,'warehouse':sheet.warehouse_id.name,'date':str(sheet.date),'scope':sheet.scope,'state':sheet.state,'note':sheet.note or '', 'supplier':sheet.supplier_id.name,'purchase_id':sheet.purchase_id.id,'purchase_name':sheet.purchase_id.name or '', 'purchases':[{'id':o.id,'name':o.name,'supplier':o.partner_id.name,'state':o.state} for o in sheet.purchase_ids], 'lines':lines}
             okay,reason=sheet._check_reset_to_draft()
             data['sheet']['can_reset']=okay
@@ -136,7 +136,7 @@ class Sheet(models.Model):
             return ''.join(c for c in unicodedata.normalize('NFKD',value or '').casefold().replace('đ','d') if not unicodedata.combining(c))
         words=normalize(str(query)[:150]).split()
         if not words:return []
-        products=self.env['product.product'].search([('type','=','consu'),('active','=',True),('company_id','in',[False,company.id]),'|',('purchase_ok','=',True),('sale_ok','=',True)])
+        products=self.env['product.product'].search([('type','=','consu'),('active','=',True),('company_id','in',[False,company.id]),'|','|',('purchase_ok','=',True),('sale_ok','=',True),('somot_count_only','=',True)])
         matches=[]
         for product in products:
             key=normalize('%s %s %s' % (product.default_code or '',product.display_name,product.barcode or ''))
@@ -163,7 +163,7 @@ class Sheet(models.Model):
         category=self.env['product.category'].browse(int(category_id)).exists()
         if not category:raise UserError(_('Product group not found.'))
         category.check_access('read')
-        goods=self.env['product.product'].search([('type','=','consu'),('active','=',True),('company_id','in',[False,self.company_id.id]),('categ_id','=',category.id),'|',('purchase_ok','=',True),('sale_ok','=',True)])
+        goods=self.env['product.product'].search([('type','=','consu'),('active','=',True),('company_id','in',[False,self.company_id.id]),('categ_id','=',category.id),'|','|',('purchase_ok','=',True),('sale_ok','=',True),('somot_count_only','=',True)])
         for offset in range(0,len(goods),100):self.add_products(goods[offset:offset+100].ids)
         return True
 
