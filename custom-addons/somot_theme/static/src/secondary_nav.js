@@ -3,7 +3,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { View } from "@web/views/view";
 import { patch } from "@web/core/utils/patch";
-import { Component, useState, useRef, useEffect, onWillUnmount, useExternalListener } from "@odoo/owl";
+import { Component, useState, useRef, useEffect, onWillRender, onWillUnmount, useExternalListener } from "@odoo/owl";
 import { useService, useBus } from "@web/core/utils/hooks";
 import { browser } from "@web/core/browser/browser";
 import { NavBar } from "@web/webclient/navbar/navbar";
@@ -21,7 +21,13 @@ export function breadcrumbMenuGroup(tree,actionId,menuId=null){
 }
 export class RevenueSecondaryNav extends Component {
  static template="somot_theme.RevenueSecondaryNav";static props={};
- setup(){this.menu=useService("menu");this.action=useService("action");this.ui=useState(useService("ui"));this.preferences={};try{this.preferences=JSON.parse(browser.localStorage.getItem("somot.workspace.navigation")||"{}");}catch{}this.state=useState({revision:0,open:true,mobileOpen:false,query:"",closed:{},selected:0,busy:false});this.normalizedApp=0;useBus(this.env.bus,"MENUS:APP-CHANGED",()=>this.sync());useBus(this.env.bus,"ACTION_MANAGER:UI-UPDATED",()=>this.sync());useBus(this.env.bus,"SOMOT:SECONDARY:TOGGLE",()=>this.toggle());useBus(this.env.bus,"SOMOT:SECONDARY:CLOSE",()=>this.state.mobileOpen=false);useExternalListener(window,"keydown",e=>{if(e.key==="Escape")this.state.mobileOpen=false;});useEffect(()=>{this.normalizeGroups();document.body.classList.toggle("somot-revenue-nav-active",this.active);document.body.classList.toggle("somot-revenue-nav-open",this.active&&this.state.open&&!this.ui.isSmall);document.body.classList.toggle("somot-revenue-nav-mobile",this.active&&this.state.mobileOpen&&this.ui.isSmall);this.env.bus.trigger("SOMOT:SHELL:STATE",{expanded:this.active?this.state.open:(this.ui.isSmall?document.body.classList.contains("somot-shell-mobile-open"):!document.body.classList.contains("somot-shell-collapsed"))});},()=>[this.active,this.state.open,this.state.mobileOpen,this.ui.isSmall]);onWillUnmount(()=>document.body.classList.remove("somot-revenue-nav-active","somot-revenue-nav-open","somot-revenue-nav-mobile"));}
+ setup(){this.menu=useService("menu");this.action=useService("action");this.ui=useState(useService("ui"));this.preferences={};try{this.preferences=JSON.parse(browser.localStorage.getItem("somot.workspace.navigation")||"{}");}catch{}this.state=useState({revision:0,open:true,mobileOpen:false,query:"",closed:{},selected:0,busy:false});this.normalizedApp=0;onWillRender(()=>this.syncBodyClasses());useBus(this.env.bus,"MENUS:APP-CHANGED",()=>this.sync());useBus(this.env.bus,"ACTION_MANAGER:UI-UPDATED",()=>this.sync());useBus(this.env.bus,"SOMOT:SECONDARY:TOGGLE",()=>this.toggle());useBus(this.env.bus,"SOMOT:SECONDARY:CLOSE",()=>this.state.mobileOpen=false);useExternalListener(window,"keydown",e=>{if(e.key==="Escape")this.state.mobileOpen=false;});useEffect(()=>{this.normalizeGroups();this.syncBodyClasses();this.env.bus.trigger("SOMOT:SHELL:STATE",{expanded:this.active?this.state.open:(this.ui.isSmall?document.body.classList.contains("somot-shell-mobile-open"):!document.body.classList.contains("somot-shell-collapsed"))});},()=>[this.active,this.state.open,this.state.mobileOpen,this.ui.isSmall]);onWillUnmount(()=>document.body.classList.remove("somot-revenue-nav-active","somot-revenue-nav-open","somot-revenue-nav-mobile"));}
+ // Apply layout mode before Owl patches the DOM, not in the post-render effect.
+ syncBodyClasses(){
+  document.body.classList.toggle("somot-revenue-nav-active",this.active);
+  document.body.classList.toggle("somot-revenue-nav-open",this.active&&this.state.open&&!this.ui.isSmall);
+  document.body.classList.toggle("somot-revenue-nav-mobile",this.active&&this.state.mobileOpen&&this.ui.isSmall);
+ }
  get active(){this.state.revision;return revenueNavPilot(this.menu.getCurrentApp());}
  get showMobileSections(){return this.action.currentController?.action?.tag !== "mail.action_discuss";}
  get mobileItems(){return this.groups.flatMap(group=>group.items.map(item=>({...item,group:group.name})));}

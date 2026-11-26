@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { dashboardMoney } from "@somot_revenue_control/dashboard_money";
 import { Component, useRef, useEffect, xml } from "@odoo/owl";
 
 // Presentation only: retain currency signs, grouping, decimals and multi-currency strings.
@@ -29,11 +30,12 @@ export function countupFormatter(value) {
 }
 export class AnimatedAmount extends Component {
  static props={value:String};
- static template=xml`<span class="sf-countup-value" t-att-aria-label="props.value"><span t-ref="amount" aria-hidden="true" t-esc="props.value"/></span>`;
+ static template=xml`<span class="sf-countup-value" t-att-aria-label="formattedValue" t-att-title="formattedValue"><span t-ref="amount" aria-hidden="true" t-esc="formattedValue"/></span>`;
+ get formattedValue(){return dashboardMoney(this.props.value);}
  setup(){
   this.amount=useRef("amount");
   useEffect(()=>{
-   const element=this.amount.el,value=this.props.value;
+   const element=this.amount.el,value=this.formattedValue;
    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || !/\d/.test(value)){element.textContent=value;return;}
    const render=countupFormatter(value);let frame=0;const start=performance.now();
    element.textContent=render(0);
