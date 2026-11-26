@@ -16,7 +16,9 @@ class CwhSalesDashboard(models.AbstractModel):
         units=Company._somot_overview_units()
         cwh=units.filtered(lambda c:c._somot_is_cwh())[:1]
         if not cwh:raise AccessError(_('CWH is outside your permitted company scope.'))
-        branches=units.filtered('parent_id')
+        # Branch metadata must not disappear when CWH alone is the active company.
+        # Financial sale records still use their native active-company ACL/rules.
+        branches=cwh._somot_cwh_branch_companies()
         if branch_id:
             selected=branches.filtered(lambda c:c.id==int(branch_id))
             if not selected:raise AccessError(_('This branch is outside your permitted scope.'))
@@ -74,7 +76,7 @@ class CwhSalesDashboard(models.AbstractModel):
             return result
         return dict(warehouse=self._warehouse_metrics(cwh,ctx),dateFrom=str(start),dateTo=str(end),currency=cwh.currency_id.name,company=cwh.name,
             branches=[dict(id=c.id,name=c.name) for c in branches.sorted('name')],days=list(days.values()),
-            metrics=[dict(key='revenue',label='Confirmed Sales',value=money(revenue),note='Excluding tax',icon='banknotes',hero=True,change=round((revenue-prior)/abs(prior)*100,1) if prior else None),
+            metrics=[dict(key='revenue',label='Confirmed Order Value',value=money(revenue),note='Order value excl. tax; not posted revenue or cash received',icon='banknotes',hero=True,change=round((revenue-prior)/abs(prior)*100,1) if prior else None),
                      dict(key='quotations',label='Open Quotations',value=str(len(quotes)),note=money(sum(amount(o) for o in quotes)),icon='folder-invoices'),
                      dict(key='orders',label='Confirmed Orders',value=str(len(confirmed)),note='In selected period',icon='purchase-order'),
                      dict(key='average',label='Average Order',value=money(revenue/len(confirmed) if confirmed else 0),note='Confirmed sales / orders',icon='bar-chart'),

@@ -1,0 +1,18 @@
+<templates xml:space="preserve">
+ <t t-name="somot_cwh_dashboard.SalesDashboard">
+  <section class="sm-sales-dashboard" aria-label="Sales statistics" title="Counts cover orders accessible in the active companies. My means assigned Salesperson. Click a tile to replace list filters. Invoicing is separate from payment.">
+   <div t-if="state.failed" class="sm-sales-dashboard-error">Sales statistics unavailable. <button type="button" t-on-click="load">Retry</button></div>
+   <div t-else="" class="sm-sales-dashboard-grid">
+    <span class="sm-sales-row-label">All</span>
+    <button t-foreach="state.metrics" t-as="metric" t-key="metric.key" type="button" t-att-class="'sm-sales-stat sm-sales-stat-all is-'+metric.key+(metric.all ? ' has-value' : '')" t-on-click="() => this.filter(metric)" t-att-title="'Show all: '+metric.label">
+     <strong t-esc="metric.all"/><span t-esc="metric.label"/>
+    </button>
+    <span class="sm-sales-row-label">My</span>
+    <button t-foreach="state.metrics" t-as="metric" t-key="metric.key" type="button" class="sm-sales-stat sm-sales-stat-my" t-on-click="() => this.filter(metric, true)" t-att-title="'My: '+metric.label"><span t-esc="metric.my"/></button>
+   </div>
+  </section>
+ </t>
+ <t t-name="somot_cwh_dashboard.SalesListStatistics" t-inherit="account.FileUploadListRenderer" t-inherit-mode="extension">
+  <xpath expr="//div[@t-ref='root']" position="before"><SalesDashboard t-if="props.list.resModel === 'sale.order'" list="props.list"/></xpath>
+ </t>
+</templates>

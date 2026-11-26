@@ -24,9 +24,21 @@
 
   <div class="sm-mobile-tab-native sm-mobile-messages"><button type="button" aria-label="Messages" t-att-aria-current="messagesActive?'page':undefined" t-att-disabled="state.messagesOpening" t-on-click="openMessages"><span t-if="messagesCounter" class="badge" t-esc="messagesCounter"/></button><span class="sm-mobile-tab-label">Messages</span></div>
   <div class="sm-mobile-tab-native sm-mobile-tasks" t-on-click.capture="onTasksClicked"><t t-if="activities" t-component="activities.Component" t-props="activities.props || {}"/><button t-else="" type="button" disabled="true" aria-label="Tasks unavailable"><i class="fa fa-clock-o" aria-hidden="true"/></button><span class="sm-mobile-tab-label">Tasks</span></div>
-  <button type="button" t-att-class="'somot-mobile-menu sm-mobile-tab '+(state.appsOpen?'is-active':'')" t-att-aria-label="state.appsOpen ? 'Close apps' : 'Open apps'" aria-controls="sm-mobile-apps-panel" t-att-aria-expanded="state.appsOpen ? 'true' : 'false'" t-on-click="toggle"><img class="sm-mobile-icon" src="/somot_theme/static/src/img/pulsar-line/dashboard.png" alt=""/><span>Apps</span></button>
-  <button type="button" t-att-class="'sm-mobile-tab '+(state.accountOpen==='company'?'is-active':'')" aria-label="Company" t-att-aria-expanded="state.accountOpen==='company' ? 'true' : 'false'" aria-controls="sm-mobile-account-panel" t-on-click="()=&gt;this.toggleAccount('company')"><img class="sm-mobile-icon" src="/somot_theme/static/src/img/pulsar-line/factory.png" alt=""/><span>Company</span></button>
-  <button type="button" t-att-class="'sm-mobile-tab '+(state.accountOpen==='profile'?'is-active':'')" aria-controls="sm-mobile-account-panel" t-att-aria-expanded="state.accountOpen==='profile' ? 'true' : 'false'" t-on-click="()=&gt;this.toggleAccount('profile')"><img class="sm-mobile-icon" src="/somot_theme/static/src/img/pulsar-line/conference.png" alt=""/><span>Profile</span></button>
+  <button type="button" t-att-class="'somot-mobile-menu sm-mobile-tab sm-mobile-apps '+(state.appsOpen?'is-active':'')" t-att-aria-label="state.appsOpen ? 'Close apps' : 'Open apps'" aria-controls="sm-mobile-apps-panel" t-att-aria-expanded="state.appsOpen ? 'true' : 'false'" t-on-click="toggle"><img class="sm-mobile-icon" src="/somot_theme/static/src/img/pulsar-line/dashboard.png" alt=""/><span>Apps</span></button>
+  <button type="button" t-att-class="'sm-mobile-tab sm-mobile-company '+(state.accountOpen==='company'?'is-active':'')" aria-label="Company" t-att-aria-expanded="state.accountOpen==='company' ? 'true' : 'false'" aria-controls="sm-mobile-account-panel" t-on-click="()=&gt;this.toggleAccount('company')"><img class="sm-mobile-icon" src="/somot_theme/static/src/img/pulsar-line/factory.png" alt=""/><span>Company</span></button>
+  <button type="button" t-att-class="'sm-mobile-tab sm-mobile-profile '+(state.accountOpen==='profile'?'is-active':'')" aria-controls="sm-mobile-account-panel" t-att-aria-expanded="state.accountOpen==='profile' ? 'true' : 'false'" t-on-click="()=&gt;this.toggleAccount('profile')"><img class="sm-mobile-icon" src="/somot_theme/static/src/img/pulsar-line/conference.png" alt=""/><span>Profile</span></button>
  </nav>
 </t></t>
+<t t-name="somot_theme.MobileConversationWindow" t-inherit="mail.ChatWindow" t-inherit-mode="extension">
+ <xpath expr="//div[hasclass('o-mail-ChatWindow')]" position="attributes">
+  <attribute name="t-on-touchstart">somotSwipeStart</attribute><attribute name="t-on-touchmove">somotSwipeMove</attribute><attribute name="t-on-touchend">somotSwipeEnd</attribute><attribute name="t-on-touchcancel">somotSwipeCancel</attribute>
+ </xpath>
+ <xpath expr="//div[hasclass('o-mail-ChatWindow-header')]" position="inside"><button t-if="ui.isSmall" type="button" class="sm-conversation-back" aria-label="Back to chats" t-on-click.stop="somotBackToChats"><i class="fa fa-angle-left" aria-hidden="true"/></button></xpath>
+</t>
+<t t-name="somot_theme.MobileConversationContent" t-inherit="mail.DiscussContent" t-inherit-mode="extension">
+ <xpath expr="//div[hasclass('o-mail-DiscussContent')]" position="attributes">
+  <attribute name="t-on-touchstart">somotSwipeStart</attribute><attribute name="t-on-touchmove">somotSwipeMove</attribute><attribute name="t-on-touchend">somotSwipeEnd</attribute><attribute name="t-on-touchcancel">somotSwipeCancel</attribute>
+ </xpath>
+ <xpath expr="//div[hasclass('o-mail-DiscussContent-header')]" position="inside"><button t-if="ui.isSmall and thread and thread.model==='discuss.channel'" type="button" class="sm-conversation-back" aria-label="Back to chats" t-on-click="somotBackToChats"><i class="fa fa-angle-left" aria-hidden="true"/></button></xpath>
+</t>
 </templates>

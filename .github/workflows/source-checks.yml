@@ -26,6 +26,8 @@ jobs:
       - run: node integration/payment_proof/test_header_portal.cjs
       - run: node integration/payment_proof/test_bank_switch.cjs
       - run: node integration/payment_proof/test_mobile_menu.cjs
+      - run: node integration/payment_proof/test_sales_dashboard.cjs
+      - run: node integration/payment_proof/test_revenue_basis_ui.cjs
   promotion-policy:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

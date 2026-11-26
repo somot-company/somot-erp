@@ -62,8 +62,26 @@ class RevenueOverviewCompany(models.Model):
         self.ensure_one()
         return 'central warehouse' in self.name.lower() or self.name.strip().lower()=='cwh'
 
+    def _somot_cwh_branch_companies(self):
+        self.ensure_one()
+        ctx=self._somot_overview_data_context()
+        Company=self.env['res.company'].with_context(ctx)
+        branches=Company.search([('parent_id','!=',False)])
+        partners=set(branches.partner_id.commercial_partner_id.ids)
+        # A CWH-only user can see its own customer orders/invoices without receiving
+        # financial access to those customers' companies. Sudo is metadata-only,
+        # bounded by counterpart partners already visible through native rules.
+        if 'sale.order' in self.env:
+            Sales=self.env['sale.order'].with_context(ctx)
+            if Sales.has_access('read'):
+                partners.update(Sales.search([('company_id','=',self.id)]).partner_id.commercial_partner_id.ids)
+        Move=self.env['account.move'].with_context(ctx)
+        if Move.has_access('read'):
+            partners.update(Move.search([('company_id','=',self.id),('move_type','in',['out_invoice','out_refund'])]).partner_id.commercial_partner_id.ids)
+        return Company.sudo().search([('parent_id','!=',False),('partner_id.commercial_partner_id','in',list(partners))])
+
     def _somot_cwh_sales_domain(self, start, end):
-        branches=self.env['res.company'].with_context(self._somot_overview_data_context()).search([('parent_id','!=',False)])
+        branches=self._somot_cwh_branch_companies()
         zone=pytz.timezone(self.env.context.get('tz') or self.env.user.tz or 'UTC')
         lower=zone.localize(datetime.combine(start,time.min)).astimezone(pytz.UTC).replace(tzinfo=None)
         upper=zone.localize(datetime.combine(end+timedelta(days=1),time.min)).astimezone(pytz.UTC).replace(tzinfo=None)
@@ -71,26 +89,44 @@ class RevenueOverviewCompany(models.Model):
                 ('partner_id.commercial_partner_id','in',branches.partner_id.commercial_partner_id.ids),
                 ('date_order','>=',fields.Datetime.to_string(lower)),('date_order','<',fields.Datetime.to_string(upper))]
 
+    def _somot_cwh_invoice_domain(self, start, end):
+        branches=self._somot_cwh_branch_companies()
+        return [('company_id','=',self.id),('state','=','posted'),
+                ('move_type','in',['out_invoice','out_refund']),
+                ('partner_id.commercial_partner_id','in',branches.partner_id.commercial_partner_id.ids),
+                ('invoice_date','>=',start),('invoice_date','<=',end)]
+
     def _somot_cwh_sales_values(self, start, end):
         self._somot_require_overview_unit()
-        Sales=self.env['sale.order'].with_context(self._somot_overview_data_context())
+        ctx=self._somot_overview_data_context()
+        Move=self.env['account.move'].with_context(ctx)
         values=dict(period=str(start)+' - '+str(end),count=0,pending_count=0,needs_attention=0,
                     gross_sales=0,net_sales=0,total_deduction=0,marketing=0,sales_expense=0,
-                    expected=0,received=0,posted_net_sales=0,days=[],basis='Confirmed CWH sales to branches, excluding tax. Bank receipts are not linked in this overview.')
-        if not Sales.has_access('read'):
+                    expected=0,received=0,posted_net_sales=0,days=[],unavailable_metrics=['received'],
+                    basis='Posted customer invoices less posted credit notes, by invoice date. Order commitments and disputed undelivered quantities are not posted sales. Invoicing and cash receipts are separate; bank receipts are not linked in this CWH overview.')
+        if not Move.has_access('read'):
             values['access_required']=True
         else:
-            orders=Sales.search(self._somot_cwh_sales_domain(start,end))
+            invoices=Move.search(self._somot_cwh_invoice_domain(start,end))
             days={}
-            for order in orders:
-                date=fields.Datetime.context_timestamp(self,order.date_order).date()
-                amount=order.currency_id._convert(order.amount_untaxed,self.currency_id,self,date)
+            for invoice in invoices:
+                date=invoice.invoice_date
+                untaxed=invoice.currency_id._convert(invoice.amount_untaxed,self.currency_id,self,date)
+                total=invoice.currency_id._convert(invoice.amount_total,self.currency_id,self,date)
+                refund=invoice.move_type=='out_refund'
                 day=days.setdefault(str(date),dict(date=str(date),gross_sales=0,net_sales=0))
-                day['gross_sales']+=amount;day['net_sales']+=amount
-            values.update(count=len(orders),gross_sales=sum(d['gross_sales'] for d in days.values()),days=list(days.values()))
-            values['net_sales']=values['gross_sales'];values['expected']=values['gross_sales']
+                if refund:
+                    values['total_deduction']+=untaxed
+                else:
+                    values['gross_sales']+=untaxed
+                    day['gross_sales']+=untaxed
+                day['net_sales']+= -untaxed if refund else untaxed
+                values['expected']+= -total if refund else total
+            values.update(count=len(invoices),days=list(days.values()))
+            values['net_sales']=values['gross_sales']-values['total_deduction']
+            values['posted_net_sales']=values['net_sales']
         for key in ('total_deduction','gross_sales','net_sales','marketing','sales_expense','expected','posted_net_sales','received'):
-            values[key+'_display']=format_amount(self.env,values[key],self.currency_id) if not values.get('access_required') else '—'
+            values[key+'_display']=format_amount(self.env,values[key],self.currency_id) if not values.get('access_required') and key not in values['unavailable_metrics'] else '—'
         return values
 
     def _somot_revenue_summary_values(self, exact_unit=False, date_from=None, date_to=None, include_daily=False):
@@ -148,7 +184,7 @@ class RevenueOverviewCompany(models.Model):
             raise AccessError(_('This revenue unit is outside the current company scope.'))
         for unit in units:unit._somot_require_overview_unit()
         if len(units)==1 and units._somot_is_cwh():
-            return {'type':'ir.actions.act_window','name':'CWH Sales to Branches','res_model':'sale.order','view_mode':'list,form','views':[(False,'list'),(False,'form')],'domain':units._somot_cwh_sales_domain(start,end),'context':self._somot_overview_data_context(),'target':'current'}
+            return {'type':'ir.actions.act_window','name':'CWH Posted Sales Invoices / Credit Notes','res_model':'account.move','view_mode':'list,form','views':[(False,'list'),(False,'form')],'domain':units._somot_cwh_invoice_domain(start,end),'context':dict(self._somot_overview_data_context(),default_move_type='out_invoice'),'target':'current'}
         action=(units[0].action_somot_revenue_report() if report else units[0].action_somot_daily_revenue())
         action['domain']=[d for d in action['domain'] if not isinstance(d,(tuple,list)) or d[0] not in ('company_id','branch_id','date')]
         action['domain'] += [('date','>=',str(start)),('date','<=',str(end))]
