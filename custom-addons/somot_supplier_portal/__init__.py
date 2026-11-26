@@ -8,3 +8,5 @@ from . import bill_dossier
 from . import sale_invoice_navigation
 
 from . import internal_receipt_billing
+
+from . import receipt_dispute

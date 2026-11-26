@@ -24,7 +24,7 @@ class SupplierPortal(CustomerPortal):
     def _order_values(self,order):
         warehouse=order.picking_type_id.warehouse_id
         address=warehouse.partner_id or order.company_id.partner_id
-        return {'id':order.id,'name':order.name,'branch':order.company_id.name,
+        return {'receipt_case_state':order.somot_receipt_case_state or 'none','receipt_case_label':dict(order._fields['somot_receipt_case_state'].selection).get(order.somot_receipt_case_state,''),'receipt_case_note':order.somot_receipt_case_note or '', 'receipt_case_summary':order.somot_receipt_case_summary, 'id':order.id,'name':order.name,'branch':order.company_id.name,
             'address':address.contact_address or '', 'phone':address.phone or '',
             'receipt_status':order._supplier_receipt_status(),'delivery_stage':order.somot_delivery_stage or ('preparing' if order.somot_supplier_response=='accepted' else 'awaiting'),'messages':order._supplier_conversation_values(),'can_deliver':order.state=='purchase' and order.somot_supplier_response=='accepted' and order._supplier_receipt_status()!='received','can_respond':order._supplier_can_respond(),'state':order.state,'response':order.somot_supplier_response,
             'response_label':dict(order._fields['somot_supplier_response'].selection).get(order.somot_supplier_response,''),
@@ -90,3 +90,19 @@ class SupplierPortal(CustomerPortal):
         mime=guess_mimetype(data)
         safe=mime in {'image/jpeg','image/png','image/gif','image/webp','application/pdf'}
         return request.make_response(data,headers=[('Content-Type',mime if safe else 'application/octet-stream'),('Content-Disposition',content_disposition(file.name,disposition_type='inline' if safe else 'attachment')),('X-Content-Type-Options','nosniff'),('Cache-Control','private, no-store')])
+
+    @http.route('/my/supply-orders/<int:order_id>/receipt-review',type='http',auth='user',website=True,methods=['POST'])
+    def receipt_review(self,order_id,operation='',note='',**kw):
+        order=self._supplier_order(order_id)
+        try:
+            with request.env.cr.savepoint():
+                uploads=request.httprequest.files.getlist('proofs')
+                if len(uploads)>5:raise UserError('Attach up to five evidence files.')
+                files=[(f.filename,f.stream.read(10*1024*1024+1)) for f in uploads if f.filename]
+                order._supplier_receipt_case_respond(request.env.user,operation,note,files)
+        except AccessError:raise Forbidden()
+        except UserError as error:
+            values=self._prepare_portal_layout_values()
+            values.update({'supply':self._order_values(order),'page_name':'supply_order','error':str(error)})
+            return request.render('somot_supplier_portal.detail',values)
+        return request.redirect('/my/supply-orders/%s'%order.id)

@@ -4,6 +4,9 @@ import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { firstActionMenu } from "./shell";
 import { RevenueHeaderApps } from "./secondary_nav";
+import { ChatWindow } from "@mail/core/common/chat_window";
+import { DiscussContent } from "@mail/core/public_web/discuss_content";
+import { patch } from "@web/core/utils/patch";
 import { WebClient } from "@web/webclient/webclient";
 
 export class SoMotMobileMenu extends Component {
@@ -35,7 +38,9 @@ export class SoMotMobileMenu extends Component {
         this.updateKeyboard = () => {
             const viewport = window.visualViewport;
             const focused = document.activeElement?.matches?.("input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]");
-            const height = Math.max(window.innerHeight, document.documentElement.clientHeight);
+            const height = Math.max(window.innerHeight, document.documentElement.clientHeight, this.viewportBaseline || 0);
+            if (!focused) this.viewportBaseline = window.innerHeight;
+            else this.viewportBaseline = height;
             this.state.keyboardOpen = Boolean(this.ui.isSmall && focused && viewport && height - viewport.height > 120);
             this.scheduleViewport();
         };
@@ -63,6 +68,8 @@ export class SoMotMobileMenu extends Component {
             this.viewport?.removeEventListener("scroll", this.updateKeyboard);
             document.body.classList.remove("somot-mobile-keyboard");
             if (this.viewportFrame !== null) cancelAnimationFrame(this.viewportFrame);
+            document.body.style.removeProperty("--sm-mobile-conversation-height");
+            document.body.style.removeProperty("--sm-mobile-conversation-top");
             document.body.style.removeProperty("--sm-mobile-bottom-offset");
             document.body.style.removeProperty("--sm-mobile-viewport-height");
             document.documentElement.style.removeProperty("--sm-mobile-viewport-height");
@@ -79,6 +86,10 @@ export class SoMotMobileMenu extends Component {
     syncViewport() {
         const style = document.body.style;
         if (!this.ui.isSmall) {
+            this.viewportValues = {};
+            this.stableCanvasHeight = undefined;
+            style.removeProperty("--sm-mobile-conversation-height");
+            style.removeProperty("--sm-mobile-conversation-top");
             style.removeProperty("--sm-mobile-bottom-offset");
             style.removeProperty("--sm-mobile-viewport-height");
             document.documentElement.style.removeProperty("--sm-mobile-viewport-height");
@@ -94,9 +105,30 @@ export class SoMotMobileMenu extends Component {
         const canvasHeight = standalone && screenMatches && !this.state.keyboardOpen
             ? Math.max(visibleHeight, window.innerHeight, window.screen.height)
             : visibleHeight;
-        style.setProperty("--sm-mobile-viewport-height", `${canvasHeight}px`);
-        document.documentElement.style.setProperty("--sm-mobile-viewport-height", `${canvasHeight}px`);
-        style.setProperty("--sm-mobile-bottom-offset", "0px");
+        const conversation = Boolean(this.mailStore.chatHub?.opened?.length ||
+            (this.mailStore.discuss.isActive && this.mailStore.discuss.thread?.model === "discuss.channel"));
+        // Keep the application canvas stable throughout keyboard opening AND closing.
+        // focusout precedes the keyboard animation, so focus alone is not a reliable lock.
+        if (this.canvasWidth !== window.innerWidth) {
+            this.stableCanvasHeight = undefined;
+            this.canvasWidth = window.innerWidth;
+        }
+        const keyboardResizing = conversation && this.stableCanvasHeight - visibleHeight > 2;
+        const rootHeight = keyboardResizing ? this.stableCanvasHeight : canvasHeight;
+        if (!keyboardResizing) this.stableCanvasHeight = canvasHeight;
+        this.viewportValues ||= {};
+        const write = (key, value, root = false) => {
+            if (this.viewportValues[key] === value) return;
+            this.viewportValues[key] = value;
+            style.setProperty(key, value);
+            if (root) document.documentElement.style.setProperty(key, value);
+        };
+        write("--sm-mobile-viewport-height", `${Math.round(rootHeight)}px`, true);
+        write("--sm-mobile-conversation-height", `${Math.round(visibleHeight)}px`);
+        // Safari pans its visual viewport to reveal a focused composer. Anchor the
+        // conversation to that viewport rather than the scrolled layout viewport.
+        write("--sm-mobile-conversation-top", `${Math.round(Math.max(0, viewport?.offsetTop || 0))}px`);
+        write("--sm-mobile-bottom-offset", "0px");
 
     }
     item(key) {
@@ -255,3 +287,53 @@ export class SoMotMobileMenu extends Component {
     }
 }
 WebClient.components = {...WebClient.components, SoMotMobileMenu};
+
+// Mobile conversation navigation; leave native desktop windows untouched.
+const mobileConversationNavigation = {
+    async somotBackToChats() {
+        if (!this.env.services.ui.isSmall || this.somotReturning) return;
+        this.somotReturning = true;
+        try {
+            const store = this.env.services["mail.store"];
+            if (this.props.chatWindow) await this.props.chatWindow.close();
+            store.discuss.thread = undefined;
+            store.discuss.activeTab = "chat";
+            if (!store.discuss.isActive) {
+                const menu = this.env.services.menu;
+                const app = menu.getApps().find(app => app.xmlid === "mail.menu_root");
+                const target = app && firstActionMenu(menu.getMenuAsTree(app.id));
+                if (target) await menu.selectMenu(target);
+                else await this.env.services.action.doAction("mail.action_discuss", {additionalContext:{active_id:false}});
+                store.discuss.thread = undefined;
+                store.discuss.activeTab = "chat";
+            }
+        } finally {this.somotReturning = false;}
+    },
+    somotSwipeStart(event) {
+        this.somotSwipe = null;
+        if (!this.env.services.ui.isSmall || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        if (touch.clientX > 24 || event.target.closest("input,textarea,[contenteditable=true]")) return;
+        this.somotSwipe = {x:touch.clientX, y:touch.clientY, time:Date.now(), horizontal:false};
+    },
+    somotSwipeMove(event) {
+        const start = this.somotSwipe;
+        if (!start || event.touches.length !== 1) return;
+        const dx = event.touches[0].clientX - start.x;
+        const dy = event.touches[0].clientY - start.y;
+        if (Math.abs(dy) > 24 && !start.horizontal) {this.somotSwipe = null; return;}
+        if (dx > 12 && dx > Math.abs(dy) * 1.5) {
+            start.horizontal = true;
+            if (event.cancelable) event.preventDefault();
+        }
+    },
+    somotSwipeEnd(event) {
+        const start = this.somotSwipe;
+        this.somotSwipe = null;
+        const touch = event.changedTouches[0];
+        if (start && touch && touch.clientX-start.x >= 80 && Math.abs(touch.clientY-start.y) <= 50 && Date.now()-start.time < 900) this.somotBackToChats();
+    },
+    somotSwipeCancel() {this.somotSwipe = null;},
+};
+patch(ChatWindow.prototype, mobileConversationNavigation);
+patch(DiscussContent.prototype, {...mobileConversationNavigation});
