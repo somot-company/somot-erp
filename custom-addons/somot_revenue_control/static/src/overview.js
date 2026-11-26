@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { dashboardMoney } from "./dashboard_money";
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -24,7 +25,7 @@ export class RevenueOverview extends Component {
  unitLabel(row){return row.is_restaurant_group?"Restaurant All Branches":/central warehouse|cwh/i.test(row.name)?"CWH":row.name;}
  get cwhOnly(){return this.rows.length>0 && this.rows.every(r=>r.is_cwh);}
  get metrics(){return [{key:"gross_sales",label:"Gross Sales",tone:"gross",icon:"banknotes"},{key:"total_deduction",label:"Total Deduction",tone:"deduction",icon:"billing"},{key:"net_sales",label:"Net Sales",tone:"net",icon:"bar-chart"},{key:"expected",label:"Net Settlement",tone:"settlement",icon:"money-transfer"},{key:"received",label:"Reconciled Receipts",tone:"received",icon:"bank-cards"}].map(m=>({...m,label:this.cwhOnly?({gross_sales:"Posted Sales",total_deduction:"Credit Notes",net_sales:"Net Posted Sales",expected:"Invoiced Value"}[m.key]||m.label):m.label,values:this.totals(m.key)}));}
- totals(key){const groups=new Map();for(const r of this.rows){const a=groups.get(r.currency_id)||{value:0,sample:r,unavailable:false};a.value+=r[key]||0;a.unavailable ||= Boolean(r.access_required || r.unavailable_metrics?.includes(key));groups.set(r.currency_id,a);}return [...groups.entries()].map(([id,a])=>({id,value:a.unavailable?"—":this.format(a.value,a.sample,key)}));}
+ totals(key){const groups=new Map();for(const r of this.rows){const a=groups.get(r.currency_id)||{value:0,sample:r,unavailable:false};a.value+=r[key]||0;a.unavailable ||= Boolean(r.access_required || r.unavailable_metrics?.includes(key));groups.set(r.currency_id,a);}return [...groups.entries()].map(([id,a])=>({id,value:a.unavailable?"—":dashboardMoney(this.format(a.value,a.sample,key))}));}
  format(value,row,key){const symbol=row.currency_name==="VND"?"₫":row.currency_name==="PHP"?"₱":row.currency_name;return new Intl.NumberFormat(symbol==="₫"?"vi-VN":"en-PH",{minimumFractionDigits:symbol==="₫"?0:2,maximumFractionDigits:symbol==="₫"?0:2}).format(value)+" "+symbol;}
  get pending(){return this.rows.reduce((a,r)=>a+r.pending_count,0);}
  get changed(){return this.rows.reduce((a,r)=>a+r.needs_attention,0);}

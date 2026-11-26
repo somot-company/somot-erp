@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { dashboardMoney } from "@somot_revenue_control/dashboard_money";
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -11,6 +12,7 @@ export class CwhDashboard extends Component {
  static displayName="Central Ware House";
  static components={RevenueBarChart};static props=["*"];
  setup(){this.orm=useService("orm");this.action=useService("action");this.notification=useService("notification");this.state=useState({data:null,from:"",to:"",branch:"",busy:false,error:"",stockUnit:""});const owner=this;this.picker=useDateTimePicker({target:"cwh-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.from?deserializeDate(owner.state.from):false,owner.state.to?deserializeDate(owner.state.to):false]};},onApply:values=>{if(values?.[0]&&values?.[1]){owner.state.from=values[0].toISODate();owner.state.to=values[1].toISODate();}}});this.applied={};onWillStart(()=>this.load());}
+ moneyLabel(value){return dashboardMoney(value);}
  get rangeLabel(){return this.state.from&&this.state.to?deserializeDate(this.state.from).toFormat("dd LLL yyyy")+" - "+deserializeDate(this.state.to).toFormat("dd LLL yyyy"):"Select period";}
  async load(){if(this.state.busy)return;this.state.busy=true;this.state.error="";try{const args={date_from:this.state.from||null,date_to:this.state.to||null,branch_id:this.state.branch?Number(this.state.branch):null};const data=await this.orm.call("somot.cwh.dashboard","overview",[],args);this.live=data;this.applied={...args,date_from:data.dateFrom,date_to:data.dateTo};this.state.from=data.dateFrom;this.state.to=data.dateTo;this.state.data=data;}catch(e){this.state.error=e.message||"Unable to load sales.";}finally{this.state.busy=false;}}
  async open(kind,id=null){try{await this.action.doAction(await this.orm.call("somot.cwh.dashboard","open_records",[],{...this.applied,kind,record_id:id}));}catch(e){this.notification.add(e.message,{type:"danger"});}}
