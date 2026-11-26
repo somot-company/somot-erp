@@ -196,3 +196,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 2026-11-26 owner revised desktop dashboard KPI cards: removed white gradient outline/pseudo-element; all Finance/CWH/Revenue cards now borderless, no inset shadow,40px radius. Native CSS bundle compiled; local UAT only, visual acceptance pending.
 
 2026-11-26 UAT desktop shared KPI decorative icons moved lower-left to lower-right across Finance/CWH/Revenue. Existing size/opacity/rotation unchanged; Bank hero clip mirrored to keep icon inside40px curve without clipping currency dropdown. CSS compiled; staging/production unchanged, visual acceptance pending.
+
+2026-11-26 UAT desktop KPI geometry:40px corners now balanced by28px horizontal padding/24px top/22px bottom, shared fixed200px card height (including empty/unavailable cases); title/amount/footer single-line ellipsis with bounded widths and title/amount row heights. Full monetary values available in tooltips and Finance accessible labels. Finance/CWH/Revenue shared contract; colors/32px amount/18px title gap unchanged. Money Node cases pass, XML/CSS/JS compile. Visual acceptance pending; no staging/production changes.

@@ -30,7 +30,7 @@ export function countupFormatter(value) {
 }
 export class AnimatedAmount extends Component {
  static props={value:String};
- static template=xml`<span class="sf-countup-value" t-att-aria-label="formattedValue"><span t-ref="amount" aria-hidden="true" t-esc="formattedValue"/></span>`;
+ static template=xml`<span class="sf-countup-value" t-att-aria-label="formattedValue" t-att-title="formattedValue"><span t-ref="amount" aria-hidden="true" t-esc="formattedValue"/></span>`;
  get formattedValue(){return dashboardMoney(this.props.value);}
  setup(){
   this.amount=useRef("amount");

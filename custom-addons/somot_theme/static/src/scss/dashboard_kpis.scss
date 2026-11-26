@@ -11,7 +11,7 @@
    :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi) {
     box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:stretch!important;
     min-width:0;min-height:180px!important;height:auto!important;margin:0!important;
-    padding:18px 16px var(--sm-kpi-bottom)!important;gap:0!important;
+    padding:24px 28px var(--sm-kpi-bottom)!important;gap:0!important;
     border:0!important;border-radius:var(--sm-kpi-radius)!important;text-align:left;
     font-family:"Nunito",sans-serif;
     box-shadow:none!important;
@@ -93,6 +93,36 @@ body.somot-shell-active {
   .sm-cwh-dashboard .cwh-kpis .cwh-kpi-heading>img,
   .sm-revenue-workspace .sm-revenue-metrics .sm-revenue-watermark {
    left:auto!important;right:-8px!important;
+  }
+ }
+}
+
+// Stable card geometry and an inset that balances the 40px corner radius.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,
+  .sm-cwh-dashboard .cwh-kpis,
+  .sm-revenue-workspace .sm-revenue-metrics {
+   :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi) {
+    padding:24px 28px 22px!important;height:200px!important;min-height:200px!important;max-height:200px!important;
+    min-width:0!important;max-width:100%!important;
+   }
+   :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2) {
+    min-width:0!important;width:100%!important;height:44px!important;max-height:44px!important;flex-shrink:0!important;
+   }
+   .sf-bank-title>div {min-width:0!important;flex:1;}
+   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
+    min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+   }
+   :is(.sf-metric-top h3,.cwh-kpi-heading>span) {flex:1;}
+   :is(.sf-bank-kpi-value,.sf-financial-stack .sf-value,.cwh-kpi>strong,.sm-revenue-kpi>strong) {
+    max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;flex-shrink:0!important;
+   }
+   :is(.sf-kpi-comparison,.cwh-kpi-note) {
+    display:block!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;max-height:32px!important;
+   }
+   .sf-bank-partial {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   }
  }
 }
