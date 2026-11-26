@@ -3,7 +3,7 @@
 @media screen and (min-width:768px) {
  body.somot-shell-active {
   :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard,.sm-revenue-workspace) {
-   --sm-kpi-title-gap:18px;--sm-kpi-bottom:22px;--sm-kpi-radius:20px;
+   --sm-kpi-title-gap:18px;--sm-kpi-bottom:22px;--sm-kpi-radius:40px;
    :is(.sf-top-financials,.cwh-kpis,.sm-revenue-metrics) {
     display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;
    }
@@ -70,21 +70,13 @@ body.somot-shell-active {
  }
 }
 
-// One-pixel highlight follows rounded corners without changing card dimensions.
+// Borderless KPI cards, shared across the three desktop dashboards.
 @media screen and (min-width:768px) {
  body.somot-shell-active {
   .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials :is(.sf-bank-hero,.sf-financial-stack .sf-metric),
   .sm-cwh-dashboard .cwh-kpis .cwh-kpi,
   .sm-revenue-workspace .sm-revenue-metrics .sm-revenue-kpi {
-   position:relative!important;box-shadow:none!important;
-   &::after {
-    content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;
-    background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,.78) 24%,rgba(255,255,255,.26) 58%,rgba(255,255,255,.06) 100%);
-    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-    -webkit-mask-composite:xor;
-    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-    mask-composite:exclude;pointer-events:none;z-index:2;
-   }
+   border:0!important;border-radius:40px!important;box-shadow:none!important;
   }
  }
 }
