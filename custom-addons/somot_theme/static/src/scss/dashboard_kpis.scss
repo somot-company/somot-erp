@@ -193,3 +193,39 @@ body.somot-shell-active {
   }
  }
 }
+
+// Keep launch controls independent of title clipping and the decorative icons.
+@media screen and (min-width:768px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+  .sf-bank-hero,.sf-financial-stack .sf-metric {position:relative!important;}
+  .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link {
+   position:absolute!important;top:23px!important;right:22px!important;bottom:auto!important;left:auto!important;
+   display:inline-flex!important;visibility:visible!important;opacity:1!important;z-index:4;
+   width:26px!important;height:26px!important;min-width:26px!important;margin:0!important;padding:4px!important;
+   border:0!important;background:transparent!important;transform:none!important;color:#00543c!important;
+   svg {display:block;width:18px!important;height:18px!important;stroke-width:2.2;}
+  }
+  .sf-bank-hero>.sf-bank-detail-link {color:#fff!important;}
+  .sf-bank-title,.sf-metric-top {padding-right:30px!important;}
+  .sf-result-info {
+   display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 16px;
+   width:16px!important;height:16px!important;padding:0!important;margin:0 0 0 5px!important;
+   border:0!important;border-radius:0!important;background:none!important;color:#00543c!important;
+   vertical-align:middle;cursor:help;line-height:1;
+   svg {width:16px;height:16px;display:block;}
+  }
+ }
+}
+
+@media screen and (max-width:767px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+  .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link {
+   position:absolute!important;top:14px!important;right:14px!important;left:auto!important;bottom:auto!important;
+   display:inline-flex!important;width:26px;height:26px;padding:4px;border:0;background:transparent;color:#00543c;z-index:4;
+   svg {width:18px;height:18px;}
+  }
+  .sf-bank-hero>.sf-bank-detail-link {color:#fff;}
+  .sf-bank-title,.sf-metric-top {padding-right:30px!important;}
+  .sf-result-info {display:inline-flex;flex:0 0 16px;width:16px;height:16px;margin-left:5px;svg {width:16px;height:16px;}}
+ }
+}
