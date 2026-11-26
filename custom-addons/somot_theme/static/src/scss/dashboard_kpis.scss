@@ -262,3 +262,45 @@ body.somot-shell-active {
  }
  .cwh-kpi-icon {display:none;}
 }
+
+// One header rhythm for Finance, Central Warehouse and Revenue Overview.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .o_kanban_renderer:has(>.somot-cash-overview.sf-consolidated-finance) {padding:0!important;}
+  .somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace {
+   box-sizing:border-box!important;padding:46px!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group,
+  .sm-cwh-dashboard .cwh-summary,.sm-revenue-workspace .sm-revenue-summary {
+   padding:0!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-heading,
+  .sm-cwh-dashboard .cwh-toolbar,.sm-revenue-workspace .sm-revenue-toolbar {
+   display:flex!important;align-items:center!important;justify-content:space-between!important;
+   flex-wrap:wrap!important;gap:20px!important;min-height:60px!important;
+   padding:0!important;margin:0 0 24px!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-identity,
+  .sm-cwh-dashboard .sm-dashboard-identity,.sm-revenue-workspace .sm-revenue-identity>div {
+   display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-heading .sf-identity h2,
+  .sm-cwh-dashboard .cwh-toolbar h1,.sm-revenue-workspace .sm-revenue-toolbar h1 {
+   margin:0!important;padding:0!important;color:#00543c!important;
+   font:800 24px/32px "Nunito",sans-serif!important;letter-spacing:0!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sm-dashboard-subtitle,
+  .sm-cwh-dashboard .sm-dashboard-subtitle,.sm-revenue-workspace .sm-dashboard-subtitle {
+   display:block!important;margin:0!important;padding:0!important;
+   font:500 14px/20px "Nunito",sans-serif!important;color:#63746d!important;
+   text-transform:none!important;letter-spacing:0!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-controls,
+  .sm-cwh-dashboard .cwh-controls,.sm-revenue-workspace .sm-revenue-tools {
+   display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;
+   :is(select,button,.btn,.sc-date-range,.cwh-date,.sm-revenue-range-button) {
+    box-sizing:border-box!important;border:1px solid #e5e8e6!important;
+   }
+  }
+ }
+}

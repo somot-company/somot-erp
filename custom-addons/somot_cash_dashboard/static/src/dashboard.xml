@@ -8,7 +8,7 @@
   <section class="somot-cash-overview sm-finance-v2" t-att-class="props.context?.somot_financial_workspace ? 'sf-consolidated-finance' : ''" t-att-aria-busy="state.busy">
    <svg class="sf-color-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="somot-finance-emerald" color-interpolation-filters="sRGB"><feFlood flood-color="#147451" result="tint"/><feComposite in="tint" in2="SourceGraphic" operator="in"/></filter><filter id="somot-finance-fresh-green" color-interpolation-filters="sRGB"><feFlood flood-color="#008A45" result="tint"/><feComposite in="tint" in2="SourceGraphic" operator="in"/></filter></defs></svg><section class="sf-financial-group" aria-label="Financial overview"><header class="sf-heading">
     <div class="sf-identity">
-     <h2 title="Confirmed sales and Company P&amp;L for the selected business units. Bank balances are shown in their original currencies.">Financial Overview</h2>
+     <h2 title="Confirmed sales and Company P&amp;L for the selected business units. Bank balances are shown in their original currencies.">Financial Overview</h2><span class="sm-dashboard-subtitle" t-esc="rangeLabel"/>
     </div>
     <div class="sf-controls">
      <select class="sf-unit-select" aria-label="Business unit for P&amp;L" title="P&amp;L business unit &#8212; limited to selected companies" t-model="state.businessScope" t-on-change="()=&gt;this.load()">
