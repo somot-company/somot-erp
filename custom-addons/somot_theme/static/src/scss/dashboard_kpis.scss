@@ -304,3 +304,27 @@ body.somot-shell-active {
   }
  }
 }
+
+// Clear legacy full-width grid children when the toolbar uses flex layout.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-heading,
+  .sm-cwh-dashboard .cwh-toolbar,.sm-revenue-workspace .sm-revenue-toolbar {
+   flex-direction:row!important;align-items:flex-start!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-heading .sf-identity,
+  .sm-cwh-dashboard .cwh-toolbar>.sm-dashboard-identity,
+  .sm-revenue-workspace .sm-revenue-toolbar>.sm-revenue-identity {
+   flex:1 1 220px!important;min-width:0!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-heading .sf-controls,
+  .sm-cwh-dashboard .cwh-toolbar>.cwh-controls,
+  .sm-revenue-workspace .sm-revenue-toolbar>.sm-revenue-tools {
+   display:flex!important;flex:0 1 auto!important;width:auto!important;max-width:100%!important;
+   flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-end!important;
+   >select,>button,>.btn {width:auto!important;flex:0 0 auto!important;margin:0!important;}
+   >select {max-width:220px!important;}
+   >button {max-width:100%!important;}
+  }
+ }
+}
