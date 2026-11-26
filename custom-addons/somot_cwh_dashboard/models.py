@@ -15,7 +15,15 @@ class CwhSalesDashboard(models.AbstractModel):
         Company=self.env['res.company']
         units=Company._somot_overview_units()
         cwh=units.filtered(lambda c:c._somot_is_cwh())[:1]
+        # This dedicated dashboard may be opened while a branch is selected.
+        # Activate CWH only when it is explicitly allowed for this user; never sudo
+        # sales/stock records or grant a branch-only user access to the warehouse.
+        if not cwh:
+            cwh=self.env.user.company_ids.filtered(lambda c:c._somot_is_cwh())[:1]
         if not cwh:raise AccessError(_('CWH is outside your permitted company scope.'))
+        ctx=Company._somot_overview_data_context()
+        ctx=dict(ctx,allowed_company_ids=[cwh.id]+[i for i in self.env.companies.ids if i!=cwh.id])
+        cwh=cwh.with_context(ctx)
         # Branch metadata must not disappear when CWH alone is the active company.
         # Financial sale records still use their native active-company ACL/rules.
         branches=cwh._somot_cwh_branch_companies()
@@ -27,7 +35,6 @@ class CwhSalesDashboard(models.AbstractModel):
         start=fields.Date.to_date(date_from) if date_from else end-timedelta(days=29)
         if start>end:raise ValidationError(_('Start date must be on or before end date.'))
         if (end-start).days>1095:raise ValidationError(_('Choose a period of three years or less.'))
-        ctx=Company._somot_overview_data_context()
         Sales=self.env['sale.order'].with_context(ctx)
         Sales.check_access('read')
         base=[('company_id','=',cwh.id),('partner_id.commercial_partner_id','in',selected.partner_id.commercial_partner_id.ids)]
