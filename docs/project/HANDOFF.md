@@ -194,3 +194,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 2026-11-26 UAT desktop KPI border: shared Finance/CWH/Revenue1px white masked gradient outline, strongest upper-left fading to lower-right, radius inherited, pointer-events none, no geometry change. Replaces old inset highlight shadows. CSS compiles with standard+WebKit mask composite; user visual acceptance pending. No staging/production change.
 
 2026-11-26 owner revised desktop dashboard KPI cards: removed white gradient outline/pseudo-element; all Finance/CWH/Revenue cards now borderless, no inset shadow,40px radius. Native CSS bundle compiled; local UAT only, visual acceptance pending.
+
+2026-11-26 UAT desktop shared KPI decorative icons moved lower-left to lower-right across Finance/CWH/Revenue. Existing size/opacity/rotation unchanged; Bank hero clip mirrored to keep icon inside40px curve without clipping currency dropdown. CSS compiled; staging/production unchanged, visual acceptance pending.

@@ -80,3 +80,19 @@ body.somot-shell-active {
   }
  }
 }
+
+// Align the decorative card watermark to the lower-right on every dashboard.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout {
+   .sf-financial-stack .sf-metric-top .sf-metric-icon,.sf-bank-title .sf-hero-icon {
+    left:auto!important;right:-8px!important;
+   }
+   .sf-bank-title .sf-hero-icon {clip-path:inset(0 8px 12px 0 round 0 0 40px 0)!important;}
+  }
+  .sm-cwh-dashboard .cwh-kpis .cwh-kpi-heading>img,
+  .sm-revenue-workspace .sm-revenue-metrics .sm-revenue-watermark {
+   left:auto!important;right:-8px!important;
+  }
+ }
+}
