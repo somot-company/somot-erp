@@ -104,6 +104,7 @@ body.somot-shell-active {
   .sm-cwh-dashboard .cwh-kpis,
   .sm-revenue-workspace .sm-revenue-metrics {
    :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi) {
+    box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:0!important;
     padding:24px 28px 22px!important;height:200px!important;min-height:200px!important;max-height:200px!important;
     min-width:0!important;max-width:100%!important;
    }
@@ -124,5 +125,26 @@ body.somot-shell-active {
    }
    .sf-bank-partial {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   }
+ }
+}
+
+// Finance's older grid/auto-height rules must not expand the shared card slots.
+@media screen and (min-width:768px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+  align-items:start!important;grid-auto-rows:200px!important;
+  .sf-bank-balances,.sf-kpi-amount-row {
+   box-sizing:border-box!important;display:flex!important;flex:0 0 40px!important;
+   height:40px!important;min-height:40px!important;max-height:40px!important;
+   padding:0!important;margin:0!important;align-items:center!important;overflow:hidden;
+  }
+  .sf-bank-kpi-value,.sf-financial-stack .sf-value {
+   font-size:32px!important;line-height:40px!important;min-width:0!important;max-width:100%!important;
+  }
+  .sf-bank-foot,.sf-kpi-comparison {
+   box-sizing:border-box!important;flex:0 0 32px!important;
+   height:32px!important;min-height:32px!important;max-height:32px!important;
+   margin:auto 0 0!important;padding:0!important;align-self:stretch!important;
+  }
+  .sf-bank-partial {display:none!important;}
  }
 }
