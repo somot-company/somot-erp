@@ -59,3 +59,13 @@
   }
  }
 }
+
+// The first dashboard group blends into the working canvas; inner KPI cards retain their styling.
+body.somot-shell-active {
+ .somot-cash-overview.sm-finance-v2 .sf-financial-group,
+ .sm-cwh-dashboard .cwh-summary,
+ .sm-revenue-workspace .sm-revenue-summary {
+  background:var(--sm-content-canvas,#f8f9fa)!important;
+  box-shadow:none!important;border:0!important;
+ }
+}
