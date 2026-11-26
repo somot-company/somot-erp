@@ -1,0 +1,12 @@
+const fs=require('node:fs');const vm=require('node:vm');const assert=require('node:assert/strict');
+const base=process.argv[2];const source=fs.readFileSync(base+'/secondary_nav.js','utf8');
+const method=source.match(/ syncBodyClasses\(\)\{([\s\S]*?)\n \}/)[1];
+const classes=new Set();const apply=vm.runInNewContext('(function(){'+method+'})',{document:{body:{classList:{toggle(k,on){on?classes.add(k):classes.delete(k)}}}}});
+const nav={active:true,state:{open:true,mobileOpen:false},ui:{isSmall:false}};
+apply.call(nav);assert(classes.has('somot-revenue-nav-open'));assert(!classes.has('somot-revenue-nav-mobile'));
+nav.ui.isSmall=true;apply.call(nav);assert(!classes.has('somot-revenue-nav-open'));assert(!classes.has('somot-revenue-nav-mobile'));
+nav.state.mobileOpen=true;apply.call(nav);assert(classes.has('somot-revenue-nav-mobile'));
+nav.active=false;apply.call(nav);assert.equal(classes.size,0);
+assert(source.includes('onWillRender(()=>this.syncBodyClasses())'));
+assert(fs.readFileSync(base+'/shell.xml','utf8').includes('<aside t-if="!currentApp" id="somot-app-sidebar"'));
+console.log('PASS pre-render sidebar mode: desktop, mobile closed/open, app exit and legacy guard');
