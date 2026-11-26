@@ -3,7 +3,7 @@
 @media screen and (min-width:768px) {
  body.somot-shell-active {
   :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard,.sm-revenue-workspace) {
-   --sm-kpi-title-gap:18px;--sm-kpi-bottom:22px;--sm-kpi-radius:40px;
+   --sm-kpi-title-gap:14px;--sm-kpi-bottom:22px;--sm-kpi-radius:40px;
    :is(.sf-top-financials,.cwh-kpis,.sm-revenue-metrics) {
     display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;
    }
@@ -17,7 +17,7 @@
     box-shadow:none!important;
    }
    :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2) {
-    display:flex;align-items:center;flex:0 0 auto;min-height:44px!important;height:auto!important;
+    display:flex;align-items:center;flex:0 0 auto;min-height:22px!important;height:auto!important;
     margin:0 0 var(--sm-kpi-title-gap)!important;padding:0!important;
    }
    :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
@@ -109,7 +109,7 @@ body.somot-shell-active {
     min-width:0!important;max-width:100%!important;
    }
    :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2) {
-    min-width:0!important;width:100%!important;height:auto!important;max-height:none!important;flex-shrink:0!important;
+    min-width:0!important;width:100%!important;height:auto!important;min-height:22px!important;max-height:none!important;flex-shrink:0!important;
    }
    .sf-bank-title>div {min-width:0!important;flex:1;}
    :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
@@ -169,5 +169,27 @@ body.somot-shell-active {
    width:28px!important;height:28px!important;margin:0!important;transform:none!important;z-index:2;
   }
   .sf-bank-title,.sf-bank-balances {z-index:1;}
+ }
+}
+
+// Measure the gap from a single-line title, not from an invisible 44px header slot.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,
+  .sm-cwh-dashboard .cwh-kpis,
+  .sm-revenue-workspace .sm-revenue-metrics {
+   :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2) {
+    box-sizing:border-box!important;display:flex!important;align-items:center!important;
+    height:22px!important;min-height:22px!important;max-height:22px!important;
+    margin:0 0 14px!important;padding:0!important;flex:0 0 22px!important;
+   }
+   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
+    font-size:16px!important;line-height:22px!important;
+   }
+   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span) {margin:0!important;padding:0!important;}
+   :is(.sf-bank-balances,.sf-kpi-amount-row,.cwh-kpi>strong,.sm-revenue-kpi>strong) {
+    margin-top:0!important;padding-top:0!important;
+   }
+  }
  }
 }
