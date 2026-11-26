@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../../custom-addons/somot_cwh_dashboard/static/src/sales_dashboard.js'),'utf8').replace(/^import .*;$/gm,'').replace('export class SalesDashboard','class SalesDashboard')+'\nglobalThis.Dashboard=SalesDashboard;';
+const filters=[];const search={query:[{old:true}],createNewFilters(items){filters.push(...items);}};
+const Renderer=class {};const Onboarding=class {};
+const sandbox={Component:class {},onWillStart(){},onWillUpdateProps(){},useState:x=>x,useService:()=>({}),Domain:class {constructor(domain){this.domain=domain;}toString(){return JSON.stringify(this.domain);}},SaleFileUploadListRenderer:Renderer,SaleListRenderer:Onboarding};
+vm.createContext(sandbox);vm.runInContext(source,sandbox);
+assert.equal(Renderer.components.SalesDashboard,sandbox.Dashboard);
+assert.equal(Onboarding.components.SalesDashboard,sandbox.Dashboard);
+const dashboard=new sandbox.Dashboard();dashboard.env={searchModel:search};
+const metric={label:'Not Fully Invoiced',domain:[['invoice_status','=','to invoice']],my_domain:[['invoice_status','=','to invoice'],['user_id','=',7]]};
+dashboard.filter(metric,true);assert.equal(search.query.length,0);assert.equal(filters[0].description,'My · Not Fully Invoiced');assert.equal(filters[0].domain,JSON.stringify(metric.my_domain));
+(async()=>{dashboard.request=0;dashboard.props={list:{context:{allowed_company_ids:[20]}}};dashboard.state={metrics:[],failed:false};let params;
+dashboard.orm={call:async(...args)=>{params=args;return [metric];}};await dashboard.load();assert.equal(dashboard.state.metrics.length,1);assert.equal(params[3].context.allowed_company_ids[0],20);
+dashboard.orm={call:async()=>{throw Error('offline');}};await dashboard.load();assert.equal(dashboard.state.failed,true);console.log('PASS Sales dashboard: native renderers, My filters, company context and graceful failure');})().catch(error=>{console.error(error);process.exitCode=1;});

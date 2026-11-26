@@ -1,0 +1,23 @@
+<odoo>
+ <record id="product_count_only_form" model="ir.ui.view"><field name="name">product.count.only.form</field><field name="model">product.template</field><field name="inherit_id" ref="product.product_template_form_view"/><field name="arch" type="xml">
+  <xpath expr="//sheet" position="inside"><field name="somot_count_only" invisible="1"/></xpath>
+  <xpath expr="//label[@for='list_price']" position="attributes"><attribute name="invisible" add="somot_count_only" separator=" or "/></xpath>
+  <xpath expr="//div[@name='list_price_uom']" position="attributes"><attribute name="invisible" add="somot_count_only" separator=" or "/></xpath>
+  <xpath expr="//label[@id='standard_price_label']" position="attributes"><attribute name="invisible" add="somot_count_only" separator=" or "/></xpath>
+  <xpath expr="//div[@name='standard_price_uom']" position="attributes"><attribute name="invisible" add="somot_count_only" separator=" or "/></xpath>
+  <xpath expr="//group[@name='group_standard_price']" position="inside">
+   <label for="standard_price" string="Reference Unit Value" invisible="not somot_count_only"/>
+   <div invisible="not somot_count_only"><field name="standard_price" widget="monetary" options="{'currency_field':'cost_currency_id'}" class="oe_inline"/><div class="text-muted">Count Only: physical quantity × reference unit value. Not a sales price or purchase order.</div></div>
+  </xpath>
+ </field></record>
+ <record id="category_count_only_form" model="ir.ui.view"><field name="name">category.count.only.form</field><field name="model">product.category</field><field name="inherit_id" ref="product.product_category_form_view"/><field name="arch" type="xml"><xpath expr="//field[@name='parent_id']" position="after"><field name="somot_count_only"/></xpath></field></record>
+ <record id="product_count_only_kanban" model="ir.ui.view"><field name="name">product.count.only.kanban</field><field name="model">product.template</field><field name="inherit_id" ref="product.product_template_kanban_view"/><field name="arch" type="xml">
+  <xpath expr="//kanban" position="inside"><field name="somot_count_only"/><field name="cost_currency_id"/></xpath>
+  <xpath expr="//span[field[@name='list_price']]" position="attributes"><attribute name="t-if">!record.somot_count_only.raw_value</attribute></xpath>
+  <xpath expr="//span[field[@name='list_price']]" position="after"><span t-if="record.somot_count_only.raw_value">Reference Unit Value: <field name="standard_price" widget="monetary" options="{'currency_field':'cost_currency_id'}"/></span></xpath>
+ </field></record>
+ <record id="product_count_only_list" model="ir.ui.view"><field name="name">product.count.only.list</field><field name="model">product.template</field><field name="inherit_id" ref="product.product_template_tree_view"/><field name="arch" type="xml">
+  <xpath expr="//list" position="inside"><field name="somot_count_only" column_invisible="True"/></xpath>
+  <field name="list_price" position="attributes"><attribute name="invisible" add="somot_count_only" separator=" or "/></field>
+ </field></record>
+</odoo>

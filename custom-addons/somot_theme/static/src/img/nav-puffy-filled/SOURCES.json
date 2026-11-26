@@ -1,0 +1,13 @@
+{
+  "provider": "Icons8",
+  "style": "Puffy Filled",
+  "reference": "https://icons8.com/icons/set/dollar-bag--style-puffy-filled",
+  "license": "https://icons8.com/license",
+  "sources": {
+    "messages": "https://img.icons8.com/puffy-filled/64/000000/chat.png",
+    "tasks": "https://img.icons8.com/puffy-filled/64/000000/clock.png",
+    "apps": "https://img.icons8.com/puffy-filled/64/000000/dashboard.png",
+    "company": "https://img.icons8.com/puffy-filled/64/000000/organization.png",
+    "profile": "https://img.icons8.com/puffy-filled/64/000000/user.png"
+  }
+}

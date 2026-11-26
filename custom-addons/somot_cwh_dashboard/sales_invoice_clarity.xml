@@ -1,0 +1,22 @@
+<odoo>
+ <record id="sale_order_invoice_amounts" model="ir.ui.view">
+  <field name="name">somot.sale.order.invoice.amounts</field><field name="model">sale.order</field>
+  <field name="inherit_id" ref="sale.sale_order_tree"/>
+  <field name="arch" type="xml">
+   <field name="amount_total" position="attributes"><attribute name="string">Order Total</attribute></field>
+   <field name="amount_total" position="after">
+    <field name="amount_invoiced" string="Posted Invoices" widget="monetary" optional="show" sum="Posted Invoices" help="Amount including tax on posted invoices, net of credit notes. This is invoicing progress, not money received."/>
+    <field name="amount_to_invoice" string="Not Yet Invoiced" widget="monetary" optional="show" sum="Not Yet Invoiced" help="Remaining order value including tax not yet covered by posted invoices. This is not the customer's unpaid balance."/>
+   </field>
+   <field name="invoice_status" position="attributes"><attribute name="string">Invoicing Progress</attribute><attribute name="help">Shows whether order quantities have been invoiced. Payment status and Amount Due are on the invoice.</attribute></field>
+  </field>
+ </record>
+ <record id="sale_order_quantity_clarity" model="ir.ui.view">
+  <field name="name">somot.sale.order.quantity.clarity</field><field name="model">sale.order</field>
+  <field name="inherit_id" ref="sale.view_order_form"/>
+  <field name="arch" type="xml">
+   <xpath expr="//field[@name='order_line']//field[@name='qty_invoiced']" position="attributes"><attribute name="string">Invoiced Qty</attribute><attribute name="help">Quantity included on invoices, not quantity paid. Check each invoice's Payment Status and Amount Due for payment.</attribute></xpath>
+   <xpath expr="//field[@name='order_line']//label[@for='qty_invoiced']" position="attributes"><attribute name="string">Invoiced Qty</attribute></xpath>
+  </field>
+ </record>
+</odoo>
