@@ -3,7 +3,7 @@
 @media screen and (min-width:768px) {
  body.somot-shell-active {
   :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard,.sm-revenue-workspace) {
-   --sm-kpi-title-gap:14px;--sm-kpi-bottom:22px;--sm-kpi-radius:20px;
+   --sm-kpi-title-gap:14px;--sm-kpi-bottom:22px;--sm-kpi-radius:40px;
    :is(.sf-top-financials,.cwh-kpis,.sm-revenue-metrics) {
     display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;
    }
@@ -11,13 +11,13 @@
    :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi) {
     box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:stretch!important;
     min-width:0;min-height:180px!important;height:auto!important;margin:0!important;
-    padding:18px 16px var(--sm-kpi-bottom)!important;gap:0!important;
+    padding:24px 28px var(--sm-kpi-bottom)!important;gap:0!important;
     border:0!important;border-radius:var(--sm-kpi-radius)!important;text-align:left;
     font-family:"Nunito",sans-serif;
-    box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 1.5px 0 0 rgba(255,255,255,.3),inset -1.5px 0 0 rgba(255,255,255,.3),inset 0 -1.5px 0 rgba(255,255,255,.12)!important;
+    box-shadow:none!important;
    }
    :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2) {
-    display:flex;align-items:center;flex:0 0 auto;min-height:44px!important;height:auto!important;
+    display:flex;align-items:center;flex:0 0 auto;min-height:22px!important;height:auto!important;
     margin:0 0 var(--sm-kpi-title-gap)!important;padding:0!important;
    }
    :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
@@ -40,7 +40,7 @@
    :is(.sf-bank-kpi-value,.sf-financial-stack .sf-value,.cwh-kpi>strong,.sm-revenue-kpi>strong) {
     display:block;position:relative;z-index:1;min-width:0;margin:0!important;padding:0!important;
     text-align:left!important;align-self:flex-start!important;white-space:normal!important;
-    overflow-wrap:anywhere;font:800 27px/36px "Nunito",sans-serif!important;
+    overflow-wrap:anywhere;font:800 32px/40px "Nunito",sans-serif!important;
     font-variant-numeric:tabular-nums;
    }
    :is(.sf-kpi-comparison,.sf-bank-foot,.cwh-kpi-note) {
@@ -56,6 +56,275 @@
   }
   @media(max-width:900px) {
    :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard,.sm-revenue-workspace) :is(.sf-top-financials,.cwh-kpis,.sm-revenue-metrics) {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  }
+ }
+}
+
+// The first dashboard group blends into the working canvas; inner KPI cards retain their styling.
+body.somot-shell-active {
+ .somot-cash-overview.sm-finance-v2 .sf-financial-group,
+ .sm-cwh-dashboard .cwh-summary,
+ .sm-revenue-workspace .sm-revenue-summary {
+  background:var(--sm-content-canvas,#f8f9fa)!important;
+  box-shadow:none!important;border:0!important;
+ }
+}
+
+// Borderless KPI cards, shared across the three desktop dashboards.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials :is(.sf-bank-hero,.sf-financial-stack .sf-metric),
+  .sm-cwh-dashboard .cwh-kpis .cwh-kpi,
+  .sm-revenue-workspace .sm-revenue-metrics .sm-revenue-kpi {
+   border:0!important;border-radius:40px!important;box-shadow:none!important;
+  }
+ }
+}
+
+// Align the decorative card watermark to the lower-right on every dashboard.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout {
+   .sf-financial-stack .sf-metric-top .sf-metric-icon,.sf-bank-title .sf-hero-icon {
+    left:auto!important;right:-8px!important;
+   }
+   .sf-bank-title .sf-hero-icon {clip-path:inset(0 8px 12px 0 round 0 0 40px 0)!important;}
+  }
+  .sm-cwh-dashboard .cwh-kpis .cwh-kpi-heading>img,
+  .sm-revenue-workspace .sm-revenue-metrics .sm-revenue-watermark {
+   left:auto!important;right:-8px!important;
+  }
+ }
+}
+
+// Stable card geometry and an inset that balances the 40px corner radius.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,
+  .sm-cwh-dashboard .cwh-kpis,
+  .sm-revenue-workspace .sm-revenue-metrics {
+   :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi) {
+    box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:0!important;
+    padding:24px 28px 22px!important;height:auto!important;min-height:180px!important;max-height:none!important;
+    min-width:0!important;max-width:100%!important;
+   }
+   :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2) {
+    min-width:0!important;width:100%!important;height:auto!important;min-height:22px!important;max-height:none!important;flex-shrink:0!important;
+   }
+   .sf-bank-title>div {min-width:0!important;flex:1;}
+   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
+    min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+   }
+   :is(.sf-metric-top h3,.cwh-kpi-heading>span) {flex:1;}
+   :is(.sf-bank-kpi-value,.sf-financial-stack .sf-value,.cwh-kpi>strong,.sm-revenue-kpi>strong) {
+    max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;flex-shrink:0!important;
+   }
+   :is(.sf-kpi-comparison,.cwh-kpi-note) {
+    display:block!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;max-height:32px!important;
+   }
+   .sf-bank-partial {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  }
+ }
+}
+
+// Header currency control has no frame; cards grow naturally with their content.
+@media screen and (min-width:768px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+  grid-auto-rows:auto!important;align-items:stretch!important;
+  .sf-bank-title {position:relative!important;gap:8px!important;}
+  .sf-bank-title>div:not(.sf-balance-hover) {min-width:0!important;flex:1;}
+  .sf-bank-title>.sf-balance-hover {
+   position:relative!important;display:block!important;flex:0 0 auto!important;
+   top:auto!important;right:auto!important;margin-left:auto!important;z-index:5;
+  }
+  .sf-bank-title .sf-balance-trigger {
+   border:0!important;box-shadow:none!important;background:transparent!important;
+   color:#fff!important;height:28px!important;min-height:28px!important;padding:2px 0!important;
+  }
+  .sf-bank-title .sf-balance-options {top:calc(100% + 6px)!important;bottom:auto!important;right:0!important;left:auto!important;}
+  .sf-bank-detail-link {position:absolute!important;left:28px!important;bottom:22px!important;top:auto!important;right:auto!important;}
+ }
+}
+
+// Newly separated watermark stays decorative on compact screens too.
+@media screen and (max-width:767px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-bank-hero {
+  >.sf-bank-card-watermark {display:none;}
+  >.sf-bank-detail-link {position:absolute!important;left:20px!important;bottom:16px!important;top:auto!important;right:auto!important;}
+ }
+}
+// Bank actions and watermark anchor to the card, never to its header row.
+@media screen and (min-width:768px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero {
+  position:relative!important;isolation:isolate;
+  >.sf-bank-card-watermark {
+   position:absolute!important;right:-8px!important;bottom:-12px!important;left:auto!important;top:auto!important;
+   width:96px!important;height:96px!important;display:block;opacity:.35;pointer-events:none;z-index:0;
+   clip-path:inset(0 8px 12px 0 round 0 0 40px 0);
+   img {width:96px!important;height:96px!important;object-fit:contain;transform:rotate(10deg);filter:brightness(0) invert(1);}
+  }
+  >.sf-bank-detail-link {
+   position:absolute!important;left:28px!important;bottom:22px!important;top:auto!important;right:auto!important;
+   width:28px!important;height:28px!important;margin:0!important;transform:none!important;z-index:2;
+  }
+  .sf-bank-title,.sf-bank-balances {z-index:1;}
+ }
+}
+
+// Measure the gap from a single-line title, not from an invisible 44px header slot.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,
+  .sm-cwh-dashboard .cwh-kpis,
+  .sm-revenue-workspace .sm-revenue-metrics {
+   :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2) {
+    box-sizing:border-box!important;display:flex!important;align-items:center!important;
+    height:22px!important;min-height:22px!important;max-height:22px!important;
+    margin:0 0 14px!important;padding:0!important;flex:0 0 22px!important;
+   }
+   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
+    font-size:16px!important;line-height:22px!important;
+   }
+   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span) {margin:0!important;padding:0!important;}
+   :is(.sf-bank-balances,.sf-kpi-amount-row,.cwh-kpi>strong,.sm-revenue-kpi>strong) {
+    margin-top:0!important;padding-top:0!important;
+   }
+  }
+ }
+}
+
+// Keep launch controls independent of title clipping and the decorative icons.
+@media screen and (min-width:768px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+  .sf-bank-hero,.sf-financial-stack .sf-metric {position:relative!important;}
+  .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link {
+   position:absolute!important;top:23px!important;right:22px!important;bottom:auto!important;left:auto!important;
+   display:inline-flex!important;visibility:visible!important;opacity:1!important;z-index:4;
+   width:26px!important;height:26px!important;min-width:26px!important;margin:0!important;padding:4px!important;
+   border:0!important;background:transparent!important;transform:none!important;color:#00543c!important;
+   svg {display:block;width:18px!important;height:18px!important;stroke-width:2.2;}
+  }
+  .sf-bank-hero>.sf-bank-detail-link {color:#fff!important;}
+  .sf-bank-title,.sf-metric-top {padding-right:30px!important;}
+  .sf-result-info {
+   display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 16px;
+   width:16px!important;height:16px!important;padding:0!important;margin:0 0 0 5px!important;
+   border:0!important;border-radius:0!important;background:none!important;color:#00543c!important;
+   vertical-align:middle;cursor:help;line-height:1;
+   svg {width:16px;height:16px;display:block;}
+  }
+ }
+}
+
+@media screen and (max-width:767px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+  .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link {
+   position:absolute!important;top:14px!important;right:14px!important;left:auto!important;bottom:auto!important;
+   display:inline-flex!important;width:26px;height:26px;padding:4px;border:0;background:transparent;color:#00543c;z-index:4;
+   svg {width:18px;height:18px;}
+  }
+  .sf-bank-hero>.sf-bank-detail-link {color:#fff;}
+  .sf-bank-title,.sf-metric-top {padding-right:30px!important;}
+  .sf-result-info {display:inline-flex;flex:0 0 16px;width:16px;height:16px;margin-left:5px;svg {width:16px;height:16px;}}
+ }
+}
+
+// Locally hosted Puffy Filled silhouettes match the starting gradient shade.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+   .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link {color:#fff!important;}
+   .sf-bank-currency-footer {display:flex;align-items:center;height:30px;min-height:30px;margin-top:auto;padding-top:10px;position:relative;z-index:5;}
+   .sf-bank-currency-footer>.sf-balance-hover {position:relative!important;top:auto!important;right:auto!important;left:auto!important;margin:0!important;}
+   .sf-bank-currency-footer .sf-balance-trigger {border:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;padding:0!important;height:28px!important;min-height:28px!important;}
+   .sf-bank-currency-footer .sf-balance-options {top:auto!important;bottom:calc(100% + 6px)!important;left:0!important;right:auto!important;}
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials .sf-financial-stack .sf-metric-top .sf-metric-icon,
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-card-watermark,
+  .sm-cwh-dashboard .cwh-kpis .cwh-kpi-icon,
+  .sm-revenue-workspace .sm-revenue-metrics .sm-revenue-watermark {
+   display:block!important;position:absolute!important;top:auto!important;bottom:-12px!important;left:auto!important;right:-8px!important;
+   width:96px!important;height:96px!important;opacity:1!important;pointer-events:none;z-index:0;
+   background:var(--sm-kpi-shade)!important;filter:none!important;transform:rotate(10deg)!important;
+   -webkit-mask-image:var(--sm-card-icon);mask-image:var(--sm-card-icon);
+   -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+   -webkit-mask-position:center;mask-position:center;
+   img {display:none!important;}
+  }
+ }
+}
+@media screen and (max-width:767px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
+  .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link {color:#fff!important;}
+  .sf-bank-currency-footer {margin-top:auto;position:relative;z-index:5;}
+  .sf-bank-currency-footer .sf-balance-trigger {border:0!important;box-shadow:none!important;background:transparent!important;color:#fff!important;}
+ }
+ .cwh-kpi-icon {display:none;}
+}
+
+// One header rhythm for Finance, Central Warehouse and Revenue Overview.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .o_kanban_renderer:has(>.somot-cash-overview.sf-consolidated-finance) {padding:0!important;}
+  .somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace {
+   box-sizing:border-box!important;padding:46px!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group,
+  .sm-cwh-dashboard .cwh-summary,.sm-revenue-workspace .sm-revenue-summary {
+   padding:0!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-heading,
+  .sm-cwh-dashboard .cwh-toolbar,.sm-revenue-workspace .sm-revenue-toolbar {
+   display:flex!important;align-items:center!important;justify-content:space-between!important;
+   flex-wrap:wrap!important;gap:20px!important;min-height:60px!important;
+   padding:0!important;margin:0 0 24px!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-identity,
+  .sm-cwh-dashboard .sm-dashboard-identity,.sm-revenue-workspace .sm-revenue-identity>div {
+   display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-heading .sf-identity h2,
+  .sm-cwh-dashboard .cwh-toolbar h1,.sm-revenue-workspace .sm-revenue-toolbar h1 {
+   margin:0!important;padding:0!important;color:#00543c!important;
+   font:800 24px/32px "Nunito",sans-serif!important;letter-spacing:0!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sm-dashboard-subtitle,
+  .sm-cwh-dashboard .sm-dashboard-subtitle,.sm-revenue-workspace .sm-dashboard-subtitle {
+   display:block!important;margin:0!important;padding:0!important;
+   font:500 14px/20px "Nunito",sans-serif!important;color:#63746d!important;
+   text-transform:none!important;letter-spacing:0!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-controls,
+  .sm-cwh-dashboard .cwh-controls,.sm-revenue-workspace .sm-revenue-tools {
+   display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;
+   :is(select,button,.btn,.sc-date-range,.cwh-date,.sm-revenue-range-button) {
+    box-sizing:border-box!important;border:1px solid #e5e8e6!important;
+   }
+  }
+ }
+}
+
+// Clear legacy full-width grid children when the toolbar uses flex layout.
+@media screen and (min-width:768px) {
+ body.somot-shell-active {
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-heading,
+  .sm-cwh-dashboard .cwh-toolbar,.sm-revenue-workspace .sm-revenue-toolbar {
+   flex-direction:row!important;align-items:flex-start!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-heading .sf-identity,
+  .sm-cwh-dashboard .cwh-toolbar>.sm-dashboard-identity,
+  .sm-revenue-workspace .sm-revenue-toolbar>.sm-revenue-identity {
+   flex:1 1 220px!important;min-width:0!important;
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-heading .sf-controls,
+  .sm-cwh-dashboard .cwh-toolbar>.cwh-controls,
+  .sm-revenue-workspace .sm-revenue-toolbar>.sm-revenue-tools {
+   display:flex!important;flex:0 1 auto!important;width:auto!important;max-width:100%!important;
+   flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-end!important;
+   >select,>button,>.btn {width:auto!important;flex:0 0 auto!important;margin:0!important;}
+   >select {max-width:220px!important;}
+   >button {max-width:100%!important;}
   }
  }
 }

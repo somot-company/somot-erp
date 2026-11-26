@@ -8,7 +8,7 @@
   <section class="somot-cash-overview sm-finance-v2" t-att-class="props.context?.somot_financial_workspace ? 'sf-consolidated-finance' : ''" t-att-aria-busy="state.busy">
    <svg class="sf-color-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="somot-finance-emerald" color-interpolation-filters="sRGB"><feFlood flood-color="#147451" result="tint"/><feComposite in="tint" in2="SourceGraphic" operator="in"/></filter><filter id="somot-finance-fresh-green" color-interpolation-filters="sRGB"><feFlood flood-color="#008A45" result="tint"/><feComposite in="tint" in2="SourceGraphic" operator="in"/></filter></defs></svg><section class="sf-financial-group" aria-label="Financial overview"><header class="sf-heading">
     <div class="sf-identity">
-     <h2 title="Confirmed sales and Company P&amp;L for the selected business units. Bank balances are shown in their original currencies.">Financial Overview</h2>
+     <h2 title="Confirmed sales and Company P&amp;L for the selected business units. Bank balances are shown in their original currencies.">Financial Overview</h2><span class="sm-dashboard-subtitle" t-esc="rangeLabel"/>
     </div>
     <div class="sf-controls">
      <select class="sf-unit-select" aria-label="Business unit for P&amp;L" title="P&amp;L business unit &#8212; limited to selected companies" t-model="state.businessScope" t-on-change="()=&gt;this.load()">
@@ -31,52 +31,50 @@
    </header>
    <t t-if="state.data">
     <div class="sf-overview-layout sf-reference-layout"><div class="sf-top-financials"><article class="sf-bank-hero">
+         <span class="sf-bank-card-watermark" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/banknotes.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/banknotes.png" alt=""/>
+        </span>
+        <button type="button" class="sf-bank-detail-link" t-on-click="reviewBanks" title="View bank accounts" aria-label="View bank account details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
        <div class="sf-bank-title">
         <div>
-         <span class="sf-hero-icon">
-         <img src="/somot_theme/static/src/img/pulsar-line-green/banknotes.png" alt=""/>
-        </span>
+
         <h3 title="Latest recorded statement balances; not a live bank feed. Currencies are not added together.">Bank Balances</h3>
         </div>
-        <button type="button" class="sf-bank-detail-link" t-on-click="reviewBanks" title="View bank accounts" aria-label="View bank account details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div>
-       <div class="sf-bank-balances"><strong class="sf-bank-kpi-value"><AnimatedAmount value="selectedBankBalance?.balance_known ? selectedBankBalance.balance : '&#8212;'"/></strong><small t-if="selectedBankBalance?.unknown" class="sf-bank-partial">Opening statements incomplete</small></div><div class="sf-bank-foot">
-        <div class="sf-balance-hover" t-on-mouseenter="()=&gt;this.state.balanceMenu=true" t-on-mouseleave="()=&gt;this.state.balanceMenu=false" t-on-keydown="balanceMenuKey" t-on-focusout="balanceMenuBlur"><button type="button" class="sf-balance-trigger" aria-label="Choose bank balance currency" aria-haspopup="true" t-att-aria-expanded="state.balanceMenu" t-on-click="()=&gt;this.state.balanceMenu=true"><span t-if="['PHP','VND'].includes(selectedBankBalance?.currency)" class="sf-currency-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(selectedBankBalance.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/><span t-esc="selectedBankBalance?.currency || 'Currency'"/><i class="fa fa-angle-down" aria-hidden="true"/></button><div t-if="state.balanceMenu" class="sf-balance-options"><button t-foreach="state.data.totals" t-as="currency" t-key="currency.id" type="button" t-att-class="selectedBankBalance?.id === currency.id ? 'active' : ''" t-att-aria-pressed="selectedBankBalance?.id === currency.id" t-on-click="()=&gt;this.chooseBankCurrency(currency.id)"><span t-if="['PHP','VND'].includes(currency.currency)" class="sf-currency-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(currency.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/><span t-esc="currency.currency"/><i t-if="selectedBankBalance?.id === currency.id" class="fa fa-check" aria-hidden="true"/></button></div></div></div>
+
+</div>
+       <div class="sf-bank-balances"><strong class="sf-bank-kpi-value"><AnimatedAmount value="selectedBankBalance?.balance_known ? selectedBankBalance.balance : '&#8212;'"/></strong></div><div class="sf-bank-currency-footer">        <div class="sf-balance-hover" t-on-mouseenter="()=&gt;this.state.balanceMenu=true" t-on-mouseleave="()=&gt;this.state.balanceMenu=false" t-on-keydown="balanceMenuKey" t-on-focusout="balanceMenuBlur"><button type="button" class="sf-balance-trigger" aria-label="Choose bank balance currency" aria-haspopup="true" t-att-aria-expanded="state.balanceMenu" t-on-click="()=&gt;this.state.balanceMenu=true"><span t-if="['PHP','VND'].includes(selectedBankBalance?.currency)" class="sf-currency-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(selectedBankBalance.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/><span t-esc="selectedBankBalance?.currency || 'Currency'"/><i class="fa fa-angle-down" aria-hidden="true"/></button><div t-if="state.balanceMenu" class="sf-balance-options"><button t-foreach="state.data.totals" t-as="currency" t-key="currency.id" type="button" t-att-class="selectedBankBalance?.id === currency.id ? 'active' : ''" t-att-aria-pressed="selectedBankBalance?.id === currency.id" t-on-click="()=&gt;this.chooseBankCurrency(currency.id)"><span t-if="['PHP','VND'].includes(currency.currency)" class="sf-currency-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(currency.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/><span t-esc="currency.currency"/><i t-if="selectedBankBalance?.id === currency.id" class="fa fa-check" aria-hidden="true"/></button></div></div></div>
       </article>
       <section class="sf-financial-stack" aria-label="Financial performance"><t t-if="state.hero?.available">
-       <article class="sf-metric sf-sales">
+       <article class="sf-metric sf-sales"><button type="button" title="Open revenue sources" aria-label="Open revenue sources" t-on-click="openHeroSales" class="sf-kpi-detail-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
         <div class="sf-metric-top">
-         <span class="sf-metric-icon">
-          <img src="/somot_theme/static/src/img/pulsar-line-green/bar-chart.png" alt=""/>
+         <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/bar-chart.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/bar-chart.png" alt=""/>
          </span>
          <h3 title="Confirmed management sales plus applicable posted ledger amounts, using Company P&amp;L source and elimination rules.">Net Sales</h3>
-         <button type="button" title="Open revenue sources" aria-label="Open revenue sources" t-on-click="openHeroSales" class="sf-kpi-detail-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+         
         </div>
         <div class="sf-kpi-amount-row"><strong class="sf-value"><AnimatedAmount value="state.hero.net_sales || '&#8212;'"/></strong>
        </div><div class="sf-kpi-comparison"><span class="sf-kpi-compare-label" title="Period comparison has not been calculated.">Comparison not available</span></div></article>
-       <article class="sf-metric sf-costs">
+       <article class="sf-metric sf-costs"><button type="button" title="Open P&amp;L cost detail" aria-label="Open P&amp;L cost detail" t-on-click="openHeroReport" class="sf-kpi-detail-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
         <div class="sf-metric-top">
-         <span class="sf-metric-icon">
-          <img src="/somot_theme/static/src/img/pulsar-line-green/billing.png" alt=""/>
+         <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/billing.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/billing.png" alt=""/>
          </span>
          <h3 title="Recognized COGS and operating expenses from Company P&amp;L.">Costs</h3>
-         <button type="button" title="Open P&amp;L cost detail" aria-label="Open P&amp;L cost detail" t-on-click="openHeroReport" class="sf-kpi-detail-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+         
         </div>
         <div class="sf-kpi-amount-row"><strong class="sf-value"><AnimatedAmount value="state.hero.recognized_costs || '&#8212;'"/></strong>
        </div><div class="sf-kpi-comparison"><span class="sf-kpi-compare-label" title="Period comparison has not been calculated.">Comparison not available</span></div></article>
-       <article class="sf-metric sf-result">
-        <div class="sf-metric-top">
-         <span class="sf-metric-icon">
-          <img src="/somot_theme/static/src/img/pulsar-line-green/statistics.png" alt=""/>
-         </span>
-         <h3 title="Operating income before other income, interest and corporate income tax. Provisional until period checks are complete.">Operating Result<span class="sf-result-info" tabindex="0" role="img" t-if="state.hero.provisional" title="Provisional &#8212; period review is incomplete. Open Company P&amp;L for review details." aria-label="Provisional operating result: period review is incomplete.">&#9432;</span></h3>
-         <button type="button" title="Open Company P&amp;L" aria-label="Open Company P&amp;L" t-on-click="openHeroReport" class="sf-kpi-detail-link">
+       <article class="sf-metric sf-result"><button type="button" title="Open Company P&amp;L" aria-label="Open Company P&amp;L" t-on-click="openHeroReport" class="sf-kpi-detail-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+        <div class="sf-metric-top">
+         <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/statistics.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/statistics.png" alt=""/>
+         </span>
+         <h3 title="Operating income before other income, interest and corporate income tax. Provisional until period checks are complete.">Operating Result</h3><span class="sf-result-info" tabindex="0" role="img" t-if="state.hero.provisional" title="Provisional &#8212; period review is incomplete. Open Company P&amp;L for review details." aria-label="Provisional operating result: period review is incomplete."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.5V17"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
+         
         </div>
         <div class="sf-kpi-amount-row"><strong t-att-class="'sf-value '+(state.hero.negative_result ? 'sf-negative' : '')"><AnimatedAmount value="state.hero.operating_result || '&#8212;'"/></strong>
         </div><div class="sf-kpi-comparison"><span class="sf-kpi-compare-label" title="Period comparison has not been calculated.">Comparison not available</span></div></article>
-       <article class="sf-metric sf-payables"><div class="sf-metric-top"><span class="sf-metric-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/purchase-order.png" alt=""/></span><h3 title="Current unpaid posted supplier bills dated through the selected end date. Internal counterparties within the selected scope are excluded. Amounts are current outstanding balances, not a historical snapshot.">Supplier Payables</h3><button type="button" title="Open supplier payables" aria-label="Open supplier payables" t-on-click="openSupplierPayables" class="sf-kpi-detail-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div><div class="sf-kpi-amount-row"><strong class="sf-value"><AnimatedAmount value="state.hero.supplier_payables || '&#8212;'"/></strong></div><div class="sf-kpi-comparison sf-kpi-detail"><span class="sf-kpi-compare-label">Overdue: </span><strong class="sf-kpi-overdue" t-esc="state.hero.supplier_overdue || '&#8212;'"/></div></article></t>
+       <article class="sf-metric sf-payables"><button type="button" title="Open supplier payables" aria-label="Open supplier payables" t-on-click="openSupplierPayables" class="sf-kpi-detail-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button><div class="sf-metric-top"><span class="sf-metric-icon" aria-hidden="true" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/purchase-order.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/purchase-order.png" alt=""/></span><h3 title="Current unpaid posted supplier bills dated through the selected end date. Internal counterparties within the selected scope are excluded. Amounts are current outstanding balances, not a historical snapshot.">Supplier Payables</h3></div><div class="sf-kpi-amount-row"><strong class="sf-value"><AnimatedAmount value="state.hero.supplier_payables || '&#8212;'"/></strong></div><div class="sf-kpi-comparison sf-kpi-detail"><span class="sf-kpi-compare-label">Overdue: </span><strong class="sf-kpi-overdue" t-esc="state.hero.supplier_overdue || '&#8212;'"/></div></article></t>
       <article t-else="" class="sf-hero-unavailable">
        <img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/>
        <h3>Financial Summary</h3>
@@ -205,8 +203,7 @@
      </section>
      <section class="sf-needs-panel" aria-label="Needs attention"><header class="sf-needs-title"><h2><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/></span> Needs Attention</h2></header><div class="sf-attention-tabs" role="tablist" aria-label="Attention category"><button type="button" role="tab" t-att-aria-selected="state.attentionTab === 'review'" t-att-class="state.attentionTab === 'review' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='review'">Period Review</button><button type="button" role="tab" t-att-aria-selected="state.attentionTab === 'reconcile'" t-att-class="state.attentionTab === 'reconcile' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='reconcile'">To Reconcile</button></div><article class="sf-metric sf-review sf-review-cell" t-if="state.hero?.available and state.attentionTab === 'review'">
         <div class="sf-metric-top">
-         <span class="sf-metric-icon">
-          <img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/>
+         <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/folder-invoices.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/folder-invoices.png" alt=""/>
          </span>
          <h3>Period Review</h3>
          <button type="button" title="Open period review" aria-label="Open period review" t-on-click="openHeroReport">

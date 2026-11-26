@@ -1,0 +1,17 @@
+{
+  "provider": "Icons8",
+  "style": "Puffy Filled",
+  "reference": "https://icons8.com/icons/all--style-puffy-filled",
+  "license": "https://icons8.com/license",
+  "sources": {
+    "banknotes": "https://img.icons8.com/puffy-filled/96/000000/banknotes.png",
+    "bar-chart": "https://img.icons8.com/puffy-filled/96/000000/bar-chart.png",
+    "billing": "https://img.icons8.com/puffy-filled/96/000000/billing.png",
+    "statistics": "https://img.icons8.com/puffy-filled/96/000000/statistics.png",
+    "purchase-order": "https://img.icons8.com/puffy-filled/96/000000/purchase-order.png",
+    "folder-invoices": "https://img.icons8.com/puffy-filled/96/000000/folder-invoices.png",
+    "exchange": "https://img.icons8.com/puffy-filled/96/000000/exchange.png",
+    "money-transfer": "https://img.icons8.com/puffy-filled/96/000000/money-transfer.png",
+    "bank-cards": "https://img.icons8.com/puffy-filled/96/000000/bank-cards.png"
+  }
+}
