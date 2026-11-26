@@ -31,15 +31,17 @@
    </header>
    <t t-if="state.data">
     <div class="sf-overview-layout sf-reference-layout"><div class="sf-top-financials"><article class="sf-bank-hero">
-       <div class="sf-bank-title">
-        <div>
-         <span class="sf-hero-icon">
+         <span class="sf-bank-card-watermark">
          <img src="/somot_theme/static/src/img/pulsar-line-green/banknotes.png" alt=""/>
         </span>
+        <button type="button" class="sf-bank-detail-link" t-on-click="reviewBanks" title="View bank accounts" aria-label="View bank account details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+       <div class="sf-bank-title">
+        <div>
+
         <h3 title="Latest recorded statement balances; not a live bank feed. Currencies are not added together.">Bank Balances</h3>
         </div>
         <div class="sf-balance-hover" t-on-mouseenter="()=&gt;this.state.balanceMenu=true" t-on-mouseleave="()=&gt;this.state.balanceMenu=false" t-on-keydown="balanceMenuKey" t-on-focusout="balanceMenuBlur"><button type="button" class="sf-balance-trigger" aria-label="Choose bank balance currency" aria-haspopup="true" t-att-aria-expanded="state.balanceMenu" t-on-click="()=&gt;this.state.balanceMenu=true"><span t-if="['PHP','VND'].includes(selectedBankBalance?.currency)" class="sf-currency-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(selectedBankBalance.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/><span t-esc="selectedBankBalance?.currency || 'Currency'"/><i class="fa fa-angle-down" aria-hidden="true"/></button><div t-if="state.balanceMenu" class="sf-balance-options"><button t-foreach="state.data.totals" t-as="currency" t-key="currency.id" type="button" t-att-class="selectedBankBalance?.id === currency.id ? 'active' : ''" t-att-aria-pressed="selectedBankBalance?.id === currency.id" t-on-click="()=&gt;this.chooseBankCurrency(currency.id)"><span t-if="['PHP','VND'].includes(currency.currency)" class="sf-currency-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(currency.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/><span t-esc="currency.currency"/><i t-if="selectedBankBalance?.id === currency.id" class="fa fa-check" aria-hidden="true"/></button></div></div>
-        <button type="button" class="sf-bank-detail-link" t-on-click="reviewBanks" title="View bank accounts" aria-label="View bank account details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div>
+</div>
        <div class="sf-bank-balances"><strong class="sf-bank-kpi-value"><AnimatedAmount value="selectedBankBalance?.balance_known ? selectedBankBalance.balance : '&#8212;'"/></strong><small t-if="selectedBankBalance?.unknown" class="sf-bank-partial">Opening statements incomplete</small></div>
       </article>
       <section class="sf-financial-stack" aria-label="Financial performance"><t t-if="state.hero?.available">
