@@ -328,3 +328,10 @@ body.somot-shell-active {
   }
  }
 }
+
+// Bank balance follows the same fixed desktop type size as the other KPI values.
+@media screen and (min-width:768px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-balances>.sf-bank-kpi-value {
+  font-size:32px!important;line-height:40px!important;flex:0 1 auto!important;
+ }
+}
