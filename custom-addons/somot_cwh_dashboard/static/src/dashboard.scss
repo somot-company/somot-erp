@@ -132,3 +132,17 @@ body.somot-shell-active .o_action:has(.somot-cash-overview.sf-consolidated-finan
  @media(max-width:760px){.cwh-city-scene{aspect-ratio:auto;min-height:0;padding-top:62%;display:grid;grid-template-columns:1fr 1fr;gap:8px;}.cwh-city-art{height:auto;aspect-ratio:1500/850;}.cwh-city-hub{left:52%;top:20%;padding:6px 10px;}.cwh-city-hub>span{display:none;}.cwh-city-hub strong{font-size:15px;line-height:22px;}.cwh-city-hub small{font-size:6px;letter-spacing:1px;}.cwh-city-label:nth-child(n){position:relative;left:auto;top:auto;transform:none;min-width:0;max-width:none;padding:10px;}.cwh-city-label strong{font-size:11px;}.cwh-city-label small{font-size:9px;}.cwh-city-caption{display:none;}}
  @media(prefers-reduced-motion:reduce){.cwh-city-truck{animation:none;}}
 }
+
+// UAT canvas trial: extend the mini-city palette across this dashboard only.
+body.somot-shell-active .sm-cwh-dashboard {
+ --sm-content-canvas:transparent;
+ background:radial-gradient(ellipse at 50% 45%,#fff 15%,#eef5f2 65%,#e7eef6)!important;
+ background-attachment:local;
+ >.cwh-summary,.cwh-editorial .cwh-mini-city{background:transparent!important;box-shadow:none;}
+}
+
+.sm-cwh-dashboard .cwh-editorial {
+ .cwh-city-heading{animation-timing-function:steps(1,end);animation-iteration-count:infinite;animation-play-state:paused;}
+ .is-running .cwh-city-heading{animation-play-state:running;}
+ @media(prefers-reduced-motion:reduce){.cwh-city-heading{animation:none;}}
+}

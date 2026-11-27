@@ -38,15 +38,57 @@ for x in [428,485,542]:
  for z in range(15,66,12):s.append(line(point(x+2,452,z),point(x+26,452,z),'#6d907b',2))
 s.append(box(415,452,0,165,24,12,'#becfc1','#9eb7a5','#89a895'))
 for x,y in [(570,400),(550,475),(450,475)]:s.append(box(x,y,6,22,20,20,'#eed6a1','#d8b478','#bd955e'))
-routes=[[(620,480),(620,200),(350,200)],[(620,480),(800,480),(800,260)],[(620,480),(800,480),(800,620)],[(620,480),(620,680),(400,680)],[(620,480),(200,480),(200,430)]]
-colors=['#d5a340','#4b98b4','#bc7653','#6b8b65','#8a7cb6']
-for i,(route,color) in enumerate(zip(routes,colors)):
- s.append(f'<g class="cwh-city-truck city-truck-{i}">');original=point
- def point(x,y,z=0):return (.7*(x-y),.35*(x+y)-.8*z)
- s += [box(-26,-14,9,42,26,26,color,color,'#3e6657'),box(16,-14,9,18,26,18,'#fcfdf8','#e3eae3','#c1d3c7')]
- for x in [-16,24]:
-  xx,yy=point(x,14,8);s.append(f'<ellipse cx="{xx}" cy="{yy}" rx="4" ry="6" fill="#2d4638"/><ellipse cx="{xx}" cy="{yy}" rx="1.8" ry="3" fill="#b6c8bc"/>')
+# One vehicle, rounded road corners and distance-based acceleration between stops.
+import math
+nodes=[(620,480),(620,200),(350,200),(200,200),(200,430),(200,680),(400,680),(800,680),(800,620),(800,260),(800,200),(620,200),(620,480)]
+stops={(350,200),(200,430),(400,680),(800,620),(800,260)}
+path=[nodes[0]];stop_indices=[]
+def append_segment(end):
+ start=path[-1];distance=math.dist(start,end);steps=max(1,math.ceil(distance/9))
+ path.extend((start[0]+(end[0]-start[0])*j/steps,start[1]+(end[1]-start[1])*j/steps) for j in range(1,steps+1))
+for i,node in enumerate(nodes[1:-1],1):
+ prev,nxt=nodes[i-1],nodes[i+1];u=(node[0]-prev[0],node[1]-prev[1]);v=(nxt[0]-node[0],nxt[1]-node[1]);lu,lv=math.hypot(*u),math.hypot(*v)
+ if abs(u[0]*v[1]-u[1]*v[0])>0 and node not in stops:
+  radius=min(28,lu*.4,lv*.4);before=(node[0]-u[0]/lu*radius,node[1]-u[1]/lu*radius);after=(node[0]+v[0]/lv*radius,node[1]+v[1]/lv*radius)
+  append_segment(before)
+  for j in range(1,13):
+   t=j/12;path.append(((1-t)**2*before[0]+2*(1-t)*t*node[0]+t*t*after[0],(1-t)**2*before[1]+2*(1-t)*t*node[1]+t*t*after[1]))
+ else:
+  append_segment(node)
+  if node in stops:stop_indices.append(len(path)-1)
+append_segment(nodes[-1]);stop_indices.append(len(path)-1)
+# Sample a cosine velocity ramp on each depot/branch leg, with a short dwell.
+timeline=[];clock=0;begin=0
+for end in stop_indices:
+ leg=path[begin:end+1];distances=[0]
+ for a,b in zip(leg,leg[1:]):distances.append(distances[-1]+math.dist(a,b))
+ length=distances[-1];duration=length/52;steps=max(24,math.ceil(duration*12));cursor=0
+ for j in range(steps+1):
+  t=j/steps;travel=length*(.5-.5*math.cos(math.pi*t))
+  while cursor<len(leg)-2 and distances[cursor+1]<travel:cursor+=1
+  a,b=leg[cursor],leg[cursor+1];span=distances[cursor+1]-distances[cursor];mix=(travel-distances[cursor])/span if span else 0
+  x,y=a[0]+(b[0]-a[0])*mix,a[1]+(b[1]-a[1])*mix;angle=math.atan2(b[1]-a[1],b[0]-a[0]);heading=round(angle/(math.pi/8))%16
+  timeline.append((clock+t*duration,x,y,heading))
+ clock+=duration+1.8;timeline.append((clock,*leg[-1],timeline[-1][3]));begin=end
+# Turn gently while parked at the depot before the loop starts again.
+last=timeline[-1][3];first=timeline[0][3];delta=(first-last+8)%16-8
+for j in range(1,9):timeline.append((clock+j*.18,*nodes[0],round(last+delta*j/8)%16))
+clock+=1.44
+s.append('<g class="cwh-city-truck city-truck-0">')
+s.append('<ellipse cx="0" cy="7" rx="30" ry="9" fill="#294c3826"/>')
+for heading in range(16):
+ s.append(f'<g class="cwh-city-heading city-heading-{heading}">');original=point;angle=heading*math.pi/8
+ def point(x,y,z=0):
+  xx=x*math.cos(angle)-y*math.sin(angle);yy=x*math.sin(angle)+y*math.cos(angle)
+  return (.7*(xx-yy),.35*(xx+yy)-.8*z)
+ # Draw wheels first, so body and cab sit on top; sorted box order follows depth.
+ for xx in [-16,23]:
+  for yy in [-15,15]:
+   x,y=point(xx,yy,7);s.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="3.8" ry="5.4" fill="#284236"/>')
+ parts=[(-27,43,26,'#148461','#0a6e4d','#07523e'),(16,19,18,'#fbfcf8','#e0e9e2','#b8cec0')]
+ for x,w,h,top,front,side in sorted(parts,key=lambda q:(q[0]+q[1]/2)*(math.cos(angle)+math.sin(angle))):s.append(box(x,-14,9,w,28,h,top,front,side))
  point=original;s.append('</g>')
+s.append('</g>')
 s += [house(780,625,'#e5aa89','#c77954'),house(335,720,'#c0c98a','#8ca35e'),tree(880,770),tree(220,790),'</svg>']
 xml=Path('custom-addons/somot_cwh_dashboard/static/src/dashboard.xml');text=xml.read_text()
 start=text.index('<section class="cwh-panel cwh-isometric');end=text.index('<section class="cwh-panel cwh-action-strip">',start)
@@ -54,10 +96,17 @@ scene='''<section class="cwh-panel cwh-isometric cwh-mini-city"><header><div><sp
 '''
 xml.write_text(text[:start]+scene+text[end:])
 css=[]
-for i,route in enumerate(routes):
- itinerary=route+list(reversed(route[:-1]));n=len(itinerary)-1;frames=[]
- for j,node in enumerate(itinerary):
-  x,y=point(*node);frames.append(f'{j/n*100:.2f}%{{transform:translate({x:.1f}px,{y:.1f}px);}}')
- css.append(f'@keyframes cwh-city-route-{i}{{'+''.join(frames)+'}')
- x,y=point(*route[0]);css.append(f'.sm-cwh-dashboard .city-truck-{i}{{transform:translate({x:.1f}px,{y:.1f}px);animation-name:cwh-city-route-{i};animation-duration:{18+i*3}s;animation-delay:-{i*4}s;}}')
+frames=[]
+for t,x,y,h in timeline:
+ px,py=point(x,y);frames.append(f'{t/clock*100:.5f}%{{transform:translate({px:.2f}px,{py:.2f}px);}}')
+css.append('@keyframes cwh-city-route-0{'+''.join(frames)+'}')
+px,py=point(*nodes[0]);css.append(f'.sm-cwh-dashboard .city-truck-0{{transform:translate({px}px,{py}px);animation-name:cwh-city-route-0;animation-duration:{clock:.3f}s;animation-delay:0s;}}')
+for heading in range(16):
+ changes=[];previous=None
+ for t,x,y,h in timeline:
+  visible=int(h==heading)
+  if visible!=previous:changes.append(f'{t/clock*100:.5f}%{{opacity:{visible};}}');previous=visible
+ changes.append(f'100%{{opacity:{int(timeline[-1][3]==heading)};}}')
+ css.append(f'@keyframes cwh-city-heading-{heading}{{'+''.join(changes)+'}')
+ css.append(f'.sm-cwh-dashboard .city-heading-{heading}{{opacity:{int(timeline[0][3]==heading)};animation-name:cwh-city-heading-{heading};animation-duration:{clock:.3f}s;}}')
 Path('custom-addons/somot_cwh_dashboard/static/src/city_routes.scss').write_text('// Generated by scripts/build_cwh_city_demo.py\n'+'\n'.join(css)+'\n')
