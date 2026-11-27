@@ -4,8 +4,7 @@
   "source": "https://github.com/Vuesax/iconsax/tree/main/assets/icons",
   "styles": [
     "twotone",
-    "bold",
-    "broken"
+    "bold"
   ],
   "color": "#00543C",
   "aliases": {
@@ -33,8 +32,6 @@
     "search": "search-normal",
     "arrow": "arrow-right-3"
   },
-  "overrides": {
-    "chat": "broken/sms.svg"
-  },
-  "twotone_stroke_width": 1.5
+  "twotone_stroke_width": 2,
+  "stroke_width": 2
 }
