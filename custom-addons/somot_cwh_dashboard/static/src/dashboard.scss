@@ -65,3 +65,37 @@ body.somot-shell-active .sm-cwh-dashboard {
 
 // Only the consolidated Financial Overview uses its own complete filter toolbar.
 body.somot-shell-active .o_action:has(.somot-cash-overview.sf-consolidated-finance) .o_control_panel {display:none !important;}
+
+// Operations workspace: secondary content only; the shared KPI/header stays unchanged.
+.sm-cwh-dashboard .cwh-operations {
+ display:grid;gap:22px;margin-top:26px;
+ .cwh-panel{padding:26px;background:#fff;border:1px solid #e5e8e6;border-radius:24px;box-shadow:none;min-width:0;}
+ .cwh-panel>header{margin-bottom:22px;align-items:flex-start;}
+ .cwh-panel>header span{display:block;margin-top:5px;line-height:20px;}
+ button{font:inherit;cursor:pointer;}button:focus-visible{outline:2px solid #00835e;outline-offset:3px;}
+ .cwh-ops-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:22px;}
+ .cwh-ops-balanced{grid-template-columns:1fr 1fr;}
+ .cwh-ops-link{border:0;background:none;color:#00543c;font-weight:800;white-space:nowrap;padding:4px;}
+ .cwh-attention-item{display:flex;align-items:center;gap:10px;border:0;border-bottom:1px solid #edf0ee;padding:15px 0;background:none;width:100%;text-align:left;min-width:0;}
+ .cwh-attention-item>div{min-width:0;flex:1;}.cwh-attention-item strong,.cwh-product-item strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750;}
+ small{display:block;color:#7b8982;font-size:12px;line-height:19px;}
+ .cwh-attention-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#d59a37;}
+ .cwh-attention-tag{font-size:11px;color:#95691d;background:#fff5df;padding:4px 8px;border-radius:20px;max-width:100px;}
+ .cwh-flow-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+ .cwh-flow-track button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;text-align:left;border:0;background:#f5f8f6;border-radius:18px;padding:18px 14px;color:#00543c;min-width:0;}
+ .cwh-flow-track button:hover,.cwh-branch-tile:hover{background:#edf5f0;}.cwh-flow-track strong{font-size:36px;line-height:42px;font-weight:800;}.cwh-flow-track span{font-size:13px;font-weight:700;line-height:20px;min-height:40px;}
+ .cwh-flow-track small{color:#8eaaa0;}
+ .cwh-branch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+ .cwh-branch-tile{border:1px solid #e5e8e6;border-radius:18px;padding:18px;text-align:left;background:#fff;color:#18352c;min-width:0;}
+ .cwh-branch-top{display:flex;align-items:center;gap:10px;}.cwh-branch-top strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}.cwh-monogram{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#e5f1eb;color:#00543c;font-weight:800;}
+ .cwh-branch-value{display:block;font-size:23px;color:#00543c;margin:20px 0 12px;}.cwh-branch-caption{display:flex;justify-content:space-between;font-size:12px;color:#7b8982;gap:8px;}
+ .cwh-completion{height:4px;background:#edf1ee;border-radius:9px;margin-top:12px;overflow:hidden;}.cwh-completion i{height:100%;display:block;background:#18835e;border-radius:9px;}
+ .cwh-product-item{display:flex;align-items:center;gap:14px;width:100%;border:0;border-bottom:1px solid #edf0ee;background:none;padding:13px 0;text-align:left;color:#18352c;}.cwh-product-item:hover{background:#f8faf9;}.cwh-product-item img{width:46px;height:46px;object-fit:contain;border-radius:12px;background:#f6f8f7;}.cwh-product-item>div{flex:1;min-width:0;}.cwh-product-item>b{white-space:nowrap;color:#00543c;font-size:14px;}
+ .cwh-heatmap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;}.cwh-heat-cell{height:46px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:700;}.level-0{background:#f1f4f2;color:#89978f;}.level-1{background:#dceee4;color:#31664b;}.level-2{background:#a4d6b9;color:#24573c;}.level-3{background:#50a67c;color:#fff;}.level-4{background:#00543c;color:#fff;}
+ .cwh-heat-legend{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:14px;font-size:11px;color:#7b8982;}.cwh-heat-legend i{width:12px;height:12px;border-radius:3px;}.cwh-ops-note{color:#7b8982;font-size:12px;line-height:19px;margin-top:12px;}
+ .cwh-category-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;}.cwh-category-chips button{display:flex;gap:10px;border:1px solid #e5e8e6;background:#fff;border-radius:14px;padding:8px 12px;font-size:12px;color:#536b5e;}.cwh-category-chips strong{color:#00543c;}
+ .cwh-health-summary{display:flex;gap:32px;align-items:center;padding-bottom:22px;border-bottom:1px solid #edf0ee;}.cwh-health-summary strong{display:block;font-size:26px;color:#00543c;white-space:nowrap;margin-top:6px;}.cwh-health-summary p{color:#7b8982;font-size:12px;max-width:390px;line-height:20px;margin-left:auto;}
+ .cwh-stock-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px;}.cwh-stock-pills>div{display:flex;flex-direction:column;gap:6px;background:#f7f9f8;border-radius:14px;padding:16px;min-width:0;}.cwh-stock-pills strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;}.cwh-stock-pills span{font-size:13px;color:#536b5e;}.cwh-stock-pills b{color:#00543c;}.cwh-negative-list{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;color:#a44935;font-size:13px;}.cwh-negative-list>strong{width:100%;}
+ @media(max-width:1200px){.cwh-ops-grid{grid-template-columns:1fr;}.cwh-ops-balanced{grid-template-columns:1fr 1fr;}}
+ @media(max-width:760px){.cwh-panel{padding:18px;border-radius:18px;}.cwh-ops-balanced{grid-template-columns:1fr;}.cwh-flow-track{overflow:auto;grid-template-columns:repeat(5,minmax(110px,1fr));padding-bottom:8px;}.cwh-health-summary{flex-wrap:wrap;gap:20px;}.cwh-health-summary p{margin-left:0;}.cwh-branch-grid{grid-template-columns:1fr;}}
+}
