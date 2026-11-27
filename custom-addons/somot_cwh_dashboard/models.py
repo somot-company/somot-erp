@@ -70,7 +70,7 @@ class CwhSalesDashboard(models.AbstractModel):
                 subtotal=order.currency_id._convert(line.price_subtotal,cwh.currency_id,cwh,date)
                 product=line.product_id
                 qty=line.product_uom_id._compute_quantity(line.product_uom_qty,product.uom_id)
-                p=by_product.setdefault(product.id,dict(id=product.id,name=product.display_name,amount=0,quantity=0,uom=product.uom_id.name))
+                p=by_product.setdefault(product.id,dict(id=product.id,name=product.display_name,amount=0,quantity=0,uom=product.uom_id.name,has_image=bool(product.image_128)))
                 p['amount']+=subtotal;p['quantity']+=qty
                 category=product.categ_id
                 cat=by_category.setdefault(category.id,dict(id=category.id,name=category.display_name,amount=0))

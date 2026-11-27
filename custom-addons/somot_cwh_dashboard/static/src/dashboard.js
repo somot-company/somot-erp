@@ -17,6 +17,9 @@ export class CwhDashboard extends Component {
  async load(){if(this.state.busy)return;this.state.busy=true;this.state.error="";try{const args={date_from:this.state.from||null,date_to:this.state.to||null,branch_id:this.state.branch?Number(this.state.branch):null};const data=await this.orm.call("somot.cwh.dashboard","overview",[],args);this.live=data;this.applied={...args,date_from:data.dateFrom,date_to:data.dateTo};this.state.from=data.dateFrom;this.state.to=data.dateTo;this.state.data=data;}catch(e){this.state.error=e.message||"Unable to load sales.";}finally{this.state.busy=false;}}
  async open(kind,id=null){try{await this.action.doAction(await this.orm.call("somot.cwh.dashboard","open_records",[],{...this.applied,kind,record_id:id}));}catch(e){this.notification.add(e.message,{type:"danger"});}}
  label(type,value){const maps={state:{draft:"Quotation",sent:"Quotation Sent",sale:"Confirmed"},delivery:{pending:"Pending",partial:"Partial",started:"Started",full:"Delivered",no:"Not required"},invoice:{'to invoice':"To Invoice",invoiced:"Invoiced",no:"Not Ready",upselling:"Upselling"}};return maps[type]?.[value]||value||"—";}
+ get networkHeight(){return Math.max(360,(this.state.data?.topBranches?.length||0)*90);}
+ get networkBranches(){const rows=this.state.data?.topBranches||[];const max=Math.max(1,...rows.map(b=>b.amount));return rows.map((b,i)=>({...b,y:rows.length===1?50:15+i*70/(rows.length-1),weight:1+b.amount/max*5,tone:i%4}));}
+ stockShare(item){return item.quantity>0?Math.max(0,Math.min(100,item.reserved/item.quantity*100)):0;}
  get heatDays(){const days=(this.state.data?.days||[]).slice(-30);const max=Math.max(1,...days.map(d=>d.count));return days.map(d=>({...d,label:Number(d.date.slice(-2)),level:d.count?Math.max(1,Math.ceil(d.count/max*4)):0}));}
  stockNumber(value){return Number(value).toLocaleString(undefined,{maximumFractionDigits:2});}
  get totalSales(){return this.state.data?.metrics.find(m=>m.key==="revenue")?.value||"—";}
