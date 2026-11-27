@@ -179,3 +179,16 @@ body.somot-shell-active .sm-cwh-dashboard .cwh-kpi.is-missing .cwh-kpi-heading{c
  @media(max-width:900px){.cwh-distribution-kpis{grid-template-columns:repeat(3,minmax(0,1fr));}}
  @media(max-width:600px){.cwh-distribution-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.cwh-distribution-kpis>div:first-child{grid-column:1/-1;}.cwh-distribution-kpis strong{font-size:23px;}}
 }
+
+.sm-cwh-dashboard .cwh-operations .cwh-sales-insights{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch;
+ >.cwh-panel{min-width:0;}
+ .cwh-distribution-body.has-map{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;}
+ .cwh-distribution-kpis{grid-template-columns:repeat(3,minmax(0,1fr));}
+ .cwh-distribution-kpis>div:first-child{grid-column:auto;}
+ .cwh-distribution-kpis strong{font-size:22px;line-height:30px;}
+ .cwh-distribution-row{padding:9px 10px;}.cwh-distribution-row>div:first-child{flex-wrap:wrap;gap:3px;}
+ @media(max-width:1200px){.cwh-distribution-body.has-map{grid-template-columns:1fr;}.cwh-map-canvas{height:260px;min-height:260px;}}
+ @media(max-width:900px){grid-template-columns:1fr;}
+ @media(max-width:600px){.cwh-distribution-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.cwh-distribution-kpis>div:first-child{grid-column:1/-1;}}
+}
