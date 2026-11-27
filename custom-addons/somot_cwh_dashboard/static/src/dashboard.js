@@ -13,7 +13,7 @@ export class CwhDashboard extends Component {
  static path="cwh-sales";
  static displayName="Central Ware House";
  static components={AnimatedAmount,CwhLocationMap,RevenueBarChart};static props=["*"];
- setup(){this.orm=useService("orm");this.action=useService("action");this.notification=useService("notification");this.state=useState({data:null,business:null,selectedCustomer:null,demo:false,from:"",to:"",branch:"",busy:false,error:"",stockUnit:""});const owner=this;this.picker=useDateTimePicker({target:"cwh-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.from?deserializeDate(owner.state.from):false,owner.state.to?deserializeDate(owner.state.to):false]};},onApply:values=>{if(values?.[0]&&values?.[1]){owner.state.from=values[0].toISODate();owner.state.to=values[1].toISODate();}}});this.applied={};onWillStart(()=>this.load());}
+ setup(){this.orm=useService("orm");this.action=useService("action");this.notification=useService("notification");this.state=useState({data:null,business:null,selectedCustomer:null,quantityUnit:"",demo:false,from:"",to:"",branch:"",busy:false,error:"",stockUnit:""});const owner=this;this.picker=useDateTimePicker({target:"cwh-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.from?deserializeDate(owner.state.from):false,owner.state.to?deserializeDate(owner.state.to):false]};},onApply:values=>{if(values?.[0]&&values?.[1]){owner.state.from=values[0].toISODate();owner.state.to=values[1].toISODate();}}});this.applied={};onWillStart(()=>this.load());}
  moneyLabel(value){return dashboardMoney(value);}
  get rangeLabel(){return this.state.from&&this.state.to?deserializeDate(this.state.from).toFormat("dd LLL yyyy")+" - "+deserializeDate(this.state.to).toFormat("dd LLL yyyy"):"Select period";}
  async load(){
@@ -44,10 +44,19 @@ export class CwhDashboard extends Component {
   const trendTotal=trend.reduce((sum,d)=>sum+d.in_amount,0);
   if(trendTotal){let allocated=0;const populated=trend.filter(d=>d.has_data);populated.forEach((d,i)=>{d.in_amount=i===populated.length-1?186400-allocated:Math.round(d.in_amount/trendTotal*186400);allocated+=d.in_amount;});}
   const treasury=real.treasury.map((t,i)=>({...t,value:money([142000,101200,44400,21800][i]),note:'UI demo · sample only'}));
-  return {...real,totalOrderCount:47,fullyInvoiced:30,notFullyInvoiced:17,metrics,customers,expenses,trend,treasury,provisional:false,reviews:[],scopeNote:'UI DEMO — sample figures for layout only; no accounting records are created.'};
+  const productNames=['Pho Broth Pack','Rice Noodles Pack','Banh Mi Bread Pack','Beef Slices Pack','Spring Rolls Pack','Pork Marinade Pack','Chicken Stock Pack','Fish Sauce Bottle','Coffee Concentrate','Pickled Vegetables'];
+  const productAmounts=[37000,29600,25100,21400,18100,16200,12800,10100,9100,7000];
+  const products=productNames.map((name,i)=>({id:'demo-product-'+i,name,quantity:[185,296,502,107,181,108,128,101,91,140][i],uom:'Units',amount:productAmounts[i],value:money(productAmounts[i])}));
+  const ranked=(rows,key)=>rows.map(r=>({...r})).sort((a,b)=>b[key]-a[key]).map(r=>({...r,percent:r[key]/Math.max(...rows.map(x=>x[key]),1)*100}));
+  const categories=[['Meal Prep',65000],['Broths',48200],['Bakery',39500],['Sauces',21900],['Beverages',11800]].map(([name,amount],i)=>({id:'demo-category-'+i,name,amount,value:money(amount)}));
+  const topSales={productCount:10,netRevenue:186400,netRevenueDisplay:money(186400),quantityGroups:[{id:'demo-units',name:'Units',rows:ranked(products,'quantity')}],revenue:ranked(products,'amount'),categories:ranked(categories,'amount')};
+  return {...real,totalOrderCount:47,fullyInvoiced:30,notFullyInvoiced:17,metrics,customers,expenses,trend,treasury,topSales,provisional:false,reviews:[],scopeNote:'UI DEMO — sample figures for layout only; no accounting records are created.'};
  }
  get orderCount(){return this.state.data?.metrics.find(m=>m.key==='orders')?.value||'0';}
  label(type,value){const maps={state:{draft:"Quotation",sent:"Quotation Sent",sale:"Confirmed"},delivery:{pending:"Pending",partial:"Partial",started:"Started",full:"Delivered",no:"Not required"},invoice:{'to invoice':"To Invoice",invoiced:"Invoiced",no:"Not Ready",upselling:"Upselling"}};return maps[type]?.[value]||value||"—";}
+ get topSales(){return this.state.business?.topSales||{productCount:0,netRevenueDisplay:'—',quantityGroups:[],revenue:[],categories:[]};}
+ get quantityGroup(){return this.topSales.quantityGroups.find(g=>String(g.id)===this.state.quantityUnit)||this.topSales.quantityGroups[0];}
+ get salesRankings(){return [{key:'quantity',label:'Top 10 by Quantity',icon:'purchase-order',rows:(this.quantityGroup?.rows||[]).map(r=>({...r,display:this.stockNumber(r.quantity)+' '+r.uom}))},{key:'revenue',label:'Top 10 by Net Revenue',icon:'banknotes',rows:this.topSales.revenue.map(r=>({...r,display:this.moneyLabel(r.value)}))},{key:'categories',label:'Sales by Product Group',icon:'statistics',rows:this.topSales.categories.map(r=>({...r,display:this.moneyLabel(r.value)}))}];}
  get trendKpis(){
   const business=this.state.business;const days=business?.trend||[];
   const recorded=days.filter(d=>Number.isFinite(d.in_amount)&&(d.has_data===true||(d.has_data===undefined&&d.in_amount!==0)));

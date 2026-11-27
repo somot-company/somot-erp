@@ -115,8 +115,53 @@ class CwhBusiness(models.AbstractModel):
         return dict(available=True,uiDemoAllowed=self.env.cr.dbname == 'somot_uat_20261120',metrics=metrics,currency=currency.name,company=company.name,
                     totalOrderCount=sum(order_counts.values()),fullyInvoiced=sum(invoiced_counts.values()),notFullyInvoiced=sum(order_counts.values())-sum(invoiced_counts.values()),provisional=provisional,cogsClosed=closed,reviews=reviews,customers=customers,expenses=expenses,
                     comparisonFrom=str(previous_start),comparisonTo=str(start-timedelta(days=1)),
-                    trend=list(trend.values()),treasury=self._business_treasury(company,ctx,start,end,fmt),
+                    topSales=self._product_sales(report,selected_partner),trend=list(trend.values()),treasury=self._business_treasury(company,ctx,start,end,fmt),
                     scopeNote='Company P&L: all CWH activity. Branch filter applies to customer and order detail only.')
+
+    def _product_sales(self, report, partner_id=None):
+        """Product rankings from the same posted invoice contribution lines as P&L."""
+        amounts=defaultdict(float)
+        sources={}
+        for contribution in report.line_ids.filtered(lambda l:l.category in ('sales','deductions')):
+            line=contribution.move_line_id
+            if not line or line.move_id.state!='posted' or line.move_id.move_type not in ('out_invoice','out_refund') or not line.product_id:
+                continue
+            if partner_id and line.partner_id.commercial_partner_id.id!=partner_id:
+                continue
+            amounts[line.id]+=contribution.amount
+            sources[line.id]=line
+        products={}
+        currency=report.currency_id
+        fmt=lambda amount:format_amount(self.env,amount,currency)
+        for line_id,amount in amounts.items():
+            line=sources[line_id];product=line.product_id
+            row=products.setdefault(product.id,dict(id=product.id,name=product.display_name,amount=0,quantity=0,uom=product.uom_id.name,
+                unitGroup=product.uom_id.id,unitGroupName=product.uom_id.name,category=product.categ_id.id,categoryName=product.categ_id.display_name))
+            full=line.company_currency_id._convert(-line.balance,currency,line.company_id,line.date)
+            proportion=amount/full if full else 0
+            quantity=(line.product_uom_id or product.uom_id)._compute_quantity(line.quantity,product.uom_id)
+            row['quantity']+=quantity*(-1 if line.move_id.move_type=='out_refund' else 1)*proportion
+            row['amount']+=amount
+        groups={};units={}
+        for row in products.values():
+            row['amount']=currency.round(row['amount']);row['value']=fmt(row['amount'])
+            group=groups.setdefault(row['category'],dict(id=row['category'],name=row['categoryName'],amount=0))
+            group['amount']+=row['amount']
+            units.setdefault(row['unitGroup'],dict(id=row['unitGroup'],name=row['unitGroupName'],rows=[]))['rows'].append(row)
+        def rank(rows,key):
+            rows=sorted((dict(row) for row in rows if row[key]>0),key=lambda row:(-row[key],row['name']))[:10]
+            maximum=max([row[key] for row in rows]+[1])
+            for row in rows:row['percent']=row[key]/maximum*100
+            return rows
+        quantity_groups=[]
+        for unit in units.values():
+            rows=rank(unit['rows'],'quantity')
+            if rows:quantity_groups.append(dict(id=unit['id'],name=unit['name'],rows=rows))
+        quantity_groups.sort(key=lambda unit:(-len(unit['rows']),unit['name']))
+        for group in groups.values():group['value']=fmt(group['amount'])
+        return dict(productCount=len(products),netRevenue=sum(row['amount'] for row in products.values()),
+                    netRevenueDisplay=fmt(sum(row['amount'] for row in products.values())),
+                    quantityGroups=quantity_groups,revenue=rank(products.values(),'amount'),categories=rank(groups.values(),'amount'))
 
     def _treasury_domains(self, company, start, end):
         bank=[('company_id','=',company.id),('date','>=',start),('date','<=',end),

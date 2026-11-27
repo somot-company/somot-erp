@@ -224,3 +224,17 @@ body.somot-shell-active .sm-cwh-dashboard{
 }
 
 body.somot-shell-active .sm-cwh-dashboard .cwh-operations .cwh-sales-trend>header{margin-bottom:20px!important;}
+
+.sm-cwh-dashboard .cwh-operations .cwh-top-sales{
+ .cwh-top-totals{display:flex;gap:16px;flex-wrap:wrap;color:#76877c;font-size:12px;}.cwh-top-totals b{color:#005640;font-weight:800;}
+ .cwh-sales-rankings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+ .cwh-sales-rankings>section{min-width:0;}.cwh-sales-rankings header{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:32px;margin-bottom:12px;border:0;}
+ h3{display:flex;align-items:center;gap:8px;color:#005640;font:800 16px/22px Nunito,sans-serif;margin:0;}.cwh-sales-rankings h3 img{width:22px;height:22px;flex:0 0 22px;}
+ select{max-width:110px;border:1px solid #e5e8e6;border-radius:20px;padding:4px 8px;background:#f6f7f8;color:#005640;font-size:12px;}
+ .cwh-ranking-list{display:flex;flex-direction:column;gap:6px;}.cwh-sales-ranking{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;min-height:54px;}
+ .cwh-sales-ranking.is-top{background:#f6f7f8;}.cwh-rank-number{display:grid;place-items:center;width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:#edf2ef;color:#005640;font-weight:800;font-size:13px;}.is-top .cwh-rank-number{background:#005640;color:#fff;}
+ .cwh-rank-content{min-width:0;flex:1;}.cwh-rank-content>div{display:flex;align-items:center;justify-content:space-between;gap:8px;}.cwh-rank-content strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#315c47;font-size:12px;font-weight:700;}.cwh-rank-content b{white-space:nowrap;color:#005640;font-size:12px;font-weight:800;}
+ .cwh-rank-track{display:block;height:4px;background:#e4ece7;border-radius:8px;overflow:hidden;margin-top:7px;}.cwh-rank-track i{display:block;height:100%;border-radius:8px;background:#60a17f;}
+ @media(max-width:1200px){.cwh-sales-rankings{grid-template-columns:repeat(2,minmax(0,1fr));}}
+ @media(max-width:700px){.cwh-sales-rankings{grid-template-columns:1fr;}}
+}
