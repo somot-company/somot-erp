@@ -302,3 +302,7 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 ## 2026-11-27 — Compact CWH map presentation (UAT)
 - User requested half-width map with minimal padding/title. Set desktop map to half the available operations width, 320px height, no outer card padding/border; removed title/subtitle and legend. Style selector and fit-all icon sit over the map. Mobile remains full width. Provider attribution and native map interactions preserved.
 - XML parse and native CSS/JS build passed. Other dashboard indicators/data unchanged. Visual acceptance pending user review. UAT only; no staging/production deployment. Rollout gates unchanged.
+
+## 2026-11-27 — Order Flow/map shared row (UAT)
+- User requested Order Flow left and map right. Put both in equal-width desktop grid columns; map now fills its column. Narrow screens stack Order Flow then map. Needs Attention remains below, other indicators untouched. Without map configuration Order Flow uses the available row width.
+- XML parsed/native asset build passed. Visual acceptance pending. UAT only, no staging/production deployment; rollout gates unchanged.

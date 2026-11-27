@@ -112,8 +112,16 @@ body.somot-shell-active .o_action:has(.somot-cash-overview.sf-consolidated-finan
 }
 
 .sm-cwh-dashboard .cwh-operations .cwh-geo-map {
- position:relative;width:calc((100% - 22px)/2);justify-self:start;
+ position:relative;width:100%;justify-self:stretch;
  padding:0;border:0;border-radius:18px;background:transparent;box-shadow:none;
  .cwh-map-error{padding:8px 10px;}
  @media(max-width:760px){width:100%;}
+}
+
+.sm-cwh-dashboard .cwh-operations .cwh-flow-map-row {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:stretch;
+ &.has-map{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .cwh-flow{display:flex;flex-direction:column;min-width:0;}
+ .cwh-flow-track{flex:1;align-items:stretch;}
+ @media(max-width:1000px){&.has-map{grid-template-columns:minmax(0,1fr);}}
 }
