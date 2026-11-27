@@ -38,13 +38,13 @@ export class CwhDashboard extends Component {
   const metrics=real.metrics.map((m,i)=>({...m,amount:amounts[i],value:money(amounts[i]),change:[12.4,8.1,19.6,4.2,24.8][i],margin:i===2?39.6:i===4?23.8:null,note:'UI demo · sample only',negative:false}));
   const names=['Pioneer Center','Catholic Trade','Unimart','Ayala Mall','UST'];
   const sales=[48200,36400,42000,31800,28000];
-  const customers=names.map((name,i)=>({id:'demo-'+i,name,amount:sales[i],value:money(sales[i]),invoices:8+i,orderCount:[12,9,11,8,7][i],share:Math.round(sales[i]/186.4)/10,percent:sales[i]/482})).sort((a,b)=>b.amount-a.amount);
+  const customers=names.map((name,i)=>({id:'demo-'+i,name,amount:sales[i],value:money(sales[i]),invoices:8+i,orderCount:[12,9,11,8,7][i],fullyInvoiced:[7,6,8,5,4][i],notFullyInvoiced:[5,3,3,3,3][i],share:Math.round(sales[i]/186.4)/10,percent:sales[i]/482})).sort((a,b)=>b.amount-a.amount);
   const expenses=[['Labor',18400],['Rental',6200],['Utilities',3200],['Other Expenses',1600]].map(([label,amount],i)=>({key:'demo-'+i,label,amount,value:money(amount),share:Math.round(amount/29.4)/10,percent:amount/184}));
   const trend=real.trend.map((d,i)=>({...d,in_amount:i%4===0?0:4200+(i*1739%9600),has_data:i%4!==0}));
   const trendTotal=trend.reduce((sum,d)=>sum+d.in_amount,0);
   if(trendTotal){let allocated=0;const populated=trend.filter(d=>d.has_data);populated.forEach((d,i)=>{d.in_amount=i===populated.length-1?186400-allocated:Math.round(d.in_amount/trendTotal*186400);allocated+=d.in_amount;});}
   const treasury=real.treasury.map((t,i)=>({...t,value:money([142000,101200,44400,21800][i]),note:'UI demo · sample only'}));
-  return {...real,totalOrderCount:47,metrics,customers,expenses,trend,treasury,provisional:false,reviews:[],scopeNote:'UI DEMO — sample figures for layout only; no accounting records are created.'};
+  return {...real,totalOrderCount:47,fullyInvoiced:30,notFullyInvoiced:17,metrics,customers,expenses,trend,treasury,provisional:false,reviews:[],scopeNote:'UI DEMO — sample figures for layout only; no accounting records are created.'};
  }
  get orderCount(){return this.state.data?.metrics.find(m=>m.key==='orders')?.value||'0';}
  label(type,value){const maps={state:{draft:"Quotation",sent:"Quotation Sent",sale:"Confirmed"},delivery:{pending:"Pending",partial:"Partial",started:"Started",full:"Delivered",no:"Not required"},invoice:{'to invoice':"To Invoice",invoiced:"Invoiced",no:"Not Ready",upselling:"Upselling"}};return maps[type]?.[value]||value||"—";}
@@ -55,7 +55,7 @@ export class CwhDashboard extends Component {
  get distributionKpis(){const b=this.state.business;if(!b?.available)return [];
   const selected=this.distributionSelected;const total=this.distributionRows.reduce((sum,r)=>sum+r.amount,0);const amount=selected?selected.value:new Intl.NumberFormat('en-PH',{style:'currency',currency:b.currency}).format(total);
   const share=selected?selected.share:b.metrics.find(m=>m.key==='net_sales')?.amount?this.distributionRows.reduce((sum,r)=>sum+r.amount,0)/b.metrics.find(m=>m.key==='net_sales').amount*100:null;
-  return [{label:'Total Net Sales',value:this.moneyLabel(amount)},{label:'Confirmed Orders',value:String(selected?selected.orderCount:b.totalOrderCount||0).padStart(2,'0')},{label:'Sales Contribution',value:share===null?'—':Number(share).toFixed(1)+'%'}];
+  return [{label:'Total Net Sales',value:this.moneyLabel(amount)},{label:'Confirmed Orders',value:String(selected?selected.orderCount:b.totalOrderCount||0).padStart(2,'0')},{label:'Sales Contribution',value:share===null?'—':Number(share).toFixed(1)+'%'},{label:'Fully Invoiced',value:String(selected?selected.fullyInvoiced:b.fullyInvoiced||0)},{label:'Not Fully Invoiced',value:String(selected?selected.notFullyInvoiced:b.notFullyInvoiced||0)}];
  }
  get mapData(){return {...this.state.data,selectedBranchId:this.applied.branch_id||null,salesDistribution:this.state.business?.available?{customers:this.distributionRows,selected:this.state.selectedCustomer,total:this.distributionKpis[0]?.value,orders:this.state.business.totalOrderCount,demo:this.state.demo}:null};}
  openMapLocation(location){return this.open(location.warehouse?'orders':'branch',location.warehouse?null:location.partnerId);}

@@ -51,8 +51,11 @@ print('PASS CWH business: Company P&L parity, missing-cost gate, period comparis
 
 company,branches,Sales,base,start,end,ctx=D._scope('2026-11-01','2026-11-30')
 biz=D.business_overview('2026-11-01','2026-11-30')
+assert biz['fullyInvoiced']+biz['notFullyInvoiced']==biz['totalOrderCount']
+assert biz['fullyInvoiced']==Sales.search_count(D._dated_domain(base,start,end)+[('state','=','sale'),('invoice_status','=','invoiced')])
 assert biz['totalOrderCount']==Sales.search_count(D._dated_domain(base,start,end)+[('state','=','sale')])
 for customer in biz['customers']:
+    assert customer['fullyInvoiced']+customer['notFullyInvoiced']==customer['orderCount']
     assert customer['orderCount']==Sales.search_count(D._dated_domain(base,start,end)+[('state','=','sale'),('partner_id.commercial_partner_id','=',customer['id'])])
 env.cr.rollback()
 print('PASS distribution: confirmed-order counts match native sale orders')

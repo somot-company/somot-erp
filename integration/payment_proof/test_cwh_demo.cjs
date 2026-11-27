@@ -14,8 +14,8 @@ assert.equal(demo.customers[0].share,25.9);assert.equal(demo.expenses[0].share,6
 assert.equal(real.trend[1].in_amount,0);
 d.state={business:demo,data:{},selectedCustomer:null};
 d.moneyLabel=x=>x;
-assert.equal(d.distributionKpis[1].value,'47');assert.equal(d.distributionKpis[2].value,'100.0%');
-d.selectCustomer(demo.customers[0]);assert.equal(d.distributionKpis[1].value,'12');assert.equal(d.distributionKpis[2].value,'25.9%');
+assert.equal(d.distributionKpis.length,5);assert.equal(d.distributionKpis[3].value,'30');assert.equal(d.distributionKpis[4].value,'17');assert.equal(d.distributionKpis[1].value,'47');assert.equal(d.distributionKpis[2].value,'100.0%');
+d.selectCustomer(demo.customers[0]);assert.equal(d.distributionKpis[3].value,'7');assert.equal(d.distributionKpis[4].value,'5');assert.equal(d.distributionKpis[1].value,'12');assert.equal(d.distributionKpis[2].value,'25.9%');
 d.selectCustomer(demo.customers[0]);assert.equal(d.state.selectedCustomer,null);
 d.selectMapCustomer({partnerId:0,name:'UST'});assert.equal(d.distributionSelected.name,'UST');
 let calls=0;d.state={demo:true};d.orm={call(){calls++;}};
