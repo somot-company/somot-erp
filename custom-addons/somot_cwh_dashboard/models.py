@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, time, timedelta
 import pytz
 from odoo import api, fields, models, _
@@ -89,7 +90,7 @@ class CwhSalesDashboard(models.AbstractModel):
         attention=[dict(id=o.id,name=o.name,branch=o.partner_id.commercial_partner_id.name,
                         reason='Partial delivery' if o.delivery_status=='partial' else 'Ready to invoice',amount=money(amount(o)))
                    for o in confirmed if o.delivery_status=='partial' or o.invoice_status=='to invoice'][:5]
-        return dict(flow=flow,attention=attention,warehouse=self._warehouse_metrics(cwh,ctx),dateFrom=str(start),dateTo=str(end),currency=cwh.currency_id.name,company=cwh.name,
+        return dict(mapConfiguration=self._map_configuration(cwh,branches),flow=flow,attention=attention,warehouse=self._warehouse_metrics(cwh,ctx),dateFrom=str(start),dateTo=str(end),currency=cwh.currency_id.name,company=cwh.name,
             branches=[dict(id=c.id,name=c.name) for c in branches.sorted('name')],days=list(days.values()),
             metrics=[dict(key='revenue',label='Confirmed Order Value',value=money(revenue),note='Order value excl. tax; not posted revenue or cash received',icon='banknotes',hero=True,change=round((revenue-prior)/abs(prior)*100,1) if prior else None),
                      dict(key='quotations',label='Open Quotations',value=str(len(quotes)),note=money(sum(amount(o) for o in quotes)),icon='folder-invoices'),
@@ -99,6 +100,28 @@ class CwhSalesDashboard(models.AbstractModel):
                      dict(key='uninvoiced',label='To Invoice',value=str(len(confirmed.filtered(lambda o:o.invoice_status=='to invoice'))),note='Orders ready for invoicing',icon='billing')],
             topBranches=ranked(by_branch),topProducts=ranked(by_product),topCategories=ranked(by_category),
             orders=[dict(id=o.id,name=o.name,date=str(fields.Datetime.context_timestamp(self,o.date_order).date()),branch=o.partner_id.commercial_partner_id.name,amount=money(amount(o)),state=o.state,delivery=o.delivery_status or 'no',invoice=o.invoice_status) for o in orders[:15]])
+
+    def _map_configuration(self, company, branches):
+        # Called only after _scope authorization. Read only this feature's two settings.
+        settings=self.env['ir.config_parameter'].sudo()
+        key=settings.get_param('somot_cwh_dashboard.geoapify_key','')
+        try:
+            configured=json.loads(settings.get_param('somot_cwh_dashboard.map_locations','{}'))
+        except (ValueError,TypeError):
+            configured={}
+        if not isinstance(configured,dict):configured={}
+        locations=[]
+        for unit in company | branches:
+            position=configured.get(str(unit.id))
+            if not isinstance(position,list) or len(position)!=2:continue
+            try:lat,lng=map(float,position)
+            except (TypeError,ValueError):continue
+            if not (-90<=lat<=90 and -180<=lng<=180):continue
+            locations.append(dict(id=unit.id,name=unit.name,partnerId=unit.partner_id.commercial_partner_id.id,
+                                  lat=lat,lng=lng,warehouse=unit.id==company.id))
+        # Browser map key is intentionally sent only to authorized CWH viewers.
+        # Keep it out of source and restrict it to the application domains in Geoapify.
+        return dict(key=key,locations=locations)
 
     def _warehouse_metrics(self, company, ctx):
         # Current inventory snapshot, independent of the sales date/branch filters.

@@ -33,6 +33,7 @@ jobs:
       - run: node integration/payment_proof/test_iconsax_navigation.cjs
       - run: node integration/payment_proof/test_page_motion.cjs
       - run: node integration/payment_proof/test_dashboard_motion.cjs
+      - run: node integration/payment_proof/test_cwh_location_map.cjs
   promotion-policy:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

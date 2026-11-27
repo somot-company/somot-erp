@@ -99,3 +99,15 @@ body.somot-shell-active .o_action:has(.somot-cash-overview.sf-consolidated-finan
  @media(max-width:1200px){.cwh-ops-grid{grid-template-columns:1fr;}.cwh-ops-balanced{grid-template-columns:1fr 1fr;}}
  @media(max-width:760px){.cwh-panel{padding:18px;border-radius:18px;}.cwh-ops-balanced{grid-template-columns:1fr;}.cwh-flow-track{overflow:auto;grid-template-columns:repeat(5,minmax(110px,1fr));padding-bottom:8px;}.cwh-health-summary{flex-wrap:wrap;gap:20px;}.cwh-health-summary p{margin-left:0;}.cwh-branch-grid{grid-template-columns:1fr;}}
 }
+
+.sm-cwh-dashboard .cwh-geo-map {
+ .cwh-map-canvas{height:470px;width:100%;border-radius:18px;z-index:0;background:#eef3ef;}
+ .cwh-map-controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+ .cwh-map-controls select{border:1px solid #e5e8e6;border-radius:20px;padding:7px 12px;background:#fff;color:#00543c;}
+ .cwh-map-error{font-size:12px;color:#a76724;padding-top:10px;}
+ .cwh-map-legend{display:flex;gap:20px;margin-top:15px;font-size:12px;color:#708279;}.cwh-map-legend span{display:flex;align-items:center;gap:7px;}.cwh-map-legend i{width:9px;height:9px;background:#e4b956;border-radius:50%;}.cwh-map-legend i.warehouse{background:#00543c;}
+ .sm-map-marker{background:none;border:0;}.sm-map-pin{display:grid;place-items:center;width:42px;height:42px;background:#fff;border:2px solid #d4b15c;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);box-shadow:0 3px 10px #1f483b25;}.sm-map-pin img{width:32px;height:25px;object-fit:contain;transform:rotate(45deg);}.sm-map-pin.is-warehouse{background:#00543c;border-color:#fff;color:#fff;font:900 19px Nunito,sans-serif;border-radius:12px;transform:none;}
+ .sm-map-popup{min-width:180px;font-family:Nunito,sans-serif;}.sm-map-popup strong{display:block;font-size:16px;color:#00543c;}.sm-map-popup p{margin:9px 0;font-size:12px;color:#6b7c73;}.sm-map-popup .sm-map-value{font-size:19px;font-weight:800;color:#00543c;}.sm-map-popup button{border:0;background:#00543c;color:white;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:800;}
+ .leaflet-container{font-family:Nunito,sans-serif;}.leaflet-control-attribution{font-size:10px;}
+ @media(max-width:760px){.cwh-map-canvas{height:380px;}.cwh-map-legend{flex-wrap:wrap;gap:12px;}}
+}
