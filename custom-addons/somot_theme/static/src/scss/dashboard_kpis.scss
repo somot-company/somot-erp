@@ -336,23 +336,25 @@ body.somot-shell-active {
  }
 }
 
-// Compact desktop hero height, shared by all three dashboards.
+
+// Shared 150px geometry. :is() keeps equal specificity for all three dashboards;
+// otherwise the earlier shared Finance selector outweighs CWH/Revenue overrides.
 @media screen and (min-width:768px){
  body.somot-shell-active{
-  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,
-  .sm-cwh-dashboard .cwh-kpis,
-  .sm-revenue-workspace .sm-revenue-metrics{
-   :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi){height:100px!important;min-height:100px!important;max-height:100px!important;padding:10px 28px!important;gap:0!important;}
-   :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2){height:20px!important;min-height:20px!important;max-height:20px!important;flex:0 0 20px!important;margin:0 0 3px!important;}
-   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2){line-height:20px!important;}
-   :is(.sf-bank-balances,.sf-kpi-amount-row){height:36px!important;min-height:36px!important;max-height:36px!important;}
-   :is(.sf-bank-kpi-value,.sf-financial-stack .sf-value,.cwh-kpi>strong,.sm-revenue-kpi>strong){font-size:32px!important;line-height:36px!important;}
-   :is(.sf-kpi-comparison,.sf-bank-foot,.cwh-kpi-note){margin:0!important;padding:3px 0 0!important;height:21px!important;min-height:21px!important;max-height:21px!important;}
-   :is(.sf-kpi-comparison,.sf-kpi-comparison small,.sf-kpi-compare-label,.sf-kpi-overdue,.cwh-kpi-note){font-size:12px!important;line-height:18px!important;}
-   .sf-bank-currency-footer{height:21px!important;min-height:21px!important;max-height:21px!important;padding-top:3px!important;margin:0!important;}
-   .sf-bank-currency-footer .sf-balance-trigger{height:18px!important;min-height:18px!important;line-height:18px!important;}
-   .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link{top:8px!important;}
+  :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,
+      .sm-cwh-dashboard .cwh-kpis,
+      .sm-revenue-workspace .sm-revenue-metrics){
+   :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi){height:150px!important;min-height:150px!important;max-height:150px!important;padding:18px 28px!important;gap:0!important;}
+   :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2){height:22px!important;min-height:22px!important;max-height:22px!important;flex:0 0 22px!important;margin:0 0 14px!important;}
+   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2){line-height:22px!important;}
+   :is(.sf-bank-balances,.sf-kpi-amount-row){height:40px!important;min-height:40px!important;max-height:40px!important;}
+   :is(.sf-bank-kpi-value,.sf-financial-stack .sf-value,.cwh-kpi>strong,.sm-revenue-kpi>strong){font-size:32px!important;line-height:40px!important;}
+   :is(.sf-kpi-comparison,.sf-bank-foot,.cwh-kpi-note){margin:auto 0 0!important;padding:6px 0 0!important;height:26px!important;min-height:26px!important;max-height:26px!important;}
+   :is(.sf-kpi-comparison,.sf-kpi-comparison small,.sf-kpi-compare-label,.sf-kpi-overdue,.cwh-kpi-note){font-size:12px!important;line-height:20px!important;}
+   .sf-bank-currency-footer{height:26px!important;min-height:26px!important;max-height:26px!important;padding-top:6px!important;margin-top:auto!important;}
+   .sf-bank-currency-footer .sf-balance-trigger{height:20px!important;min-height:20px!important;line-height:20px!important;}
+   .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link{top:16px!important;}
   }
-  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-balances>.sf-bank-kpi-value{line-height:36px!important;}
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-balances>.sf-bank-kpi-value{line-height:40px!important;}
  }
 }
