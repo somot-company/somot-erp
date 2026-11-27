@@ -693,3 +693,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - UX-CWH-OPS visual revision 2: editorial distribution network/gallery trial on UAT; first design rejected. Await user visual acceptance before promotion.
 
 - UX-CWH-ISO (P2): Original SVG warehouse animation demo implemented on UAT; build/data/lifecycle checks pass. Await desktop/mobile visual acceptance. No production promotion.
+
+- UX-CWH-ISO mini-city revision: five real branch labels, central Pantry and delivery route animation implemented and checks passed on UAT; visual acceptance pending. No staging/production promotion.

@@ -90,7 +90,7 @@ class CwhSalesDashboard(models.AbstractModel):
                         reason='Partial delivery' if o.delivery_status=='partial' else 'Ready to invoice',amount=money(amount(o)))
                    for o in confirmed if o.delivery_status=='partial' or o.invoice_status=='to invoice'][:5]
         return dict(flow=flow,attention=attention,warehouse=self._warehouse_metrics(cwh,ctx),dateFrom=str(start),dateTo=str(end),currency=cwh.currency_id.name,company=cwh.name,
-            branches=[dict(id=c.id,name=c.name) for c in branches.sorted('name')],days=list(days.values()),
+            branches=[dict(id=c.id,name=c.name,partnerId=c.partner_id.commercial_partner_id.id) for c in branches.sorted('name')],days=list(days.values()),
             metrics=[dict(key='revenue',label='Confirmed Order Value',value=money(revenue),note='Order value excl. tax; not posted revenue or cash received',icon='banknotes',hero=True,change=round((revenue-prior)/abs(prior)*100,1) if prior else None),
                      dict(key='quotations',label='Open Quotations',value=str(len(quotes)),note=money(sum(amount(o) for o in quotes)),icon='folder-invoices'),
                      dict(key='orders',label='Confirmed Orders',value=str(len(confirmed)),note='In selected period',icon='purchase-order'),
