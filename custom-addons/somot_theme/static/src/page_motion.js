@@ -40,23 +40,50 @@ export function pageMotionPlan(root){
   .sort((a,b)=>a.rect.top-b.rect.top||a.rect.left-b.rect.left)
   .map((item,index)=>({...item,index,delay:Math.min(index*48,720)}));
 }
-export function playPageReveal(root,animations){
+const activeReveals=new WeakMap(),revealElements=new WeakMap();
+export function playPageReveal(root,animations,seen){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const plan=pageMotionPlan(root);
  for(const {element,kind,delay} of plan){
-  if(!element.animate)continue;
+  if(!element.animate||seen?.has(element))continue;
+  seen?.add(element);
+  if(activeReveals.has(element))continue;
   const frames=kind==='container'
    ?[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}]
    :kind==='row'
     ?[{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'translateY(0)'}]
     :[{opacity:0,transform:'translateY(10px)',clipPath:'inset(0 0 15% 0)'},{opacity:1,transform:'translateY(0)',clipPath:'inset(0 0 0% 0)'}];
   const animation=element.animate(frames,{duration:kind==='row'?520:440,delay,easing:'cubic-bezier(.22,.75,.25,1)',fill:'backwards'});
-  animations.add(animation);
-  animation.onfinish=()=>{animations.delete(animation);animation.cancel();};
-  animation.oncancel=()=>animations.delete(animation);
+  animations.add(animation);activeReveals.set(element,animation);revealElements.set(animation,element);
+  const forget=()=>{animations.delete(animation);if(activeReveals.get(element)===animation)activeReveals.delete(element);};
+  animation.onfinish=()=>{forget();animation.cancel();};
+  animation.oncancel=forget;
  }
 }
-function cancelAll(animations){for(const animation of animations)animation.cancel();animations.clear();}
+function cancelAll(animations){for(const animation of animations){const element=revealElements.get(animation);if(element&&activeReveals.get(element)===animation)activeReveals.delete(element);animation.cancel();}animations.clear();}
+// A short navigation-only observer catches async rows/messages and root replacement.
+// It is disconnected after content settles (or the hard deadline), never left polling.
+export function revealWhenReady(resolve,animations){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return {stop(){}};
+ const seen=new WeakSet();let stopped=false,quiet=0,frame=0,deadline=0;
+ const host=document.querySelector('.o_action_manager');
+ const stop=()=>{if(stopped)return;stopped=true;observer?.disconnect();clearTimeout(quiet);clearTimeout(deadline);cancelAnimationFrame(frame);};
+ const run=()=>{
+  if(stopped)return;
+  const root=resolve();if(!root?.isConnected)return;
+  playPageReveal(root,animations,seen);
+  const busy=root.getAttribute?.('aria-busy')==='true'||root.querySelector('[aria-busy="true"],.o_loading');
+  const loaded=root.querySelector('.o_data_row,.o_kanban_record,.o_form_sheet,.cwh-kpi,.sm-revenue-kpi,.sf-bank-hero,.o_view_nocontent,.o_nocontent_help,.o-mail-Message');
+  clearTimeout(quiet);
+  if(loaded&&!busy)quiet=setTimeout(stop,220);
+ };
+ const observer=host?new MutationObserver(run):null;
+ observer?.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-busy']});
+ deadline=setTimeout(stop,6000);
+ run();
+ frame=requestAnimationFrame(run); // One layout-ready retry; seen elements never replay.
+ return {stop};
+}
 export class SoMotPageMotion extends Component {
  static template=xml`<t/>`;static props={};
  setup(){
@@ -64,26 +91,23 @@ export class SoMotPageMotion extends Component {
   const navigate=()=>{
    const key=controllerMotionKey(this.action.currentController);
    if(!key||key===this.key)return;
-   this.key=key;cancelAll(this.animations);
-   const manager=document.querySelector('.o_action_manager');
-   const root=manager?.querySelector(':scope > .o_action')||manager?.firstElementChild;
-   // Native action event fires onMounted, before paint: never fade a painted page later.
-   if(root?.isConnected)playPageReveal(root,this.animations);
+   this.key=key;this.pending?.stop();cancelAll(this.animations);
+   this.pending=revealWhenReady(()=>{const manager=document.querySelector('.o_action_manager');return manager?.querySelector(':scope > .o_action')||manager?.firstElementChild;},this.animations);
   };
   useBus(this.env.bus,'ACTION_MANAGER:UI-UPDATED',navigate);onMounted(navigate);
-  onWillUnmount(()=>cancelAll(this.animations));
+  onWillUnmount(()=>{this.pending?.stop();cancelAll(this.animations);});
  }
 }
 patch(Notebook.prototype,{
  setup(){
   super.setup(...arguments);
-  const animations=new Set();let previous=this.state.currentPage;
+  const animations=new Set();let previous=this.state.currentPage,pending;
   useEffect(()=>{
    if(previous===this.state.currentPage)return;
-   previous=this.state.currentPage;cancelAll(animations);
-   if(this.activePane.el)playPageReveal(this.activePane.el,animations);
+   previous=this.state.currentPage;pending?.stop();cancelAll(animations);
+   pending=revealWhenReady(()=>this.activePane.el,animations);
   },()=>[this.state.currentPage]);
-  onWillUnmount(()=>cancelAll(animations));
+  onWillUnmount(()=>{pending?.stop();cancelAll(animations);});
  }
 });
 // Thread changes do not create another native action controller. Reveal only on
@@ -91,14 +115,14 @@ patch(Notebook.prototype,{
 patch(DiscussContent.prototype,{
  setup(){
   super.setup(...arguments);
-  const animations=new Set();let previous=this.thread?.localId;
+  const animations=new Set();let previous=this.thread?.localId,pending;
   useEffect(()=>{
    const key=this.thread?.localId;
    if(!key||key===previous)return;
-   previous=key;cancelAll(animations);
-   if(this.root.el)playPageReveal(this.root.el,animations);
+   previous=key;pending?.stop();cancelAll(animations);
+   pending=revealWhenReady(()=>this.root.el,animations);
   },()=>[this.thread?.localId]);
-  onWillUnmount(()=>cancelAll(animations));
+  onWillUnmount(()=>{pending?.stop();cancelAll(animations);});
  }
 });
 WebClient.components={...WebClient.components,SoMotPageMotion};
