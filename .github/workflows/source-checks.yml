@@ -30,6 +30,7 @@ jobs:
       - run: node integration/payment_proof/test_revenue_basis_ui.cjs
       - run: node integration/payment_proof/test_dashboard_money.cjs custom-addons/somot_revenue_control/static/src/dashboard_money.js
       - run: node integration/payment_proof/test_sidebar_render_mode.cjs custom-addons/somot_theme/static/src
+      - run: node integration/payment_proof/test_iconsax_navigation.cjs
   promotion-policy:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

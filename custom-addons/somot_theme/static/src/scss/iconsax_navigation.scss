@@ -1,0 +1,23 @@
+// Iconsax navigation only. Dashboard card artwork and app launcher stay unchanged.
+body.somot-shell-active {
+ .somot-secondary-group>.somot-group-icon {background:transparent!important;border:0!important;}
+ .somot-secondary-nav .somot-group-icon:before {background:#00543c!important;}
+ .sm-mobile-app-identity>img,.somot-shell-glass-icon {filter:none!important;}
+ .o_main_navbar .o_menu_systray {
+  i.fa-comments:before {mask-image:url('/somot_theme/static/src/img/iconsax/twotone/messages-2.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/twotone/messages-2.svg')!important;}
+  i.fa-clock-o:before {mask-image:url('/somot_theme/static/src/img/iconsax/twotone/clock.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/twotone/clock.svg')!important;}
+  [aria-expanded="true"] i.fa-comments:before {mask-image:url('/somot_theme/static/src/img/iconsax/bold/messages-2.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/bold/messages-2.svg')!important;}
+  [aria-expanded="true"] i.fa-clock-o:before {mask-image:url('/somot_theme/static/src/img/iconsax/bold/clock.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/bold/clock.svg')!important;}
+ }
+ .somot-secondary-search>i.fa-search:before {
+  content:"";display:block;width:18px;height:18px;background:#63746d;
+  mask:url('/somot_theme/static/src/img/iconsax/twotone/search-normal.svg') center/contain no-repeat;
+  -webkit-mask:url('/somot_theme/static/src/img/iconsax/twotone/search-normal.svg') center/contain no-repeat;
+ }
+ :is(.somot-secondary-group,.somot-app-title-switch,.somot-header-trail)>i:is(.fa-angle-right,.fa-angle-down):before {
+  content:"";display:block;width:16px;height:16px;background:currentColor;
+  mask:url('/somot_theme/static/src/img/iconsax/twotone/arrow-right-3.svg') center/contain no-repeat;
+  -webkit-mask:url('/somot_theme/static/src/img/iconsax/twotone/arrow-right-3.svg') center/contain no-repeat;
+ }
+ .somot-secondary-group>i.fa-angle-down:before {transform:rotate(90deg);}
+}

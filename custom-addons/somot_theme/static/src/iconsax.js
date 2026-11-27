@@ -1,0 +1,4 @@
+/** @odoo-module **/
+// Local official Iconsax assets: alpha opacity preserves the genuine TwoTone paths.
+const aliases={"dashboard": "category", "banknotes": "money", "clock": "clock", "settings": "setting-2", "bar-chart": "chart", "open-box": "box", "purchase-order": "bag-2", "conference": "people", "folder-invoices": "folder-2", "user-group-man-man": "people", "supplier": "truck", "ledger": "receipt-2", "checked": "tick-circle", "safe": "lock", "sales-performance": "status-up", "shop": "shop", "billing": "receipt-2", "chat": "messages-2", "calendar": "calendar", "factory": "building", "user": "user", "search": "search-normal", "arrow": "arrow-right-3"};
+export function iconsaxIcon(name,active=false){return "/somot_theme/static/src/img/iconsax/"+(active?"bold":"twotone")+"/"+(aliases[name]||"category")+".svg";}

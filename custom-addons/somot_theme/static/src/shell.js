@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { iconsaxIcon } from "./iconsax";
 import { Component, onMounted, onWillUnmount, useEffect, useExternalListener, useState } from "@odoo/owl";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { browser } from "@web/core/browser/browser";
@@ -73,7 +74,7 @@ export class SoMotSidebar extends Component {
   else if(/dashboard|spreadsheet|report/.test(key)) name="dashboard";
   else if(/asset/.test(key)) name="folder-invoices";
   else if(isSystemApp(app)) name=/menu_management|^apps$/.test(key)?"dashboard":"settings";
-  return name ? "/somot_theme/static/src/img/pulsar-line/"+name+".png" : null;
+  return iconsaxIcon(name||"dashboard",this.menu.getCurrentApp()?.id===app.id);
  }
  iconPath(app){
   const key=(app.xmlid||app.name||"").toLowerCase();
