@@ -125,3 +125,19 @@ body.somot-shell-active .o_action:has(.somot-cash-overview.sf-consolidated-finan
  .cwh-flow-track{flex:1;align-items:stretch;}
  @media(max-width:1000px){&.has-map{grid-template-columns:minmax(0,1fr);}}
 }
+
+// Executive CWH view: keep shared hero geometry; financial source remains Company P&L.
+body.somot-shell-active .sm-cwh-dashboard {
+ .cwh-kpi-result{--sm-kpi-shade:#087653!important;--sm-kpi-light:#a4dcbf!important;--sm-kpi-ink:#124f38!important;}
+ .cwh-kpi.is-negative{--sm-kpi-shade:#dd8a7f!important;--sm-kpi-light:#fbe1da!important;--sm-kpi-ink:#8f3428!important;}
+ .cwh-kpi.is-negative>strong{color:#8f3428!important;}
+}
+.sm-cwh-dashboard .cwh-operations {
+ .cwh-finance-caption{display:flex;align-items:center;justify-content:space-between;gap:18px;font-size:12px;color:#77867d;}
+ .cwh-finance-review{background:#fff5dc;border-radius:14px;padding:12px 16px;color:#906b25;font-size:12px;}.cwh-finance-review summary{cursor:pointer;font-weight:800;}.cwh-finance-review ul{margin:12px 0 2px;line-height:21px;}
+ .cwh-business-row{display:block;width:100%;border:0;background:transparent;padding:12px 0;text-align:left;color:#234638;}.cwh-business-row>div:first-child{display:flex;justify-content:space-between;gap:16px;}.cwh-business-row strong{font-size:14px;font-weight:750;}.cwh-business-row b{color:#00543c;white-space:nowrap;}.cwh-business-row small{display:block;color:#87968c;font-size:11px;}.cwh-business-bar{height:5px;border-radius:8px;background:#edf2ef;margin:9px 0 6px;overflow:hidden;}.cwh-business-bar i{display:block;height:100%;border-radius:8px;background:#4d9976;}.cwh-business-bar.is-cost i{background:#d6aa67;}
+ .cwh-treasury-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}.cwh-treasury-grid>button{display:flex;flex-direction:column;gap:12px;text-align:left;background:#f6f8f7;border:0;border-radius:18px;padding:18px;color:#526b5d;min-width:0;}.cwh-treasury-grid strong{font-size:24px;font-weight:800;color:#00543c;}.cwh-treasury-grid span{font-size:11px;color:#829087;line-height:18px;}
+ .cwh-operating-details>summary{cursor:pointer;color:#557567;font-size:15px;font-weight:800;padding:8px 0;}.cwh-operating-sections{display:grid;gap:22px;margin-top:16px;}
+ @media(max-width:1000px){.cwh-treasury-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+ @media(max-width:600px){.cwh-finance-caption{align-items:flex-start;flex-direction:column;gap:8px;}.cwh-treasury-grid{grid-template-columns:1fr;}}
+}

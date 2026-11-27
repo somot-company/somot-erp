@@ -830,3 +830,9 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 
 ## 2026-11-27 — Fixed Geoapify map style (UAT)
 - User selected osm-bright-smooth as the only map style. Fixed tile URL to that style, removed style selector/state and retained fit-all control. Official Geoapify style listing and live tile HTTP 200/PNG verified; map regression and native asset build passed. UAT only; no staging/production deployment. Rollout gates unchanged.
+
+
+## 2026-11-27 — CWH business dashboard (local UAT)
+Implemented five Company P&L hero cards: Net Sales, COGS, Gross Profit, Operating Expenses and Operating Profit/Loss. Recognized customer revenue, expense groups, revenue trend and separate treasury balances supplement the hero. Existing order/warehouse sections remain available under Order & Warehouse Operations; fixed-style Geoapify map remains beside customer revenue. Branch filter affects customer/order detail, not company-wide financial results.
+
+Verified native P&L parity, missing-valuation gate, prior-period comparison, branch filtering, explicit action views, accounting ACL and no ledger/stock mutations. Source checks, map/revenue/motion regressions and native asset compilation passed. Actual UAT browser render and Net Sales drilldown passed: recognized sales PHP 6,400 and operating expenses PHP 16,943.33; COGS and profit remain unavailable without full reporting-month opening/ending inventory valuations. Order total PHP 14,400 is separately labeled. User acceptance pending; no staging/production deployment or accounting posting.

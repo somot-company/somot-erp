@@ -309,3 +309,9 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 
 ## 2026-11-27 — Fixed Geoapify map style (UAT)
 - User selected osm-bright-smooth as the only map style. Fixed tile URL to that style, removed style selector/state and retained fit-all control. Official Geoapify style listing and live tile HTTP 200/PNG verified; map regression and native asset build passed. UAT only; no staging/production deployment. Rollout gates unchanged.
+
+
+### 2026-11-27 — CWH executive financial adapter
+`somot_cwh_dashboard/business.py` uses existing `somot.pnl.report` under native accounting access and same-currency permitted company context. No sudo or ledger/stock writes. Financial and operational RPC results apply atomically. Missing reviewed opening/ending inventory or a partial-month range hides COGS/gross/operating profit instead of treating purchases as finalized consumption. Company totals stay fixed under customer branch filters. Treasury is explicitly recorded reconciled CWH bank flow plus current unpaid balances for documents dated through period end, not historical as-of receivables/payables.
+
+Regression: `integration/payment_proof/test_cwh_business_shell.py` (native Odoo shell, rollback), map/revenue-basis/dashboard-motion Node checks, `scripts/check_source.py`, diff check and web asset build passed. Browser checked hero, customer/expense/map/treasury sections and actual recognized-sales detail action. Runtime local UAT 8070 synced and rebuilt; local main, staging and production untouched. User visual/accounting acceptance remains outstanding; existing rollout gates unchanged.

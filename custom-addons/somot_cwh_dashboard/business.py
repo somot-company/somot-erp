@@ -1,0 +1,160 @@
+"""Read-only executive CWH snapshots from the existing Company P&L engine."""
+import calendar
+import json
+from datetime import timedelta
+from collections import defaultdict
+from dateutil.relativedelta import relativedelta
+from odoo import api, fields, models, _
+from odoo.exceptions import AccessError, ValidationError
+from odoo.tools.misc import format_amount
+from odoo.addons.somot_revenue_control.models.pnl_config import COGS, OPEX, PNL_CATEGORIES
+
+
+class CwhBusiness(models.AbstractModel):
+    _inherit = 'somot.cwh.dashboard'
+
+    def _business_report(self, company, ctx, start, end):
+        if not self.env.su and not self.env.user.has_group('account.group_account_user'):
+            raise AccessError(_('Accounting access is required for CWH financial results.'))
+        # CWH only: branch customers do not become report companies. Other selected
+        # ledgers remain in the native context for valid shared-cost allocations.
+        selected = self.env['res.company'].with_context(ctx).browse(ctx['allowed_company_ids'])
+        selected = selected.filtered(lambda unit:unit.currency_id==company.currency_id)
+        report_ctx = dict(ctx,allowed_company_ids=[company.id]+[unit.id for unit in selected if unit!=company])
+        report = self.env['somot.pnl.report'].with_context(report_ctx).create({
+            'date_from': start, 'date_to': end, 'company_ids': [(6, 0, company.ids)],
+            'consolidate': False})
+        report.action_generate()
+        return report
+
+    def _business_values(self, report):
+        payload = json.loads(report.totals_json)
+        matrix = payload['matrix']
+        values = {key: matrix[key]['total'] for key in
+                  ('net_sales', 'total_cogs', 'gross_profit', 'total_opex', 'ebit')}
+        monthly = report.date_from.day == 1 and report.date_to.day == calendar.monthrange(report.date_to.year, report.date_to.month)[1]
+        # Missing inventory valuation must not turn posted purchases into a final
+        # consumption cost, or produce a misleading zero-cost profit.
+        closing_complete = monthly and all(matrix.get(key, {}).get('total') is not None
+                                            for key in ('inventory_beginning', 'inventory_ending'))
+        if not closing_complete:
+            values.update(total_cogs=None, gross_profit=None, ebit=None)
+        values['total_cogs'] = -values['total_cogs'] if values['total_cogs'] is not None else None
+        values['total_opex'] = -values['total_opex'] if values['total_opex'] is not None else None
+        return payload, values, closing_complete
+
+    @api.model
+    def business_overview(self, date_from=None, date_to=None, branch_id=None):
+        company, branches, Sales, base, start, end, ctx = self._scope(date_from, date_to, branch_id)
+        if not self.env.su and not self.env.user.has_group('account.group_account_user'):
+            return dict(available=False, reason='Accounting access is required to view CWH financial results.')
+        report = self._business_report(company, ctx, start, end)
+        payload, values, closed = self._business_values(report)
+        days = (end-start).days+1
+        whole_months = start.day == 1 and end.day == calendar.monthrange(end.year,end.month)[1]
+        months = (end.year-start.year)*12+end.month-start.month+1
+        previous_start = start-relativedelta(months=months) if whole_months else start-timedelta(days=days)
+        previous = self._business_report(company, ctx, previous_start, start-timedelta(days=1))
+        _, prior, _ = self._business_values(previous)
+        currency = report.currency_id
+        fmt = lambda value: format_amount(self.env, value, currency) if value is not None else '—'
+        drafts = self.env['account.move'].with_context(ctx).search_count([
+            ('company_id', '=', company.id), ('state', '=', 'draft'),
+            ('move_type', 'in', ['out_invoice', 'out_refund', 'in_invoice', 'in_refund']),
+            ('date', '>=', start), ('date', '<=', end)])
+        provisional = bool(payload.get('issues') or drafts or not closed)
+        labels = [('net_sales', 'Net Sales', 'revenue', 'banknotes'),
+                  ('total_cogs', 'Cost of Goods Sold', 'quotations', 'purchase-order'),
+                  ('gross_profit', 'Gross Profit', 'orders', 'bar-chart'),
+                  ('total_opex', 'Operating Expenses', 'delivery', 'billing'),
+                  ('ebit', 'Operating Profit / Loss', 'uninvoiced', 'banknotes')]
+        metrics = []
+        for key, label, tone, icon in labels:
+            amount = values[key]; old = prior[key]
+            comparison = round((amount-old)/abs(old)*100, 1) if amount is not None and old not in (None, 0) else None
+            ratio = amount/values['net_sales']*100 if key in ('gross_profit', 'ebit') and amount is not None and values['net_sales'] else None
+            note = 'Missing reviewed inventory closing' if amount is None else ('Provisional · review required' if provisional else 'Company P&L · selected period')
+            metrics.append(dict(key=key, label=label, tone=tone, icon=icon, value=fmt(amount), amount=amount,
+                                change=comparison, margin=round(ratio,1) if ratio is not None else None,
+                                note=note, negative=key in ('gross_profit', 'ebit') and amount is not None and amount<0))
+        lines = report.line_ids
+        sales = defaultdict(lambda:dict(amount=0, invoices=set()))
+        trend = {str(start+timedelta(days=i)):dict(date=str(start+timedelta(days=i)),in_amount=0,out_amount=0) for i in range(days)}
+        for line in lines.filtered(lambda l:l.category in ('sales','deductions')):
+            partner = line.move_line_id.partner_id.commercial_partner_id
+            bucket = sales[partner.id or 0]; bucket['amount'] += line.amount
+            if line.move_line_id.move_id: bucket['invoices'].add(line.move_line_id.move_id.id)
+            when = line.move_line_id.date or line.management_id.date
+            if when and str(when) in trend: trend[str(when)]['in_amount'] += line.amount
+        customers = []
+        selected_partner = branches.filtered(lambda c:c.id==int(branch_id)).partner_id.commercial_partner_id.id if branch_id else None
+        for pid, bucket in sales.items():
+            if selected_partner and pid != selected_partner: continue
+            name = self.env['res.partner'].with_context(ctx).browse(pid).display_name if pid else 'Other / unassigned'
+            customers.append(dict(id=pid,name=name,amount=currency.round(bucket['amount']),value=fmt(bucket['amount']),
+                                  invoices=len(bucket['invoices']),share=round(bucket['amount']/values['net_sales']*100,1) if values['net_sales'] else None))
+        customers.sort(key=lambda row:row['amount'],reverse=True)
+        maximum = max([abs(row['amount']) for row in customers]+[1])
+        for row in customers: row['percent']=abs(row['amount'])/maximum*100
+        categories = dict(PNL_CATEGORIES)
+        expenses = [dict(key=code,label=categories[code],amount=-payload['matrix'][code]['total'],
+                         value=fmt(-payload['matrix'][code]['total'])) for code in OPEX if payload['matrix'][code]['total']]
+        maximum = max([abs(row['amount']) for row in expenses]+[1])
+        for row in expenses:row.update(percent=abs(row['amount'])/maximum*100,share=round(row['amount']/values['total_opex']*100,1) if values['total_opex'] else None)
+        expenses.sort(key=lambda row:abs(row['amount']),reverse=True)
+        reviews = list(payload.get('issues',[]))
+        if not closed:reviews.insert(0,'Official COGS and profit require a full reporting month with reviewed opening and ending inventory valuations.')
+        if drafts:reviews.append('%s draft invoice/bill documents are excluded from recognized results.' % drafts)
+        return dict(available=True,metrics=metrics,currency=currency.name,company=company.name,
+                    provisional=provisional,cogsClosed=closed,reviews=reviews,customers=customers,expenses=expenses,
+                    comparisonFrom=str(previous_start),comparisonTo=str(start-timedelta(days=1)),
+                    trend=list(trend.values()),treasury=self._business_treasury(company,ctx,start,end,fmt),
+                    scopeNote='Company P&L: all CWH activity. Branch filter applies to customer and order detail only.')
+
+    def _treasury_domains(self, company, start, end):
+        bank=[('company_id','=',company.id),('date','>=',start),('date','<=',end),
+              ('move_id.state','=','posted'),('is_reconciled','=',True)]
+        invoice=[('company_id','=',company.id),('state','=','posted'),('date','<=',end),('amount_residual','>',0)]
+        return bank,invoice
+
+    def _business_treasury(self, company, ctx, start, end, fmt):
+        bank_domain, invoice_domain = self._treasury_domains(company,start,end)
+        statements=self.env['account.bank.statement.line'].with_context(ctx).search(bank_domain)
+        received=paid=0
+        for line in statements:
+            amount=(line.currency_id or company.currency_id)._convert(line.amount,company.currency_id,company,line.date)
+            if amount>0:received+=amount
+            else:paid-=amount
+        receivables=self.env['account.move'].with_context(ctx).search(invoice_domain+[('move_type','in',['out_invoice','out_refund'])])
+        payables=self.env['account.move'].with_context(ctx).search(invoice_domain+[('move_type','in',['in_invoice','in_refund'])])
+        return [dict(key='receipts',label='Reconciled Bank Receipts',value=fmt(received),note='Recorded CWH bank inflows in selected period'),
+                dict(key='payments',label='Reconciled Bank Payments',value=fmt(paid),note='Recorded CWH bank outflows in selected period'),
+                dict(key='receivables',label='Customer Receivables',value=fmt(sum(receivables.mapped('amount_residual_signed'))),note='Current unpaid balance · invoices dated through period end'),
+                dict(key='payables',label='Supplier Payables',value=fmt(-sum(payables.mapped('amount_residual_signed'))),note='Current unpaid balance · bills dated through period end')]
+
+    @api.model
+    def open_business(self,date_from=None,date_to=None,branch_id=None,kind='pnl',record_id=None):
+        company,branches,Sales,base,start,end,ctx=self._scope(date_from,date_to,branch_id)
+        if not self.env.su and not self.env.user.has_group('account.group_account_user'):
+            raise AccessError(_('Accounting access is required for CWH financial results.'))
+        groups={'net_sales':['sales','deductions'],'total_cogs':COGS,'gross_profit':['sales','deductions']+COGS,
+                'total_opex':OPEX,'ebit':['sales','deductions']+COGS+OPEX,'customer':['sales','deductions']}
+        if kind in ('receipts','payments','receivables','payables'):
+            bank,invoice=self._treasury_domains(company,start,end)
+            bank_kind=kind in ('receipts','payments')
+            domain=bank+[('amount','>' if kind=='receipts' else '<',0)] if bank_kind else invoice+[('move_type','in',['out_invoice','out_refund'] if kind=='receivables' else ['in_invoice','in_refund'])]
+            return dict(type='ir.actions.act_window',name='CWH '+kind.title(),res_model='account.bank.statement.line' if bank_kind else 'account.move',view_mode='list,form',views=[(False,'list'),(False,'form')],domain=domain,context=ctx,target='current')
+        if kind not in groups and kind not in ('pnl','category'):raise ValidationError(_('Invalid financial dashboard link.'))
+        if kind=='category' and record_id not in OPEX:raise ValidationError(_('Invalid expense category.'))
+        report=self._business_report(company,ctx,start,end)
+        if kind=='pnl':return dict(type='ir.actions.act_window',res_model=report._name,res_id=report.id,view_mode='form',views=[(False,'form')],context=dict(report.env.context),target='current')
+        action=report.action_open_details()
+        action.setdefault('views',[(False,mode) for mode in action['view_mode'].split(',')])
+        action['domain'] += [('category','in',[record_id] if kind=='category' else groups[kind])]
+        if kind=='customer':
+            pid=int(record_id)
+            if branch_id:
+                allowed=branches.filtered(lambda c:c.id==int(branch_id)).partner_id.commercial_partner_id.ids
+                if pid not in allowed:raise AccessError(_('Customer is outside the selected branch filter.'))
+            action['domain'] += [('move_line_id.partner_id.commercial_partner_id','=',pid or False)]
+        return action

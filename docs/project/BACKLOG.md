@@ -713,3 +713,6 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - UX-CWH-MAP compact half-width presentation implemented on UAT; visual review pending.
 
 - UX-CWH-MAP: desktop Order Flow-left/map-right row implemented on UAT; narrow screens stack.
+
+
+- 2026-11-27 DA-02 / UX-03: CWH business dashboard implemented and technically verified on local UAT. Five native Company P&L metrics, recognized customer/expense/trend sections, separate cash/outstanding balances and preserved collapsed operational detail. Missing inventory valuation suppresses COGS/profit. Native parity, actions, accounting ACL, rollback/no ledger mutations, asset/source/UI checks passed. Pending Jimmy/accounting acceptance of figures and layout plus reviewed inventory opening/closing; no release gate marked accepted and no server deployment.
