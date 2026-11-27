@@ -4,7 +4,8 @@
   "source": "https://github.com/Vuesax/iconsax/tree/main/assets/icons",
   "styles": [
     "twotone",
-    "bold"
+    "bold",
+    "broken"
   ],
   "color": "#00543C",
   "aliases": {
@@ -25,11 +26,15 @@
     "sales-performance": "status-up",
     "shop": "shop",
     "billing": "receipt-2",
-    "chat": "messages-2",
+    "chat": "sms",
     "calendar": "calendar",
     "factory": "building",
     "user": "user",
     "search": "search-normal",
     "arrow": "arrow-right-3"
-  }
+  },
+  "overrides": {
+    "chat": "broken/sms.svg"
+  },
+  "twotone_stroke_width": 1.5
 }

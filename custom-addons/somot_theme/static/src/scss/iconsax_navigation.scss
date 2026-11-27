@@ -4,9 +4,9 @@ body.somot-shell-active {
  .somot-secondary-nav .somot-group-icon:before {background:#00543c!important;}
  .sm-mobile-app-identity>img,.somot-shell-glass-icon {filter:none!important;}
  .o_main_navbar .o_menu_systray {
-  i.fa-comments:before {mask-image:url('/somot_theme/static/src/img/iconsax/twotone/messages-2.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/twotone/messages-2.svg')!important;}
+  i.fa-comments:before {mask-image:url('/somot_theme/static/src/img/iconsax/broken/sms.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/broken/sms.svg')!important;}
   i.fa-clock-o:before {mask-image:url('/somot_theme/static/src/img/iconsax/twotone/clock.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/twotone/clock.svg')!important;}
-  [aria-expanded="true"] i.fa-comments:before {mask-image:url('/somot_theme/static/src/img/iconsax/bold/messages-2.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/bold/messages-2.svg')!important;}
+  [aria-expanded="true"] i.fa-comments:before {mask-image:url('/somot_theme/static/src/img/iconsax/broken/sms.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/broken/sms.svg')!important;}
   [aria-expanded="true"] i.fa-clock-o:before {mask-image:url('/somot_theme/static/src/img/iconsax/bold/clock.svg')!important;-webkit-mask-image:url('/somot_theme/static/src/img/iconsax/bold/clock.svg')!important;}
  }
  .somot-secondary-search>i.fa-search:before {
