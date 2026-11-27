@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { dashboardRoot, createDashboardMotion } from "./dashboard_motion";
 import { Component, xml, onMounted, onWillUnmount, useEffect } from "@odoo/owl";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
@@ -65,21 +66,24 @@ function cancelAll(animations){for(const animation of animations){const element=
 // It is disconnected after content settles (or the hard deadline), never left polling.
 export function revealWhenReady(resolve,animations){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return {stop(){}};
- const seen=new WeakSet();let stopped=false,quiet=0,frame=0,deadline=0;
+ const seen=new WeakSet();let stopped=false,quiet=0,frame=0,deadline=0,dashboard;
  const host=document.querySelector('.o_action_manager');
- const stop=()=>{if(stopped)return;stopped=true;observer?.disconnect();clearTimeout(quiet);clearTimeout(deadline);cancelAnimationFrame(frame);};
+ const finish=()=>{if(stopped)return;stopped=true;observer?.disconnect();clearTimeout(quiet);clearTimeout(deadline);cancelAnimationFrame(frame);};
+ const stop=()=>{finish();dashboard?.destroy();};
  const run=()=>{
   if(stopped)return;
   const root=resolve();if(!root?.isConnected)return;
-  playPageReveal(root,animations,seen);
+  const scope=dashboardRoot(root);
+  if(scope){if(dashboard?.root!==scope){dashboard?.destroy();dashboard=createDashboardMotion(scope);}dashboard.refresh();}
+  else playPageReveal(root,animations,seen);
   const busy=root.getAttribute?.('aria-busy')==='true'||root.querySelector('[aria-busy="true"],.o_loading');
   const loaded=root.querySelector('.o_data_row,.o_kanban_record,.o_form_sheet,.cwh-kpi,.sm-revenue-kpi,.sf-bank-hero,.o_view_nocontent,.o_nocontent_help,.o-mail-Message');
   clearTimeout(quiet);
-  if(loaded&&!busy)quiet=setTimeout(stop,220);
+  if(loaded&&!busy)quiet=setTimeout(finish,220);
  };
  const observer=host?new MutationObserver(run):null;
  observer?.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-busy']});
- deadline=setTimeout(stop,6000);
+ deadline=setTimeout(finish,6000);
  run();
  frame=requestAnimationFrame(run); // One layout-ready retry; seen elements never replay.
  return {stop};

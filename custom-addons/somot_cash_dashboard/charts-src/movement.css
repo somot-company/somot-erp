@@ -24,3 +24,7 @@
 .movement-net>strong{color:var(--sm-ui-ink,#18352c)}
 
 .currency-switch button[aria-pressed=true],.range-switch button[aria-pressed=true]{color:var(--sm-level-1,#008a45)}
+
+@keyframes sm-bar-grow {from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.sm-bar-enter {transform-box:fill-box;transform-origin:center bottom;animation:sm-bar-grow 650ms cubic-bezier(.22,.75,.25,1) backwards;}
+@media(prefers-reduced-motion:reduce){.sm-bar-enter{animation:none;}}

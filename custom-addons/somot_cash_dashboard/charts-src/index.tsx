@@ -1,6 +1,6 @@
 import * as React from "react";
 import {createRoot, type Root} from "react-dom/client";
-import {Bar, BarChart, Area, AreaChart, CartesianGrid, XAxis, YAxis} from "recharts";
+import {Bar, BarChart, Area, AreaChart, Rectangle, CartesianGrid, XAxis, YAxis} from "recharts";
 import {ChartContainer, ChartTooltip, ChartTooltipContent} from "./chart";
 import styles from "./movement.css";
 
@@ -48,8 +48,8 @@ function Movement({days,currency,net,currencies=[],onCurrencyChange}:Props) {
     <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={12} minTickGap={35} tickFormatter={dateLabel}/>
     <YAxis axisLine={false} tickLine={false} width={48} tickCount={4} tickMargin={8} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(v)}/>
     <ChartTooltip cursor={{stroke:"#b5c6bb",strokeDasharray:"3 4"}} content={<ChartTooltipContent className="sm-chart-tooltip" labelClassName="sm-tooltip-date" labelFormatter={(_,payload)=>dateLabel(payload[0].payload.date)} formatter={(value,name,item)=><div className="sm-tooltip-row"><i style={{background:config[item.dataKey as keyof typeof config]?.color}}/><span>{config[item.dataKey as keyof typeof config]?.label||name}</span><strong>{money(Number(value),currency)}</strong></div>}/>}/>
-    <Area dataKey="in_amount" name="in_amount" type="monotone" hide={!visible.in_amount} stroke="#00B14F" fill={`url(#${id}-in)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationDuration={450}/>
-    <Area dataKey="out_amount" name="out_amount" type="monotone" hide={!visible.out_amount} stroke="#FFAD79" fill={`url(#${id}-out)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationDuration={450}/>
+    <Area dataKey="in_amount" name="in_amount" type="monotone" hide={!visible.in_amount} stroke="#00B14F" fill={`url(#${id}-in)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationBegin={160} animationDuration={850} animationEasing="ease-out"/>
+    <Area dataKey="out_amount" name="out_amount" type="monotone" hide={!visible.out_amount} stroke="#FFAD79" fill={`url(#${id}-out)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationBegin={160} animationDuration={850} animationEasing="ease-out"/>
    </AreaChart>
   </ChartContainer>:<div className="movement-empty">No statement activity in this period.</div>}
   <div className="movement-legend" role="group" aria-label="Visible chart series">
@@ -58,6 +58,7 @@ function Movement({days,currency,net,currencies=[],onCurrencyChange}:Props) {
  </div>;
 }
 function RevenueBars({days,currency}:Props) {
+ const first=React.useRef(true);const initial=first.current;React.useEffect(()=>{first.current=false;},[]);
  const id=React.useId().replace(/:/g,"");
  const reduceMotion=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  const hasData=days.some(d=>d.in_amount!==0);
@@ -69,7 +70,7 @@ function RevenueBars({days,currency}:Props) {
  <XAxis dataKey="date" axisLine={false} tickLine={false} minTickGap={24} tickFormatter={dateLabel}/>
  <YAxis axisLine={false} tickLine={false} width={48} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact"}).format(v)}/>
  <ChartTooltip cursor={{fill:"#f0f4f2"}} content={<ChartTooltipContent labelFormatter={(_,payload)=>dateLabel(payload[0].payload.date)} formatter={value=><strong>{money(Number(value),currency)}</strong>}/>}/>
- <Bar dataKey="in_amount" fill={`url(#${id}-revenue)`} radius={[5,5,0,0]} maxBarSize={30} isAnimationActive={!reduceMotion} animationDuration={450}/>
+ <Bar dataKey="in_amount" fill={`url(#${id}-revenue)`} radius={[5,5,0,0]} maxBarSize={30} isAnimationActive={!reduceMotion&&!initial} animationDuration={600} shape={(props:any)=><Rectangle {...props} className={initial&&!reduceMotion?"sm-bar-enter":undefined} style={{animationDelay:`${Math.min(props.index*24,240)}ms`}}/>}/>
  </BarChart></ChartContainer>:<div className="movement-empty">No confirmed revenue in this period.</div>}
  </div>;
 }

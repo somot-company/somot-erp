@@ -1,8 +1,9 @@
 /** @odoo-module **/
+import { whenChartVisible } from "./chart_visibility";
 import { Component, useRef, useEffect, useState, onWillUnmount, xml } from "@odoo/owl";
 import { loadJS } from "@web/core/assets";
 export class RevenueBarChart extends Component {
  static props={days:Array,currency:String};
- static template=xml`<div><div t-ref="chart"/><p t-if="state.failed" role="status">Chart could not load. Refresh to retry.</p></div>`;
- setup(){this.host=useRef("chart");this.state=useState({failed:false});this.revision=0;useEffect(()=>{const rev=++this.revision,host=this.host.el;loadJS("/somot_cash_dashboard/static/lib/movement-chart/movement-chart.js?v=f88b407bf36f").then(()=>{if(rev!==this.revision||!host.isConnected)return;this.runtime=window.SomotMovementChart;this.runtime.render(host,{kind:"revenue",currency:this.props.currency,days:this.props.days.map(d=>({...d}))});this.state.failed=false;}).catch(()=>{if(rev===this.revision)this.state.failed=true;});},()=>[JSON.stringify(this.props.days),this.props.currency]);onWillUnmount(()=>{++this.revision;if(this.runtime&&this.host.el)this.runtime.unmount(this.host.el);});}
+ static template=xml`<div><div t-ref="chart" style="min-height:300px"/><p t-if="state.failed" role="status">Chart could not load. Refresh to retry.</p></div>`;
+ setup(){this.host=useRef("chart");this.state=useState({failed:false});this.revision=0;useEffect(()=>{const rev=++this.revision,host=this.host.el;const stop=whenChartVisible(host,()=>loadJS("/somot_cash_dashboard/static/lib/movement-chart/movement-chart.js?v=759bd0b31858").then(()=>{if(rev!==this.revision||!host.isConnected)return;this.runtime=window.SomotMovementChart;this.runtime.render(host,{kind:"revenue",currency:this.props.currency,days:this.props.days.map(d=>({...d}))});this.state.failed=false;}).catch(()=>{if(rev===this.revision)this.state.failed=true;}));return stop;},()=>[JSON.stringify(this.props.days),this.props.currency]);onWillUnmount(()=>{++this.revision;if(this.runtime&&this.host.el)this.runtime.unmount(this.host.el);});}
 }

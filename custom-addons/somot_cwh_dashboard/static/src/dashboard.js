@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { AnimatedAmount } from "@somot_revenue_control/animated_amount";
 import { dashboardMoney } from "@somot_revenue_control/dashboard_money";
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
@@ -10,7 +11,7 @@ export class CwhDashboard extends Component {
  static template="somot_cwh_dashboard.Overview";
  static path="cwh-sales";
  static displayName="Central Ware House";
- static components={RevenueBarChart};static props=["*"];
+ static components={RevenueBarChart,AnimatedAmount};static props=["*"];
  setup(){this.orm=useService("orm");this.action=useService("action");this.notification=useService("notification");this.state=useState({data:null,from:"",to:"",branch:"",busy:false,error:"",stockUnit:""});const owner=this;this.picker=useDateTimePicker({target:"cwh-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.from?deserializeDate(owner.state.from):false,owner.state.to?deserializeDate(owner.state.to):false]};},onApply:values=>{if(values?.[0]&&values?.[1]){owner.state.from=values[0].toISODate();owner.state.to=values[1].toISODate();}}});this.applied={};onWillStart(()=>this.load());}
  moneyLabel(value){return dashboardMoney(value);}
  get rangeLabel(){return this.state.from&&this.state.to?deserializeDate(this.state.from).toFormat("dd LLL yyyy")+" - "+deserializeDate(this.state.to).toFormat("dd LLL yyyy"):"Select period";}
