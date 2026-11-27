@@ -181,7 +181,7 @@ body.somot-shell-active .sm-cwh-dashboard .cwh-kpi.is-missing .cwh-kpi-heading{c
 }
 
 .sm-cwh-dashboard .cwh-operations .cwh-sales-insights{
- display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:22px;align-items:stretch;
+ display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;align-items:stretch;
  >.cwh-panel{min-width:0;height:100%;}
  .cwh-sales-trend{display:flex;flex-direction:column;}
  .cwh-sales-trend>header{flex:0 0 auto;}

@@ -349,3 +349,5 @@ Regression: `integration/payment_proof/test_cwh_business_shell.py` (native Odoo 
 - 2026-11-27: CWH Sales Trend header-to-summary-tile spacing set to 20px on local UAT; asset compilation passed, no data/server changes.
 
 - 2026-11-27: Three CWH trend summary tiles set to exact 67px height, 10px top padding and 3px value-to-label margin. UAT asset build passed; no data/server changes.
+
+- 2026-11-27: Gap between CWH Sales Trend and Branch Sales Distribution panels reduced to 12px. Local UAT assets rebuilt; no data/server changes.
