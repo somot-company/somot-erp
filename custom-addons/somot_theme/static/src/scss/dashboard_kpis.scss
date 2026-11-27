@@ -410,3 +410,10 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
   .sm-dashboard-subtitle{font-size:11px!important;line-height:15px!important;}
  }
 }
+
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+  padding-left:52px!important;
+  :is(h1,h2){font:850 19px/24px Nunito,sans-serif!important;white-space:nowrap!important;}
+ }
+}
