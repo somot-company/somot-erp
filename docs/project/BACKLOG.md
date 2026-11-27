@@ -697,3 +697,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - UX-CWH-ISO mini-city revision: five real branch labels, central Pantry and delivery route animation implemented and checks passed on UAT; visual acceptance pending. No staging/production promotion.
 
 - UX-CWH-ISO: full CWH canvas palette + one smoother delivery vehicle trial implemented on UAT; visual acceptance pending.
+
+- UX-CWH-ISO: previous custom city design rejected; user-supplied v04 design/renderer now integrated on UAT with Odoo counts and actions. Await visual acceptance before promotion.
