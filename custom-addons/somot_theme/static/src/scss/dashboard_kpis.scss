@@ -428,7 +428,7 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
  }
 }
 
-// Shared vertical axis: app name, dashboard title and outer content/card edges.
+// App-label axis for dashboard titles; container edges use the icon axis below.
 @media screen and (min-width:768px){
  body.somot-shell-active:has(:is(.somot-cash-overview.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace)){
   --sm-dashboard-content-inset:52px;
@@ -437,5 +437,26 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
  body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace){
   >.sm-dashboard-control-header{padding-left:var(--sm-dashboard-content-inset,52px)!important;}
   >.sm-dashboard-body{padding-inline:var(--sm-dashboard-content-inset,52px)!important;}
+ }
+}
+
+// Two alignment axes: container edges at the app icon; text at the app label.
+@media screen and (min-width:768px){
+ body.somot-shell-active:has(:is(.somot-cash-overview.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace)){
+  --sm-dashboard-edge-inset:18px;--sm-dashboard-text-gutter:34px;
+ }
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace){
+  >.sm-dashboard-body{padding-inline:var(--sm-dashboard-edge-inset,18px)!important;}
+ }
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,.sm-cwh-dashboard .cwh-kpis,.sm-revenue-workspace .sm-revenue-metrics){
+  :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi){padding-inline:var(--sm-dashboard-text-gutter,34px)!important;}
+ }
+ body.somot-shell-active .sm-revenue-workspace :is(.sm-revenue-chart-panel,.sm-revenue-comparison),
+ body.somot-shell-active .sm-cwh-dashboard .cwh-operations .cwh-panel:not(.cwh-geo-map),
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 :is(.sc-bank-panel,.sf-needs-panel,.sf-expense-workspace){padding-inline:var(--sm-dashboard-text-gutter,34px)!important;}
+ body.somot-shell-active .sm-cwh-dashboard .cwh-panel>header h2,
+ body.somot-shell-active .somot-cash-overview :is(.sc-panel-title h3,.sf-needs-title h2,.sf-cash-panel>h2){
+  position:relative;display:block!important;
+  >:is(.cwh-section-icon,.sf-section-icon){position:absolute!important;left:calc(-1 * var(--sm-dashboard-text-gutter,34px));top:50%;transform:translateY(-50%);margin:0!important;}
  }
 }
