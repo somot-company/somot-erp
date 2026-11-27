@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../../custom-addons/somot_theme/static/src/page_motion.js'),'utf8').replace(/^import .*;$/gm,'').replace(/export /g,'')+'\nglobalThis.Motion=SoMotPageMotion;';
+let reduced=false;const handlers={},mounts=[],unmounts=[];const calls=[];const action={currentController:{jsId:'list-1'}};
+const sandbox={Component:class{},xml:()=>'',WebClient:{components:{}},useService:()=>action,useBus:(bus,key,fn)=>handlers[key]=fn,onMounted:fn=>mounts.push(fn),onWillUnmount:fn=>unmounts.push(fn),useExternalListener:()=>{},window:{matchMedia:()=>({matches:reduced})},document:{},requestAnimationFrame:()=>0,cancelAnimationFrame(){}};
+vm.createContext(sandbox);vm.runInContext(src,sandbox);
+const elements=Array.from({length:2000},()=>({getClientRects:()=>[{}],closest:()=>null,contains:()=>false,matches:()=>false,querySelector:()=>null,animate:(frames,options)=>{calls.push({frames,options});return {cancel(){}}}}));
+const root={matches:()=>false,querySelector:()=>null,querySelectorAll:()=>elements};const animations=new Set();
+sandbox.playPageReveal(root,animations);assert.equal(calls.length,10);assert.equal(animations.size,10);assert(calls.every(c=>c.options.duration===180&&c.options.delay<=88&&c.options.duration+c.options.delay<300));
+assert(calls.every(c=>Object.keys(c.frames[0]).every(key=>['opacity','transform'].includes(key))));
+for(const animation of [...animations])animation.onfinish();assert.equal(animations.size,0);
+reduced=true;sandbox.playPageReveal(root,animations);assert.equal(calls.length,10);reduced=false;
+const reconcile={...root,querySelector:()=>({})};sandbox.playPageReveal(reconcile,animations);assert.equal(calls.length,10);
+const motion=new sandbox.Motion();motion.env={bus:{}};motion.setup();let scheduled=0;motion.schedule=()=>scheduled++;
+mounts[0]();assert.equal(scheduled,1);handlers['ACTION_MANAGER:UI-UPDATED']();assert.equal(scheduled,1);
+action.currentController={jsId:'form-2'};handlers['ACTION_MANAGER:UI-UPDATED']();assert.equal(scheduled,2);handlers['ACTION_MANAGER:UI-UPDATED']();assert.equal(scheduled,2);
+unmounts[0]();
+console.log('PASS bounded compositor-only stagger, Reduce Motion, cleanup, same-page refresh exclusion and Reconcile preservation');
