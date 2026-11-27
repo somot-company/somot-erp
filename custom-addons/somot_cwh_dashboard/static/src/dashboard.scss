@@ -128,7 +128,8 @@ body.somot-shell-active .o_action:has(.somot-cash-overview.sf-consolidated-finan
 
 // Executive CWH view: keep shared hero geometry; financial source remains Company P&L.
 body.somot-shell-active .sm-cwh-dashboard {
- .cwh-kpi-quotations{--sm-kpi-shade:#f4ce62!important;--sm-kpi-light:#fff3be!important;--sm-kpi-ink:#73551a!important;}
+ .cwh-kpi-quotations{--sm-kpi-shade:#ffad79!important;--sm-kpi-light:#ffe8d4!important;--sm-kpi-ink:#8a3d13!important;}
+ .cwh-kpi-orders{--sm-kpi-shade:#78cfa1!important;--sm-kpi-light:#def5e5!important;--sm-kpi-ink:#175d38!important;}
  .cwh-kpi-delivery{--sm-kpi-shade:#b9a3e3!important;--sm-kpi-light:#eee7fa!important;--sm-kpi-ink:#594080!important;}
  .cwh-kpi-result{--sm-kpi-shade:#67c7ee!important;--sm-kpi-light:#d9f3ff!important;--sm-kpi-ink:#13547a!important;}
  .cwh-kpi.is-negative>strong{color:#8f3428!important;}

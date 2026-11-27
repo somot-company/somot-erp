@@ -317,3 +317,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 Regression: `integration/payment_proof/test_cwh_business_shell.py` (native Odoo shell, rollback), map/revenue-basis/dashboard-motion Node checks, `scripts/check_source.py`, diff check and web asset build passed. Browser checked hero, customer/expense/map/treasury sections and actual recognized-sales detail action. Runtime local UAT 8070 synced and rebuilt; local main, staging and production untouched. User visual/accounting acceptance remains outstanding; existing rollout gates unchanged.
 
 - 2026-11-27: CWH hero palette revised on local UAT: COGS yellow, Operating Expenses lavender, Operating Profit/Loss ocean blue. Net Sales green and Gross Profit orange retained. Scoped CWH overrides only; negative profit number remains red. No accounting/data or server deployment changes. Visual acceptance pending.
+
+- 2026-11-27 palette correction: CWH COGS orange and Gross Profit mint green; OPEX lavender and Operating Profit ocean blue retained. Local UAT only, visual acceptance pending.
