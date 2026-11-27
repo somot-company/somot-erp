@@ -28,3 +28,8 @@
 @keyframes sm-bar-grow {from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .sm-bar-enter {transform-box:fill-box;transform-origin:center bottom;animation:sm-bar-grow 650ms cubic-bezier(.22,.75,.25,1) backwards;}
 @media(prefers-reduced-motion:reduce){.sm-bar-enter{animation:none;}}
+
+/* Opt-in SVG chart stretching; other dashboards retain their default height. */
+:host(.sm-chart-fill){display:block;min-height:260px}
+:host(.sm-chart-fill) .sm-chart-root,:host(.sm-chart-fill) .movement-chart{height:100%;min-height:260px}
+:host(.sm-chart-fill) .sm-chart-container{height:100%;min-height:260px}

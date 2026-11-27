@@ -4,7 +4,7 @@ import { Component, useRef, useEffect, useState, onWillUnmount, xml } from "@odo
 import { loadJS } from "@web/core/assets";
 let runtimePromise;
 function chartRuntime() {
-    if (!runtimePromise) runtimePromise = loadJS("/somot_cash_dashboard/static/lib/movement-chart/movement-chart.js?v=e64060b2a87b").then(() => {
+    if (!runtimePromise) runtimePromise = loadJS("/somot_cash_dashboard/static/lib/movement-chart/movement-chart.js?v=625222ad3eac").then(() => {
         if (!window.SomotMovementChart) throw new Error("Movement chart runtime unavailable");
         return window.SomotMovementChart;
     }).catch(error => { runtimePromise = null; throw error; });

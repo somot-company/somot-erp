@@ -181,14 +181,19 @@ body.somot-shell-active .sm-cwh-dashboard .cwh-kpi.is-missing .cwh-kpi-heading{c
 }
 
 .sm-cwh-dashboard .cwh-operations .cwh-sales-insights{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch;
- >.cwh-panel{min-width:0;}
+ display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:22px;align-items:stretch;
+ >.cwh-panel{min-width:0;height:100%;}
+ .cwh-sales-trend{display:flex;flex-direction:column;}
+ .cwh-sales-trend>header{flex:0 0 auto;}
+ .cwh-sales-trend>.sm-revenue-chart{flex:1;min-height:280px;display:flex;flex-direction:column;}
+ .cwh-sales-trend .sm-chart-fill{flex:1;min-height:280px;}
  .cwh-distribution-body.has-map{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;}
- .cwh-distribution-kpis{grid-template-columns:repeat(3,minmax(0,1fr));}
+ .cwh-distribution-kpis{grid-template-columns:minmax(0,1.45fr) repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px;}
+ .cwh-distribution-kpis>div{padding:10px 8px;min-width:0;}
  .cwh-distribution-kpis>div:first-child{grid-column:auto;}
- .cwh-distribution-kpis strong{font-size:22px;line-height:30px;}
+ .cwh-distribution-kpis strong{font-size:20px;line-height:28px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+ .cwh-distribution-kpis small{font-size:11px;line-height:16px;white-space:nowrap;}
  .cwh-distribution-row{padding:9px 10px;}.cwh-distribution-row>div:first-child{flex-wrap:wrap;gap:3px;}
- @media(max-width:1200px){.cwh-distribution-body.has-map{grid-template-columns:1fr;}.cwh-map-canvas{height:260px;min-height:260px;}}
- @media(max-width:900px){grid-template-columns:1fr;}
- @media(max-width:600px){.cwh-distribution-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.cwh-distribution-kpis>div:first-child{grid-column:1/-1;}}
+ @media(max-width:1100px){grid-template-columns:1fr;.cwh-sales-trend>.sm-revenue-chart{height:320px;flex:none;}.cwh-distribution-body.has-map{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);}.cwh-map-canvas{height:100%;min-height:280px;}}
+ @media(max-width:600px){.cwh-distribution-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.cwh-distribution-kpis>div:first-child{grid-column:1/-1;}.cwh-distribution-body.has-map{grid-template-columns:1fr;}.cwh-map-canvas{height:260px;min-height:260px;}}
 }
