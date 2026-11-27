@@ -404,7 +404,6 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
   flex-wrap:nowrap!important;
   >:is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity){flex:0 1 240px!important;min-width:150px!important;}
   :is(h1,h2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .cwh-title-icon{width:24px;height:24px;flex-basis:24px;}
   >:is(.sf-controls,.cwh-controls,.sm-revenue-tools){flex-wrap:nowrap!important;flex:0 1 auto!important;min-width:0;overflow-x:auto;scrollbar-width:thin;}
   :is(.sf-controls,.cwh-controls,.sm-revenue-tools)>:is(select,button,.btn){min-height:36px!important;height:36px!important;font-size:13px!important;}
   .sm-dashboard-subtitle{font-size:11px!important;line-height:15px!important;}
@@ -423,7 +422,7 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
  body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
   >:is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity){flex:1 1 auto!important;min-width:0!important;}
   :is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity>div){display:flex!important;flex-direction:row!important;align-items:baseline!important;flex-wrap:nowrap!important;gap:12px!important;min-width:0;}
-  :is(.sf-identity h2,.sm-dashboard-identity h1,.sm-revenue-identity h1){font-family:Nunito,sans-serif!important;font-size:19px!important;font-weight:850!important;line-height:24px!important;letter-spacing:0!important;white-space:nowrap!important;margin:0!important;flex:0 0 auto!important;}
+  :is(.sf-identity h2,.sm-dashboard-identity h1,.sm-revenue-identity h1){display:block!important;height:24px!important;padding:0!important;font-family:Nunito,sans-serif!important;font-size:19px!important;font-weight:850!important;line-height:24px!important;letter-spacing:0!important;white-space:nowrap!important;margin:0!important;flex:0 0 auto!important;}
   .sm-dashboard-subtitle{display:block!important;font-family:Nunito,sans-serif!important;font-size:15px!important;font-weight:650!important;line-height:24px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .sm-dashboard-subtitle::before{content:'—';margin-right:10px;color:#92a198;}
  }
