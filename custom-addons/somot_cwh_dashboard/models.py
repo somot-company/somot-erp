@@ -57,20 +57,20 @@ class CwhSalesDashboard(models.AbstractModel):
             date=fields.Datetime.context_timestamp(self,order.date_order).date()
             return order.currency_id._convert(order.amount_untaxed,cwh.currency_id,cwh,date)
         revenue=sum(amount(o) for o in confirmed);prior=sum(amount(o) for o in previous)
-        days={str(start+timedelta(days=i)):dict(date=str(start+timedelta(days=i)),in_amount=0,out_amount=0,count=0) for i in range(length)}
+        days={str(start+timedelta(days=i)):dict(date=str(start+timedelta(days=i)),in_amount=0,out_amount=0) for i in range(length)}
         by_branch={};by_product={};by_category={}
         for order in confirmed:
             value=amount(order);date=str(fields.Datetime.context_timestamp(self,order.date_order).date())
-            days[date]['in_amount']+=value;days[date]['count']+=1
+            days[date]['in_amount']+=value
             partner=order.partner_id.commercial_partner_id
-            bucket=by_branch.setdefault(partner.id,dict(id=partner.id,name=partner.name,amount=0,count=0,delivered=0))
-            bucket['amount']+=value;bucket['count']+=1;bucket['delivered']+=int(order.delivery_status=='full')
+            bucket=by_branch.setdefault(partner.id,dict(id=partner.id,name=partner.name,amount=0,count=0))
+            bucket['amount']+=value;bucket['count']+=1
             for line in order.order_line.filtered(lambda l:not l.display_type and l.product_id):
                 date=fields.Datetime.context_timestamp(self,order.date_order).date()
                 subtotal=order.currency_id._convert(line.price_subtotal,cwh.currency_id,cwh,date)
                 product=line.product_id
                 qty=line.product_uom_id._compute_quantity(line.product_uom_qty,product.uom_id)
-                p=by_product.setdefault(product.id,dict(id=product.id,name=product.display_name,amount=0,quantity=0,uom=product.uom_id.name,has_image=bool(product.image_128)))
+                p=by_product.setdefault(product.id,dict(id=product.id,name=product.display_name,amount=0,quantity=0,uom=product.uom_id.name))
                 p['amount']+=subtotal;p['quantity']+=qty
                 category=product.categ_id
                 cat=by_category.setdefault(category.id,dict(id=category.id,name=category.display_name,amount=0))
@@ -81,16 +81,8 @@ class CwhSalesDashboard(models.AbstractModel):
             maximum=max([v['amount'] for v in result]+[1])
             for value in result:value.update(display=money(value['amount']),percent=max(0,value['amount']/maximum*100))
             return result
-        flow=[dict(key='quotations',label='Quotation',count=len(quotes)),
-              dict(key='delivery',label='Awaiting delivery',count=len(confirmed.filtered(lambda o:o.delivery_status in ('pending','started','partial')))),
-              dict(key='delivered',label='Delivered',count=len(confirmed.filtered(lambda o:o.delivery_status=='full'))),
-              dict(key='uninvoiced',label='To invoice',count=len(confirmed.filtered(lambda o:o.invoice_status=='to invoice'))),
-              dict(key='invoiced',label='Fully invoiced',count=len(confirmed.filtered(lambda o:o.invoice_status=='invoiced')))]
-        attention=[dict(id=o.id,name=o.name,branch=o.partner_id.commercial_partner_id.name,
-                        reason='Partial delivery' if o.delivery_status=='partial' else 'Ready to invoice',amount=money(amount(o)))
-                   for o in confirmed if o.delivery_status=='partial' or o.invoice_status=='to invoice'][:5]
-        return dict(flow=flow,attention=attention,warehouse=self._warehouse_metrics(cwh,ctx),dateFrom=str(start),dateTo=str(end),currency=cwh.currency_id.name,company=cwh.name,
-            branches=[dict(id=c.id,name=c.name,partnerId=c.partner_id.commercial_partner_id.id) for c in branches.sorted('name')],days=list(days.values()),
+        return dict(warehouse=self._warehouse_metrics(cwh,ctx),dateFrom=str(start),dateTo=str(end),currency=cwh.currency_id.name,company=cwh.name,
+            branches=[dict(id=c.id,name=c.name) for c in branches.sorted('name')],days=list(days.values()),
             metrics=[dict(key='revenue',label='Confirmed Order Value',value=money(revenue),note='Order value excl. tax; not posted revenue or cash received',icon='banknotes',hero=True,change=round((revenue-prior)/abs(prior)*100,1) if prior else None),
                      dict(key='quotations',label='Open Quotations',value=str(len(quotes)),note=money(sum(amount(o) for o in quotes)),icon='folder-invoices'),
                      dict(key='orders',label='Confirmed Orders',value=str(len(confirmed)),note='In selected period',icon='purchase-order'),
@@ -140,12 +132,10 @@ class CwhSalesDashboard(models.AbstractModel):
     def open_records(self, date_from=None, date_to=None, branch_id=None, kind='orders', record_id=None):
         cwh,branches,Sales,base,start,end,ctx=self._scope(date_from,date_to,branch_id)
         domain=self._dated_domain(base,start,end)
-        valid={'revenue','quotations','orders','average','delivery','uninvoiced','branch','product','category','order','delivered','invoiced'}
+        valid={'revenue','quotations','orders','average','delivery','uninvoiced','branch','product','category','order'}
         if kind not in valid:raise ValidationError(_('Invalid dashboard link.'))
         domain += [('state','in',['draft','sent'])] if kind=='quotations' else [('state','=','sale')]
         if kind=='delivery':domain += [('delivery_status','in',['pending','started','partial'])]
-        if kind=='delivered':domain += [('delivery_status','=','full')]
-        if kind=='invoiced':domain += [('invoice_status','=','invoiced')]
         if kind=='uninvoiced':domain += [('invoice_status','=','to invoice')]
         if kind=='branch':domain += [('partner_id.commercial_partner_id','=',int(record_id))]
         if kind=='product':domain += [('order_line.product_id','=',int(record_id))]

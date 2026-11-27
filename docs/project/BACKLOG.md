@@ -699,3 +699,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - UX-CWH-ISO: full CWH canvas palette + one smoother delivery vehicle trial implemented on UAT; visual acceptance pending.
 
 - UX-CWH-ISO: previous custom city design rejected; user-supplied v04 design/renderer now integrated on UAT with Odoo counts and actions. Await visual acceptance before promotion.
+
+- UX-CWH-ISO: cancelled/removed at user request. Original pre-redesign CWH indicators restored on UAT; do not promote earlier demo commits.
