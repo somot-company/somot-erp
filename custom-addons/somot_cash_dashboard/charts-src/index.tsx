@@ -5,7 +5,7 @@ import {ChartContainer, ChartTooltip, ChartTooltipContent} from "./chart";
 import styles from "./movement.css";
 
 type Day = {date:string; in_amount:number; out_amount:number; has_data?:boolean};
-type Props = {placeholders?:boolean;days:Day[]; currency:string; net?:string; currencies?:{id:string;currency:string}[]; onCurrencyChange?:(id:string)=>void};
+type Props = {hideNotes?:boolean;placeholders?:boolean;days:Day[]; currency:string; net?:string; currencies?:{id:string;currency:string}[]; onCurrencyChange?:(id:string)=>void};
 const config = {
  in_amount:{label:"Money In",color:"#00B14F"},
  out_amount:{label:"Money Out",color:"#FFAD79"},
@@ -57,13 +57,13 @@ function Movement({days,currency,net,currencies=[],onCurrencyChange}:Props) {
   </div>
  </div>;
 }
-function RevenueBars({days,currency,placeholders=false}:Props) {
+function RevenueBars({days,currency,placeholders=false,hideNotes=false}:Props) {
  const first=React.useRef(true);const initial=first.current;React.useEffect(()=>{first.current=false;},[]);
  const id=React.useId().replace(/:/g,"");
  const reduceMotion=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  const hasData=days.some(d=>d.in_amount!==0);
  const missing=(d:Day)=>placeholders&&(d.has_data===false||(d.has_data===undefined&&d.in_amount===0));
- return <div className="movement-chart" aria-label="Daily revenue bar chart">
+ return <div className="movement-chart" aria-label="Daily revenue bar chart" title={placeholders?"Gray bars: no recorded data; placeholders have no monetary value":undefined}>
  {hasData||(placeholders&&days.length)?<ChartContainer config={{in_amount:{label:"Revenue",color:"#006b47"}}} className="sm-chart-container" initialDimension={{width:500,height:300}}>
  <BarChart accessibilityLayer data={days} margin={{top:16,right:8,left:0,bottom:8}}>
  <defs><linearGradient id={id+"-revenue"} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#006b47"/><stop offset="100%" stopColor="#28aa76"/></linearGradient></defs>
@@ -73,7 +73,7 @@ function RevenueBars({days,currency,placeholders=false}:Props) {
  <ChartTooltip cursor={false} content={(props:any)=>props.payload?.length&&!missing(props.payload[0].payload)?<ChartTooltipContent {...props} labelFormatter={(_,payload)=>dateLabel(payload[0].payload.date)} formatter={value=><strong>{money(Number(value),currency)}</strong>}/>:null}/>
  <Bar dataKey="in_amount" fill={`url(#${id}-revenue)`} radius={[5,5,0,0]} maxBarSize={30} isAnimationActive={!reduceMotion&&!initial} animationDuration={600} shape={(props:any)=>missing(props.payload)?<Rectangle x={props.x} y={props.y-(24+props.index%4*9)} width={props.width} height={24+props.index%4*9} fill="#e4e8e6" radius={[5,5,0,0]} pointerEvents="none" aria-hidden="true"/>:<Rectangle {...props} className={initial&&!reduceMotion?"sm-bar-enter":undefined} style={{animationDelay:`${Math.min(props.index*24,240)}ms`}}/>}/>
  </BarChart></ChartContainer>:<div className="movement-empty">No confirmed revenue in this period.</div>}
- {placeholders&&days.some(missing)&&<div className="movement-placeholder-note" style={{fontSize:12,color:"#7b8982",padding:"8px 12px"}}>▰ Gray bars: no recorded data · visual placeholders only · no monetary value</div>}
+ {!hideNotes&&placeholders&&days.some(missing)&&<div className="movement-placeholder-note" style={{fontSize:12,color:"#7b8982",padding:"8px 12px"}}>▰ Gray bars: no recorded data · visual placeholders only · no monetary value</div>}
  </div>;
 }
 class ChartBoundary extends React.Component<React.PropsWithChildren,{failed:boolean}> {

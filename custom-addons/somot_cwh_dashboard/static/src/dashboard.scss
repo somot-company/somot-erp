@@ -144,8 +144,7 @@ body.somot-shell-active .sm-cwh-dashboard {
  @media(max-width:600px){.cwh-finance-caption{align-items:flex-start;flex-direction:column;gap:8px;}.cwh-treasury-grid{grid-template-columns:1fr;}}
 }
 
-.sm-cwh-dashboard .cwh-demo-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;margin-bottom:16px;border-radius:14px;background:#edf0f3;color:#52616b;font-size:13px;font-weight:700;}
-.sm-cwh-dashboard .is-demo button,.sm-cwh-dashboard:has(.cwh-demo-banner) .cwh-kpi{cursor:default;}
+.sm-cwh-dashboard .is-demo button,.sm-cwh-dashboard:has(.cwh-demo-toggle.is-on) .cwh-kpi{cursor:default;}
 
 body.somot-shell-active .sm-cwh-dashboard .cwh-kpi.is-missing{--sm-kpi-shade:#e0e5e2!important;--sm-kpi-light:#f0f3f1!important;--sm-kpi-ink:#77837d!important;}
 body.somot-shell-active .sm-cwh-dashboard .cwh-kpi.is-missing .cwh-kpi-heading{color:#6b7971!important;}
@@ -169,3 +168,5 @@ body.somot-shell-active .sm-cwh-dashboard .cwh-kpi.is-missing .cwh-kpi-heading{c
  @media(max-width:900px){.cwh-distribution-body.has-map{grid-template-columns:1fr;}.cwh-map-canvas{height:280px;}}
  @media(max-width:600px){padding:16px;.cwh-distribution-kpis{gap:7px;}.cwh-distribution-kpis>div{padding:10px;}.cwh-distribution-kpis strong{font-size:19px;line-height:26px;}.cwh-distribution-kpis small{font-size:10px;}}
 }
+
+.sm-cwh-dashboard .cwh-controls .cwh-demo-toggle{display:inline-flex;align-items:center;gap:9px;height:40px;border:1px solid #e5e8e6;border-radius:24px;background:transparent;padding:0 12px;color:#62766b;font:700 13px Nunito,sans-serif;white-space:nowrap;}.sm-cwh-dashboard .cwh-demo-track{display:block;width:30px;height:18px;border-radius:20px;background:#ccd6cf;padding:3px;}.sm-cwh-dashboard .cwh-demo-track i{display:block;width:12px;height:12px;border-radius:50%;background:white;transition:transform .15s ease;}.sm-cwh-dashboard .cwh-demo-toggle.is-on{color:#005640;}.sm-cwh-dashboard .cwh-demo-toggle.is-on .cwh-demo-track{background:#005640;}.sm-cwh-dashboard .cwh-demo-toggle.is-on .cwh-demo-track i{transform:translateX(12px);}
