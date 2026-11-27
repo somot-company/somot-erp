@@ -709,3 +709,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - UX-CWH-MAP: Google My Maps embed removed at user request; alternative map provider under consideration. No replacement authorized yet.
 
 - UX-CWH-MAP: Leaflet/Geoapify map with six confirmed locations and native Odoo drilldowns implemented/checked on UAT; visual acceptance and provider domain restriction review before deployment.
+
+- UX-CWH-MAP compact half-width presentation implemented on UAT; visual review pending.
