@@ -79,13 +79,15 @@ class CwhBusiness(models.AbstractModel):
                                 note=note, negative=key in ('gross_profit', 'ebit') and amount is not None and amount<0))
         lines = report.line_ids
         sales = defaultdict(lambda:dict(amount=0, invoices=set()))
-        trend = {str(start+timedelta(days=i)):dict(date=str(start+timedelta(days=i)),in_amount=0,out_amount=0) for i in range(days)}
+        trend = {str(start+timedelta(days=i)):dict(date=str(start+timedelta(days=i)),in_amount=0,out_amount=0,has_data=False) for i in range(days)}
         for line in lines.filtered(lambda l:l.category in ('sales','deductions')):
             partner = line.move_line_id.partner_id.commercial_partner_id
             bucket = sales[partner.id or 0]; bucket['amount'] += line.amount
             if line.move_line_id.move_id: bucket['invoices'].add(line.move_line_id.move_id.id)
             when = line.move_line_id.date or line.management_id.date
-            if when and str(when) in trend: trend[str(when)]['in_amount'] += line.amount
+            if when and str(when) in trend:
+                trend[str(when)]['in_amount'] += line.amount
+                trend[str(when)]['has_data'] = True
         customers = []
         selected_partner = branches.filtered(lambda c:c.id==int(branch_id)).partner_id.commercial_partner_id.id if branch_id else None
         for pid, bucket in sales.items():
@@ -105,7 +107,7 @@ class CwhBusiness(models.AbstractModel):
         reviews = list(payload.get('issues',[]))
         if not closed:reviews.insert(0,'Official COGS and profit require a full reporting month with reviewed opening and ending inventory valuations.')
         if drafts:reviews.append('%s draft invoice/bill documents are excluded from recognized results.' % drafts)
-        return dict(available=True,metrics=metrics,currency=currency.name,company=company.name,
+        return dict(available=True,uiDemoAllowed=self.env.cr.dbname == 'somot_uat_20261120',metrics=metrics,currency=currency.name,company=company.name,
                     provisional=provisional,cogsClosed=closed,reviews=reviews,customers=customers,expenses=expenses,
                     comparisonFrom=str(previous_start),comparisonTo=str(start-timedelta(days=1)),
                     trend=list(trend.values()),treasury=self._business_treasury(company,ctx,start,end,fmt),

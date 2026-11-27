@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let src=fs.readFileSync('custom-addons/somot_cwh_dashboard/static/src/dashboard.js','utf8').replace(/^import .*;$/gm,'').replace('export class CwhDashboard','class CwhDashboard');
+src+='\nglobalThis.Dashboard=CwhDashboard;';
+const sandbox={Component:class{},registry:{category:()=>({add(){}})},AnimatedAmount:{},CwhLocationMap:{},RevenueBarChart:{},addSpreadsheetActionLazyLoader(){},Intl};
+vm.runInNewContext(src,sandbox);
+const d=new sandbox.Dashboard();
+const real={currency:'PHP',metrics:['net_sales','total_cogs','gross_profit','total_opex','ebit'].map(key=>({key})),trend:Array.from({length:15},(_,i)=>({date:`2026-11-${String(i+1).padStart(2,'0')}`,in_amount:0,out_amount:0})),treasury:[{},{},{},{}]};
+const demo=d.demoBusiness(real);
+assert.equal(demo.metrics.length,5);assert.equal(demo.customers.length,5);
+assert.equal(demo.trend.reduce((s,d)=>s+d.in_amount,0),demo.metrics[0].amount);
+assert.equal(demo.expenses.reduce((s,d)=>s+d.amount,0),demo.metrics[3].amount);
+assert.equal(demo.customers.reduce((s,d)=>s+d.amount,0),demo.metrics[0].amount);
+assert.equal(demo.customers[0].share,25.9);assert.equal(demo.expenses[0].share,62.6);
+assert.equal(real.trend[1].in_amount,0);
+let calls=0;d.state={demo:true};d.orm={call(){calls++;}};
+Promise.all([d.open('orders'),d.openBusiness('net_sales')]).then(()=>{assert.equal(calls,0);console.log('PASS sample reconciliation, source immutability and disabled drilldowns');});
