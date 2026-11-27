@@ -808,3 +808,7 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - Added user-provided My Maps iframe directly below the five CWH KPI cards, before existing Operations Workspace sections. Responsive width; 480px desktop/380px mobile height; lazy loading, descriptive title, fullscreen and an external Open map link. Existing indicators/data/actions unchanged.
 - Uses supplied map ID 1Yr0mx9i8d6DW93n5JbLEOzzKi1ldOCc. No API key/billing configuration or data synchronization added. The embed is independent of order filters.
 - XML parsed and native CSS/JS build passed. Opened the exact public embed in browser and visually confirmed it loaded with Manila-area pins without sign-in. User should review final placement inside authenticated CWH. UAT only; no staging/production deployment. Rollout gates unchanged.
+
+## 2026-11-27 — Remove Google My Maps trial (UAT)
+- User requested removing the embed and considering other providers. Removed only the iframe section and scoped map CSS; retained all upgraded CWH indicators. Native CSS/JS rebuild passed, UAT restarted. No staging/production changes or replacement map installed.
+- Alternative provider selection remains pending; distinguish open-source rendering libraries from hosted tile/data services and their usage terms. Rollout gates unchanged.

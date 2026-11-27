@@ -705,3 +705,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - UX-CWH-OPS clarification: upgraded Operations Workspace (c6f0d85) restored on UAT; SVG demos remain removed. Await visual confirmation.
 
 - UX-CWH-MAP: supplied Google My Maps embedded on UAT below KPI cards; public map load verified, placement awaiting user review.
+
+- UX-CWH-MAP: Google My Maps embed removed at user request; alternative map provider under consideration. No replacement authorized yet.

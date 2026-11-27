@@ -99,11 +99,3 @@ body.somot-shell-active .o_action:has(.somot-cash-overview.sf-consolidated-finan
  @media(max-width:1200px){.cwh-ops-grid{grid-template-columns:1fr;}.cwh-ops-balanced{grid-template-columns:1fr 1fr;}}
  @media(max-width:760px){.cwh-panel{padding:18px;border-radius:18px;}.cwh-ops-balanced{grid-template-columns:1fr;}.cwh-flow-track{overflow:auto;grid-template-columns:repeat(5,minmax(110px,1fr));padding-bottom:8px;}.cwh-health-summary{flex-wrap:wrap;gap:20px;}.cwh-health-summary p{margin-left:0;}.cwh-branch-grid{grid-template-columns:1fr;}}
 }
-
-// User-supplied My Maps embed; visual trial only, independent of order filters.
-.sm-cwh-dashboard .cwh-location-map {
- overflow:hidden;
- iframe{display:block;width:100%;height:480px;border:0;border-radius:16px;background:#f5f7f5;}
- a.cwh-ops-link{text-decoration:none;}
- @media(max-width:760px){iframe{height:380px;}}
-}
