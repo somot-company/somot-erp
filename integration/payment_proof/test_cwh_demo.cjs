@@ -18,5 +18,9 @@ assert.equal(d.distributionKpis.length,5);assert.equal(d.distributionKpis[3].val
 d.selectCustomer(demo.customers[0]);assert.equal(d.distributionKpis[3].value,'7');assert.equal(d.distributionKpis[4].value,'5');assert.equal(d.distributionKpis[1].value,'12');assert.equal(d.distributionKpis[2].value,'25.9%');
 d.selectCustomer(demo.customers[0]);assert.equal(d.state.selectedCustomer,null);
 d.selectMapCustomer({partnerId:0,name:'UST'});assert.equal(d.distributionSelected.name,'UST');
+d.state={business:demo};assert.equal(d.trendKpis.length,3);assert.equal(d.trendKpis[0].value,'₱12,426.67');assert.equal(d.trendKpis[2].value,'11/15');
+d.state={business:{currency:'PHP',trend:[{date:'2026-11-01',in_amount:0,has_data:false},{date:'2026-11-02',in_amount:100,has_data:true}]}};
+assert.equal(d.trendKpis[0].value,'₱50.00');assert.equal(d.trendKpis[1].value,'₱100.00');assert.equal(d.trendKpis[2].value,'1/2');
+d.state.business.trend[1]={date:'2026-11-02',in_amount:0,has_data:false};assert.equal(d.trendKpis[0].value,'—');assert.equal(d.trendKpis[1].value,'—');
 let calls=0;d.state={demo:true};d.orm={call(){calls++;}};
 Promise.all([d.open('orders'),d.openBusiness('net_sales')]).then(()=>{assert.equal(calls,0);console.log('PASS sample reconciliation, source immutability and disabled drilldowns');});

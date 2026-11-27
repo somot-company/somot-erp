@@ -48,6 +48,17 @@ export class CwhDashboard extends Component {
  }
  get orderCount(){return this.state.data?.metrics.find(m=>m.key==='orders')?.value||'0';}
  label(type,value){const maps={state:{draft:"Quotation",sent:"Quotation Sent",sale:"Confirmed"},delivery:{pending:"Pending",partial:"Partial",started:"Started",full:"Delivered",no:"Not required"},invoice:{'to invoice':"To Invoice",invoiced:"Invoiced",no:"Not Ready",upselling:"Upselling"}};return maps[type]?.[value]||value||"—";}
+ get trendKpis(){
+  const business=this.state.business;const days=business?.trend||[];
+  const recorded=days.filter(d=>Number.isFinite(d.in_amount)&&(d.has_data===true||(d.has_data===undefined&&d.in_amount!==0)));
+  const money=value=>new Intl.NumberFormat('en-PH',{style:'currency',currency:business.currency}).format(value);
+  const total=recorded.reduce((sum,d)=>sum+d.in_amount,0);
+  const positive=recorded.filter(d=>d.in_amount>0);const peak=positive.reduce((best,d)=>!best||d.in_amount>best.in_amount?d:best,null);
+  const peakDate=peak?new Intl.DateTimeFormat('en',{day:'2-digit',month:'short',timeZone:'UTC'}).format(new Date(peak.date+'T00:00:00Z')):'—';
+  return [{key:'average',label:'Average / Day',value:recorded.length&&days.length?this.moneyLabel(money(total/days.length)):'—',detail:'Calendar days in selected period'},
+   {key:'peak',label:'Highest Day',value:peak?this.moneyLabel(money(peak.in_amount)):'—',detail:peakDate},
+   {key:'active',label:'Days with Sales',value:positive.length+'/'+days.length,detail:'Days with positive recognized sales'}];
+ }
  get distributionRows(){return this.state.business?.available?this.state.business.customers:[];}
  get distributionSelected(){return this.distributionRows.find(row=>row.id===this.state.selectedCustomer);}
  selectCustomer(customer){this.state.selectedCustomer=this.state.selectedCustomer===customer.id?null:customer.id;}

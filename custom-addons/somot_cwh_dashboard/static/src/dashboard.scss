@@ -213,3 +213,12 @@ body.somot-shell-active .sm-cwh-dashboard{
  .cwh-toolbar h1{display:flex;align-items:center;gap:10px;}
  .cwh-title-icon{display:block;width:28px;height:28px;flex:0 0 28px;object-fit:contain;}
 }
+
+.sm-cwh-dashboard .cwh-operations .cwh-sales-trend{
+ .cwh-trend-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px;flex:0 0 auto;}
+ .cwh-trend-kpis>div{min-width:0;min-height:70px;background:#f6f7f8;border-radius:18px 18px 6px 6px;padding:9px 8px;text-align:center;}
+ .cwh-trend-kpis strong{display:block;color:#005640;font:800 20px/26px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+ .cwh-trend-kpis small{display:block;font-size:11px;line-height:16px;color:#005640;margin-top:2px;}
+ .cwh-trend-kpis span{display:block;font-size:10px;line-height:14px;color:#7a8c80;}
+ @media(max-width:600px){.cwh-trend-kpis strong{font-size:17px;}}
+}
