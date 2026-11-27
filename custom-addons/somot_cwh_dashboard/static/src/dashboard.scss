@@ -151,3 +151,21 @@ body.somot-shell-active .sm-cwh-dashboard .cwh-kpi.is-missing{--sm-kpi-shade:#e0
 body.somot-shell-active .sm-cwh-dashboard .cwh-kpi.is-missing .cwh-kpi-heading{color:#6b7971!important;}
 
 .sm-cwh-dashboard .cwh-no-data{pointer-events:none;color:#849088;font-size:12px;padding:12px 0;}.sm-cwh-dashboard .cwh-placeholder-row{margin-bottom:22px;}.sm-cwh-dashboard .cwh-placeholder-row span{display:block;width:35%;height:12px;border-radius:8px;background:#e3e8e5;margin-bottom:12px;}.sm-cwh-dashboard .cwh-placeholder-row i{display:block;width:75%;height:6px;border-radius:8px;background:#edf0ee;}.sm-cwh-dashboard .cwh-placeholder-row:nth-child(2) i{width:55%;}.sm-cwh-dashboard .cwh-placeholder-row:nth-child(3) i{width:65%;}
+
+// One compact sales distribution surface: summary, branch selector and map.
+.sm-cwh-dashboard .cwh-operations .cwh-distribution{
+ padding:22px;border:0;background:#fff;
+ >header{margin-bottom:16px;}.cwh-distribution-actions{display:flex;gap:12px;align-items:center;}
+ .cwh-distribution-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px;}
+ .cwh-distribution-kpis>div{background:#eef4f0;border-radius:16px;padding:14px 18px;min-width:0;}
+ .cwh-distribution-kpis small{font-size:12px;color:#6d8577;}.cwh-distribution-kpis strong{display:block;font-size:26px;line-height:34px;font-weight:800;color:#005640;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+ .cwh-distribution-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:stretch;}.cwh-distribution-body.has-map{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);}
+ .cwh-distribution-list{display:flex;flex-direction:column;gap:8px;min-width:0;}
+ .cwh-distribution-row{border:0;border-radius:12px;background:#f3f6f4;color:#235542;padding:10px 14px;text-align:left;min-width:0;width:100%;}
+ .cwh-distribution-row>div:first-child{display:flex;justify-content:space-between;gap:12px;align-items:center;}.cwh-distribution-row strong{font-size:13px;font-weight:750;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.cwh-distribution-row b{font-size:13px;font-weight:800;white-space:nowrap;}
+ .cwh-distribution-bottom{display:flex;gap:14px;align-items:center;margin-top:6px;}.cwh-distribution-bottom small{min-width:40px;text-align:right;font-size:11px;color:inherit;line-height:14px;}.cwh-distribution-bar{display:block;height:4px;border-radius:9px;background:#dde8e1;flex:1;overflow:hidden;}.cwh-distribution-bar i{display:block;height:100%;border-radius:9px;background:#60a17f;}
+ .cwh-distribution-row:hover{background:#e8f0eb;}.cwh-distribution-row.is-selected{background:#005640;color:#fff;}.cwh-distribution-row.is-selected .cwh-distribution-bar{background:#ffffff30;}.cwh-distribution-row.is-selected .cwh-distribution-bar i{background:#9cd0b4;}
+ .cwh-geo-map{padding:0;border:0;background:none;box-shadow:none;position:relative;border-radius:16px;min-height:280px;height:100%;}.cwh-map-canvas{height:100%;min-height:280px;border-radius:16px;}.sm-map-pin.is-selected{border-color:#005640;box-shadow:0 0 0 6px #00564024,0 3px 10px #1f483b25;}
+ @media(max-width:900px){.cwh-distribution-body.has-map{grid-template-columns:1fr;}.cwh-map-canvas{height:280px;}}
+ @media(max-width:600px){padding:16px;.cwh-distribution-kpis{gap:7px;}.cwh-distribution-kpis>div{padding:10px;}.cwh-distribution-kpis strong{font-size:19px;line-height:26px;}.cwh-distribution-kpis small{font-size:10px;}}
+}

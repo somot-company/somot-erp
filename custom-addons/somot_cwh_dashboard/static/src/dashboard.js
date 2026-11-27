@@ -13,7 +13,7 @@ export class CwhDashboard extends Component {
  static path="cwh-sales";
  static displayName="Central Ware House";
  static components={AnimatedAmount,CwhLocationMap,RevenueBarChart};static props=["*"];
- setup(){this.orm=useService("orm");this.action=useService("action");this.notification=useService("notification");this.state=useState({data:null,business:null,demo:false,from:"",to:"",branch:"",busy:false,error:"",stockUnit:""});const owner=this;this.picker=useDateTimePicker({target:"cwh-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.from?deserializeDate(owner.state.from):false,owner.state.to?deserializeDate(owner.state.to):false]};},onApply:values=>{if(values?.[0]&&values?.[1]){owner.state.from=values[0].toISODate();owner.state.to=values[1].toISODate();}}});this.applied={};onWillStart(()=>this.load());}
+ setup(){this.orm=useService("orm");this.action=useService("action");this.notification=useService("notification");this.state=useState({data:null,business:null,selectedCustomer:null,demo:false,from:"",to:"",branch:"",busy:false,error:"",stockUnit:""});const owner=this;this.picker=useDateTimePicker({target:"cwh-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.from?deserializeDate(owner.state.from):false,owner.state.to?deserializeDate(owner.state.to):false]};},onApply:values=>{if(values?.[0]&&values?.[1]){owner.state.from=values[0].toISODate();owner.state.to=values[1].toISODate();}}});this.applied={};onWillStart(()=>this.load());}
  moneyLabel(value){return dashboardMoney(value);}
  get rangeLabel(){return this.state.from&&this.state.to?deserializeDate(this.state.from).toFormat("dd LLL yyyy")+" - "+deserializeDate(this.state.to).toFormat("dd LLL yyyy"):"Select period";}
  async load(){
@@ -25,30 +25,39 @@ export class CwhDashboard extends Component {
    let business;
    try{business=await this.orm.call("somot.cwh.dashboard","business_overview",[],applied);}
    catch(error){business={available:false,reason:error.message||"Financial results could not be loaded."};}
-   this.live=data;this.applied=applied;this.state.from=data.dateFrom;this.state.to=data.dateTo;this.state.data=data;this.realBusiness=business;this.state.demo=Boolean(business.available&&business.uiDemoAllowed&&(this.demoChoice??true));this.state.business=this.state.demo?this.demoBusiness(business):business;
+   this.state.selectedCustomer=null;this.live=data;this.applied=applied;this.state.from=data.dateFrom;this.state.to=data.dateTo;this.state.data=data;this.realBusiness=business;this.state.demo=Boolean(business.available&&business.uiDemoAllowed&&(this.demoChoice??true));this.state.business=this.state.demo?this.demoBusiness(business):business;
   }catch(e){this.state.error=e.message||"Unable to load CWH results.";}
   finally{this.state.busy=false;}
  }
  async open(kind,id=null){if(this.state.demo)return;try{await this.action.doAction(await this.orm.call("somot.cwh.dashboard","open_records",[],{...this.applied,kind,record_id:id}));}catch(e){this.notification.add(e.message,{type:"danger"});}}
  async openBusiness(kind='pnl',id=null){if(this.state.demo)return;try{await this.action.doAction(await this.orm.call("somot.cwh.dashboard","open_business",[],{...this.applied,kind,record_id:id}));}catch(e){this.notification.add(e.message,{type:"danger"});}}
- toggleDemo(){this.state.demo=!this.state.demo;this.demoChoice=this.state.demo;this.state.business=this.state.demo?this.demoBusiness(this.realBusiness):this.realBusiness;}
+ toggleDemo(){this.state.demo=!this.state.demo;this.demoChoice=this.state.demo;this.state.selectedCustomer=null;this.state.business=this.state.demo?this.demoBusiness(this.realBusiness):this.realBusiness;}
  demoBusiness(real){
   const amounts=[186400,112600,73800,29400,44400];
   const money=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:real.currency}).format(n);
   const metrics=real.metrics.map((m,i)=>({...m,amount:amounts[i],value:money(amounts[i]),change:[12.4,8.1,19.6,4.2,24.8][i],margin:i===2?39.6:i===4?23.8:null,note:'UI demo · sample only',negative:false}));
   const names=['Pioneer Center','Catholic Trade','Unimart','Ayala Mall','UST'];
   const sales=[48200,36400,42000,31800,28000];
-  const customers=names.map((name,i)=>({id:'demo-'+i,name,amount:sales[i],value:money(sales[i]),invoices:8+i,share:Math.round(sales[i]/186.4)/10,percent:sales[i]/482}));
+  const customers=names.map((name,i)=>({id:'demo-'+i,name,amount:sales[i],value:money(sales[i]),invoices:8+i,orderCount:[12,9,11,8,7][i],share:Math.round(sales[i]/186.4)/10,percent:sales[i]/482})).sort((a,b)=>b.amount-a.amount);
   const expenses=[['Labor',18400],['Rental',6200],['Utilities',3200],['Other Expenses',1600]].map(([label,amount],i)=>({key:'demo-'+i,label,amount,value:money(amount),share:Math.round(amount/29.4)/10,percent:amount/184}));
   const trend=real.trend.map((d,i)=>({...d,in_amount:i%4===0?0:4200+(i*1739%9600),has_data:i%4!==0}));
   const trendTotal=trend.reduce((sum,d)=>sum+d.in_amount,0);
   if(trendTotal){let allocated=0;const populated=trend.filter(d=>d.has_data);populated.forEach((d,i)=>{d.in_amount=i===populated.length-1?186400-allocated:Math.round(d.in_amount/trendTotal*186400);allocated+=d.in_amount;});}
   const treasury=real.treasury.map((t,i)=>({...t,value:money([142000,101200,44400,21800][i]),note:'UI demo · sample only'}));
-  return {...real,metrics,customers,expenses,trend,treasury,provisional:false,reviews:[],scopeNote:'UI DEMO — sample figures for layout only; no accounting records are created.'};
+  return {...real,totalOrderCount:47,metrics,customers,expenses,trend,treasury,provisional:false,reviews:[],scopeNote:'UI DEMO — sample figures for layout only; no accounting records are created.'};
  }
  get orderCount(){return this.state.data?.metrics.find(m=>m.key==='orders')?.value||'0';}
  label(type,value){const maps={state:{draft:"Quotation",sent:"Quotation Sent",sale:"Confirmed"},delivery:{pending:"Pending",partial:"Partial",started:"Started",full:"Delivered",no:"Not required"},invoice:{'to invoice':"To Invoice",invoiced:"Invoiced",no:"Not Ready",upselling:"Upselling"}};return maps[type]?.[value]||value||"—";}
- get mapData(){return {...this.state.data,selectedBranchId:this.applied.branch_id||null};}
+ get distributionRows(){return this.state.business?.available?this.state.business.customers:[];}
+ get distributionSelected(){return this.distributionRows.find(row=>row.id===this.state.selectedCustomer);}
+ selectCustomer(customer){this.state.selectedCustomer=this.state.selectedCustomer===customer.id?null:customer.id;}
+ selectMapCustomer(location){const row=this.distributionRows.find(c=>c.id===location.partnerId||c.name===location.name);if(location.warehouse)this.state.selectedCustomer=null;else if(row)this.state.selectedCustomer=row.id;}
+ get distributionKpis(){const b=this.state.business;if(!b?.available)return [];
+  const selected=this.distributionSelected;const total=this.distributionRows.reduce((sum,r)=>sum+r.amount,0);const amount=selected?selected.value:new Intl.NumberFormat('en-PH',{style:'currency',currency:b.currency}).format(total);
+  const share=selected?selected.share:b.metrics.find(m=>m.key==='net_sales')?.amount?this.distributionRows.reduce((sum,r)=>sum+r.amount,0)/b.metrics.find(m=>m.key==='net_sales').amount*100:null;
+  return [{label:'Total Net Sales',value:this.moneyLabel(amount)},{label:'Confirmed Orders',value:String(selected?selected.orderCount:b.totalOrderCount||0).padStart(2,'0')},{label:'Sales Contribution',value:share===null?'—':Number(share).toFixed(1)+'%'}];
+ }
+ get mapData(){return {...this.state.data,selectedBranchId:this.applied.branch_id||null,salesDistribution:this.state.business?.available?{customers:this.distributionRows,selected:this.state.selectedCustomer,total:this.distributionKpis[0]?.value,orders:this.state.business.totalOrderCount,demo:this.state.demo}:null};}
  openMapLocation(location){return this.open(location.warehouse?'orders':'branch',location.warehouse?null:location.partnerId);}
  get heatDays(){const days=(this.state.data?.days||[]).slice(-30);const max=Math.max(1,...days.map(d=>d.count));return days.map(d=>({...d,label:Number(d.date.slice(-2)),level:d.count?Math.max(1,Math.ceil(d.count/max*4)):0}));}
  stockNumber(value){return Number(value).toLocaleString(undefined,{maximumFractionDigits:2});}

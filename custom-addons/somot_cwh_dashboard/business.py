@@ -88,13 +88,16 @@ class CwhBusiness(models.AbstractModel):
             if when and str(when) in trend:
                 trend[str(when)]['in_amount'] += line.amount
                 trend[str(when)]['has_data'] = True
+        order_counts = defaultdict(int)
+        for order in Sales.search(self._dated_domain(base,start,end)+[('state','=','sale')]):
+            order_counts[order.partner_id.commercial_partner_id.id] += 1
         customers = []
         selected_partner = branches.filtered(lambda c:c.id==int(branch_id)).partner_id.commercial_partner_id.id if branch_id else None
         for pid, bucket in sales.items():
             if selected_partner and pid != selected_partner: continue
             name = self.env['res.partner'].with_context(ctx).browse(pid).display_name if pid else 'Other / unassigned'
             customers.append(dict(id=pid,name=name,amount=currency.round(bucket['amount']),value=fmt(bucket['amount']),
-                                  invoices=len(bucket['invoices']),share=round(bucket['amount']/values['net_sales']*100,1) if values['net_sales'] else None))
+                                  invoices=len(bucket['invoices']),orderCount=order_counts[pid],share=round(bucket['amount']/values['net_sales']*100,1) if values['net_sales'] else None))
         customers.sort(key=lambda row:row['amount'],reverse=True)
         maximum = max([abs(row['amount']) for row in customers]+[1])
         for row in customers: row['percent']=abs(row['amount'])/maximum*100
@@ -108,7 +111,7 @@ class CwhBusiness(models.AbstractModel):
         if not closed:reviews.insert(0,'Official COGS and profit require a full reporting month with reviewed opening and ending inventory valuations.')
         if drafts:reviews.append('%s draft invoice/bill documents are excluded from recognized results.' % drafts)
         return dict(available=True,uiDemoAllowed=self.env.cr.dbname == 'somot_uat_20261120',metrics=metrics,currency=currency.name,company=company.name,
-                    provisional=provisional,cogsClosed=closed,reviews=reviews,customers=customers,expenses=expenses,
+                    totalOrderCount=sum(order_counts.values()),provisional=provisional,cogsClosed=closed,reviews=reviews,customers=customers,expenses=expenses,
                     comparisonFrom=str(previous_start),comparisonTo=str(start-timedelta(days=1)),
                     trend=list(trend.values()),treasury=self._business_treasury(company,ctx,start,end,fmt),
                     scopeNote='Company P&L: all CWH activity. Branch filter applies to customer and order detail only.')
