@@ -204,3 +204,12 @@ body.somot-shell-active .sm-cwh-dashboard .cwh-kpi.is-missing .cwh-kpi-heading{c
  .cwh-distribution-selection{display:inline-flex;align-items:center;justify-content:center;max-width:200px;min-height:32px;border:1px solid #e5e8e6;border-radius:999px;background:#f6f7f8;color:#005640;font:700 12px/18px Nunito,sans-serif;padding:6px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
  @media(max-width:600px){.cwh-distribution-selection{max-width:140px;}.cwh-distribution-actions{flex-shrink:1;}}
 }
+
+body.somot-shell-active .sm-cwh-dashboard{
+ .cwh-panel>header{border:0!important;box-shadow:none!important;padding-bottom:0!important;}
+ .cwh-panel>header::after{display:none!important;}
+ .cwh-panel>header h2{display:flex;align-items:center;gap:9px;}
+ .cwh-panel>header .cwh-section-icon{display:block;width:24px;height:24px;flex:0 0 24px;object-fit:contain;}
+ .cwh-toolbar h1{display:flex;align-items:center;gap:10px;}
+ .cwh-title-icon{display:block;width:28px;height:28px;flex:0 0 28px;object-fit:contain;}
+}
