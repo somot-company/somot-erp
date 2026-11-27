@@ -361,3 +361,5 @@ Regression: `integration/payment_proof/test_cwh_business_shell.py` (native Odoo 
 - 2026-11-27: Three shared desktop white dashboard headers fixed at 62px with 18px title, compact date subtitle and 36px controls. Controls stay one line and can scroll horizontally at constrained widths instead of growing header height. UAT assets compiled; mobile unchanged, visual acceptance pending.
 
 - 2026-11-27: Shared desktop dashboard title stays one line, Nunito weight 850 / 19px, white header left inset 52px. Header height remains 62px. UAT asset compilation passed; no data/server changes.
+
+- 2026-11-27: Fixed Financial title font override with explicit identity/title selector; all three desktop dashboard headers now use one inline title/period row. Title Nunito 850 19px, period Nunito 650 15px after em dash. Header 62px and left inset 52px retained. UAT assets compiled, visual acceptance pending.
