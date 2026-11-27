@@ -866,3 +866,5 @@ Verified native P&L parity, missing-valuation gate, prior-period comparison, bra
 - 2026-11-27: Added three compact gray trend summary tiles above CWH SVG chart: average recognized net sales per calendar day in selected range, highest positive revenue day with date, and positive-sales days / selected days. Computed from same trend data; absent gray placeholders excluded from values, all-missing amount summaries remain unavailable. Chart flex area contracts while paired panels remain stretched. Fixture checks include calendar denominator, missing data and unchanged source values; source/XML/native asset build passed on UAT. Browser visual recheck unavailable because app window minimized; user acceptance pending. No data/server changes.
 
 - 2026-11-27: Removed visible date line beneath Highest Day in CWH trend tiles; date remains in hover title. Three tiles now share two-line content. Local UAT assets rebuilt; no data/server changes.
+
+- 2026-11-27: CWH Sales Trend header-to-summary-tile spacing set to 20px on local UAT; asset compilation passed, no data/server changes.
