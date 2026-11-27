@@ -3,14 +3,15 @@ import { Component, xml, onMounted, onWillUnmount, useEffect } from "@odoo/owl";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { Notebook } from "@web/core/notebook/notebook";
+import { DiscussContent } from "@mail/core/public_web/discuss_content";
 import { WebClient } from "@web/webclient/webclient";
 
 export function controllerMotionKey(controller){
  if(!controller)return null;
  return controller.jsId || [controller.action?.id,controller.action?.res_id,controller.props?.resId,controller.props?.type].join(":");
 }
-const ROWS="tbody>tr:not(.o_list_table_footer):not(.o_list_record_remove),.o_kanban_record,.o-mail-NotificationItem";
-const GROUPS=".sf-heading,.cwh-toolbar,.sm-revenue-toolbar,.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi,.sc-opening-warning,.sc-bank-movement-card,.sf-cash-panel,.sf-needs-panel,.sf-expense-workspace,.cwh-panel,.sm-revenue-chart-panel,.sm-revenue-comparison,.o_control_panel,.o_form_sheet>.oe_title,.o_form_sheet>.o_group,.o_form_sheet>.o_notebook";
+const ROWS="tbody>tr:not(.o_list_table_footer):not(.o_list_record_remove),.o_kanban_record,.o-mail-NotificationItem,.o-mail-DiscussSidebarChannel,.o-mail-Message";
+const GROUPS=".sf-heading,.cwh-toolbar,.sm-revenue-toolbar,.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi,.sc-opening-warning,.sc-bank-movement-card,.sf-cash-panel,.sf-needs-panel,.sf-expense-workspace,.cwh-panel,.sm-revenue-chart-panel,.sm-revenue-comparison,.o_control_panel,.o_form_sheet>.oe_title,.o_form_sheet>.o_group,.o_form_sheet>.o_notebook,.o-mail-DiscussSidebar,.o-mail-DiscussContent-header,.o-mail-Thread";
 function visible(element){
  if(element.closest('.o_dialog,.o_popover,.o_inactive_modal'))return false;
  const rect=element.getBoundingClientRect();
@@ -18,11 +19,14 @@ function visible(element){
 }
 export function pageMotionPlan(root){
  if(!root || root.closest?.('.o_account_reconcile_oca') || root.querySelector('.o_account_reconcile_oca'))return [];
- const rows=[];let inspected=0;
+ const rows=[];let inspected=0,sidebarCount=0,messageCount=0;
  for(const element of root.querySelectorAll(ROWS)){
   if(++inspected>100||rows.length===16)break;
   if(element.closest('.o_list_table')&&!element.matches('tr.o_data_row,tr.o_group_header'))continue;
-  if(visible(element))rows.push(element);
+  if(!visible(element))continue;
+  if(element.matches('.o-mail-DiscussSidebarChannel')){if(sidebarCount>=8)continue;sidebarCount++;}
+  if(element.matches('.o-mail-Message')){if(messageCount>=8)continue;messageCount++;}
+  rows.push(element);
  }
  const visibleRows=rows.filter(element=>!rows.some(parent=>parent!==element&&parent.contains(element)));
  const candidates=[...root.querySelectorAll(GROUPS)].filter(visible);
@@ -79,6 +83,21 @@ patch(Notebook.prototype,{
    previous=this.state.currentPage;cancelAll(animations);
    if(this.activePane.el)playPageReveal(this.activePane.el,animations);
   },()=>[this.state.currentPage]);
+  onWillUnmount(()=>cancelAll(animations));
+ }
+});
+// Thread changes do not create another native action controller. Reveal only on
+// conversation identity changes, never on typing, keyboard resize or incoming messages.
+patch(DiscussContent.prototype,{
+ setup(){
+  super.setup(...arguments);
+  const animations=new Set();let previous=this.thread?.localId;
+  useEffect(()=>{
+   const key=this.thread?.localId;
+   if(!key||key===previous)return;
+   previous=key;cancelAll(animations);
+   if(this.root.el)playPageReveal(this.root.el,animations);
+  },()=>[this.thread?.localId]);
   onWillUnmount(()=>cancelAll(animations));
  }
 });

@@ -1,11 +1,11 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../../custom-addons/somot_theme/static/src/page_motion.js'),'utf8').replace(/^import .*;$/gm,'').replace(/export /g,'')+'\nglobalThis.Motion=SoMotPageMotion;';
 let reduced=false;const handlers={},mounts=[],unmounts=[],calls=[];const action={currentController:{jsId:'list-1'}};
-function el(top,contains=()=>false){return {getBoundingClientRect:()=>({top,bottom:top+20,left:0,width:800,height:20}),closest:()=>null,matches:()=>true,contains,animate:(frames,options)=>{calls.push({element:top,frames,options});return {cancel(){}}}};}
+function el(top,contains=()=>false){return {getBoundingClientRect:()=>({top,bottom:top+20,left:0,width:800,height:20}),closest:()=>null,matches:selector=>selector.includes("tr.o_data_row"),contains,animate:(frames,options)=>{calls.push({element:top,frames,options});return {cancel(){}}}};}
 const rows=Array.from({length:2000},(_,i)=>el(70+i*25));const panel=el(40,e=>rows.includes(e));const header=el(0);
 const root={isConnected:true,closest:()=>null,querySelector:()=>null,querySelectorAll:s=>s.startsWith('tbody')?rows:[header,panel]};
 const manager={querySelector:()=>root};
-const sandbox={Component:class{},Notebook:class{},patch(){},xml:()=>'',WebClient:{components:{}},useService:()=>action,useBus:(bus,key,fn)=>handlers[key]=fn,onMounted:fn=>mounts.push(fn),onWillUnmount:fn=>unmounts.push(fn),useEffect(){},window:{innerHeight:800,matchMedia:()=>({matches:reduced})},document:{querySelector:()=>manager}};
+const sandbox={Component:class{},Notebook:class{},DiscussContent:class{},patch(){},xml:()=>'',WebClient:{components:{}},useService:()=>action,useBus:(bus,key,fn)=>handlers[key]=fn,onMounted:fn=>mounts.push(fn),onWillUnmount:fn=>unmounts.push(fn),useEffect(){},window:{innerHeight:800,matchMedia:()=>({matches:reduced})},document:{querySelector:()=>manager}};
 vm.createContext(sandbox);vm.runInContext(src,sandbox);
 const animations=new Set();sandbox.playPageReveal(root,animations);
 assert.equal(calls.length,18);assert(sandbox.pageMotionPlan(root).some(p=>p.element===panel&&p.kind==='container'));
@@ -18,4 +18,5 @@ sandbox.playPageReveal({...root,querySelector:()=>({})},animations);assert.equal
 const motion=new sandbox.Motion();motion.env={bus:{}};motion.setup();mounts[0]();const first=calls.length;handlers['ACTION_MANAGER:UI-UPDATED']();assert.equal(calls.length,first);
 action.currentController={jsId:'form-2'};handlers['ACTION_MANAGER:UI-UPDATED']();assert(calls.length>first);unmounts[0]();
 assert(!src.includes('requestAnimationFrame'));assert(!src.includes('MutationObserver'));
+assert(src.includes('.o-mail-DiscussSidebarChannel'));assert(src.includes('.o-mail-Message'));assert(src.includes('this.thread?.localId'));assert(!src.includes('.o-mail-Composer'));
 console.log('PASS ordered header/container/16visible rows, clip-only frame,520ms row reveal, no delayed replay, navigation guards and cleanup');
