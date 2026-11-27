@@ -56,7 +56,10 @@ export class CwhDashboard extends Component {
  label(type,value){const maps={state:{draft:"Quotation",sent:"Quotation Sent",sale:"Confirmed"},delivery:{pending:"Pending",partial:"Partial",started:"Started",full:"Delivered",no:"Not required"},invoice:{'to invoice':"To Invoice",invoiced:"Invoiced",no:"Not Ready",upselling:"Upselling"}};return maps[type]?.[value]||value||"—";}
  get topSales(){return this.state.business?.topSales||{productCount:0,netRevenueDisplay:'—',quantityGroups:[],revenue:[],categories:[]};}
  get quantityGroup(){return this.topSales.quantityGroups.find(g=>String(g.id)===this.state.quantityUnit)||this.topSales.quantityGroups[0];}
- get salesRankings(){return [{key:'quantity',label:'Top 10 by Quantity',icon:'purchase-order',rows:(this.quantityGroup?.rows||[]).map(r=>({...r,display:this.stockNumber(r.quantity)+' '+r.uom}))},{key:'revenue',label:'Top 10 by Net Revenue',icon:'banknotes',rows:this.topSales.revenue.map(r=>({...r,display:this.moneyLabel(r.value)}))},{key:'categories',label:'Sales by Product Group',icon:'statistics',rows:this.topSales.categories.map(r=>({...r,display:this.moneyLabel(r.value)}))}];}
+ get salesRankings(){
+  const decorate=rows=>rows.slice(0,5).map(r=>({...r,tier:r.percent>=67?'high':r.percent>=34?'medium':'low'}));
+  return [{key:'quantity',label:'Top 5 by Quantity',icon:'purchase-order',rows:decorate((this.quantityGroup?.rows||[]).map(r=>({...r,display:this.stockNumber(r.quantity)+' '+r.uom})))},{key:'revenue',label:'Top 5 by Net Revenue',icon:'banknotes',rows:decorate(this.topSales.revenue.map(r=>({...r,display:this.moneyLabel(r.value)})))}];
+ }
  get trendKpis(){
   const business=this.state.business;const days=business?.trend||[];
   const recorded=days.filter(d=>Number.isFinite(d.in_amount)&&(d.has_data===true||(d.has_data===undefined&&d.in_amount!==0)));
