@@ -358,3 +358,16 @@ body.somot-shell-active {
   .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-balances>.sf-bank-kpi-value{line-height:40px!important;}
  }
 }
+
+// Match Financial's compact comparison badge on every dashboard.
+body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-workspace){
+ .sf-kpi-trend{display:inline-flex!important;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font:700 12px/18px Nunito,sans-serif!important;background:#ffffff90!important;white-space:nowrap;flex:0 0 auto;}
+ .sf-kpi-trend.favorable{color:#27824b!important;}.sf-kpi-trend.unfavorable{color:#c64f68!important;}.sf-kpi-trend.neutral{color:#63746d!important;}
+ .sf-kpi-trend i{font-size:10px;}.sf-kpi-compare-label{color:#52675d!important;font-weight:500;}
+}
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,.sm-cwh-dashboard .cwh-kpis,.sm-revenue-workspace .sm-revenue-metrics){
+  .cwh-kpi-note:has(.sf-kpi-trend){display:flex!important;align-items:center;gap:6px;overflow:visible!important;white-space:nowrap!important;}
+  .cwh-kpi-note .sf-kpi-compare-label{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+ }
+}
