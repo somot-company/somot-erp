@@ -282,3 +282,8 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 ## 2026-11-27 — Correction: restore upgraded CWH Operations Workspace
 - User clarified they wanted the upgraded dashboard, not the original table/chart baseline. Restored exactly c6f0d85: shared header/five KPI cards, Needs Attention, Order Flow, Branch Activity, Products in Demand, Order Rhythm heatmap and Warehouse Health.
 - Delivery Hub/reference files and custom city SVG demos remain removed. Native accounting/stock data unchanged. Source checks, native operations/drilldown regression, dashboard motion regression and CSS/JS build passed. UAT only; no staging/production deployment. Rollout gates unchanged.
+
+## 2026-11-27 — Google My Maps embed trial (local UAT)
+- Added user-provided My Maps iframe directly below the five CWH KPI cards, before existing Operations Workspace sections. Responsive width; 480px desktop/380px mobile height; lazy loading, descriptive title, fullscreen and an external Open map link. Existing indicators/data/actions unchanged.
+- Uses supplied map ID 1Yr0mx9i8d6DW93n5JbLEOzzKi1ldOCc. No API key/billing configuration or data synchronization added. The embed is independent of order filters.
+- XML parsed and native CSS/JS build passed. Opened the exact public embed in browser and visually confirmed it loaded with Manila-area pins without sign-in. User should review final placement inside authenticated CWH. UAT only; no staging/production deployment. Rollout gates unchanged.

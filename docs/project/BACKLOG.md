@@ -703,3 +703,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - UX-CWH-ISO: cancelled/removed at user request. Original pre-redesign CWH indicators restored on UAT; do not promote earlier demo commits.
 
 - UX-CWH-OPS clarification: upgraded Operations Workspace (c6f0d85) restored on UAT; SVG demos remain removed. Await visual confirmation.
+
+- UX-CWH-MAP: supplied Google My Maps embedded on UAT below KPI cards; public map load verified, placement awaiting user review.
