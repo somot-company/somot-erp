@@ -1,21 +1,21 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../../custom-addons/somot_theme/static/src/page_motion.js'),'utf8').replace(/^import .*;$/gm,'').replace(/export /g,'')+'\nglobalThis.Motion=SoMotPageMotion;';
 let reduced=false;const handlers={},mounts=[],unmounts=[],calls=[];const action={currentController:{jsId:'list-1'}};
-function el(top,contains=()=>false){return {getBoundingClientRect:()=>({top,bottom:top+20,width:800,height:20}),closest:()=>null,matches:()=>true,contains,animate:(frames,options)=>{calls.push({element:top,frames,options});return {cancel(){}}}};}
-const rows=Array.from({length:2000},(_,i)=>el(i*25));const panel=el(0,e=>rows.includes(e));const header=el(0);
+function el(top,contains=()=>false){return {getBoundingClientRect:()=>({top,bottom:top+20,left:0,width:800,height:20}),closest:()=>null,matches:()=>true,contains,animate:(frames,options)=>{calls.push({element:top,frames,options});return {cancel(){}}}};}
+const rows=Array.from({length:2000},(_,i)=>el(70+i*25));const panel=el(40,e=>rows.includes(e));const header=el(0);
 const root={isConnected:true,closest:()=>null,querySelector:()=>null,querySelectorAll:s=>s.startsWith('tbody')?rows:[header,panel]};
 const manager={querySelector:()=>root};
 const sandbox={Component:class{},Notebook:class{},patch(){},xml:()=>'',WebClient:{components:{}},useService:()=>action,useBus:(bus,key,fn)=>handlers[key]=fn,onMounted:fn=>mounts.push(fn),onWillUnmount:fn=>unmounts.push(fn),useEffect(){},window:{innerHeight:800,matchMedia:()=>({matches:reduced})},document:{querySelector:()=>manager}};
 vm.createContext(sandbox);vm.runInContext(src,sandbox);
 const animations=new Set();sandbox.playPageReveal(root,animations);
-assert.equal(calls.length,17);assert(!sandbox.pageMotionPlan(root).some(p=>p.element===panel));
-assert.equal(calls.filter(c=>c.options.duration===340).length,16);assert(calls.every(c=>c.options.duration+c.options.delay<=480));
-assert(calls.every(c=>Object.keys(c.frames[0]).every(k=>['opacity','transform'].includes(k))));
-assert(calls[2].options.delay>calls[1].options.delay);assert(calls[2].frames[0].transform.includes('-8px'));
+assert.equal(calls.length,18);assert(sandbox.pageMotionPlan(root).some(p=>p.element===panel&&p.kind==='container'));
+assert.equal(calls.filter(c=>c.options.duration===520).length,16);assert(calls.every(c=>c.options.duration+c.options.delay<=1240));
+assert(calls.every(c=>Object.keys(c.frames[0]).every(k=>['opacity','transform','clipPath'].includes(k))));
+assert(calls[0].options.delay===0);assert(calls[1].frames[0].clipPath.includes('100%'));assert(!('transform' in calls[1].frames[0]));assert(calls[2].options.delay>calls[1].options.delay);assert(calls[2].frames[0].opacity===0);assert(calls[2].frames[0].transform.includes('-14px'));
 for(const animation of [...animations])animation.onfinish();assert.equal(animations.size,0);
-reduced=true;sandbox.playPageReveal(root,animations);assert.equal(calls.length,17);reduced=false;
-sandbox.playPageReveal({...root,querySelector:()=>({})},animations);assert.equal(calls.length,17);
+reduced=true;sandbox.playPageReveal(root,animations);assert.equal(calls.length,18);reduced=false;
+sandbox.playPageReveal({...root,querySelector:()=>({})},animations);assert.equal(calls.length,18);
 const motion=new sandbox.Motion();motion.env={bus:{}};motion.setup();mounts[0]();const first=calls.length;handlers['ACTION_MANAGER:UI-UPDATED']();assert.equal(calls.length,first);
 action.currentController={jsId:'form-2'};handlers['ACTION_MANAGER:UI-UPDATED']();assert(calls.length>first);unmounts[0]();
 assert(!src.includes('requestAnimationFrame'));assert(!src.includes('MutationObserver'));
-console.log('PASS visible rows stagger16/2000, stationary table panel, no delayed replay, same-key/ReduceMotion/Reconcile guards and cleanup');
+console.log('PASS ordered header/container/16visible rows, clip-only frame,520ms row reveal, no delayed replay, navigation guards and cleanup');

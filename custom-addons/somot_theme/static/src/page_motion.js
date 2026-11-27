@@ -26,21 +26,27 @@ export function pageMotionPlan(root){
  }
  const visibleRows=rows.filter(element=>!rows.some(parent=>parent!==element&&parent.contains(element)));
  const candidates=[...root.querySelectorAll(GROUPS)].filter(visible);
- // A panel containing revealed rows must stay still: no nested transforms.
- const groups=candidates.filter(element=>!visibleRows.some(row=>element.contains(row))&&!candidates.some(parent=>parent!==element&&parent.contains(element))).slice(0,8);
- return [...groups.map((element,index)=>({element,index,kind:'group'})),...visibleRows.map((element,index)=>({element,index,kind:'row'}))];
+ const groups=candidates.filter(element=>!candidates.some(parent=>parent!==element&&parent.contains(element))).slice(0,8);
+ // A native table gets a viewport wipe, then its visible rows unfold individually.
+ const viewport=root.querySelector('.o_content');
+ if(visibleRows.length&&viewport&&visible(viewport)&&!groups.some(element=>visibleRows.some(row=>element.contains(row))))groups.push(viewport);
+ const plan=[...groups.map(element=>({element,kind:visibleRows.some(row=>element.contains(row))?'container':'group'})),...visibleRows.map(element=>({element,kind:'row'}))];
+ // Read geometry once and reveal in visual reading order, rather than restarting each category at delay zero.
+ return plan.map(item=>({...item,rect:item.element.getBoundingClientRect()}))
+  .sort((a,b)=>a.rect.top-b.rect.top||a.rect.left-b.rect.left)
+  .map((item,index)=>({...item,index,delay:Math.min(index*48,720)}));
 }
 export function playPageReveal(root,animations){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const plan=pageMotionPlan(root); // Read every visible rectangle before animation writes.
- for(const {element,index,kind} of plan){
+ const plan=pageMotionPlan(root);
+ for(const {element,kind,delay} of plan){
   if(!element.animate)continue;
-  const row=kind==='row';
-  const offset=row?-Math.min(6+index*2,26):4;
-  const animation=element.animate(
-   [{opacity:.78,transform:`translateY(${offset}px)`},{opacity:1,transform:'translateY(0)'}],
-   {duration:row?340:240,delay:Math.min(index*(row?14:20),row?140:80),easing:'cubic-bezier(.22,.75,.25,1)',fill:'backwards'}
-  );
+  const frames=kind==='container'
+   ?[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}]
+   :kind==='row'
+    ?[{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'translateY(0)'}]
+    :[{opacity:0,transform:'translateY(10px)',clipPath:'inset(0 0 15% 0)'},{opacity:1,transform:'translateY(0)',clipPath:'inset(0 0 0% 0)'}];
+  const animation=element.animate(frames,{duration:kind==='row'?520:440,delay,easing:'cubic-bezier(.22,.75,.25,1)',fill:'backwards'});
   animations.add(animation);
   animation.onfinish=()=>{animations.delete(animation);animation.cancel();};
   animation.oncancel=()=>animations.delete(animation);
