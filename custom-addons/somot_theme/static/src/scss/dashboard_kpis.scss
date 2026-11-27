@@ -427,3 +427,15 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
   .sm-dashboard-subtitle::before{content:'—';margin-right:10px;color:#92a198;}
  }
 }
+
+// Shared vertical axis: app name, dashboard title and outer content/card edges.
+@media screen and (min-width:768px){
+ body.somot-shell-active:has(:is(.somot-cash-overview.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace)){
+  --sm-dashboard-content-inset:52px;
+  .o_main_navbar .somot-header-apps{padding-inline-start:10px;box-sizing:border-box;}
+ }
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace){
+  >.sm-dashboard-control-header{padding-left:var(--sm-dashboard-content-inset,52px)!important;}
+  >.sm-dashboard-body{padding-inline:var(--sm-dashboard-content-inset,52px)!important;}
+ }
+}
