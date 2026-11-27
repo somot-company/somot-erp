@@ -716,3 +716,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 
 
 - 2026-11-27 DA-02 / UX-03: CWH business dashboard implemented and technically verified on local UAT. Five native Company P&L metrics, recognized customer/expense/trend sections, separate cash/outstanding balances and preserved collapsed operational detail. Missing inventory valuation suppresses COGS/profit. Native parity, actions, accounting ACL, rollback/no ledger mutations, asset/source/UI checks passed. Pending Jimmy/accounting acceptance of figures and layout plus reviewed inventory opening/closing; no release gate marked accepted and no server deployment.
+
+- 2026-11-27: CWH hero palette revised on local UAT: COGS yellow, Operating Expenses lavender, Operating Profit/Loss ocean blue. Net Sales green and Gross Profit orange retained. Scoped CWH overrides only; negative profit number remains red. No accounting/data or server deployment changes. Visual acceptance pending.
