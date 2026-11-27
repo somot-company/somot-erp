@@ -306,3 +306,6 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 ## 2026-11-27 — Order Flow/map shared row (UAT)
 - User requested Order Flow left and map right. Put both in equal-width desktop grid columns; map now fills its column. Narrow screens stack Order Flow then map. Needs Attention remains below, other indicators untouched. Without map configuration Order Flow uses the available row width.
 - XML parsed/native asset build passed. Visual acceptance pending. UAT only, no staging/production deployment; rollout gates unchanged.
+
+## 2026-11-27 — Fixed Geoapify map style (UAT)
+- User selected osm-bright-smooth as the only map style. Fixed tile URL to that style, removed style selector/state and retained fit-all control. Official Geoapify style listing and live tile HTTP 200/PNG verified; map regression and native asset build passed. UAT only; no staging/production deployment. Rollout gates unchanged.

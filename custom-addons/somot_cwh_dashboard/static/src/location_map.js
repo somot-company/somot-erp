@@ -10,7 +10,7 @@ export function locationSummary(data,location){
 export class CwhLocationMap extends Component {
  static template="somot_cwh_dashboard.LocationMap";
  static props=["data","onOpenLocation"];
- setup(){this.host=useRef('map');this.state=useState({style:'positron',error:''});this.dead=false;
+ setup(){this.host=useRef('map');this.state=useState({error:''});this.dead=false;
  onMounted(()=>{this.observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))this.initialize();},{threshold:.05});this.observer.observe(this.host.el);});
  useEffect(()=>{if(this.map)this.renderMarkers();},()=>[this.props.data]);
  onWillUnmount(()=>{this.dead=true;this.observer?.disconnect();this.resize?.disconnect();this.map?.remove();});}
@@ -20,7 +20,7 @@ export class CwhLocationMap extends Component {
  }catch{if(!this.dead)this.state.error='Unable to load the map. Please refresh to try again.';}finally{this.loading=false;}}
  setStyle(){if(!this.map)return;this.state.error='';this.tileErrors=0;if(this.tiles)this.tiles.remove();
  const key=this.props.data.mapConfiguration.key;
- this.tiles=this.L.tileLayer('https://maps.geoapify.com/v1/tile/'+this.state.style+'/{z}/{x}/{y}.png?apiKey='+encodeURIComponent(key),{maxZoom:20,attribution:'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(this.map);
+ this.tiles=this.L.tileLayer('https://maps.geoapify.com/v1/tile/osm-bright-smooth/{z}/{x}/{y}.png?apiKey='+encodeURIComponent(key),{maxZoom:20,attribution:'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(this.map);
  this.tiles.on('tileerror',()=>{if(++this.tileErrors>=3&&!this.dead)this.state.error='Map tiles could not load. Check the connection or map configuration.';});}
  renderMarkers(){const {data}=this.props;this.markers.clearLayers();for(const location of data.mapConfiguration.locations){
  const summary=locationSummary(data,location),pin=document.createElement('span');pin.className='sm-map-pin '+(location.warehouse?'is-warehouse':'');

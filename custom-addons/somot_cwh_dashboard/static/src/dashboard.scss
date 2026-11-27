@@ -103,7 +103,7 @@ body.somot-shell-active .o_action:has(.somot-cash-overview.sf-consolidated-finan
 .sm-cwh-dashboard .cwh-geo-map {
  .cwh-map-canvas{height:320px;width:100%;border-radius:18px;z-index:0;background:#eef3ef;}
  .cwh-map-controls{position:absolute;right:10px;top:10px;z-index:1;display:flex;align-items:center;gap:5px;}
- .cwh-map-controls select,.cwh-map-fit{height:30px;border:1px solid #e5e8e6;border-radius:10px;padding:3px 8px;background:#fffffff2;color:#00543c;font-size:11px;box-shadow:0 1px 5px #18352c14;}.cwh-map-fit{width:30px;padding:0;}
+ .cwh-map-fit{height:30px;border:1px solid #e5e8e6;border-radius:10px;padding:3px 8px;background:#fffffff2;color:#00543c;font-size:11px;box-shadow:0 1px 5px #18352c14;}.cwh-map-fit{width:30px;padding:0;}
  .cwh-map-error{font-size:12px;color:#a76724;padding-top:10px;}
  .sm-map-marker{background:none;border:0;}.sm-map-pin{display:grid;place-items:center;width:42px;height:42px;background:#fff;border:2px solid #d4b15c;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);box-shadow:0 3px 10px #1f483b25;}.sm-map-pin img{width:32px;height:25px;object-fit:contain;transform:rotate(45deg);}.sm-map-pin.is-warehouse{background:#00543c;border-color:#fff;color:#fff;font:900 19px Nunito,sans-serif;border-radius:12px;transform:none;}
  .sm-map-popup{min-width:180px;font-family:Nunito,sans-serif;}.sm-map-popup strong{display:block;font-size:16px;color:#00543c;}.sm-map-popup p{margin:9px 0;font-size:12px;color:#6b7c73;}.sm-map-popup .sm-map-value{font-size:19px;font-weight:800;color:#00543c;}.sm-map-popup button{border:0;background:#00543c;color:white;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:800;}
