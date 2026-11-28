@@ -919,3 +919,5 @@ Verified native P&L parity, missing-valuation gate, prior-period comparison, bra
 - Source/XML checks, map lifecycle/actions, applied-period regression and Demo regression (including invoice summary totals/selection/zero orders) passed. Live screenshot acceptance remains pending; no staging/production deployment, backend or accounting changes. Rollout gates unchanged.
 
 - 2026-11-28: Owner reverted only the Taste KPI-row treatment. Restored original three trend tiles and five distribution tiles (including invoice counts/share); removed replacement invoice strip/getter. Kept desktop branch-list and muted map/shop markers. Mobile/Demo behavior unchanged. Local UAT only. Source checks, CWH Demo regression and asset rebuild verified; visual acceptance pending.
+
+- 2026-11-28: Removed decorative icons from all CWH container/ranking headers per owner request (12 template elements). Header text, KPI tiles, branch/map styling, data and actions retained. Local UAT only; source/XML validation and asset rebuild passed; service active.
