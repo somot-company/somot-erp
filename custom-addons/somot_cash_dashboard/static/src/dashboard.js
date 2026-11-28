@@ -41,7 +41,7 @@ export class CashOverview extends Component {
 
   const seq=(this.boardRequest||0)+1;this.boardRequest=seq;this.state.boardBusy=true;
   try {
-   const board=await this.orm.call("account.journal","somot_expense_workspace",[],{date_from:this.state.hero?.date_from||this.state.from,date_to:this.state.hero?.date_to||this.state.to,scope_id:this.state.businessScope||false,mode,context:this.props.context});
+   const board=await this.orm.call("account.journal","somot_expense_workspace",[],{date_from:this.state.hero?.date_from||this.state.data?.date_from,date_to:this.state.hero?.date_to||this.state.data?.date_to,scope_id:this.state.businessScope||false,mode,context:this.props.context});
    if(seq===this.boardRequest)this.state.board=board;
   }finally{if(seq===this.boardRequest)this.state.boardBusy=false;}
  }
@@ -82,10 +82,13 @@ export class CashOverview extends Component {
  bankShortName(name){const key=this.bankBadgeKey(name);return {tpbank:'TPBank',gcash:'GCash',bpi:'BPI',bdo:'BDO',pnb:'PNB'}[key]||name;}
  bankDisplayName(row){if(row.account_label)return row.account_label;return {bpi:'Bank of the Philippine Islands',bdo:'BDO Unibank',pnb:'Philippine National Bank',gcash:'GCash',tpbank:'TPBank'}[row.logo]||row.name;}
  get selectedBankBalance(){const totals=this.state.data?.totals||[];return totals.find(x=>String(x.id)===this.state.bankCurrency)||totals[0]||null;}
- get rangeLabel(){
-  if(!this.state.from||!this.state.to)return "Select date range";
-  if(this.state.from.slice(0,7)===this.state.to.slice(0,7))return deserializeDate(this.state.from).toFormat("dd")+" – "+deserializeDate(this.state.to).toFormat("dd MMM yyyy");
-  return deserializeDate(this.state.from).toFormat("dd MMM yyyy")+" – "+deserializeDate(this.state.to).toFormat("dd MMM yyyy");
+ get appliedRangeLabel(){return this.formatRange(this.state.data?.date_from,this.state.data?.date_to);}
+ get hasPendingPeriod(){const data=this.state.data;return Boolean(data&&(this.state.from!==data.date_from||this.state.to!==data.date_to));}
+ get rangeLabel(){return this.formatRange(this.state.from,this.state.to);}
+ formatRange(from,to){
+  if(!from||!to)return "Select date range";
+  if(from.slice(0,7)===to.slice(0,7))return deserializeDate(from).toFormat("dd")+" – "+deserializeDate(to).toFormat("dd MMM yyyy");
+  return deserializeDate(from).toFormat("dd MMM yyyy")+" – "+deserializeDate(to).toFormat("dd MMM yyyy");
  }
  async openSupplierPayables(){
   if(!this.state.hero?.available)return;
@@ -124,7 +127,7 @@ export class CashOverview extends Component {
  get missingOpening(){return (this.state.data?.totals||[]).filter(t=>t.unknown).map(t=>t.currency+": "+t.unknown+" bank"+(t.unknown===1?"":"s")).join(" · ");}
  async openRecentTransactions() {
 
-  await this.action.doAction({type:'ir.actions.act_window',name:'Reconciled Bank Transactions',res_model:'account.bank.statement.line',views:[[false,'list'],[false,'form']],target:'current',domain:[['journal_id','in',(this.state.data?.rows||[]).map(row=>row.id)],['is_reconciled','=',true],['move_id.state','=','posted'],['date','>=',this.state.from],['date','<=',this.state.to]],context:this.props.context});
+  await this.action.doAction({type:'ir.actions.act_window',name:'Reconciled Bank Transactions',res_model:'account.bank.statement.line',views:[[false,'list'],[false,'form']],target:'current',domain:[['journal_id','in',(this.state.data?.rows||[]).map(row=>row.id)],['is_reconciled','=',true],['move_id.state','=','posted'],['date','>=',this.state.data?.date_from],['date','<=',this.state.data?.date_to]],context:this.props.context});
  }
  async openRecentTransaction(transaction) {
   if(!transaction.move_id)return;
@@ -140,8 +143,8 @@ export class CashOverview extends Component {
    action.domain=[["journal_id","=",id]];
    if(mode==="reconcile") {
     action.domain.push(["is_reconciled","=",false]);
-    if(this.state.from)action.domain.push(["date",">=",this.state.from]);
-    if(this.state.to)action.domain.push(["date","<=",this.state.to]);
+    if(this.state.data?.date_from)action.domain.push(["date",">=",this.state.data.date_from]);
+    if(this.state.data?.date_to)action.domain.push(["date","<=",this.state.data.date_to]);
    }
   }
   await this.action.doAction(action,{additionalContext:context,onClose:()=>this.load()});

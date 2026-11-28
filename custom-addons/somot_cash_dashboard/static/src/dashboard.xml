@@ -8,7 +8,7 @@
   <section class="somot-cash-overview sm-finance-v2" t-att-class="props.context?.somot_financial_workspace ? 'sf-consolidated-finance' : ''" t-att-aria-busy="state.busy">
    <header class="sf-heading sm-dashboard-control-header">
     <div class="sf-identity">
-     <h2 title="Confirmed sales and Company P&amp;L for the selected business units. Bank balances are shown in their original currencies.">Financial Overview</h2><span class="sm-dashboard-subtitle" t-esc="rangeLabel"/>
+     <h2 title="Confirmed sales and Company P&amp;L for the selected business units. Bank balances are shown in their original currencies.">Financial Overview</h2><span class="sm-dashboard-subtitle" t-esc="appliedRangeLabel"/>
     </div>
     <div class="sf-controls">
      <select class="sf-unit-select" aria-label="Business unit for P&amp;L" title="P&amp;L business unit — limited to selected companies" t-model="state.businessScope" t-on-change="()=&gt;this.load()">
@@ -17,9 +17,9 @@
        <option t-att-value="unit.id" t-esc="unit.name"/>
       </t>
      </select>
-     <button type="button" t-ref="cash-date-range" class="sc-date-range" t-on-click="()=&gt;this.rangePicker.open(0)" aria-label="Select date range">
+     <button type="button" t-ref="cash-date-range" class="sc-date-range" t-att-class="{'has-pending-period':hasPendingPeriod}" t-att-title="hasPendingPeriod ? 'Selection not applied. Click Apply to update the dashboard.' : 'Select date range'" t-on-click="()=&gt;this.rangePicker.open(0)" aria-label="Select date range">
       <i class="fa fa-calendar-o"/>
-      <span t-esc="rangeLabel"/>
+      <span t-esc="rangeLabel"/><small class="sm-period-pending" t-if="hasPendingPeriod">Not applied</small>
       <i class="fa fa-angle-down"/>
      </button>
      <button class="btn btn-primary" t-on-click="()=&gt;this.load()" t-att-disabled="state.busy">Apply</button>
@@ -175,11 +175,11 @@
        <table class="sc-summary-table">
         <thead>
          <tr>
-          <th>Currency</th>
-          <th title="Current balance from recorded bank statements; not a live bank feed.">Statement Balance</th><th title="Current posted balance in the dedicated liquidity account.">Ledger Balance</th><th title="Recorded statement minus posted ledger; review reconciliation and opening balances.">Difference</th>
-          <th>Money In</th>
-          <th>Money Out</th>
-          <th class="sc-net-column" title="Money in minus money out in the selected period.">Net Flow</th>
+          <th scope="col">Currency</th>
+          <th scope="col" title="Current balance from recorded bank statements; not a live bank feed.">Statement Balance</th>
+          <th scope="col">Money In</th>
+          <th scope="col">Money Out</th>
+          <th scope="col" class="sc-net-column" title="Money in minus money out in the selected period.">Net Flow</th>
          </tr>
         </thead>
         <tbody>
@@ -201,7 +201,7 @@
        </table>
       </div>
      </section>
-     <section class="sf-needs-panel" aria-label="Needs attention"><header class="sf-needs-title"><h2><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/></span> Needs Attention</h2></header><div class="sf-attention-tabs" role="tablist" aria-label="Attention category"><button type="button" role="tab" t-att-aria-selected="state.attentionTab === 'review'" t-att-class="state.attentionTab === 'review' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='review'">Period Review</button><button type="button" role="tab" t-att-aria-selected="state.attentionTab === 'reconcile'" t-att-class="state.attentionTab === 'reconcile' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='reconcile'">To Reconcile</button></div><article class="sf-metric sf-review sf-review-cell" t-if="state.hero?.available and state.attentionTab === 'review'">
+     <section class="sf-needs-panel" aria-label="Needs attention"><header class="sf-needs-title"><h2><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/></span> Needs Attention</h2></header><div class="sf-attention-tabs" role="group" aria-label="Attention category"><button type="button" t-att-aria-pressed="state.attentionTab === 'review' ? 'true' : 'false'" t-att-class="state.attentionTab === 'review' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='review'">Period Review</button><button type="button" t-att-aria-pressed="state.attentionTab === 'reconcile' ? 'true' : 'false'" t-att-class="state.attentionTab === 'reconcile' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='reconcile'">To Reconcile</button></div><article class="sf-metric sf-review sf-review-cell" t-if="state.hero?.available and state.attentionTab === 'review'">
         <div class="sf-metric-top">
          <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/folder-invoices.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/folder-invoices.png" alt=""/>
          </span>

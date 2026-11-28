@@ -379,3 +379,12 @@ Regression: `integration/payment_proof/test_cwh_business_shell.py` (native Odoo 
 - 2026-11-28: Owner revised alignment rule: left edges of content containers now align to the Dashboards app-label axis (42px canvas inset), instead of their inner text/icons. Changed shared body left padding from 14px to 42px on all three desktop dashboards; existing 28px inner gutters, icon/text spacing and table cell padding retained. UAT asset build passed, service active; supersedes prior text-axis geometry. Mobile/data/server environments unchanged.
 
 - 2026-11-28: Owner requested undo of the CWH Three.js mini-city experiment. Restored prior Leaflet/Geoapify adapter, template, styles and lifecycle test exactly to HEAD; removed experimental scene source/dependencies/bundle from active source/UAT into ignored backup. Existing dashboard container alignment preserved. Source checks, Leaflet interaction/teardown regression, CWH sample-data checks and UAT asset rebuild passed; UAT service active. Standalone Three.js login preview remains separate and unchanged; no staging/production changes.
+
+
+### 2026-11-28 — Approved dashboard review fixes (local UAT)
+- Corrected Financial Cash Flow to five matching headers/cells; Bank Accounts ledger/difference columns retained.
+- Dashboard subtitles and Financial drilldowns use loaded dates; draft picker dates show Not applied until Apply succeeds.
+- Improved pastel hero title/action contrast and desktop section spacing; Needs Attention uses native pressed filter buttons.
+- Excluded CWH mobile styling and CWH Demo behavior as requested. No backend/accounting/data changes or staging/production deployment.
+- UAT 8070 assets compiled; service active. Source (171 Python, 79 XML, 14 modules), applied-period regression, dashboard motion, revenue-basis and CWH Demo tests passed; diff check clean. Detector returned no findings.
+- Live browser checked Financial and CWH desktop; Cash Flow schema verified structurally. Revenue fresh visual acceptance remains pending. Browser inputs stopped when user took over. Existing rollout/accounting/security acceptance gates unchanged.

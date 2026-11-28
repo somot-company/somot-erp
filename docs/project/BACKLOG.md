@@ -776,3 +776,12 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - 2026-11-28: Owner requested reset to layout before app-title-axis alignment. Restored dashboard_kpis.scss and Financial/CWH templates to approved 4aa39b0 snapshot (before 5804202/57fae5e/f4deaae), preserving white 62px header, inline title/period baseline, no main-title icon, existing dashboard content/KPIs/Top 5. Removes shared app-axis gutters and later icon-header normalization; Git history retained. Local UAT assets rebuilt successfully; no data or server deployment changes.
 
 - 2026-11-28 — Approved three-dashboard alignment: persist browser preview (app-label axis for header/hero, icon-start axis for section headings, independent table cells); preserve Bank Accounts white surface. Implemented on UAT; final visual acceptance pending.
+
+
+### 2026-11-28 — Approved dashboard review fixes (local UAT)
+- Corrected Financial Cash Flow to five matching headers/cells; Bank Accounts ledger/difference columns retained.
+- Dashboard subtitles and Financial drilldowns use loaded dates; draft picker dates show Not applied until Apply succeeds.
+- Improved pastel hero title/action contrast and desktop section spacing; Needs Attention uses native pressed filter buttons.
+- Excluded CWH mobile styling and CWH Demo behavior as requested. No backend/accounting/data changes or staging/production deployment.
+- UAT 8070 assets compiled; service active. Source (171 Python, 79 XML, 14 modules), applied-period regression, dashboard motion, revenue-basis and CWH Demo tests passed; diff check clean. Detector returned no findings.
+- Live browser checked Financial and CWH desktop; Cash Flow schema verified structurally. Revenue fresh visual acceptance remains pending. Browser inputs stopped when user took over. Existing rollout/accounting/security acceptance gates unchanged.

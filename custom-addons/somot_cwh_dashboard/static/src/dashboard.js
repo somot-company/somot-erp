@@ -15,6 +15,8 @@ export class CwhDashboard extends Component {
  static components={AnimatedAmount,CwhLocationMap,RevenueBarChart};static props=["*"];
  setup(){this.orm=useService("orm");this.action=useService("action");this.notification=useService("notification");this.state=useState({data:null,business:null,selectedCustomer:null,quantityUnit:"",demo:false,from:"",to:"",branch:"",busy:false,error:"",stockUnit:""});const owner=this;this.picker=useDateTimePicker({target:"cwh-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.from?deserializeDate(owner.state.from):false,owner.state.to?deserializeDate(owner.state.to):false]};},onApply:values=>{if(values?.[0]&&values?.[1]){owner.state.from=values[0].toISODate();owner.state.to=values[1].toISODate();}}});this.applied={};onWillStart(()=>this.load());}
  moneyLabel(value){return dashboardMoney(value);}
+ get appliedRangeLabel(){const data=this.state.data;return data?.dateFrom&&data?.dateTo?deserializeDate(data.dateFrom).toFormat("dd LLL yyyy")+" - "+deserializeDate(data.dateTo).toFormat("dd LLL yyyy"):"Select period";}
+ get hasPendingPeriod(){const data=this.state.data;return Boolean(data&&(this.state.from!==data.dateFrom||this.state.to!==data.dateTo));}
  get rangeLabel(){return this.state.from&&this.state.to?deserializeDate(this.state.from).toFormat("dd LLL yyyy")+" - "+deserializeDate(this.state.to).toFormat("dd LLL yyyy"):"Select period";}
  async load(){
   if(this.state.busy)return;this.state.busy=true;this.state.error="";

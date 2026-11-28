@@ -21,7 +21,7 @@
     margin:0 0 var(--sm-kpi-title-gap)!important;padding:0!important;
    }
    :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
-    font:800 16px/22px "Nunito",sans-serif!important;color:#fff!important;
+    font:800 16px/22px "Nunito",sans-serif!important;color:var(--sm-kpi-label-ink,#fff)!important;
     text-align:left!important;white-space:normal!important;margin:0!important;
    }
    :is(.sf-bank-hero,.cwh-kpi-revenue,.sm-revenue-kpi.is-gross) {--sm-kpi-shade:#006b47;--sm-kpi-light:#28aa76;--sm-kpi-ink:#d8ffeb;}
@@ -462,4 +462,44 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
 
 @media screen and (max-width:767px){
  .sm-revenue-table-heading .sm-revenue-section-icon,.sf-workspace-heading h2>.sf-section-icon{display:none;}
+}
+
+// Readable titles keep the approved gradients and amount colors.
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials{
+ .sf-sales{--sm-kpi-label-ink:#104768;}
+ .sf-costs{--sm-kpi-label-ink:#73310f;}
+ .sf-result{--sm-kpi-label-ink:#124c2e;}
+ .sf-payables{--sm-kpi-label-ink:#624816;}
+ .sf-financial-stack .sf-metric .sf-metric-top h3,
+ .sf-financial-stack .sf-metric>.sf-kpi-detail-link{color:var(--sm-kpi-label-ink,#fff)!important;}
+}
+body.somot-shell-active.somot-revenue-nav-active .sm-revenue-workspace .sm-revenue-summary .sm-revenue-metrics{
+ .is-gross{--sm-kpi-label-ink:#fff;}
+ .is-deduction{--sm-kpi-label-ink:#104768;}
+ .is-net{--sm-kpi-label-ink:#73310f;}
+ .is-settlement{--sm-kpi-label-ink:#124c2e;}
+ .is-received{--sm-kpi-label-ink:#624816;}
+ .sm-revenue-kpi>h2{color:var(--sm-kpi-label-ink,#005640)!important;}
+}
+// CWH mobile is deliberately unchanged in this pass.
+@media screen and (min-width:768px){
+ body.somot-shell-active .sm-cwh-dashboard .cwh-kpis{
+  .cwh-kpi-revenue{--sm-kpi-label-ink:#fff;}
+  .cwh-kpi-quotations{--sm-kpi-label-ink:#73310f;}
+  .cwh-kpi-orders{--sm-kpi-label-ink:#124c2e;}
+  .cwh-kpi-delivery{--sm-kpi-label-ink:#493070;}
+  .cwh-kpi-result{--sm-kpi-label-ink:#104768;}
+  .cwh-kpi .cwh-kpi-arrow{color:var(--sm-kpi-label-ink,#fff)!important;}
+ }
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-body{
+  .sm-revenue-summary .sm-revenue-metrics{margin-top:0!important;margin-bottom:0!important;}
+  :is(.sc-bank-panel,.sf-needs-panel,.sf-expense-workspace,.cwh-operations .cwh-panel:not(.cwh-geo-map),.sm-revenue-chart-panel,.sm-revenue-comparison){padding-block:24px!important;}
+ }
+}
+body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-workspace) .sm-period-pending{
+ display:inline-block;color:#73310f;background:#fff0d2;border-radius:999px;padding:2px 6px;
+ font:750 10px/15px Nunito,sans-serif;white-space:nowrap;
+}
+@media screen and (max-width:767px){
+ .sm-cwh-dashboard .sm-period-pending{display:none!important;}
 }
