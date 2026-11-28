@@ -593,3 +593,21 @@ body.somot-shell-active .o_main_navbar .o_menu_systray .o-mail-ActivityMenu-coun
   }
  }
 }
+
+// Owner's browser alignment, shared by every desktop app identity.
+@media screen and (min-width:768px){
+ body.somot-shell-active .o_main_navbar .somot-header-trail{
+  align-items:center;
+  .somot-breadcrumb-app{
+   display:inline-flex;align-items:center;position:relative;padding-left:60px;
+   font:850 19px/26px Nunito,sans-serif!important;min-height:34px;transform:translateY(4px);
+   >span:last-child{position:static;}
+   >.somot-breadcrumb-app-icon,>svg,>img{
+    display:block;position:absolute;left:14px;top:50%;width:31.35px!important;height:26.82px!important;
+    flex:0 0 31.35px;max-width:none;transform:translateY(-50%);object-fit:contain;
+   }
+   >.somot-breadcrumb-app-icon{background:#00543c;mask:var(--somot-breadcrumb-icon) center/contain no-repeat;-webkit-mask:var(--somot-breadcrumb-icon) center/contain no-repeat;}
+  }
+  .somot-header-trail-separator{position:relative;left:-10px;top:3px;}
+ }
+}
