@@ -412,7 +412,7 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
 
 @media screen and (min-width:768px){
  body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
-  padding-left:52px!important;
+  padding-left:var(--sm-dashboard-axis,42px)!important;
   :is(h1,h2){font:850 19px/24px Nunito,sans-serif!important;white-space:nowrap!important;}
  }
 }
@@ -426,4 +426,40 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
   .sm-dashboard-subtitle{display:block!important;font-family:Nunito,sans-serif!important;font-size:15px!important;font-weight:650!important;line-height:24px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .sm-dashboard-subtitle::before{content:'—';margin-right:10px;color:#92a198;}
  }
+}
+
+// Approved desktop dashboard axis: navbar 8px inset + 34px app-label offset.
+// Hero text follows that axis; section icons start there and tables keep cell padding.
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace){
+  --sm-dashboard-axis:42px;
+  --sm-dashboard-gutter:28px;
+  >.sm-dashboard-control-header{padding-left:var(--sm-dashboard-axis)!important;}
+  >.sm-dashboard-body{
+   padding:24px 24px 46px calc(var(--sm-dashboard-axis) - var(--sm-dashboard-gutter))!important;
+   :is(.sc-bank-panel,.sf-needs-panel,.sf-expense-workspace,.cwh-operations .cwh-panel:not(.cwh-geo-map),.sm-revenue-chart-panel,.sm-revenue-comparison){
+    padding-inline:var(--sm-dashboard-gutter)!important;
+   }
+   // Remove the doubled Bank Accounts inset while preserving its white surface.
+   .sf-bank-accounts-below{padding:0!important;background:#fff!important;}
+   :is(.sc-panel-title,.sf-needs-title,.sf-workspace-heading,.sf-cash-panel .sc-top-toolbar,.cwh-panel>header,.sm-revenue-table-heading){
+    padding-left:0!important;margin-left:0!important;
+   }
+   :is(.sc-panel-title h3,.sf-needs-title h2,.sf-workspace-heading h2,.sf-cash-panel h2,.cwh-panel>header h2,.sm-revenue-table-heading h2){
+    display:flex!important;align-items:center!important;gap:10px!important;
+    position:static!important;margin:0!important;padding:0!important;line-height:26px!important;
+   }
+   :is(.sf-section-icon,.cwh-section-icon,.sm-revenue-section-icon){
+    display:block!important;position:static!important;transform:none!important;
+    width:24px!important;height:24px!important;flex:0 0 24px!important;margin:0!important;padding:0!important;object-fit:contain;
+   }
+   .sf-section-icon img{width:24px!important;height:24px!important;object-fit:contain;}
+   // Tables have their own readable cell gutter, independent of the app-title axis.
+   table :is(th,td):first-child{padding-left:12px!important;}
+  }
+ }
+}
+
+@media screen and (max-width:767px){
+ .sm-revenue-table-heading .sm-revenue-section-icon,.sf-workspace-heading h2>.sf-section-icon{display:none;}
 }

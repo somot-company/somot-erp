@@ -239,7 +239,7 @@
      <p class="sf-attention-no-access" t-if="!state.hero?.available and state.attentionTab === 'review'">Financial review is unavailable for this account or selection.</p></section></div><section t-if="state.board" class="sf-expense-workspace" aria-label="Expense Workspace" t-att-aria-busy="state.boardBusy">
      <header class="sf-workspace-heading">
       <div>
-       <h2 title="Owned documents in the selected units and period. Open payables, petty-cash settlements and confirmed source costs are separate figures. Shared allocations remain in Company P&amp;L.">Expenses</h2>
+       <h2 title="Owned documents in the selected units and period. Open payables, petty-cash settlements and confirmed source costs are separate figures. Shared allocations remain in Company P&amp;L."><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/purchase-order.png" alt=""/></span> Expenses</h2>
       </div>
       <div class="sf-workspace-controls">
        <div class="sf-workspace-segment" role="group" aria-label="Expense workboard filter">
