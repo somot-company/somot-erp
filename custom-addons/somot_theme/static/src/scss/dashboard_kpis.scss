@@ -517,3 +517,26 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
   .cwh-kpi-revenue .sf-kpi-compare-label{color:#54695f!important;}
  }
 }
+
+// Reversible CWH hero experiment: flat paper layers and local monochrome scenes.
+.cwh-card-scene{display:none;}
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard) .cwh-summary .cwh-kpis>.cwh-kpi{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:var(--cwh-paper,#eef7f1)!important;
+  &.cwh-kpi-revenue{--cwh-paper:#e4f1eb;--cwh-art:#2a8867;--sm-kpi-ink:#005640;--sm-kpi-label-ink:#005640;}
+  &.cwh-kpi-quotations{--cwh-paper:#fff0e2;--cwh-art:#d47d45;}
+  &.cwh-kpi-orders{--cwh-paper:#e5f4eb;--cwh-art:#53a97c;}
+  &.cwh-kpi-delivery{--cwh-paper:#eee8f6;--cwh-art:#9673b8;}
+  &.cwh-kpi-result{--cwh-paper:#e4f2fa;--cwh-art:#4b9bc1;}
+  &::before,&::after{content:'';position:absolute;pointer-events:none;z-index:-1;background:var(--cwh-art);border-radius:50%;}
+  &::before{width:145%;height:140%;left:-8%;top:52%;transform:rotate(-17deg);opacity:.10;}
+  &::after{width:125%;height:115%;left:25%;top:48%;transform:rotate(-23deg);opacity:.13;}
+  .cwh-kpi-icon{display:none!important;}
+  .cwh-card-scene{display:block;position:absolute;pointer-events:none;z-index:0;right:-8px;bottom:-4px;width:145px;height:100px;background:var(--cwh-art);opacity:.40;mask:var(--cwh-scene) center/contain no-repeat;-webkit-mask:var(--cwh-scene) center/contain no-repeat;}
+  .cwh-kpi-heading,.cwh-kpi-note{position:relative;z-index:1;}
+  &.cwh-kpi-revenue>strong{color:#005640!important;}
+  .cwh-kpi-note{max-width:calc(100% - 65px);}
+  @media(max-width:1400px){.cwh-card-scene{width:110px;height:83px;opacity:.28;right:-12px;}.cwh-kpi-note{max-width:100%;}}
+ }
+}
