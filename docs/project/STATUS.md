@@ -935,3 +935,6 @@ Verified native P&L parity, missing-valuation gate, prior-period comparison, bra
 - 2026-11-28: Made CWH hero waves asymmetric: rear layer rises toward the right with an offset crest; foreground dips and rises independently with different amplitudes and crossing points. Colors/art/data unchanged. Versioned wave URLs for reload; local UAT assets rebuilt and SVG/diff checks passed.
 
 - 2026-11-28: Owner reverted asymmetric wave experiment to coordinated parallel layers, with fewer bends: one broad cubic curve per layer. Palette, illustration and layout retained. Versioned URLs v3; local UAT assets rebuilt, SVG parsing and diff check passed.
+
+- 2026-11-28: Owner requested a combined CWH Net Sales/recognized-trend desktop hero. Net Sales tile is hidden on desktop and rendered inside trend panel with 42px animated amount, comparison badge, detail action, three supporting metrics and existing chart. Four other KPI cards remain in the top row; Branch Distribution remains alongside the new hero. Shared real/Demo metrics reused; no backend or accounting changes. Mobile retains original Net Sales tile/trend layout. Rollback tag cwh-before-net-sales-hero-20261128.
+- Local UAT 8070 synced, source validation and Demo regression passed, assets rebuilt and service active. Live authenticated visual acceptance pending; no staging/production deployment.
