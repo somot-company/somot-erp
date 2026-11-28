@@ -429,14 +429,14 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
 }
 
 // Approved desktop dashboard axis: navbar 8px inset + 34px app-label offset.
-// Hero text follows that axis; section icons start there and tables keep cell padding.
+// Container edges follow that axis; existing inner gutters remain unchanged.
 @media screen and (min-width:768px){
  body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace){
   --sm-dashboard-axis:42px;
   --sm-dashboard-gutter:28px;
   >.sm-dashboard-control-header{padding-left:var(--sm-dashboard-axis)!important;}
   >.sm-dashboard-body{
-   padding:24px 24px 46px calc(var(--sm-dashboard-axis) - var(--sm-dashboard-gutter))!important;
+   padding:24px 24px 46px var(--sm-dashboard-axis)!important;
    :is(.sc-bank-panel,.sf-needs-panel,.sf-expense-workspace,.cwh-operations .cwh-panel:not(.cwh-geo-map),.sm-revenue-chart-panel,.sm-revenue-comparison){
     padding-inline:var(--sm-dashboard-gutter)!important;
    }
