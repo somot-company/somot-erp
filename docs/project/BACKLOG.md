@@ -793,3 +793,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - Branch list uses continuous white rows with subtle selected treatment. Desktop map tiles are desaturated; branch markers use the existing local shop icon, retaining tooltip/popup/actions and map attribution.
 - Mobile retains original KPI summaries and map styling; gray no-data bars preserved per prior owner request. Local UAT 8070 only; assets rebuilt and service active.
 - Source/XML checks, map lifecycle/actions, applied-period regression and Demo regression (including invoice summary totals/selection/zero orders) passed. Live screenshot acceptance remains pending; no staging/production deployment, backend or accounting changes. Rollout gates unchanged.
+
+- 2026-11-28: Owner reverted only the Taste KPI-row treatment. Restored original three trend tiles and five distribution tiles (including invoice counts/share); removed replacement invoice strip/getter. Kept desktop branch-list and muted map/shop markers. Mobile/Demo behavior unchanged. Local UAT only. Source checks, CWH Demo regression and asset rebuild verified; visual acceptance pending.
