@@ -3,9 +3,10 @@ import {createRoot, type Root} from "react-dom/client";
 import {Bar, BarChart, Area, AreaChart, Rectangle, CartesianGrid, XAxis, YAxis} from "recharts";
 import {ChartContainer, ChartTooltip, ChartTooltipContent} from "./chart";
 import styles from "./movement.css";
+import {revenueSeries} from "./revenue_series.mjs";
 
 type Day = {date:string; in_amount:number; out_amount:number; has_data?:boolean};
-type Props = {hideNotes?:boolean;placeholders?:boolean;days:Day[]; currency:string; net?:string; currencies?:{id:string;currency:string}[]; onCurrencyChange?:(id:string)=>void};
+type Props = {variant?:string;hideNotes?:boolean;placeholders?:boolean;days:Day[]; currency:string; net?:string; currencies?:{id:string;currency:string}[]; onCurrencyChange?:(id:string)=>void};
 const config = {
  in_amount:{label:"Money In",color:"#00B14F"},
  out_amount:{label:"Money Out",color:"#FFAD79"},
@@ -76,6 +77,25 @@ function RevenueBars({days,currency,placeholders=false,hideNotes=false}:Props) {
  {!hideNotes&&placeholders&&days.some(missing)&&<div className="movement-placeholder-note" style={{fontSize:12,color:"#7b8982",padding:"8px 12px"}}>▰ Gray bars: no recorded data · visual placeholders only · no monetary value</div>}
  </div>;
 }
+function RevenueHero(props:Props){
+ const [desktop,setDesktop]=React.useState(()=>typeof matchMedia==="function"&&matchMedia("(min-width:768px)").matches);
+ React.useEffect(()=>{const media=matchMedia("(min-width:768px)");const update=()=>setDesktop(media.matches);media.addEventListener("change",update);return()=>media.removeEventListener("change",update);},[]);
+ const id=React.useId().replace(/[^a-zA-Z0-9_-]/g,"");
+ const reduced=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const data=React.useMemo(()=>revenueSeries(props.days),[props.days]);
+ if(!desktop)return <RevenueBars {...props}/>;
+ return <div className="movement-chart revenue-hero-chart" aria-label="Daily recognized net sales area chart">
+ {data.some(d=>d.in_amount!==null)?<ChartContainer config={{in_amount:{label:"Net Sales",color:"#f3ffe4"}}} className="sm-chart-container" initialDimension={{width:500,height:300}}>
+ <AreaChart accessibilityLayer data={data} margin={{top:14,right:12,bottom:8,left:0}}>
+ <defs><linearGradient id={id+"-sales"} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#edffd2" stopOpacity={.32}/><stop offset="100%" stopColor="#edffd2" stopOpacity={.01}/></linearGradient></defs>
+ <CartesianGrid vertical={false} stroke="#ffffff" strokeOpacity={.16}/>
+ <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={10} minTickGap={30} tick={{fill:"#e6f6df",fontSize:12}} tickFormatter={dateLabel}/>
+ <YAxis axisLine={false} tickLine={false} width={48} tickCount={5} tick={{fill:"#e6f6df",fontSize:12}} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(v)}/>
+ <ChartTooltip cursor={{stroke:"#eaffcf",strokeOpacity:.6,strokeDasharray:"3 4"}} content={({active,payload}:any)=>{const day=payload?.[0]?.payload;return active&&day&&day.in_amount!==null?<div className="hero-sales-tooltip"><span>{dateLabel(day.date)}</span><strong>{money(day.in_amount,props.currency)}</strong></div>:null;}}/>
+ <Area type="monotone" dataKey="in_amount" name="Net Sales" connectNulls={false} stroke="#f3ffe4" strokeWidth={2.8} fill={`url(#${id}-sales)`} dot={data.filter(d=>d.in_amount!==null).length===1?{r:3,fill:"#f3ffe4"}:false} activeDot={{r:5,fill:"#f3ffe4",stroke:"#e0ffbd",strokeWidth:3}} isAnimationActive={!reduced} animationDuration={850} animationEasing="ease-out"/>
+ </AreaChart></ChartContainer>:<div className="movement-empty">No recorded net sales in this period.</div>}
+ </div>;
+}
 class ChartBoundary extends React.Component<React.PropsWithChildren,{failed:boolean}> {
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true};}
@@ -90,6 +110,6 @@ export function render(host:HTMLElement,props:Props & {kind?:string}) {
   const node=document.createElement("div");node.className="sm-chart-root";shadow.append(node);
   root=createRoot(node);roots.set(host,root);
  }
- root.render(<ChartBoundary>{props.kind==="revenue"?<RevenueBars {...props}/>:<Movement key={props.currency} {...props}/>}</ChartBoundary>);
+ root.render(<ChartBoundary>{props.kind==="revenue"?(props.variant==="hero"?<RevenueHero {...props}/>:<RevenueBars {...props}/>):<Movement key={props.currency} {...props}/>}</ChartBoundary>);
 }
 export function unmount(host:HTMLElement){const root=roots.get(host);if(root){root.unmount();roots.delete(host);host.shadowRoot?.replaceChildren();}}

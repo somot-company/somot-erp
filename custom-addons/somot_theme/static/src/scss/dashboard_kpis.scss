@@ -560,7 +560,7 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
    .cwh-sales-hero-growth{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:8px;font:600 12px/20px Nunito,sans-serif;color:#effff0;letter-spacing:0;}
    .cwh-trend-kpis{margin-bottom:16px;}
    .cwh-trend-kpis>div{background:#eff9e5e6;}
-   >.sm-revenue-chart{min-height:240px;background:#f7fcf5ed;border-radius:18px;padding:10px 8px 0;}
+   >.sm-revenue-chart{min-height:240px;background:transparent;border-radius:0;padding:0;}
    @media(max-width:1250px){.cwh-sales-hero-value{font-size:36px;line-height:44px;}}
   }
  }
