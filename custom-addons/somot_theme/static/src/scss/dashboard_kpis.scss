@@ -506,14 +506,14 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
 
 // Title/period alignment captured from the owner's browser, on all dashboards.
 @media screen and (min-width:768px){
- body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
   padding-left:calc(var(--sm-dashboard-axis,42px) + 27px)!important;
   :is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity>div){gap:9px!important;}
  }
  body.somot-shell-active .sm-cwh-dashboard .cwh-kpis{
-  .cwh-kpi-quotations>strong{color:#ed6c26!important;}
-  .cwh-kpi-orders>strong{color:#0f8a48!important;}
-  .cwh-kpi-delivery>strong{color:#7f5757!important;}
+  .cwh-kpi-quotations>strong>span{color:#ed6c26!important;}
+  .cwh-kpi-orders>strong>span{color:#0f8a48!important;}
+  .cwh-kpi-delivery>strong>span{color:#7f5757!important;}
   .cwh-kpi-revenue .sf-kpi-compare-label{color:#54695f!important;}
  }
 }
