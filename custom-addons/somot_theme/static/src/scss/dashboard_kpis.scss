@@ -567,15 +567,14 @@ body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-w
 }
 
 
-// A scrolling emerald hero band behind the first desktop content section.
+// Desktop overview order: sales hero/distribution, then supporting KPI cards.
 @media screen and (min-width:768px){
- body.somot-shell-active .sm-cwh-dashboard{
-  background-color:#f8f9fa!important;
-  background-image:radial-gradient(ellipse at 4% 5%,#c7dc775c 0%,transparent 42%),radial-gradient(ellipse at 86% 25%,#21bc89 0%,transparent 58%),radial-gradient(ellipse at 20% 88%,#7bbd5266 0%,transparent 55%),linear-gradient(135deg,#25b67d,#059b72 64%,#05866b)!important;
-  background-size:100% clamp(420px,58vh,620px)!important;
-  background-repeat:no-repeat!important;
-  background-attachment:local!important;
-  >.sm-dashboard-body{background:transparent!important;}
-  .cwh-summary{background:transparent!important;}
+ body.somot-shell-active .sm-cwh-dashboard>.sm-dashboard-body{
+  display:flex;flex-direction:column;gap:24px;
+  >.cwh-summary{order:2;margin:0!important;}
+  >t{display:contents;}
+  >.cwh-operations{display:contents;}
+  >.cwh-operations>.cwh-sales-insights{order:1;margin:0!important;}
+  >.cwh-operations>:not(.cwh-sales-insights){order:3;margin-top:0;}
  }
 }
