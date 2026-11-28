@@ -90,7 +90,7 @@
       </button>
      </aside>
      <section class="sc-bank-movement-card" aria-label="Recent reconciled transactions and daily movement"><section class="sc-bank-panel sc-grid-recent" aria-label="Recent reconciled bank transactions">
- <div class="sc-panel-title"><h3><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/></span> Recent Transactions</h3><button type="button" class="sf-recent-all" t-on-click="openRecentTransactions">View all</button></div>
+ <div class="sc-panel-title"><h3 class="sm-dashboard-section-title"><span class="sf-section-icon sm-dashboard-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/></span><span class="sm-dashboard-section-text">Recent Transactions</span></h3><button type="button" class="sf-recent-all" t-on-click="openRecentTransactions">View all</button></div>
  <div class="sf-recent-frame"><table class="sc-recent-table"><thead><tr><th>Date</th><th>Transaction</th><th>Partner</th><th>Bank</th><th>Amount</th></tr></thead><tbody>
  <tr t-foreach="state.data.recent || []" t-as="tx" t-key="tx.id">
  <td t-att-title="tx.date" t-esc="flowDate(tx.date)"/>
@@ -101,14 +101,14 @@
  <p t-if="!(state.data.recent || []).length" class="sc-empty">No reconciled bank transactions in this period.</p></div>
 </section><article class="sc-bank-panel sc-grid-movement">
       <div class="sc-panel-title">
-       <h3 title="Money in minus money out · statement dates"><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/bar-chart.png" alt=""/></span> Daily Movement</h3>
+       <h3 title="Money in minus money out · statement dates" class="sm-dashboard-section-title"><span class="sf-section-icon sm-dashboard-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/bar-chart.png" alt=""/></span><span class="sm-dashboard-section-text">Daily Movement</span></h3>
       </div>
       <div class="sc-movement-frame"><div class="sf-flow-chart">
 <MovementChart days="selectedMovement?.days || []" currency="selectedMovement?.currency || 'PHP'" net="selectedMovement?.net || '—'" currencies="state.data.totals" onCurrencyChange="(id)=&gt;this.state.movementCurrency=id.toString()"/></div></div></article>
     </section></div>
     <section class="sf-bank-accounts-below" aria-label="Bank accounts"><div class="sc-bank-panel sc-grid-banks" id="somot-cash-bank-accounts">
       <div class="sc-panel-title">
-       <h3 title="Balances reflect recorded statements, not a live bank connection."><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/bank-cards.png" alt=""/></span> Bank Accounts</h3>
+       <h3 title="Balances reflect recorded statements, not a live bank connection." class="sm-dashboard-section-title"><span class="sf-section-icon sm-dashboard-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/bank-cards.png" alt=""/></span><span class="sm-dashboard-section-text">Bank Accounts</span></h3>
       </div>
       <div class="sc-table-wrap">
        <table class="sc-bank-table sc-bank-accounts-separated">
@@ -155,7 +155,7 @@
      </div>
      </section></t><t t-if="state.data"><div class="sf-reference-aux"><section class="sc-bank-panel sc-summary-panel sf-cash-panel" aria-label="Cash flow by currency">
       <div class="sc-top-toolbar">
-     <h2><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/exchange.png" alt=""/></span> Cash Flow</h2>
+     <h2 class="sm-dashboard-section-title"><span class="sf-section-icon sm-dashboard-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/exchange.png" alt=""/></span><span class="sm-dashboard-section-text">Cash Flow</span></h2>
      <div class="sc-filters sc-compact-filters">
       <select aria-label="Bank" t-model="state.journal" t-on-change="()=&gt;this.load()">
        <option value="">All banks</option>
@@ -201,7 +201,7 @@
        </table>
       </div>
      </section>
-     <section class="sf-needs-panel" aria-label="Needs attention"><header class="sf-needs-title"><h2><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/></span> Needs Attention</h2></header><div class="sf-attention-tabs" role="tablist" aria-label="Attention category"><button type="button" role="tab" t-att-aria-selected="state.attentionTab === 'review'" t-att-class="state.attentionTab === 'review' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='review'">Period Review</button><button type="button" role="tab" t-att-aria-selected="state.attentionTab === 'reconcile'" t-att-class="state.attentionTab === 'reconcile' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='reconcile'">To Reconcile</button></div><article class="sf-metric sf-review sf-review-cell" t-if="state.hero?.available and state.attentionTab === 'review'">
+     <section class="sf-needs-panel" aria-label="Needs attention"><header class="sf-needs-title"><h2 class="sm-dashboard-section-title"><span class="sf-section-icon sm-dashboard-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/></span><span class="sm-dashboard-section-text">Needs Attention</span></h2></header><div class="sf-attention-tabs" role="tablist" aria-label="Attention category"><button type="button" role="tab" t-att-aria-selected="state.attentionTab === 'review'" t-att-class="state.attentionTab === 'review' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='review'">Period Review</button><button type="button" role="tab" t-att-aria-selected="state.attentionTab === 'reconcile'" t-att-class="state.attentionTab === 'reconcile' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='reconcile'">To Reconcile</button></div><article class="sf-metric sf-review sf-review-cell" t-if="state.hero?.available and state.attentionTab === 'review'">
         <div class="sf-metric-top">
          <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/folder-invoices.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/folder-invoices.png" alt=""/>
          </span>
@@ -227,7 +227,7 @@
        </article>
       <article class="sc-bank-panel sc-grid-attention sf-reconcile-cell" t-if="state.attentionTab === 'reconcile'">
       <div class="sc-panel-title">
-       <h3 title="Unreconciled transactions in selected period"><span class="sf-section-icon sf-reconcile-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/money-transfer.png" alt=""/></span> To Reconcile</h3>
+       <h3 title="Unreconciled transactions in selected period" class="sm-dashboard-section-title"><span class="sf-section-icon sf-reconcile-icon sm-dashboard-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/money-transfer.png" alt=""/></span><span class="sm-dashboard-section-text">To Reconcile</span></h3>
       </div>
       <div class="sf-reconcile-frame"><t t-foreach="state.data.rows" t-as="row" t-key="row.id">
        <button t-if="row.pending" class="sc-attention" t-on-click="()=&gt;this.open(row.id,'reconcile')">
