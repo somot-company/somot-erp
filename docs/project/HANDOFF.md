@@ -388,3 +388,11 @@ Regression: `integration/payment_proof/test_cwh_business_shell.py` (native Odoo 
 - Excluded CWH mobile styling and CWH Demo behavior as requested. No backend/accounting/data changes or staging/production deployment.
 - UAT 8070 assets compiled; service active. Source (171 Python, 79 XML, 14 modules), applied-period regression, dashboard motion, revenue-basis and CWH Demo tests passed; diff check clean. Detector returned no findings.
 - Live browser checked Financial and CWH desktop; Cash Flow schema verified structurally. Revenue fresh visual acceptance remains pending. Browser inputs stopped when user took over. Existing rollout/accounting/security acceptance gates unchanged.
+
+
+### 2026-11-28 — Taste refinement of CWH desktop sales panels
+- Retained two-panel 2:3 layout; removed desktop mini-card backgrounds, prioritized average daily sales and net sales, hid aggregate 100% share until a branch is selected.
+- Combined invoice counts into a single progress summary (including zero-order handling); retained all underlying metrics, filters and Demo data/actions.
+- Branch list uses continuous white rows with subtle selected treatment. Desktop map tiles are desaturated; branch markers use the existing local shop icon, retaining tooltip/popup/actions and map attribution.
+- Mobile retains original KPI summaries and map styling; gray no-data bars preserved per prior owner request. Local UAT 8070 only; assets rebuilt and service active.
+- Source/XML checks, map lifecycle/actions, applied-period regression and Demo regression (including invoice summary totals/selection/zero orders) passed. Live screenshot acceptance remains pending; no staging/production deployment, backend or accounting changes. Rollout gates unchanged.

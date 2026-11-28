@@ -240,3 +240,41 @@ body.somot-shell-active .sm-cwh-dashboard .cwh-operations .cwh-sales-trend>heade
  @media(max-width:1000px){.cwh-sales-rankings{grid-template-columns:1fr;}}
  @media(max-width:500px){.cwh-rank-content{grid-template-columns:minmax(0,1fr) minmax(35px,.6fr) auto;gap:8px;}.cwh-rank-content strong,.cwh-rank-content b{font-size:11px;}.cwh-sales-ranking{padding:10px 8px;gap:7px;}}
 }
+
+// Desktop sales review: quieter supporting metrics, one continuous branch list.
+.cwh-distribution-overview{display:none;}
+@media screen and (min-width:768px){
+ body.somot-shell-active .sm-cwh-dashboard .cwh-operations .cwh-sales-insights{
+  .cwh-trend-kpis{grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px;}
+  .cwh-trend-kpis>div{background:transparent;border-radius:0;text-align:left;padding:4px 0;height:67px;}
+  .cwh-trend-kpis strong{font-size:19px;line-height:28px;}
+  .cwh-trend-kpis>div:first-child strong{font-size:28px;line-height:32px;letter-spacing:-.5px;}
+  .cwh-trend-kpis small{color:#60736c;font-size:12px;}
+  .cwh-distribution-kpis{display:none;}
+  .cwh-distribution-overview{display:block;margin-bottom:20px;}
+  .cwh-distribution-totals{display:flex;align-items:baseline;gap:32px;min-height:67px;}
+  .cwh-distribution-totals>div{min-width:0;}
+  .cwh-distribution-totals strong{display:block;font:800 23px/32px Nunito,sans-serif;color:#005640;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .cwh-distribution-totals>div:first-child strong{font-size:28px;letter-spacing:-.5px;}
+  .cwh-distribution-totals small{display:block;margin-top:3px;color:#60736c;font:600 12px/18px Nunito,sans-serif;}
+  .cwh-invoice-status{margin-top:8px;}
+  .cwh-invoice-status>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#526b60;font:600 12px/18px Nunito,sans-serif;}
+  .cwh-invoice-status b{color:#005640;font-weight:800;}
+  .cwh-invoice-status small{font-size:11px;}
+  .cwh-invoice-track{display:block;height:5px;background:#edf0ee;border-radius:9px;margin-top:7px;overflow:hidden;}
+  .cwh-invoice-track i{display:block;height:100%;background:#328669;border-radius:9px;transition:width .2s ease;}
+  .cwh-distribution-list{gap:0;justify-content:space-between;}
+  .cwh-distribution-row{background:transparent;border:1px solid transparent;border-radius:10px;padding:12px;min-height:64px;}
+  .cwh-distribution-row:hover{background:#f6f8f7;border-color:transparent;}
+  .cwh-distribution-row.is-selected{background:#f6f8f7;border-color:#cbd2ce;}
+  .cwh-distribution-row:focus-visible{outline:2px solid #005640;outline-offset:2px;}
+  .cwh-distribution-row b{font-size:14px;}
+  .cwh-distribution-bar{background:#edf0ee;}
+  .cwh-map-canvas .leaflet-tile-pane{filter:saturate(.25) contrast(.86) brightness(1.08);}
+  .sm-map-pin:not(.is-warehouse){border-color:#6c9984;box-shadow:0 2px 6px #173d2c20;}
+  .sm-map-pin:not(.is-warehouse) img{display:none;}
+  .sm-map-pin:not(.is-warehouse)::before{content:'';width:24px;height:24px;transform:rotate(45deg);background:#005640;mask:url('/somot_theme/static/src/img/iconsax/bold/shop.svg') center/contain no-repeat;}
+  .sm-map-pin.is-selected{border-color:#005640;box-shadow:0 0 0 5px #00564024;}
+  @media(max-width:1250px){.cwh-trend-kpis>div:first-child strong{font-size:23px;}.cwh-trend-kpis strong{font-size:17px;}.cwh-distribution-totals{gap:20px;}}
+ }
+}
