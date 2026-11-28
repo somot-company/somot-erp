@@ -809,3 +809,5 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - 2026-11-28: Softened CWH hero paper layers into two continuous cubic Bezier waves instead of rotated ellipses; palette, illustration, card geometry and mobile behavior retained. UAT-only asset update; source/diff and asset build verified.
 
 - 2026-11-28: Made CWH hero waves asymmetric: rear layer rises toward the right with an offset crest; foreground dips and rises independently with different amplitudes and crossing points. Colors/art/data unchanged. Versioned wave URLs for reload; local UAT assets rebuilt and SVG/diff checks passed.
+
+- 2026-11-28: Owner reverted asymmetric wave experiment to coordinated parallel layers, with fewer bends: one broad cubic curve per layer. Palette, illustration and layout retained. Versioned URLs v3; local UAT assets rebuilt, SVG parsing and diff check passed.
