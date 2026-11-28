@@ -931,3 +931,5 @@ Verified native P&L parity, missing-valuation gate, prior-period comparison, bra
 - UAT 8070 synced and rebuilt; source/XML, SVG parsing, Demo regression and diff checks passed. Playwright preview using the built UAT stylesheet confirmed all five backgrounds/scenes and 150px height; screenshot inspected. Browser session lacked login, so authenticated dashboard visual acceptance remains pending. No staging/production changes.
 
 - 2026-11-28: Softened CWH hero paper layers into two continuous cubic Bezier waves instead of rotated ellipses; palette, illustration, card geometry and mobile behavior retained. UAT-only asset update; source/diff and asset build verified.
+
+- 2026-11-28: Made CWH hero waves asymmetric: rear layer rises toward the right with an offset crest; foreground dips and rises independently with different amplitudes and crossing points. Colors/art/data unchanged. Versioned wave URLs for reload; local UAT assets rebuilt and SVG/diff checks passed.
