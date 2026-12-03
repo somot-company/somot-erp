@@ -24,3 +24,6 @@ Odoo/OCA source is restored from pinned public upstreams in `upstream.lock.json`
 ## Bundled assets
 
 The movement-chart browser bundle is built from React, ReactDOM, Recharts and clsx; source/package-lock and esbuild license sidecars are retained. Nunito font notices and existing image/icon attributions are retained in the theme. Icons8 and other illustration/image redistribution rights require owner review before any public release; private storage does not grant an asset license. This inventory is not a legal clearance.
+
+## Iconsax navigation SVGs
+42 SVGs from the official Vuesax/iconsax assets/icons Twotone and Bold directories, locally hosted in custom-addons/somot_theme/static/src/img/iconsax. Source, aliases and color modification are recorded in SOURCES.json; upstream GPL-3.0 license retained as LICENSE. Only fixed stroke/fill color changed from #292D32 to #00543C; path geometry and TwoTone opacity retained. Reference: https://app.iconsax.io/ and https://github.com/Vuesax/iconsax.

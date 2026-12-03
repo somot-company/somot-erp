@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../../custom-addons/somot_revenue_control/static/src/overview.js'),'utf8').replace(/^import .*;$/gm,'').replace('export class RevenueOverview','class RevenueOverview')+'\nglobalThis.View=RevenueOverview';
-const sandbox={Component:class{},RevenueBarChart:class{},registry:{category:()=>({add(){}})}};
+const sandbox={Component:class{},AnimatedAmount:class{},RevenueBarChart:class{},registry:{category:()=>({add(){}})}};
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../../custom-addons/somot_revenue_control/static/src/dashboard_money.js'),'utf8').replace('export function','function'),sandbox);
 vm.runInContext(src,sandbox);
