@@ -961,3 +961,5 @@ Custom sheet parser normalizes genuine empty XLSX cells to empty strings, preser
 
 ## 2026-12-03 — BPI chronological running balances
 BPI BizLink parser validates the balance chain and preserves within-day chronological order, with explicit reverse Odoo sequences. Original 32-row export verified: opening PHP333179.26, net PHP55825.18, closing PHP389004.44; all 31 consecutive balance links match. Staging targeted hotfix; production unchanged.
+
+Staging repair completed: existing 32 BPI lines reattached to statement14 and resequenced. Verified all32 native running_balance values against source, preserving move IDs/amount/state/reconciliation. Backup /var/backups/somot/staging/20261203T085805Z-XVMlab. No transactions reimported.
