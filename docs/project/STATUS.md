@@ -977,3 +977,6 @@ Added strict text-PDF reader with masked transient-wizard PDF Password input cle
 
 ## 2026-12-03 — GCash visible reference field
 PDF import now fills account.move inherited ref in addition to unique_import_id/narration, matching optional Ref Number column. Backfilled244 UAT PDF lines with unambiguous source reference and empty ref only; native write preserved amounts, state, reconciliation and running balances. Backup /tmp/uat-before-gcash-ref-backfill-20261203.dump. Parsed all244ref values including leading zeros through actual wizard. Production/staging untouched.
+
+## 2026-12-03 — Reference converter removed at owner request
+Reverted060f7a9 and removed the PHP/VND converter assets/component from local UAT source. Financial dashboard restored to previous layout; accounting data unchanged. Staging/production were never deployed with this widget.
