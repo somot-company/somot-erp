@@ -3,3 +3,6 @@
 -r integration/payment_proof/requirements.txt
 # Required by somot_bank_import TPBank PDF parser on Python3.12 as well.
 pypdf==5.4.0
+
+# Server-side Firestore read-only Application Default Credentials.
+google-auth==2.63.2
