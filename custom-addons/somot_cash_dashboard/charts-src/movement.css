@@ -24,3 +24,19 @@
 .movement-net>strong{color:var(--sm-ui-ink,#18352c)}
 
 .currency-switch button[aria-pressed=true],.range-switch button[aria-pressed=true]{color:var(--sm-level-1,#008a45)}
+
+@keyframes sm-bar-grow {from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.sm-bar-enter {transform-box:fill-box;transform-origin:center bottom;animation:sm-bar-grow 650ms cubic-bezier(.22,.75,.25,1) backwards;}
+@media(prefers-reduced-motion:reduce){.sm-bar-enter{animation:none;}}
+
+/* Opt-in SVG chart stretching; other dashboards retain their default height. */
+:host(.sm-chart-fill){display:block;min-height:260px}
+:host(.sm-chart-fill) .sm-chart-root,:host(.sm-chart-fill) .movement-chart{height:100%;min-height:260px}
+:host(.sm-chart-fill) .sm-chart-container{height:100%;min-height:260px}
+
+/* Bright CWH hero only; existing Financial/Revenue chart themes stay intact. */
+.revenue-hero-chart .recharts-cartesian-axis-tick text{fill:#e6f6df!important;}
+.revenue-hero-chart .recharts-cartesian-grid-horizontal line{stroke:#ffffff29!important;}
+.hero-sales-tooltip{display:flex;flex-direction:column;gap:5px;padding:12px 16px;border:1px solid #ffffff26;border-radius:14px;background:#064e3bef;color:#f4ffe9;box-shadow:0 4px 12px #003b2920;font:600 12px/18px Nunito,sans-serif;}
+.hero-sales-tooltip strong{font-size:18px;line-height:24px;font-weight:800;font-variant-numeric:tabular-nums;}
+.revenue-hero-chart .movement-empty{color:#e6f6df;}

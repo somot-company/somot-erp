@@ -1,11 +1,12 @@
 import * as React from "react";
 import {createRoot, type Root} from "react-dom/client";
-import {Bar, BarChart, Area, AreaChart, CartesianGrid, XAxis, YAxis} from "recharts";
+import {Bar, BarChart, Area, AreaChart, Rectangle, CartesianGrid, XAxis, YAxis} from "recharts";
 import {ChartContainer, ChartTooltip, ChartTooltipContent} from "./chart";
 import styles from "./movement.css";
+import {revenueSeries} from "./revenue_series.mjs";
 
-type Day = {date:string; in_amount:number; out_amount:number};
-type Props = {days:Day[]; currency:string; net?:string; currencies?:{id:string;currency:string}[]; onCurrencyChange?:(id:string)=>void};
+type Day = {date:string; in_amount:number; out_amount:number; has_data?:boolean};
+type Props = {variant?:string;hideNotes?:boolean;placeholders?:boolean;days:Day[]; currency:string; net?:string; currencies?:{id:string;currency:string}[]; onCurrencyChange?:(id:string)=>void};
 const config = {
  in_amount:{label:"Money In",color:"#00B14F"},
  out_amount:{label:"Money Out",color:"#FFAD79"},
@@ -48,8 +49,8 @@ function Movement({days,currency,net,currencies=[],onCurrencyChange}:Props) {
     <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={12} minTickGap={35} tickFormatter={dateLabel}/>
     <YAxis axisLine={false} tickLine={false} width={48} tickCount={4} tickMargin={8} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(v)}/>
     <ChartTooltip cursor={{stroke:"#b5c6bb",strokeDasharray:"3 4"}} content={<ChartTooltipContent className="sm-chart-tooltip" labelClassName="sm-tooltip-date" labelFormatter={(_,payload)=>dateLabel(payload[0].payload.date)} formatter={(value,name,item)=><div className="sm-tooltip-row"><i style={{background:config[item.dataKey as keyof typeof config]?.color}}/><span>{config[item.dataKey as keyof typeof config]?.label||name}</span><strong>{money(Number(value),currency)}</strong></div>}/>}/>
-    <Area dataKey="in_amount" name="in_amount" type="monotone" hide={!visible.in_amount} stroke="#00B14F" fill={`url(#${id}-in)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationDuration={450}/>
-    <Area dataKey="out_amount" name="out_amount" type="monotone" hide={!visible.out_amount} stroke="#FFAD79" fill={`url(#${id}-out)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationDuration={450}/>
+    <Area dataKey="in_amount" name="in_amount" type="monotone" hide={!visible.in_amount} stroke="#00B14F" fill={`url(#${id}-in)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationBegin={160} animationDuration={850} animationEasing="ease-out"/>
+    <Area dataKey="out_amount" name="out_amount" type="monotone" hide={!visible.out_amount} stroke="#FFAD79" fill={`url(#${id}-out)`} strokeWidth={2.5} fillOpacity={1} dot={data.length===1} activeDot={{r:4,stroke:"#fff",strokeWidth:2}} isAnimationActive={!reduceMotion} animationBegin={160} animationDuration={850} animationEasing="ease-out"/>
    </AreaChart>
   </ChartContainer>:<div className="movement-empty">No statement activity in this period.</div>}
   <div className="movement-legend" role="group" aria-label="Visible chart series">
@@ -57,20 +58,42 @@ function Movement({days,currency,net,currencies=[],onCurrencyChange}:Props) {
   </div>
  </div>;
 }
-function RevenueBars({days,currency}:Props) {
+function RevenueBars({days,currency,placeholders=false,hideNotes=false}:Props) {
+ const first=React.useRef(true);const initial=first.current;React.useEffect(()=>{first.current=false;},[]);
  const id=React.useId().replace(/:/g,"");
  const reduceMotion=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  const hasData=days.some(d=>d.in_amount!==0);
- return <div className="movement-chart" aria-label="Daily revenue bar chart">
- {hasData?<ChartContainer config={{in_amount:{label:"Revenue",color:"#006b47"}}} className="sm-chart-container" initialDimension={{width:500,height:300}}>
+ const missing=(d:Day)=>placeholders&&(d.has_data===false||(d.has_data===undefined&&d.in_amount===0));
+ return <div className="movement-chart" aria-label="Daily revenue bar chart" title={placeholders?"Gray bars: no recorded data; placeholders have no monetary value":undefined}>
+ {hasData||(placeholders&&days.length)?<ChartContainer config={{in_amount:{label:"Revenue",color:"#006b47"}}} className="sm-chart-container" initialDimension={{width:500,height:300}}>
  <BarChart accessibilityLayer data={days} margin={{top:16,right:8,left:0,bottom:8}}>
  <defs><linearGradient id={id+"-revenue"} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#006b47"/><stop offset="100%" stopColor="#28aa76"/></linearGradient></defs>
  <CartesianGrid vertical={false} stroke="#e5ebe7" strokeDasharray="3 5"/>
  <XAxis dataKey="date" axisLine={false} tickLine={false} minTickGap={24} tickFormatter={dateLabel}/>
  <YAxis axisLine={false} tickLine={false} width={48} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact"}).format(v)}/>
- <ChartTooltip cursor={{fill:"#f0f4f2"}} content={<ChartTooltipContent labelFormatter={(_,payload)=>dateLabel(payload[0].payload.date)} formatter={value=><strong>{money(Number(value),currency)}</strong>}/>}/>
- <Bar dataKey="in_amount" fill={`url(#${id}-revenue)`} radius={[5,5,0,0]} maxBarSize={30} isAnimationActive={!reduceMotion} animationDuration={450}/>
+ <ChartTooltip cursor={false} content={(props:any)=>props.payload?.length&&!missing(props.payload[0].payload)?<ChartTooltipContent {...props} labelFormatter={(_,payload)=>dateLabel(payload[0].payload.date)} formatter={value=><strong>{money(Number(value),currency)}</strong>}/>:null}/>
+ <Bar dataKey="in_amount" fill={`url(#${id}-revenue)`} radius={[5,5,0,0]} maxBarSize={30} isAnimationActive={!reduceMotion&&!initial} animationDuration={600} shape={(props:any)=>missing(props.payload)?<Rectangle x={props.x} y={props.y-(24+props.index%4*9)} width={props.width} height={24+props.index%4*9} fill="#e4e8e6" radius={[5,5,0,0]} pointerEvents="none" aria-hidden="true"/>:<Rectangle {...props} className={initial&&!reduceMotion?"sm-bar-enter":undefined} style={{animationDelay:`${Math.min(props.index*24,240)}ms`}}/>}/>
  </BarChart></ChartContainer>:<div className="movement-empty">No confirmed revenue in this period.</div>}
+ {!hideNotes&&placeholders&&days.some(missing)&&<div className="movement-placeholder-note" style={{fontSize:12,color:"#7b8982",padding:"8px 12px"}}>▰ Gray bars: no recorded data · visual placeholders only · no monetary value</div>}
+ </div>;
+}
+function RevenueHero(props:Props){
+ const [desktop,setDesktop]=React.useState(()=>typeof matchMedia==="function"&&matchMedia("(min-width:768px)").matches);
+ React.useEffect(()=>{const media=matchMedia("(min-width:768px)");const update=()=>setDesktop(media.matches);media.addEventListener("change",update);return()=>media.removeEventListener("change",update);},[]);
+ const id=React.useId().replace(/[^a-zA-Z0-9_-]/g,"");
+ const reduced=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const data=React.useMemo(()=>revenueSeries(props.days),[props.days]);
+ if(!desktop)return <RevenueBars {...props}/>;
+ return <div className="movement-chart revenue-hero-chart" aria-label="Daily recognized net sales area chart">
+ {data.some(d=>d.in_amount!==null)?<ChartContainer config={{in_amount:{label:"Net Sales",color:"#f3ffe4"}}} className="sm-chart-container" initialDimension={{width:500,height:300}}>
+ <AreaChart accessibilityLayer data={data} margin={{top:14,right:12,bottom:8,left:0}}>
+ <defs><linearGradient id={id+"-sales"} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#edffd2" stopOpacity={.32}/><stop offset="100%" stopColor="#edffd2" stopOpacity={.01}/></linearGradient></defs>
+ <CartesianGrid vertical={false} stroke="#ffffff" strokeOpacity={.16}/>
+ <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={10} minTickGap={30} tick={{fill:"#e6f6df",fontSize:12}} tickFormatter={dateLabel}/>
+ <YAxis axisLine={false} tickLine={false} width={48} tickCount={5} tick={{fill:"#e6f6df",fontSize:12}} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(v)}/>
+ <ChartTooltip cursor={{stroke:"#eaffcf",strokeOpacity:.6,strokeDasharray:"3 4"}} content={({active,payload}:any)=>{const day=payload?.[0]?.payload;return active&&day&&day.in_amount!==null?<div className="hero-sales-tooltip"><span>{dateLabel(day.date)}</span><strong>{money(day.in_amount,props.currency)}</strong></div>:null;}}/>
+ <Area type="monotone" dataKey="in_amount" name="Net Sales" connectNulls={false} stroke="#f3ffe4" strokeWidth={2.8} fill={`url(#${id}-sales)`} dot={data.filter(d=>d.in_amount!==null).length===1?{r:3,fill:"#f3ffe4"}:false} activeDot={{r:5,fill:"#f3ffe4",stroke:"#e0ffbd",strokeWidth:3}} isAnimationActive={!reduced} animationDuration={850} animationEasing="ease-out"/>
+ </AreaChart></ChartContainer>:<div className="movement-empty">No recorded net sales in this period.</div>}
  </div>;
 }
 class ChartBoundary extends React.Component<React.PropsWithChildren,{failed:boolean}> {
@@ -87,6 +110,6 @@ export function render(host:HTMLElement,props:Props & {kind?:string}) {
   const node=document.createElement("div");node.className="sm-chart-root";shadow.append(node);
   root=createRoot(node);roots.set(host,root);
  }
- root.render(<ChartBoundary>{props.kind==="revenue"?<RevenueBars {...props}/>:<Movement key={props.currency} {...props}/>}</ChartBoundary>);
+ root.render(<ChartBoundary>{props.kind==="revenue"?(props.variant==="hero"?<RevenueHero {...props}/>:<RevenueBars {...props}/>):<Movement key={props.currency} {...props}/>}</ChartBoundary>);
 }
 export function unmount(host:HTMLElement){const root=roots.get(host);if(root){root.unmount();roots.delete(host);host.shadowRoot?.replaceChildren();}}

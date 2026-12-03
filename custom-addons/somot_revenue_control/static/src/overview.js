@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { AnimatedAmount } from "@somot_revenue_control/animated_amount";
 import { dashboardMoney } from "./dashboard_money";
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
@@ -9,8 +10,10 @@ import { RevenueBarChart } from "./revenue_chart";
 export class RevenueOverview extends Component {
  static template="somot_revenue_control.Overview";
  static props=["*"];
- static components={RevenueBarChart};
+ static components={RevenueBarChart,AnimatedAmount};
  setup(){this.orm=useService("orm");this.action=useService("action");this.state=useState({rows:[],period:"",unit:"",dateFrom:"",dateTo:"",appliedFrom:"",appliedTo:"",error:"",busy:false,chartRows:[],chartPreset:"15",chartFrom:"",chartTo:"",chartCurrency:"",chartMetric:"gross_sales",chartError:"",chartBusy:false});const owner=this;this.rangePicker=useDateTimePicker({target:"revenue-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.dateFrom?deserializeDate(owner.state.dateFrom):false,owner.state.dateTo?deserializeDate(owner.state.dateTo):false]};},onApply:values=>{if(Array.isArray(values)&&values[0]&&values[1]){owner.state.dateFrom=values[0].toISODate();owner.state.dateTo=values[1].toISODate();}}});this.chartPicker=useDateTimePicker({target:"revenue-chart-custom",get pickerProps(){return {type:"date",range:true,value:[owner.state.chartFrom?deserializeDate(owner.state.chartFrom):false,owner.state.chartTo?deserializeDate(owner.state.chartTo):false]};},onApply:values=>{if(Array.isArray(values)&&values[0]&&values[1]){owner.state.chartPreset="custom";owner.state.chartFrom=values[0].toISODate();owner.state.chartTo=values[1].toISODate();owner.loadChart();}}});onWillStart(()=>this.load());}
+ get appliedRangeLabel(){const {appliedFrom,appliedTo}=this.state;return appliedFrom&&appliedTo?deserializeDate(appliedFrom).toFormat("dd LLL yyyy")+" - "+deserializeDate(appliedTo).toFormat("dd LLL yyyy"):"Select dates";}
+ get hasPendingPeriod(){return Boolean(this.state.appliedFrom&&(this.state.dateFrom!==this.state.appliedFrom||this.state.dateTo!==this.state.appliedTo));}
  get rangeLabel(){if(!this.state.dateFrom||!this.state.dateTo)return "Select dates";const a=deserializeDate(this.state.dateFrom),b=deserializeDate(this.state.dateTo);return a.toFormat("dd LLL yyyy")+" - "+b.toFormat("dd LLL yyyy");}
  async load(){if(this.state.busy)return;this.state.busy=true;this.state.error="";try{const data=await this.orm.call("res.company","somot_overview_workspace",[],{date_from:this.state.dateFrom||null,date_to:this.state.dateTo||null});this.liveRows=JSON.parse(JSON.stringify(data.rows));Object.assign(this.state,data,{appliedFrom:data.dateFrom,appliedTo:data.dateTo});await this.loadChart();}catch(e){this.state.error=e.message;}finally{this.state.busy=false;}}
  async setChartPreset(preset){this.state.chartPreset=preset;await this.loadChart();}

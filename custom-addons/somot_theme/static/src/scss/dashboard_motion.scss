@@ -1,0 +1,5 @@
+.sm-dashboard-motion .sm-dashboard-pending {opacity:0;}
+@media(prefers-reduced-motion:reduce){.sm-dashboard-motion .sm-dashboard-pending{opacity:1!important;}}
+
+.sm-dashboard-motion .cwh-bar-stack rect {transition:y 450ms ease,height 450ms ease;}
+@media(prefers-reduced-motion:reduce){.sm-dashboard-motion .cwh-bar-stack rect{transition:none;}}

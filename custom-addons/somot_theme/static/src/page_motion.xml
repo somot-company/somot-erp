@@ -1,0 +1,1 @@
+<templates xml:space="preserve"><t t-name="somot_theme.PageMotion" t-inherit="web.WebClient" t-inherit-mode="extension"><xpath expr="//NavBar" position="after"><SoMotPageMotion/></xpath></t></templates>

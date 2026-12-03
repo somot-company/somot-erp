@@ -21,7 +21,7 @@
     margin:0 0 var(--sm-kpi-title-gap)!important;padding:0!important;
    }
    :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
-    font:800 16px/22px "Nunito",sans-serif!important;color:#fff!important;
+    font:800 16px/22px "Nunito",sans-serif!important;color:var(--sm-kpi-label-ink,#fff)!important;
     text-align:left!important;white-space:normal!important;margin:0!important;
    }
    :is(.sf-bank-hero,.cwh-kpi-revenue,.sm-revenue-kpi.is-gross) {--sm-kpi-shade:#006b47;--sm-kpi-light:#28aa76;--sm-kpi-ink:#d8ffeb;}
@@ -326,5 +326,255 @@ body.somot-shell-active {
    >select {max-width:220px!important;}
    >button {max-width:100%!important;}
   }
+ }
+}
+
+// Bank balance follows the same fixed desktop type size as the other KPI values.
+@media screen and (min-width:768px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-balances>.sf-bank-kpi-value {
+  font-size:32px!important;line-height:40px!important;flex:0 1 auto!important;
+ }
+}
+
+
+// Shared 150px geometry. :is() keeps equal specificity for all three dashboards;
+// otherwise the earlier shared Finance selector outweighs CWH/Revenue overrides.
+@media screen and (min-width:768px){
+ body.somot-shell-active{
+  :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,
+      .sm-cwh-dashboard .cwh-kpis,
+      .sm-revenue-workspace .sm-revenue-metrics){
+   :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi){height:150px!important;min-height:150px!important;max-height:150px!important;padding:18px 28px!important;gap:0!important;}
+   :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2){height:22px!important;min-height:22px!important;max-height:22px!important;flex:0 0 22px!important;margin:0 0 14px!important;}
+   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2){line-height:22px!important;}
+   :is(.sf-bank-balances,.sf-kpi-amount-row){height:40px!important;min-height:40px!important;max-height:40px!important;}
+   :is(.sf-bank-kpi-value,.sf-financial-stack .sf-value,.cwh-kpi>strong,.sm-revenue-kpi>strong){font-size:32px!important;line-height:40px!important;}
+   :is(.sf-kpi-comparison,.sf-bank-foot,.cwh-kpi-note){margin:auto 0 0!important;padding:6px 0 0!important;height:26px!important;min-height:26px!important;max-height:26px!important;}
+   :is(.sf-kpi-comparison,.sf-kpi-comparison small,.sf-kpi-compare-label,.sf-kpi-overdue,.cwh-kpi-note){font-size:12px!important;line-height:20px!important;}
+   .sf-bank-currency-footer{height:26px!important;min-height:26px!important;max-height:26px!important;padding-top:6px!important;margin-top:auto!important;}
+   .sf-bank-currency-footer .sf-balance-trigger{height:20px!important;min-height:20px!important;line-height:20px!important;}
+   .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link{top:16px!important;}
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-balances>.sf-bank-kpi-value{line-height:40px!important;}
+ }
+}
+
+// Match Financial's compact comparison badge on every dashboard.
+body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-workspace){
+ .sf-kpi-trend{display:inline-flex!important;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font:700 12px/18px Nunito,sans-serif!important;background:#ffffff90!important;white-space:nowrap;flex:0 0 auto;}
+ .sf-kpi-trend.favorable{color:#27824b!important;}.sf-kpi-trend.unfavorable{color:#c64f68!important;}.sf-kpi-trend.neutral{color:#63746d!important;}
+ .sf-kpi-trend i{font-size:10px;}.sf-kpi-compare-label{color:#52675d!important;font-weight:500;}
+}
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,.sm-cwh-dashboard .cwh-kpis,.sm-revenue-workspace .sm-revenue-metrics){
+  .cwh-kpi-note:has(.sf-kpi-trend){display:flex!important;align-items:center;gap:6px;overflow:visible!important;white-space:nowrap!important;}
+  .cwh-kpi-note .sf-kpi-compare-label{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+ }
+}
+
+// Native-style white control header outside the dashboard content canvas.
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace){
+  padding:0!important;
+  >.sm-dashboard-control-header{
+   box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-direction:row!important;flex-wrap:wrap!important;
+   position:sticky;top:0;z-index:12;gap:8px 16px;height:62px!important;min-height:62px!important;max-height:62px!important;
+   margin:0!important;padding:8px 24px!important;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+   >:is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity){flex:1 1 200px!important;min-width:0!important;}
+   :is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity>div){display:flex;flex-direction:column;gap:3px!important;}
+   :is(h1,h2){margin:0!important;padding:0!important;color:#00543c!important;font:800 18px/23px Nunito,sans-serif!important;}
+   .sm-dashboard-subtitle{margin:0!important;color:#718279!important;font:500 12px/18px Nunito,sans-serif!important;}
+   >:is(.sf-controls,.cwh-controls,.sm-revenue-tools){display:flex!important;flex:0 1 auto!important;align-items:center!important;justify-content:flex-end!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;width:auto!important;max-width:100%!important;}
+   :is(select,button,.btn,.sc-date-range,.cwh-date,.sm-revenue-range-button){box-sizing:border-box!important;border:1px solid #e5e8e6!important;}
+   >:is(.sf-controls,.cwh-controls,.sm-revenue-tools)>:is(select,button,.btn){width:auto!important;flex:0 0 auto!important;margin:0!important;}
+   select{max-width:220px;}
+  }
+  >.sm-dashboard-body{padding:24px 46px 46px;min-width:0;}
+ }
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sm-dashboard-body>.sf-financial-group,
+ body.somot-shell-active .sm-cwh-dashboard .sm-dashboard-body>.cwh-summary,
+ body.somot-shell-active .sm-revenue-workspace .sm-dashboard-body>.sm-revenue-summary{padding:0!important;}
+}
+@media screen and (max-width:767px){
+ :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-body{display:contents;}
+}
+
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+  flex-wrap:nowrap!important;
+  >:is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity){flex:0 1 240px!important;min-width:150px!important;}
+  :is(h1,h2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  >:is(.sf-controls,.cwh-controls,.sm-revenue-tools){flex-wrap:nowrap!important;flex:0 1 auto!important;min-width:0;overflow-x:auto;scrollbar-width:thin;}
+  :is(.sf-controls,.cwh-controls,.sm-revenue-tools)>:is(select,button,.btn){min-height:36px!important;height:36px!important;font-size:13px!important;}
+  .sm-dashboard-subtitle{font-size:11px!important;line-height:15px!important;}
+ }
+}
+
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+  padding-left:var(--sm-dashboard-axis,42px)!important;
+  :is(h1,h2){font:850 19px/24px Nunito,sans-serif!important;white-space:nowrap!important;}
+ }
+}
+
+// Keep title and period on the same line with explicit native Financial selectors.
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+  >:is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity){flex:1 1 auto!important;min-width:0!important;}
+  :is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity>div){display:flex!important;flex-direction:row!important;align-items:baseline!important;flex-wrap:nowrap!important;gap:12px!important;min-width:0;}
+  :is(.sf-identity h2,.sm-dashboard-identity h1,.sm-revenue-identity h1){display:block!important;height:24px!important;padding:0!important;font-family:Nunito,sans-serif!important;font-size:19px!important;font-weight:850!important;line-height:24px!important;letter-spacing:0!important;white-space:nowrap!important;margin:0!important;flex:0 0 auto!important;}
+  .sm-dashboard-subtitle{display:block!important;font-family:Nunito,sans-serif!important;font-size:15px!important;font-weight:650!important;line-height:24px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .sm-dashboard-subtitle::before{content:'—';margin-right:10px;color:#92a198;}
+ }
+}
+
+// Approved desktop dashboard axis: navbar 8px inset + 34px app-label offset.
+// Container edges follow that axis; existing inner gutters remain unchanged.
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace){
+  --sm-dashboard-axis:42px;
+  --sm-dashboard-gutter:28px;
+  >.sm-dashboard-control-header{padding-left:var(--sm-dashboard-axis)!important;}
+  >.sm-dashboard-body{
+   padding:24px 24px 46px var(--sm-dashboard-axis)!important;
+   :is(.sc-bank-panel,.sf-needs-panel,.sf-expense-workspace,.cwh-operations .cwh-panel:not(.cwh-geo-map),.sm-revenue-chart-panel,.sm-revenue-comparison){
+    padding-inline:var(--sm-dashboard-gutter)!important;
+   }
+   // Remove the doubled Bank Accounts inset while preserving its white surface.
+   .sf-bank-accounts-below{padding:0!important;background:#fff!important;}
+   :is(.sc-panel-title,.sf-needs-title,.sf-workspace-heading,.sf-cash-panel .sc-top-toolbar,.cwh-panel>header,.sm-revenue-table-heading){
+    padding-left:0!important;margin-left:0!important;
+   }
+   :is(.sc-panel-title h3,.sf-needs-title h2,.sf-workspace-heading h2,.sf-cash-panel h2,.cwh-panel>header h2,.sm-revenue-table-heading h2){
+    display:flex!important;align-items:center!important;gap:10px!important;
+    position:static!important;margin:0!important;padding:0!important;line-height:26px!important;
+   }
+   :is(.sf-section-icon,.cwh-section-icon,.sm-revenue-section-icon){
+    display:block!important;position:static!important;transform:none!important;
+    width:24px!important;height:24px!important;flex:0 0 24px!important;margin:0!important;padding:0!important;object-fit:contain;
+   }
+   .sf-section-icon img{width:24px!important;height:24px!important;object-fit:contain;}
+   // Tables have their own readable cell gutter, independent of the app-title axis.
+   table :is(th,td):first-child{padding-left:12px!important;}
+  }
+ }
+}
+
+@media screen and (max-width:767px){
+ .sm-revenue-table-heading .sm-revenue-section-icon,.sf-workspace-heading h2>.sf-section-icon{display:none;}
+}
+
+// Readable titles keep the approved gradients and amount colors.
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials{
+ .sf-sales{--sm-kpi-label-ink:#104768;}
+ .sf-costs{--sm-kpi-label-ink:#73310f;}
+ .sf-result{--sm-kpi-label-ink:#124c2e;}
+ .sf-payables{--sm-kpi-label-ink:#624816;}
+ .sf-financial-stack .sf-metric .sf-metric-top h3,
+ .sf-financial-stack .sf-metric>.sf-kpi-detail-link{color:var(--sm-kpi-label-ink,#fff)!important;}
+}
+body.somot-shell-active.somot-revenue-nav-active .sm-revenue-workspace .sm-revenue-summary .sm-revenue-metrics{
+ .is-gross{--sm-kpi-label-ink:#fff;}
+ .is-deduction{--sm-kpi-label-ink:#104768;}
+ .is-net{--sm-kpi-label-ink:#73310f;}
+ .is-settlement{--sm-kpi-label-ink:#124c2e;}
+ .is-received{--sm-kpi-label-ink:#624816;}
+ .sm-revenue-kpi>h2{color:var(--sm-kpi-label-ink,#005640)!important;}
+}
+// CWH mobile is deliberately unchanged in this pass.
+@media screen and (min-width:768px){
+ body.somot-shell-active .sm-cwh-dashboard .cwh-kpis{
+  .cwh-kpi-revenue{--sm-kpi-label-ink:#fff;}
+  .cwh-kpi-quotations{--sm-kpi-label-ink:#73310f;}
+  .cwh-kpi-orders{--sm-kpi-label-ink:#124c2e;}
+  .cwh-kpi-delivery{--sm-kpi-label-ink:#493070;}
+  .cwh-kpi-result{--sm-kpi-label-ink:#104768;}
+  .cwh-kpi .cwh-kpi-arrow{color:var(--sm-kpi-label-ink,#fff)!important;}
+ }
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-body{
+  .sm-revenue-summary .sm-revenue-metrics{margin-top:0!important;margin-bottom:0!important;}
+  :is(.sc-bank-panel,.sf-needs-panel,.sf-expense-workspace,.cwh-operations .cwh-panel:not(.cwh-geo-map),.sm-revenue-chart-panel,.sm-revenue-comparison){padding-block:24px!important;}
+ }
+}
+body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-workspace) .sm-period-pending{
+ display:inline-block;color:#73310f;background:#fff0d2;border-radius:999px;padding:2px 6px;
+ font:750 10px/15px Nunito,sans-serif;white-space:nowrap;
+}
+@media screen and (max-width:767px){
+ .sm-cwh-dashboard .sm-period-pending{display:none!important;}
+}
+
+// Title/period alignment captured from the owner's browser, on all dashboards.
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+  padding-left:calc(var(--sm-dashboard-axis,42px) + 27px)!important;
+  :is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity>div){gap:9px!important;}
+ }
+ body.somot-shell-active .sm-cwh-dashboard .cwh-kpis{
+  .cwh-kpi-quotations>strong>span{color:#ed6c26!important;}
+  .cwh-kpi-orders>strong>span{color:#0f8a48!important;}
+  .cwh-kpi-delivery>strong>span{color:#7f5757!important;}
+  .cwh-kpi-revenue .sf-kpi-compare-label{color:#54695f!important;}
+ }
+}
+
+// Reversible CWH hero experiment: flat paper layers and local monochrome scenes.
+.cwh-card-scene{display:none;}
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard) .cwh-summary .cwh-kpis>.cwh-kpi{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:var(--cwh-paper,#eef7f1)!important;
+  &.cwh-kpi-revenue{--cwh-paper:#e4f1eb;--cwh-art:#2a8867;--sm-kpi-ink:#005640;--sm-kpi-label-ink:#005640;}
+  &.cwh-kpi-quotations{--cwh-paper:#fff0e2;--cwh-art:#d47d45;}
+  &.cwh-kpi-orders{--cwh-paper:#e5f4eb;--cwh-art:#53a97c;}
+  &.cwh-kpi-delivery{--cwh-paper:#eee8f6;--cwh-art:#9673b8;}
+  &.cwh-kpi-result{--cwh-paper:#e4f2fa;--cwh-art:#4b9bc1;}
+  &::before,&::after{content:'';position:absolute;pointer-events:none;z-index:-1;inset:0;background:var(--cwh-art);border-radius:0;mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat;}
+  &::before{mask-image:url('/somot_cwh_dashboard/static/src/img/hero-scenes/wave-back.svg?v=3');-webkit-mask-image:url('/somot_cwh_dashboard/static/src/img/hero-scenes/wave-back.svg?v=3');opacity:.12;}
+  &::after{mask-image:url('/somot_cwh_dashboard/static/src/img/hero-scenes/wave-front.svg?v=3');-webkit-mask-image:url('/somot_cwh_dashboard/static/src/img/hero-scenes/wave-front.svg?v=3');opacity:.14;}
+  .cwh-kpi-icon{display:none!important;}
+  .cwh-card-scene{display:block;position:absolute;pointer-events:none;z-index:0;right:-8px;bottom:-4px;width:145px;height:100px;background:var(--cwh-art);opacity:.40;mask:var(--cwh-scene) center/contain no-repeat;-webkit-mask:var(--cwh-scene) center/contain no-repeat;}
+  .cwh-kpi-heading,.cwh-kpi-note{position:relative;z-index:1;}
+  &.cwh-kpi-revenue>strong{color:#005640!important;}
+  .cwh-kpi-note{max-width:calc(100% - 65px);}
+  @media(max-width:1400px){.cwh-card-scene{width:110px;height:83px;opacity:.28;right:-12px;}.cwh-kpi-note{max-width:100%;}}
+ }
+}
+
+// Net Sales + recognized trend form one desktop hero; mobile remains unchanged.
+.cwh-sales-hero-total,.cwh-sales-hero-title{display:none;}
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard){
+  .cwh-summary>.cwh-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+  .cwh-summary>.cwh-kpis>.cwh-kpi-revenue{display:none!important;}
+  .cwh-operations .cwh-sales-insights>.cwh-sales-trend{
+   background:radial-gradient(ellipse at 4% 5%,#c7dc775c 0%,transparent 42%),radial-gradient(ellipse at 86% 25%,#21bc89 0%,transparent 58%),radial-gradient(ellipse at 20% 88%,#7bbd5266 0%,transparent 55%),linear-gradient(135deg,#25b67d,#059b72 64%,#05866b);position:relative;isolation:isolate;overflow:hidden;
+   &::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:#006f58;opacity:.13;mask:url('/somot_cwh_dashboard/static/src/img/hero-scenes/hero-ribbon.svg') right top/85% auto no-repeat;-webkit-mask:url('/somot_cwh_dashboard/static/src/img/hero-scenes/hero-ribbon.svg') right top/85% auto no-repeat;}
+   &::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:url('/somot_cwh_dashboard/static/src/img/hero-scenes/matte-grain.svg') repeat;opacity:.065;mix-blend-mode:soft-light;}
+   >header{margin-bottom:12px!important;}
+   .cwh-trend-title-mobile{display:none;}.cwh-sales-hero-title{display:inline;font-size:20px;color:#f4fff4;}
+   .cwh-sales-hero-total{display:block;margin-bottom:20px;}
+   .cwh-sales-hero-value{display:flex;align-items:center;gap:16px;font:850 42px/50px Nunito,sans-serif;letter-spacing:-1px;color:#f4fff4;font-variant-numeric:tabular-nums;}
+   .cwh-sales-hero-open{display:grid;place-items:center;border:1px solid #00564024;border-radius:50%;width:32px;height:32px;background:#ffffff70;color:#005640;font:700 20px/1 Nunito,sans-serif;flex:0 0 32px;}
+   .cwh-sales-hero-open:hover{background:#fff;}.cwh-sales-hero-open:focus-visible{outline:2px solid #005640;outline-offset:3px;}
+   .cwh-sales-hero-growth{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:8px;font:600 12px/20px Nunito,sans-serif;color:#effff0;letter-spacing:0;}
+   .cwh-trend-kpis{margin-bottom:16px;}
+   .cwh-trend-kpis>div{background:#eff9e5e6;}
+   >.sm-revenue-chart{min-height:240px;background:transparent;border-radius:0;padding:0;}
+   @media(max-width:1250px){.cwh-sales-hero-value{font-size:36px;line-height:44px;}}
+  }
+ }
+}
+
+
+// Desktop overview order: sales hero/distribution, then supporting KPI cards.
+@media screen and (min-width:768px){
+ body.somot-shell-active .sm-cwh-dashboard>.sm-dashboard-body{
+  display:flex;flex-direction:column;gap:24px;
+  >.cwh-summary{order:2;margin:0!important;}
+  >t{display:contents;}
+  >.cwh-operations{display:contents;}
+  >.cwh-operations>.cwh-sales-insights{order:1;margin:0!important;}
+  >.cwh-operations>:not(.cwh-sales-insights){order:3;margin-top:0;}
  }
 }

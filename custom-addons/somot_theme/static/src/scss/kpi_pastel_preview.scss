@@ -95,7 +95,7 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .
 @container finance-overview (min-width:1201px) {
  body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout {
   .sf-top-financials {grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr))!important;}
-  .sf-top-financials>.sf-bank-hero .sf-bank-kpi-value {font-size:clamp(22px,1.9cqw,32px)!important;}
+  .sf-top-financials>.sf-bank-hero .sf-bank-kpi-value {font-size:32px!important;}
  }
 }
 
