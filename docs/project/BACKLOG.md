@@ -837,3 +837,8 @@ Custom sheet parser normalizes genuine empty XLSX cells to empty strings, preser
 
 ## 2026-12-03 — BPI chronological running balances
 BPI BizLink parser validates the balance chain and preserves within-day chronological order, with explicit reverse Odoo sequences. Original 32-row export verified: opening PHP333179.26, net PHP55825.18, closing PHP389004.44; all 31 consecutive balance links match. Staging targeted hotfix; production unchanged.
+
+## 2026-12-03 — Bulk Journal Entry Reset / UAT source sync
+Added accountant-only list action Reset to Draft on account.move, limited server-side to journal entries; draft entries skipped. Native button_draft with savepoint retains installed guards, no sudo or lock bypass. Synced18 differing/new addon files from staging source branch into UAT after source backup /home/jimmy/projects/somot-erp/backups/uat-before-staging-sync-20261203.tar.gz. No database/config/credentials sync. UAT modules bank import/form structure/revenue upgraded; rollback smoke tests pass for two posted entries, repeat draft no-op, public-user denial and invoice exclusion. Staging deployment/verification pending.
+
+Verified completion: staging module upgraded and same rollback smoke passed; staging/proof/production services active, staging HTTPS200, UAT HTTP200. UAT addon files match branch source byte-for-byte (0 differences). Backup /var/backups/somot/staging/20261203T090331Z-BYyjHc. Production unchanged; no existing business entries reset during tests. Usage: Journal Entries -> select records -> Actions -> Reset to Draft. Smoke runner: integration/smoke_bulk_draft_shell.py via Odoo shell only.
