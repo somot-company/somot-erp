@@ -30,7 +30,7 @@ class GCashImport(models.TransientModel):
         transactions = []
         for index, row in enumerate(parsed["transactions"], 1):
             transaction = {"date":row["timestamp"], "amount":float(row["amount"]),
-                "payment_ref":row["description"], "sequence":-index,
+                "payment_ref":row["description"], "ref":row["ref"], "sequence":-index,
                 "unique_import_id":"GCASH:" + row["ref"],
                 "narration":"GCash reference: " + row["ref"] + " | Local timestamp: " + row["timestamp"].isoformat()}
             candidate = dict(transaction)
