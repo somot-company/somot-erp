@@ -2,10 +2,10 @@
 // Do not target sheets, cards, table cells, dialogs, or the standalone Home/login.
 @if $o-webclient-color-scheme == bright {
  body.somot-shell-active:not(.somot-workspace-home) {
-  --sm-content-canvas:#f8f9fa;
-  --somot-workspace-bg:#f8f9fa;
-  --sm-neutral-page:#f8f9fa;
-  .o_web_client {--somot-workspace-bg:#f8f9fa;background-color:var(--sm-content-canvas) !important;}
+  --sm-content-canvas:#F7F7F5;
+  --somot-workspace-bg:#F7F7F5;
+  --sm-neutral-page:#F7F7F5;
+  .o_web_client {--somot-workspace-bg:#F7F7F5;background-color:var(--sm-content-canvas) !important;}
   .o_action_manager {
    background-color:var(--sm-content-canvas) !important;
    .o_action,.o_view_controller,.o_content,
@@ -30,41 +30,41 @@
 
 // Purchase RFQ overview only: aligned compact tiles, retain native filter actions/state semantics.
 body.somot-shell-active .o_purchase_dashboard {
- background:#FFFFFF !important;border:0 !important;padding:16px 18px !important;
+ background:#FFFFFF !important;border:0 !important;border-bottom:1px solid #ECECEB !important;padding:16px 18px !important;
  .purchase-dashboard-card {
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:3px;min-height:82px;padding:10px 12px !important;
-  border:0 !important;border-radius:16px !important;
-  background:#F6F7F8 !important;color:#36564B !important;
+  border:1px solid #ECECEB !important;border-radius:16px !important;
+  background:#F4F4F2 !important;color:#37352F !important;
   font-size:14px;font-weight:600;line-height:20px;box-shadow:none !important;
   .fs-2 {font-size:25px !important;line-height:30px;font-weight:800;color:inherit;}
-  &.bg-info-subtle {background:#E6F1EB !important;color:#00543C !important;}
-  &.bg-warning-subtle,&.btn-warning {background:#FFF0CE !important;color:#855A0E !important;}
-  &.bg-danger-subtle,&.btn-danger {background:#FBE8EC !important;color:#A83146 !important;}
-  &:where(a):hover {background:#E6EEE9 !important;text-decoration:none;}
-  &.bg-warning-subtle:hover {background:#FFE6AD !important;}
-  &.bg-danger-subtle:hover {background:#F7DCE3 !important;}
-  &:focus-visible {outline:2px solid #008A45;outline-offset:2px;}
+  &.bg-info-subtle {background:#F4F4F2 !important;color:#009b0f !important;}
+  &.bg-warning-subtle,&.btn-warning {background:#FFF5DA !important;color:#855A0E !important;}
+  &.bg-danger-subtle,&.btn-danger {background:#FCECED !important;color:#A83146 !important;}
+  &:where(a):hover {background:#EAEAE7 !important;text-decoration:none;}
+  &.bg-warning-subtle:hover {background:#FFEBB8 !important;}
+  &.bg-danger-subtle:hover {background:#F8DCE0 !important;}
+  &:focus-visible {outline:2px solid #009B0F;outline-offset:2px;}
   &.o_purchase_dashboard_card_top {border-radius:16px 16px 5px 5px !important;}
   &.o_purchase_dashboard_card_bottom {border-radius:5px 5px 16px 16px !important;min-height:42px;}
  }
- [filter_name^="waiting_rfqs"]>.purchase-dashboard-card {background:#EDF4F0 !important;color:#00543C !important;}
- .o_no_hover {background:#F6F7F8 !important;border-radius:16px !important;font-weight:500;}
+ [filter_name^="waiting_rfqs"]>.purchase-dashboard-card {background:#F4F4F2 !important;color:#009b0f !important;}
+ .o_no_hover {background:#F4F4F2 !important;border-radius:16px !important;font-weight:500;}
 }
 // Native purchase dashboard and its Kanban are siblings; scope away from other apps.
 body.somot-shell-active .o_purchase_dashboard ~ .o_kanban_renderer {
- background:#F8F9FA !important;
+ background:#F7F7F5 !important;
  .o_kanban_record:not(.o_kanban_ghost) {
-  background:linear-gradient(145deg,#FFFFFF 60%,#EFF6F2) !important;
-  border:0 !important;border-radius:16px !important;
-  box-shadow:0 1px 3px rgba(0,0,0,.10) !important;
+  background:#FFFFFF !important;
+  border:1px solid #ECECEB !important;border-radius:16px !important;
+  box-shadow:none !important;
   padding:16px !important;
-  transition:background-color .15s,box-shadow .15s;
-  &:hover {box-shadow:0 2px 5px rgba(0,0,0,.15) !important;}
-  [name="partner_id"],[name="amount_total"] {color:#00543C !important;}
+  transition:background-color .15s,border-color .15s;
+  &:hover {background:#FAF9F7 !important;border-color:#D4D4D0 !important;box-shadow:none !important;}
+  [name="partner_id"],[name="amount_total"] {color:#009b0f !important;}
   [name="partner_id"] {font-size:16px !important;}
   footer {margin-top:14px;gap:8px;}
-  [name="name"] {color:#36564B;font-weight:600;}
+  [name="name"] {color:#6F6F6B;font-weight:600;}
  }
 }
 @media(prefers-reduced-motion:reduce){body.somot-shell-active .o_purchase_dashboard ~ .o_kanban_renderer .o_kanban_record{transition:none;}}

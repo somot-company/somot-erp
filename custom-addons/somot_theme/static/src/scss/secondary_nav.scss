@@ -1,11 +1,11 @@
 // Pilot applies only while the standalone Revenue app is active.
 body.somot-shell-active.somot-revenue-nav-active {
  .o_main_navbar .o_menu_sections{display:none !important;}
- .somot-secondary-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:8px;color:#00543c;background:#f6f7f8;flex-shrink:0;}
+ .somot-secondary-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:0;border-radius:8px;color:#009b0f;background:#f6f7f8;flex-shrink:0;}
  .somot-secondary-nav{position:fixed;left:64px;top:0;bottom:0;width:224px;background:#fff;border-right:1px solid #e5e9e7;z-index:999;display:none;flex-direction:column;color:#18352c;font-size:15px;}
  .somot-secondary-nav>header{display:flex;align-items:center;justify-content:space-between;padding:22px 16px 18px;gap:8px;min-height:92px;}
  .somot-secondary-nav>header small{display:block;color:#8a9990;font-size:10px;letter-spacing:1px;font-weight:750;margin-bottom:6px;}
- .somot-secondary-nav>header strong{font-size:17px;font-weight:800;color:#00543c;}
+ .somot-secondary-nav>header strong{font-size:17px;font-weight:800;color:#009b0f;}
  .somot-secondary-nav>header button{width:28px;height:28px;flex:0 0 28px;background:#f6f7f8;border:0;border-radius:8px;color:#63776b;}
  .somot-secondary-search{margin:0 12px 16px;display:flex;align-items:center;gap:8px;background:#f6f7f8;border-radius:10px;padding:9px 10px;color:#83948a;}
  .somot-secondary-search input{width:100%;min-width:0;background:transparent;border:0;font:inherit;font-size:13px;color:#18352c;outline:0;}
@@ -14,7 +14,7 @@ body.somot-shell-active.somot-revenue-nav-active {
  .somot-secondary-nav section{margin-bottom:14px;}
  .somot-secondary-group{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px;border:0;background:transparent;font-size:11px;font-weight:800;letter-spacing:.5px;color:#7d9084;text-align:left;text-transform:uppercase;}
  .somot-secondary-link{width:100%;display:flex;align-items:center;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#405c4c;font:inherit;font-size:14px;text-align:left;margin:2px 0;}
- .somot-secondary-link:hover{background:#f6f7f8;}.somot-secondary-link.is-current{background:#e8f2ec;color:#00543c;font-weight:800;}.somot-secondary-link:focus-visible{outline:2px solid #8cae9c;outline-offset:-2px;}
+ .somot-secondary-link:hover{background:#f6f7f8;}.somot-secondary-link.is-current{background:#e8f2ec;color:#009b0f;font-weight:800;}.somot-secondary-link:focus-visible{outline:2px solid #8cae9c;outline-offset:-2px;}
  .somot-secondary-nav footer{padding:14px 18px;font-size:11px;color:#8a9990;border-top:1px solid #eef1ef;}.somot-secondary-empty{padding:18px 8px;color:#83948a;}
  @media(min-width:768px){
   --sm-sidebar-width:64px !important;
@@ -34,7 +34,7 @@ body.somot-shell-active.somot-revenue-nav-active {
  --sm-header-height:60px;
  >.o_navbar,>.o_web_client>.o_navbar{margin-inline-start:0 !important;width:100% !important;}
  .somot-shell-sidebar{display:none !important;}
- .o_main_navbar{height:60px !important;min-height:60px !important;padding-inline:16px;background:#00543c !important;color:#fff !important;gap:10px;
+ .o_main_navbar{height:60px !important;min-height:60px !important;padding-inline:16px;background:#009b0f !important;color:#fff !important;gap:10px;
   --NavBar-entry-color:#fff;--NavBar-brand-color:#fff;
   .o_menu_brand{display:none !important;}.o_menu_systray{margin-left:auto;}.o_menu_systray button,.o_menu_systray .dropdown-toggle,.o_switch_company_menu .oe_topbar_name,.o_menu_systray>a{color:#fff !important;}
   .o_menu_systray .dropdown-toggle:hover{background:#ffffff14;}
@@ -55,7 +55,7 @@ body.somot-shell-active.somot-revenue-nav-active {
  .somot-app-picker>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:17px;}.somot-app-picker>header button{border:0;background:transparent;color:#63776b;font-size:22px;}
  .somot-app-picker>input{width:100%;border:0;border-radius:10px;background:#f6f7f8;padding:10px 12px;font-size:14px;color:#18352c;}
  .somot-app-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;}
- .somot-app-picker-grid>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:0;border-radius:10px;padding:14px 6px;background:transparent;color:#00543c;font-size:12px;min-height:82px;}.somot-app-picker-grid>button:hover,.somot-app-picker-grid>button.is-current{background:#e8f2ec;}
+ .somot-app-picker-grid>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:0;border-radius:10px;padding:14px 6px;background:transparent;color:#009b0f;font-size:12px;min-height:82px;}.somot-app-picker-grid>button:hover,.somot-app-picker-grid>button.is-current{background:#e8f2ec;}
  .somot-app-picker-grid img{filter:brightness(0) saturate(100%);opacity:.65;}
  @media(min-width:768px){--sm-sidebar-width:0px !important;&.somot-revenue-nav-open{--sm-sidebar-width:224px !important;}}
  @media(max-width:1100px){.somot-header-apps>nav>button:nth-child(n+6){display:none;}.somot-header-mark{margin-right:0;}.somot-header-apps{gap:6px;}.somot-all-apps span{display:none;}}
@@ -70,7 +70,7 @@ body.somot-shell-active.somot-revenue-nav-active {
  .somot-secondary-search input{font-size:14px;line-height:22px;}
  .somot-secondary-group{font-size:12px;line-height:20px;font-weight:800;letter-spacing:.35px;padding:9px 8px;}
  .somot-secondary-link{font-size:15px;line-height:23px;min-height:42px;padding:9px 10px;color:#51665a;}
- .somot-secondary-link.is-current,.somot-secondary-link.is-current:hover{background:transparent !important;box-shadow:none !important;border:0;color:#00543c;font-weight:800;}
+ .somot-secondary-link.is-current,.somot-secondary-link.is-current:hover{background:transparent !important;box-shadow:none !important;border:0;color:#009b0f;font-weight:800;}
  .somot-secondary-link.is-current:before,.somot-secondary-link.is-current:after{display:none !important;}
 }
 
@@ -79,11 +79,11 @@ body.somot-shell-active.somot-revenue-nav-active {
  .somot-secondary-nav>nav{padding:0 12px;}
  .somot-secondary-nav section{margin-bottom:12px;}
  .somot-secondary-group{min-height:44px;padding:10px 6px;font-size:12px;line-height:20px;font-weight:850;letter-spacing:.6px;color:#516b5b;}
- .somot-secondary-group[aria-expanded="true"]{color:#00543c;}
+ .somot-secondary-group[aria-expanded="true"]{color:#009b0f;}
  .somot-secondary-group>i{font-size:13px;color:#8b9b92;}
  .somot-secondary-nav section>div{margin:0 0 10px 7px;padding:0 0 0 12px;border-left:1px solid #e0e7e2;}
  .somot-secondary-link{padding:8px 6px;min-height:40px;margin:2px 0;font-size:15px;line-height:23px;font-weight:500;color:#65776d;}
- .somot-secondary-link.is-current{color:#00543c;font-weight:850;}
+ .somot-secondary-link.is-current{color:#009b0f;font-weight:850;}
 }
 
 // Explicit group typography and wider sidebar; override earlier pilot layers.
@@ -101,8 +101,8 @@ body.somot-shell-active.somot-revenue-nav-active {
 
 // Larger, airy child links: prioritize readable size over heavy weight.
 body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav {
- .somot-secondary-link{font-size:17px !important;line-height:26px !important;font-weight:500 !important;color:#00543c !important;min-height:48px !important;padding:10px 6px !important;margin:3px 0 !important;}
- .somot-secondary-link.is-current,.somot-secondary-link.is-current:hover{font-weight:700 !important;color:#00543c !important;background:transparent !important;}
+ .somot-secondary-link{font-size:17px !important;line-height:26px !important;font-weight:500 !important;color:#009b0f !important;min-height:48px !important;padding:10px 6px !important;margin:3px 0 !important;}
+ .somot-secondary-link.is-current,.somot-secondary-link.is-current:hover{font-weight:700 !important;color:#009b0f !important;background:transparent !important;}
  section{margin-bottom:16px;}
 }
 
@@ -120,13 +120,13 @@ body.somot-shell-active.somot-revenue-nav-active {
  .o_main_navbar{background:#fff !important;color:#18352c !important;--NavBar-entry-color:#18352c;--NavBar-brand-color:#18352c;}
  .o_main_navbar .o_menu_systray button,.o_main_navbar .o_menu_systray .dropdown-toggle,.o_main_navbar .o_switch_company_menu .oe_topbar_name,.o_main_navbar .o_menu_systray>a{color:#18352c !important;}
  .o_main_navbar .o_menu_systray .dropdown-toggle:hover{background:#f6f7f8;}
- .somot-header-apps,.somot-header-apps>nav>button,.somot-all-apps{color:#00543c;}
- .somot-header-mark{color:#00543c;}
+ .somot-header-apps,.somot-header-apps>nav>button,.somot-all-apps{color:#009b0f;}
+ .somot-header-mark{color:#009b0f;}
  .somot-header-apps>nav>button:hover,.somot-all-apps:hover{background:#f6f7f8;}
  .somot-header-apps>nav>button.is-current{background:#e8f2ec;box-shadow:none;}
- .somot-header-apps>nav>button.is-current:after{background:#00543c;}
+ .somot-header-apps>nav>button.is-current:after{background:#009b0f;}
  .somot-header-apps>nav img{filter:brightness(0) saturate(100%) invert(23%) sepia(43%) saturate(1100%) hue-rotate(113deg) brightness(87%) contrast(105%);}
- .somot-secondary-toggle{color:#00543c;background:#f6f7f8;}
+ .somot-secondary-toggle{color:#009b0f;background:#f6f7f8;}
 }
 
 body.somot-shell-active.somot-revenue-nav-active {
@@ -138,7 +138,7 @@ body.somot-shell-active.somot-revenue-nav-active {
 body.somot-shell-active.somot-revenue-nav-active {
  .somot-secondary-toggle,.somot-shell-toggle,.somot-header-mark{display:none !important;}
  .somot-secondary-nav>header{padding:12px 16px 16px;min-height:78px;}
- .somot-secondary-nav>header .somot-app-title-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:48px;padding:0;border:0;border-radius:0;background:transparent;color:#00543c;text-align:left;}
+ .somot-secondary-nav>header .somot-app-title-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:48px;padding:0;border:0;border-radius:0;background:transparent;color:#009b0f;text-align:left;}
  .somot-app-title-switch>span{display:flex;flex-direction:column;gap:4px;min-width:0;}
  .somot-secondary-nav>header .somot-app-title-switch strong{font-size:18px;line-height:25px;font-weight:800;}
  .somot-secondary-nav>header .somot-app-title-switch small{margin:0;color:#83948a;font-size:12px;line-height:18px;font-weight:500;letter-spacing:0;}
@@ -165,7 +165,7 @@ body.somot-shell-active.somot-revenue-nav-active {
 
 // Preserve native systray actions/badges, replace only their icon glyphs.
 body.somot-shell-active .o_main_navbar .o_menu_systray {
- i.fa-comments,i.fa-clock-o{display:inline-block !important;width:24px !important;height:24px !important;font-size:0 !important;line-height:24px !important;vertical-align:middle;color:#00543c !important;}
+ i.fa-comments,i.fa-clock-o{display:inline-block !important;width:24px !important;height:24px !important;font-size:0 !important;line-height:24px !important;vertical-align:middle;color:#009b0f !important;}
  i.fa-comments:before,i.fa-clock-o:before{content:"" !important;display:block;width:24px;height:24px;background:currentColor;mask-repeat:no-repeat;mask-position:center;mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain;}
  i.fa-comments:before{mask-image:url('/somot_theme/static/src/img/pulsar-line/chat.png');-webkit-mask-image:url('/somot_theme/static/src/img/pulsar-line/chat.png');}
  i.fa-clock-o:before{mask-image:url('/somot_theme/static/src/img/pulsar-line/clock.png');-webkit-mask-image:url('/somot_theme/static/src/img/pulsar-line/clock.png');}
@@ -192,7 +192,7 @@ body.somot-shell-active.somot-revenue-nav-active {
  .somot-secondary-nav>header .somot-app-title-switch{gap:12px;}
  .somot-current-app-icon{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:contain;}
  img.somot-current-app-icon{filter:brightness(0) saturate(100%) invert(23%) sepia(43%) saturate(1100%) hue-rotate(113deg) brightness(87%) contrast(105%);}
- svg.somot-current-app-icon{fill:none;stroke:#00543c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+ svg.somot-current-app-icon{fill:none;stroke:#009b0f;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
  .somot-header-apps{display:contents;}
 }
 
@@ -200,7 +200,7 @@ body.somot-shell-active.somot-revenue-nav-active {
 body.somot-shell-active.somot-revenue-nav-active {
  .o_main_navbar{height:56px !important;min-height:56px !important;gap:16px;}
  .somot-header-apps{display:flex;align-items:center;gap:18px;flex:1 1 auto;min-width:0;height:100%;}
- .somot-header-app-title{display:flex;align-items:center;gap:10px;min-width:180px;max-width:250px;flex:0 1 230px;padding:0 18px 0 0;border:0;border-right:1px solid #e5e9e7;border-radius:0;background:transparent;color:#00543c;text-align:left;height:42px;}
+ .somot-header-app-title{display:flex;align-items:center;gap:10px;min-width:180px;max-width:250px;flex:0 1 230px;padding:0 18px 0 0;border:0;border-right:1px solid #e5e9e7;border-radius:0;background:transparent;color:#009b0f;text-align:left;height:42px;}
  .somot-header-app-title>span{display:flex;flex-direction:column;gap:1px;min-width:0;}
  .somot-header-app-title strong{font-size:17px;line-height:23px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
  .somot-header-app-title small{font-size:11px;line-height:15px;font-weight:500;color:#83948a;}
@@ -258,7 +258,7 @@ body.somot-shell-active.somot-revenue-nav-active {
 // Shared group markers: gold Pulsar Line glyph on a small flat green tile.
 body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav {
  .somot-secondary-group{display:flex;align-items:center;justify-content:flex-start;gap:10px;}
- .somot-secondary-group>.somot-group-icon{display:inline-flex;align-items:center;justify-content:center;position:relative;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:#00543c;color:#fed350;}
+ .somot-secondary-group>.somot-group-icon{display:inline-flex;align-items:center;justify-content:center;position:relative;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:#009b0f;color:#fed350;}
  .somot-group-icon:before{content:"";display:block;width:18px;height:18px;background:#fed350;mask-image:var(--somot-group-icon);mask-repeat:no-repeat;mask-position:center;mask-size:contain;-webkit-mask-image:var(--somot-group-icon);-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain;}
  .somot-secondary-group>.somot-group-label{flex:1 1 auto;min-width:0;text-align:left;}
  .somot-secondary-group>i{flex:0 0 auto;margin-left:auto;}
@@ -267,7 +267,7 @@ body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav {
 // Puffy icons are exclusive to sidebar group headings.
 body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav {
  .somot-secondary-group>.somot-group-icon{width:28px;height:28px;flex-basis:28px;background:transparent;border-radius:0;}
- .somot-group-icon:before{width:26px;height:26px;background:#00543c;}
+ .somot-group-icon:before{width:26px;height:26px;background:#009b0f;}
 }
 
 // App picker only: original-color 3D Stickle preview, independent of sidebar icons.
@@ -319,7 +319,7 @@ body.somot-shell-active .somot-app-picker.somot-app-launcher .somot-app-picker-g
 body.somot-shell-active .somot-app-picker.somot-app-launcher .somot-app-picker-grid>button.is-current{background:transparent;}
 body.somot-shell-active .somot-app-picker.somot-app-launcher .somot-app-picker-grid img.somot-picker-3d-icon{width:64px !important;height:64px !important;max-width:100% !important;filter:none !important;transition:transform 220ms cubic-bezier(.2,.7,.3,1);}
 .somot-picker-app-copy{display:flex;flex-direction:column;gap:4px;min-width:0;}
-.somot-picker-app-copy strong{font-size:14px;line-height:20px;font-weight:750;color:#00543c;}
+.somot-picker-app-copy strong{font-size:14px;line-height:20px;font-weight:750;color:#009b0f;}
 .somot-picker-app-copy small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:16px;font-weight:500;color:#425e50;}
 @media(hover:hover) and (pointer:fine){body.somot-shell-active .somot-app-picker.somot-app-launcher .somot-app-picker-grid>button:not(:disabled):hover{background:rgba(255,255,255,.28);}body.somot-shell-active .somot-app-picker.somot-app-launcher .somot-app-picker-grid>button:not(:disabled):hover img{transform:rotate(-5deg) scale(1.08);}}
 body.somot-shell-active .somot-app-picker.somot-app-launcher .somot-app-picker-grid>button:focus-visible{background:rgba(255,255,255,.28);outline:2px solid #008a45;outline-offset:-2px;}
@@ -360,24 +360,25 @@ body.somot-shell-active .somot-app-picker.somot-app-popover {
 }
 @media(min-width:751px) and (max-height:760px){body.somot-shell-active .somot-app-picker.somot-app-popover .somot-app-picker-grid>button{min-height:72px !important;}}
 
-// Shared header controls: compact deep-green circles and company pill.
+// Shared header controls: calm Apple-minimal neutral pills with crisp #009B0F accent icons.
 body.somot-shell-active .o_main_navbar .o_menu_systray {
  button:has(>i.fa-comments),button:has(>i.fa-clock-o){
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   width:36px !important;height:36px !important;min-width:36px;padding:0 !important;
-  margin:0 4px;border:0;border-radius:50% !important;background:#00543c !important;color:#fff !important;
+  margin:0 4px;border:1px solid rgba(26,36,29,.07);border-radius:50% !important;
+  background:#f1f4f2 !important;color:#009b0f !important;
  }
- button:has(>i.fa-comments)>i.fa-comments,button:has(>i.fa-clock-o)>i.fa-clock-o {color:#fff !important;}
- button:has(>i.fa-comments):hover,button:has(>i.fa-clock-o):hover {background:#003e2c !important;}
+ button:has(>i.fa-comments)>i.fa-comments,button:has(>i.fa-clock-o)>i.fa-clock-o {color:#009b0f !important;}
+ button:has(>i.fa-comments):hover,button:has(>i.fa-clock-o):hover {background:#e6ece8 !important;}
  button:has(>i.fa-comments)>.badge,button:has(>i.fa-clock-o)>.badge {position:absolute;top:-3px;right:-4px;}
  .o_switch_company_menu>button,.o_switch_company_menu button[data-hotkey="shift+u"] {
   display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px !important;
-  padding:0 15px !important;margin:0 6px;border:0;border-radius:999px !important;
-  background:#00543c !important;color:#fff !important;opacity:1;
+  padding:0 15px !important;margin:0 6px;border:1px solid rgba(26,36,29,.08);border-radius:999px !important;
+  background:#f1f4f2 !important;color:#1a241d !important;opacity:1;
  }
  .o_switch_company_menu button[data-hotkey="shift+u"] .oe_topbar_name,
- .o_switch_company_menu button[data-hotkey="shift+u"]>i {color:#fff !important;}
- .o_switch_company_menu button[data-hotkey="shift+u"]:hover {background:#003e2c !important;}
+ .o_switch_company_menu button[data-hotkey="shift+u"]>i {color:#1a241d !important;}
+ .o_switch_company_menu button[data-hotkey="shift+u"]:hover {background:#e6ece8 !important;}
 }
 
 // Reversible preview: content canvas matches the sidebar neutral gray.
@@ -411,9 +412,9 @@ body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav {
  color:#18352c;
  .somot-app-title-switch,.somot-secondary-group{background:transparent !important;}
  .somot-app-title-switch strong,.somot-group-label{color:#18352c !important;}
- .somot-secondary-link{color:#00543c !important;}
- .somot-secondary-link.is-current{color:#00543c !important;font-weight:800;}
- .somot-secondary-link:hover{background:rgba(255,255,255,.28) !important;}
+ .somot-secondary-link{color:#3f4e45 !important;}
+ .somot-secondary-link.is-current{color:#009b0f !important;font-weight:800;}
+ .somot-secondary-link:hover{background:rgba(26,36,29,.045) !important;color:#1a241d !important;}
  .somot-secondary-search{background:rgba(255,255,255,.28) !important;color:#486b59;}
  .somot-secondary-search input{color:#18352c !important;}
  .somot-secondary-search input::placeholder{color:#587466 !important;opacity:1;}
@@ -445,7 +446,7 @@ body.somot-shell-active.somot-revenue-nav-active .o_main_navbar {
 
 // Compact app identity leads native breadcrumbs; sidebar keeps only text.
 body.somot-shell-active .somot-header-trail .somot-breadcrumb-app {
- display:inline-flex;align-items:center;gap:9px;min-width:0;flex:0 1 auto;color:#00543c;
+ display:inline-flex;align-items:center;gap:9px;min-width:0;flex:0 1 auto;color:#009b0f;
  font-size:15px;font-weight:750;white-space:nowrap;
  >img,>svg{width:25px !important;height:25px !important;flex:0 0 25px;object-fit:contain;}
  >svg{fill:none;stroke:currentColor;stroke-width:1.7;}
@@ -456,10 +457,10 @@ body.somot-shell-active .somot-header-trail .somot-breadcrumb-app {
 // Clear breadcrumb hierarchy and exact green glyphs on the light header.
 body.somot-shell-active.somot-revenue-nav-active .somot-header-trail {
  gap:10px;
- .somot-breadcrumb-app{color:#00543c;font-size:15px;font-weight:750;gap:9px;}
+ .somot-breadcrumb-app{color:#009b0f;font-size:15px;font-weight:750;gap:9px;}
  .somot-breadcrumb-app>.somot-breadcrumb-app-icon{
   display:inline-block;width:25px;height:25px;flex:0 0 25px;max-width:none;
-  background:#00543c;mask:var(--somot-breadcrumb-icon) center/contain no-repeat;
+  background:#009b0f;mask:var(--somot-breadcrumb-icon) center/contain no-repeat;
   -webkit-mask:var(--somot-breadcrumb-icon) center/contain no-repeat;
  }
  .somot-header-menu-group{color:#68776f;font-size:15px;font-weight:500;}
@@ -521,18 +522,24 @@ body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav .somot-sec
 
 // Stronger contrast for the in-app Applications picker hover.
 @media(hover:hover) and (pointer:fine){
- body.somot-shell-active .somot-app-picker.somot-app-popover .somot-app-picker-grid>button:not(:disabled):hover{background:rgba(24,53,44,.055) !important;}
+ body.somot-shell-active .somot-app-picker.somot-app-popover .somot-app-picker-grid>button:not(:disabled):hover{background:rgba(55,53,47,.06) !important;}
 }
-body.somot-shell-active .somot-app-picker.somot-app-popover .somot-app-picker-grid>button:not(:disabled):focus-visible{background:rgba(24,53,44,.055) !important;}
+body.somot-shell-active .somot-app-picker.somot-app-popover .somot-app-picker-grid>button:not(:disabled):focus-visible{background:rgba(55,53,47,.06) !important;}
 
-// Applications popup experiment using Jimmy's exact glass parameters.
+// Applications popup synchronized with Notion Flat Neutral surface (R_outer = 32px, D = 14px -> R_inner = 18px).
 body.somot-shell-active .somot-app-picker.somot-app-popover {
- background-color:rgba(248,249,250,.80) !important;
- border:0 solid #f6f7f8 !important;
- box-shadow:0 2px 5px rgba(0,0,0,.19) !important;
- -webkit-backdrop-filter:blur(20px) !important;
- backdrop-filter:blur(20px) !important;
- border-radius:21px !important;
+ background-color:rgba(255,255,255,.95) !important;
+ border:1px solid #ECECEB !important;
+ box-shadow:0 10px 28px rgba(15,15,15,.08),0 1px 3px rgba(15,15,15,.05) !important;
+ -webkit-backdrop-filter:blur(16px) !important;
+ backdrop-filter:blur(16px) !important;
+ border-radius:32px !important;
+ padding:14px !important;
+ .somot-app-picker-grid>button {border-radius:18px !important;}
+ .somot-picker-app-copy strong {color:#1F1F1D !important;}
+ .somot-picker-app-copy small {color:#6F6F6B !important;}
+ .somot-picker-credit {color:#9B9A97 !important;}
+ .somot-app-picker-grid>button.is-current .somot-picker-app-copy strong::after {background:#009B0F !important;}
 }
 
 // Give the content's outer shadow room inside the viewport and beside the sidebar.
@@ -594,20 +601,246 @@ body.somot-shell-active .o_main_navbar .o_menu_systray .o-mail-ActivityMenu-coun
  }
 }
 
-// Owner's browser alignment, shared by every desktop app identity.
+// Clean desktop header breadcrumb: iconless, single horizontal baseline, bold ONLY on active tab.
 @media screen and (min-width:768px){
+ body.somot-shell-active.somot-revenue-nav-active .o_main_navbar .somot-header-trail,
  body.somot-shell-active .o_main_navbar .somot-header-trail{
-  align-items:center;
+  display:flex;align-items:center !important;gap:8px;min-width:0;flex:1 1 auto;height:100%;padding-left:36px;
   .somot-breadcrumb-app{
-   display:inline-flex;align-items:center;position:relative;padding-left:60px;
-   font:850 19px/26px Nunito,sans-serif!important;min-height:34px;transform:translateY(4px);
-   >span:last-child{position:static;}
-   >.somot-breadcrumb-app-icon,>svg,>img{
-    display:block;position:absolute;left:14px;top:50%;width:31.35px!important;height:26.82px!important;
-    flex:0 0 31.35px;max-width:none;transform:translateY(-50%);object-fit:contain;
-   }
-   >.somot-breadcrumb-app-icon{background:#00543c;mask:var(--somot-breadcrumb-icon) center/contain no-repeat;-webkit-mask:var(--somot-breadcrumb-icon) center/contain no-repeat;}
+   display:inline-flex !important;align-items:center !important;position:static;padding-left:0 !important;
+   gap:0;min-height:22px;transform:none !important;color:#787774 !important;
+   font:600 15px/22px Nunito,sans-serif !important;white-space:nowrap;flex:0 1 auto;
+   >span:last-child{position:static;line-height:22px;}
+   >.somot-breadcrumb-app-icon,>svg,>img{display:none !important;}
   }
-  .somot-header-trail-separator{position:relative;left:-10px;top:3px;}
+  .somot-header-trail-separator{
+   position:static !important;left:auto !important;top:auto !important;
+   display:inline-flex;align-items:center;justify-content:center;
+   font-size:14px;line-height:22px !important;color:#C0BFBB !important;flex:0 0 auto;
+  }
+  .somot-header-menu-group{
+   display:inline-flex;align-items:center;font:600 15px/22px Nunito,sans-serif !important;
+   color:#787774 !important;white-space:nowrap;
+  }
+  .somot-header-breadcrumbs{
+   display:flex;align-items:center !important;gap:8px;min-width:0;flex:1 1 auto;
+   &:has(.o_breadcrumb)>.somot-header-page-fallback{display:none !important;}
+   .o_breadcrumb{display:flex !important;align-items:center !important;gap:8px;min-width:0;}
+   .breadcrumb{display:inline-flex;align-items:center !important;gap:8px;line-height:22px !important;margin:0;--bs-breadcrumb-divider:">";}
+   .breadcrumb-item{display:inline-flex;align-items:center;gap:8px;padding-left:0;}
+   .breadcrumb-item+.breadcrumb-item:before{
+    content:"\f105";font-family:FontAwesome;font-size:14px;line-height:22px;color:#C0BFBB !important;float:none;padding-right:0;
+   }
+   .o_breadcrumb:has(>ol)>div:before{
+    content:"\f105";font-family:FontAwesome;font-size:14px;line-height:22px;color:#C0BFBB !important;margin-right:0;align-self:center;
+   }
+   .breadcrumb-item>a{
+    display:inline-flex;align-items:center;
+    font:600 15px/22px Nunito,sans-serif !important;color:#787774 !important;
+   }
+   .o_last_breadcrumb_item,.somot-header-page-fallback{
+    display:inline-flex;align-items:center;
+    font:700 15px/22px Nunito,sans-serif !important;color:#1F1F1D !important;
+   }
+  }
  }
 }
+
+// === NOTION FLAT & MODERN SYSTEM SHELL (Sidebar + Navbar + Breadcrumbs + Systray + Frame) ===
+body.somot-shell-active.somot-revenue-nav-active {
+ // Unified flat neutral shell canvas (Sidebar & Navbar share exact #F8F8F7 tone)
+ .o_main_navbar {
+  background:#f8f8f7 !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  border-bottom:1px solid #ececeb !important;
+  box-shadow:none !important;
+ }
+
+ // Calm Notion neutral Breadcrumb trail (bold dark ink ONLY on active tab)
+ .somot-header-trail {
+  .somot-breadcrumb-app {
+   color:#787774 !important;font-weight:600 !important;
+   >.somot-breadcrumb-app-icon{display:none !important;}
+  }
+  .somot-header-trail-separator{color:#C0BFBB !important;}
+  .somot-header-menu-group{color:#787774 !important;font-weight:600 !important;}
+  .somot-header-breadcrumbs {
+   .breadcrumb-item>a{color:#787774 !important;font-weight:600 !important;}
+   .breadcrumb-item+.breadcrumb-item:before,.o_breadcrumb:has(>ol)>div:before{color:#C0BFBB !important;}
+   .o_last_breadcrumb_item,.somot-header-page-fallback{color:#1F1F1D !important;font-weight:700 !important;}
+  }
+ }
+
+ // Top-right Systray (Mail, Clock, Company switcher): flat Notion neutral
+ .o_main_navbar .o_menu_systray {
+  .o-mail-MessagingMenu .dropdown-toggle,
+  .o-mail-ActivityMenu .dropdown-toggle,
+  .o_switch_company_menu .dropdown-toggle {
+   background:#efefed !important;
+   border:1px solid rgba(55,53,47,.06) !important;
+   color:#1f1f1d !important;
+   box-shadow:none !important;
+   i,svg,.fa{color:#37352f !important;}
+   &:hover{background:#e6e6e3 !important;}
+  }
+ }
+
+ // Flat Notion content frame (remove heavy drop shadow on action manager)
+ &:not(.somot-workspace-home) .o_action_manager {
+  border-radius:20px !important;
+  border:1px solid #ececeb !important;
+  box-shadow:none !important;
+ }
+}
+
+// Group titles: clean text only (no icon). Child items: Iconsax icon + Nunito 600 15px inactive / 700 15px active.
+body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav {
+ background:#f8f8f7 !important;
+ backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+ border-right:1px solid #ececeb !important;
+ box-shadow:none !important;
+ padding:10px 10px 0 !important;
+ color:#37352f !important;
+
+ .somot-app-title-switch strong{color:#1f1f1d !important;}
+ .somot-app-title-switch small,.somot-workspace-home-link,footer{color:#787774 !important;}
+ .somot-secondary-search{
+  background:#efefed !important;border:1px solid rgba(55,53,47,.06) !important;color:#787774 !important;box-shadow:none !important;
+  input{color:#1f1f1d !important;}
+  input::placeholder{color:#9b9a97 !important;}
+ }
+ footer{border-top:1px solid #ececeb !important;}
+
+ >nav{padding:0 6px !important;}
+ section{margin-bottom:14px !important;}
+
+ // Crisp 3px stroke > / v chevron for sidebar dropdowns (overrides legacy hollow triangle mask)
+ :is(.somot-secondary-group,.somot-app-title-switch)>i:is(.fa-angle-right,.fa-angle-down){
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  width:14px !important;height:14px !important;font-size:0 !important;color:#8e8d8a !important;
+  &:before{
+   content:"" !important;display:block !important;width:13px !important;height:13px !important;
+   background:currentColor !important;
+   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat !important;
+   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat !important;
+   transition:transform .16s ease !important;
+  }
+ }
+ .somot-secondary-group>i.fa-angle-down:before{transform:rotate(90deg) !important;}
+
+ // Group header: flat Notion text-only label, no icon
+ .somot-secondary-group,
+ .somot-secondary-group[aria-expanded="true"]{
+  display:flex !important;align-items:center !important;justify-content:space-between !important;
+  gap:8px !important;min-height:30px !important;padding:6px 10px !important;margin:0 0 2px !important;
+  border-radius:8px !important;background:transparent !important;
+  font-family:"Nunito",sans-serif !important;font-size:11.5px !important;line-height:16px !important;
+  font-weight:700 !important;letter-spacing:.6px !important;text-transform:uppercase !important;
+  color:#9b9a97 !important;
+  &:hover{background:rgba(55,53,47,.04) !important;color:#5f5e5b !important;}
+  .somot-group-icon{display:none !important;}
+  .somot-group-label{color:inherit !important;font-size:inherit !important;font-weight:inherit !important;}
+ }
+
+ // Remove legacy tree guide line so icon-led child rows align flush like Notion
+ section>div{
+  margin:0 0 6px 0 !important;padding:0 !important;border-left:0 !important;
+ }
+
+ // Child menu items: icon + Nunito 500 16px (inactive readable gray) / 700 16px (active dark ink on flat gray)
+ .somot-secondary-link{
+  display:flex !important;align-items:center !important;gap:10px !important;
+  width:100% !important;min-height:38px !important;padding:7px 10px !important;margin:2px 0 !important;
+  border:0 !important;border-radius:8px !important;background:transparent !important;box-shadow:none !important;
+  font-family:"Nunito",sans-serif !important;font-size:16px !important;line-height:23px !important;
+  font-weight:500 !important;color:#555450 !important;text-align:left !important;
+  transition:background-color .14s ease,color .14s ease;
+
+  .somot-item-icon{
+   position:relative;display:inline-block;width:19px;height:19px;flex:0 0 19px;
+   background:currentColor;
+   mask:var(--somot-item-icon) center/contain no-repeat;
+   -webkit-mask:var(--somot-item-icon) center/contain no-repeat;
+   opacity:.88;
+  }
+  .somot-item-label{
+   min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  &:hover{
+   background:rgba(55,53,47,.05) !important;
+   color:#2B2A27 !important;
+   .somot-item-icon{opacity:.96;}
+  }
+
+  &.is-current,
+  &.is-current:hover{
+   background:rgba(55,53,47,.085) !important;
+   color:#1f1f1d !important;
+   font-family:"Nunito",sans-serif !important;font-size:16px !important;font-weight:700 !important;
+   .somot-item-icon{opacity:1;}
+  }
+ }
+
+ // App title pinned flush to the top of the sidebar with 3D app icon & description
+ >header{
+  flex:0 0 auto !important;
+  min-height:0 !important;
+  padding:4px 0 10px !important;
+  margin:0 !important;
+  .somot-app-title-switch{
+   display:flex !important;align-items:center !important;gap:10px !important;
+   width:100% !important;padding:6px 8px !important;border-radius:12px !important;
+   &:hover{background:rgba(55,53,47,.055) !important;}
+   img.somot-sidebar-app-3d{
+    width:38px !important;height:38px !important;flex:0 0 38px !important;
+    object-fit:contain !important;display:block !important;
+   }
+   .somot-app-title-copy{
+    display:flex !important;flex-direction:column !important;gap:2px !important;
+    min-width:0 !important;flex:1 1 auto !important;text-align:left !important;
+   }
+   strong{
+    font-size:16px !important;line-height:20px !important;font-weight:800 !important;
+    color:#1F1F1D !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+   }
+   small{
+    font-size:12px !important;line-height:16px !important;font-weight:500 !important;
+    letter-spacing:0 !important;text-transform:none !important;margin:0 !important;
+    color:#787774 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+   }
+  }
+ }
+ .somot-secondary-search{
+  flex:0 0 auto !important;
+  margin:0 0 10px !important;
+ }
+ // Bounded scroll container so long menus clip cleanly above the bottom footer/logo boundary
+ >nav{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  padding-bottom:8px !important;
+ }
+ >footer{
+  flex:0 0 auto !important;
+  position:relative;z-index:2;
+  background:#F8F8F7 !important;
+  border-top:1px solid #ECECEB !important;
+  padding:10px 4px 6px !important;
+  margin:0 !important;
+ }
+ // Brand logo anchored at the very bottom with opaque boundary so scrolled items never show behind
+ .somot-secondary-brand{
+  flex:0 0 auto !important;
+  position:relative;z-index:2;
+  display:flex !important;justify-content:center !important;align-items:center !important;
+  background:#F8F8F7 !important;
+  border-top:1px solid #ECECEB !important;
+  padding:12px 16px 14px !important;
+  margin:0 -10px 0 -10px !important;
+  img{width:116px !important;max-width:100%;height:auto;object-fit:contain;}
+ }
+}
+// === END NOTION FLAT & MODERN SIDEBAR ===

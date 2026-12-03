@@ -3,18 +3,18 @@
  body.somot-shell-active .somot-workspace-expanded {
   >.modal{position:fixed;top:0;bottom:0;left:var(--sm-sidebar-width,232px);right:0;width:calc(100% - var(--sm-sidebar-width,232px));height:100dvh;max-height:100dvh;padding:0!important;overflow:hidden;}
   >.modal>.modal-dialog{width:100%;max-width:none;margin:0!important;min-height:0;height:100%;max-height:100%;transform:none;display:flex;}
-  >.modal>.modal-dialog>.modal-content{display:flex;flex-direction:column;position:relative;top:0!important;left:0!important;width:100%;height:100%;max-height:100%;border:0;border-radius:0;box-shadow:-5px 0 22px #15392715;overflow:hidden;}
-  .modal-header{flex:0 0 auto;min-height:54px;padding:10px 18px;gap:10px;border-bottom:1px solid #e4ebe6;background:#fff;cursor:default;}
-  .modal-header .modal-title{font-family:var(--sm-font);font-size:17px;font-weight:700;color:#205c3b;min-width:0;}
-  .modal-header .somot-dialog-back,.modal-header .somot-dialog-size{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:6px;border:0;border-radius:8px;color:#587263;background:transparent;flex-shrink:0;}
-  .modal-header .somot-dialog-back:hover,.modal-header .somot-dialog-size:hover{background:#f0f5f1;color:#205c3b;}
-  .modal-body{flex:1 1 auto;min-height:0;height:auto;max-height:none;overflow:auto;overscroll-behavior:contain;background:#f6f7f8;}
-  .modal-footer{flex:0 0 auto;min-height:56px;padding:10px 18px;background:#fff;border-top:1px solid #e4ebe6;z-index:1;}
+  >.modal>.modal-dialog>.modal-content{display:flex;flex-direction:column;position:relative;top:0!important;left:0!important;width:100%;height:100%;max-height:100%;border:0;border-left:1px solid #ECECEB;border-radius:0;box-shadow:none;overflow:hidden;}
+  .modal-header{flex:0 0 auto;min-height:54px;padding:10px 18px;gap:10px;border-bottom:1px solid #ECECEB;background:#FFFFFF;cursor:default;}
+  .modal-header .modal-title{font-family:var(--sm-font);font-size:17px;font-weight:700;color:#1F1F1D;min-width:0;}
+  .modal-header .somot-dialog-back,.modal-header .somot-dialog-size{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:6px;border:0;border-radius:8px;color:#6F6F6B;background:transparent;flex-shrink:0;}
+  .modal-header .somot-dialog-back:hover,.modal-header .somot-dialog-size:hover{background:#F4F4F2;color:#1F1F1D;}
+  .modal-body{flex:1 1 auto;min-height:0;height:auto;max-height:none;overflow:auto;overscroll-behavior:contain;background:#F7F7F5;}
+  .modal-footer{flex:0 0 auto;min-height:56px;padding:10px 18px;background:#FFFFFF;border-top:1px solid #ECECEB;z-index:1;}
   .modal-body>.o_action,.modal-body>.o_form_view,.modal-body>.o_view_controller{height:auto;min-height:100%;}
   .modal-body .o_form_view,.modal-body .o_form_renderer,.modal-body .o_form_sheet_bg{overflow:visible!important;}
   .modal-body .o_form_sheet{width:auto;max-width:none;margin:16px;}
   .modal-body .o_control_panel{position:relative;top:auto;}
  }
- body.somot-shell-active .somot-workspace-dialog .somot-dialog-size{color:#587263;}
+ body.somot-shell-active .somot-workspace-dialog .somot-dialog-size{color:#6F6F6B;}
  @media(max-width:767px){body.somot-shell-active .somot-workspace-expanded>.modal{left:0;width:100%;}body.somot-shell-active .somot-workspace-expanded .modal-body .o_form_sheet{margin:8px;}}
 }

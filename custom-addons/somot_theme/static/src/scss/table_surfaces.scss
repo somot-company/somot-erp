@@ -2,10 +2,10 @@
 // Surface colors only: preserve borders, row height, totals, badges and selections.
 @if $o-webclient-color-scheme == bright {
  body.somot-shell-active:not(.somot-workspace-home) {
-  --sm-table-header:#f6f7f8;
-  --sm-table-stripe:#f6f7f8;
-  --sm-table-hover:#eef1f3;
-  --sm-table-body:#fff;
+  --sm-table-header:#F4F4F2;
+  --sm-table-stripe:#F8F8F7;
+  --sm-table-hover:#EFEFED;
+  --sm-table-body:#FFFFFF;
   .o_action_manager,.somot-form-workspace-expanded,.spp-preview-expanded {
    .o_list_table {
     --table-bg:var(--sm-table-body);--table-striped-bg:var(--sm-table-stripe);--table-hover-bg:var(--sm-table-hover);

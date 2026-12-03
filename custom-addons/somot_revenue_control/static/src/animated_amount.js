@@ -43,7 +43,7 @@ export class AnimatedAmount extends Component {
     const tick=now=>{const progress=Math.min(1,(now-began)/700);element.textContent=render(1-(1-progress)**3);if(progress<1)frame=requestAnimationFrame(tick);};
     frame=requestAnimationFrame(tick);
    };
-   const card=element.closest('.sf-bank-hero,.sf-metric,.cwh-kpi,.sm-revenue-kpi');
+   const card=element.closest('.sf-bank-hero,.sf-metric,.cwh-kpi,.sm-revenue-kpi,.cwh-sales-trend');
    const dashboard=element.closest('.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace');
    if(dashboard&&card&&!card.dataset.smKpiRevealed){element.textContent=render(0);card.addEventListener('somot:kpi-revealed',start,{once:true});}
    else start();

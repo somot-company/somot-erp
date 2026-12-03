@@ -2,55 +2,55 @@
 @if $o-webclient-color-scheme == bright {
  @media screen {
   body.somot-shell-active {
-   --sm-bg:#f3f6f4;
-   --sm-border:#e9efeb;
-   --sm-active:#e6f0e7;
-   --somot-workspace-bg:#f3f6f4;
-   --sm-flat-divider:#eef2ef;
-   --sm-flat-hover:#f4f8f4;
-   --sm-flat-selected:#e5f1e7;
+   --sm-bg:#F7F7F5;
+   --sm-border:#ECECEB;
+   --sm-active:rgba(55,53,47,.085);
+   --somot-workspace-bg:#F7F7F5;
+   --sm-flat-divider:#ECECEB;
+   --sm-flat-hover:#EFEFED;
+   --sm-flat-selected:rgba(0,155,15,.08);
 
    // Navigation reads as two surfaces rather than stacked bordered bars.
    .somot-shell-sidebar {border-inline-end:0;background:var(--sm-bg);}
    .somot-shell-footer {border-top:0;}
    .somot-shell-search {border-color:transparent;background:#fff;}
-   .somot-shell-search:focus-within {outline:2px solid #01613b;outline-offset:2px;}
+   .somot-shell-search:focus-within {outline:2px solid #009b0f;outline-offset:2px;}
    .o_main_navbar {border:0;box-shadow:none;}
    .o_control_panel {border-bottom:0;--ControlPanel-border-bottom:0;box-shadow:none;background:#fff;}
    .o_control_panel .o_searchview {border-color:var(--sm-border);background:var(--sm-bg);box-shadow:none;}
-   .o_control_panel .o_searchview:focus-within {border-color:#01613b;box-shadow:0 0 0 2px #01613b18;}
+   .o_control_panel .o_searchview:focus-within {border-color:#009b0f;box-shadow:0 0 0 2px rgba(0,155,15,.12);}
    .o_control_panel .o_cp_searchview>.dropdown-toggle {border-color:var(--sm-border);background:var(--sm-bg);}
 
-   // White documents and cards rest on a quiet green-grey workspace.
-   .o_form_sheet {border-color:transparent;box-shadow:none!important;background:#fff;}
+   // White documents and cards rest on a quiet Notion-neutral workspace.
+   .o_form_sheet {border:1px solid #ECECEB;box-shadow:none!important;background:#fff;}
    .o_form_sheet_bg {border-bottom:0;background:var(--sm-bg);}
    .o_form_statusbar {border-bottom:0;background:transparent;box-shadow:none;}
-   .o_kanban_record:not(.o_kanban_ghost) {border-color:transparent;box-shadow:none!important;}
-   .o_action_manager .card:not(.border-danger):not(.border-warning):not(.border-success) {border-color:transparent;box-shadow:none;}
+   .o_kanban_record:not(.o_kanban_ghost) {border:1px solid #ECECEB;box-shadow:none!important;}
+   .o_action_manager .card:not(.border-danger):not(.border-warning):not(.border-success) {border-color:#ECECEB;box-shadow:none;}
    .o_action_manager .card-header,.o_action_manager .card-footer {border-color:var(--sm-flat-divider);}
 
    // Preserve table structure and selection while reducing the grid's visual weight.
    .o_list_table {--table-border-color:var(--sm-flat-divider);}
-   .o_list_table thead {--table-bg:#eef3ef;background:#eef3ef;}
-   .o_list_table thead th {border-bottom-color:transparent;color:#6d7d72;font-weight:700;}
+   .o_list_table thead {--table-bg:#F4F4F2;background:#F4F4F2;}
+   .o_list_table thead th {border-bottom-color:transparent;color:#6F6F6B;font-weight:700;}
    .o_list_table tbody td {border-bottom-color:var(--sm-flat-divider);}
    .o_list_table tbody .o_data_row:not(.o_selected_row):not(.o_data_row_selected):hover {--table-bg:var(--sm-flat-hover);}
    .o_list_table .o_data_row.o_selected_row {--table-bg:var(--sm-flat-selected);}
    .o_list_table tfoot {border-top-color:var(--sm-flat-divider);}
    .o_form_view .o_notebook>.o_notebook_headers {border-bottom-color:var(--sm-flat-divider);}
    .o_form_view .o_notebook .nav-tabs {border-bottom-color:var(--sm-flat-divider);gap:4px;}
-   .o_form_view .o_notebook .nav-link:not(.active) {border-color:transparent;background:transparent;}
-   .o_form_view .o_notebook .nav-link.active {border-color:transparent;border-bottom:2px solid #01613b;background:transparent;color:#285e30;}
+   .o_form_view .o_notebook .nav-link:not(.active) {border-color:transparent;background:transparent;color:#6F6F6B;}
+   .o_form_view .o_notebook .nav-link.active {border-color:transparent;border-bottom:2px solid #009b0f;background:transparent;color:#1F1F1D;}
 
    // Custom finance surfaces use the same treatment; no changes to their contents.
    .somot-cash-overview {
     --sc-border:var(--sm-flat-divider);
-    .sc-bank-panel {border-color:transparent;box-shadow:none;}
-    .sc-filters select,.sc-filters input,.sc-date-range {border-color:transparent;background:#fff;}
-    table th {background:#eef3ef;}
+    .sc-bank-panel {border-color:#ECECEB;box-shadow:none;}
+    .sc-filters select,.sc-filters input,.sc-date-range {border-color:#E5E5E2;background:#fff;}
+    table th {background:#F4F4F2;}
     table th,table td {border-bottom-color:var(--sm-flat-divider);}
     .sc-summary-note {border-top-color:var(--sm-flat-divider);}
-    .sc-summary-table .sc-net-column {background:#edf6ee;}
+    .sc-summary-table .sc-net-column {background:#F4F4F2;}
     .sc-opening-warning {border-color:transparent;background:#fff6e4;}
     .sc-attention {border-bottom-color:var(--sm-flat-divider);}
    }
@@ -62,7 +62,7 @@
    // Outlines are meaningful on controls; retain invalid, focus and disabled states.
    .btn {box-shadow:none;}
    .btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible {
-    outline:2px solid #01613b;outline-offset:2px;
+    outline:2px solid #009b0f;outline-offset:2px;
    }
   }
  }
@@ -72,7 +72,7 @@
 @if $o-webclient-color-scheme == bright {
  @media screen {
   body.somot-shell-active {
-   .somot-shell-sidebar {background:#034b30;color:#dce8e0;border:0;}
+   .somot-shell-sidebar {background:#007d0c;color:#dce8e0;border:0;}
    .somot-shell-brand {margin:0 4px 4px;padding-inline:12px;border-radius:20px;background:transparent;}
    .somot-shell-mark {color:#fed350;}
    .somot-shell-close {color:#dce8e0;}

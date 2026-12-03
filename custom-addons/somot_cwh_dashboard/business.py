@@ -109,16 +109,25 @@ class CwhBusiness(models.AbstractModel):
         maximum = max([abs(row['amount']) for row in expenses]+[1])
         for row in expenses:row.update(percent=abs(row['amount'])/maximum*100,share=round(row['amount']/values['total_opex']*100,1) if values['total_opex'] else None)
         expenses.sort(key=lambda row:abs(row['amount']),reverse=True)
+        cogs_breakdown = [dict(key=code,label=categories[code].replace('COGS — ',''),amount=-payload['matrix'][code]['total'],
+                               value=fmt(-payload['matrix'][code]['total'])) for code in COGS if code != 'cogs_bread' and payload['matrix'].get(code,{}).get('total')]
+        cogs_sum = sum(abs(row['amount']) for row in cogs_breakdown)
+        for row in cogs_breakdown:row.update(share=round(abs(row['amount'])/cogs_sum*100,1) if cogs_sum else None)
+        cogs_breakdown.sort(key=lambda row:abs(row['amount']),reverse=True)
         reviews = list(payload.get('issues',[]))
         if not closed:reviews.insert(0,'Official COGS and profit require a full reporting month with reviewed opening and ending inventory valuations.')
         if drafts:reviews.append('%s draft invoice/bill documents are excluded from recognized results.' % drafts)
+        total_expenses = (values['total_cogs'] + values['total_opex']) if (values['total_cogs'] is not None and values['total_opex'] is not None) else None
+        prior_expenses = (prior['total_cogs'] + prior['total_opex']) if (prior['total_cogs'] is not None and prior['total_opex'] is not None) else None
+        total_expenses_change = round((total_expenses - prior_expenses) / abs(prior_expenses) * 100, 1) if (total_expenses is not None and prior_expenses not in (None, 0)) else None
         return dict(available=True,uiDemoAllowed=self.env.cr.dbname == 'somot_uat_20261120',metrics=metrics,currency=currency.name,company=company.name,
+                    totalExpenses=total_expenses,totalExpensesDisplay=fmt(total_expenses),totalExpensesChange=total_expenses_change,cogsBreakdown=cogs_breakdown,
                     totalOrderCount=sum(order_counts.values()),fullyInvoiced=sum(invoiced_counts.values()),notFullyInvoiced=sum(order_counts.values())-sum(invoiced_counts.values()),provisional=provisional,cogsClosed=closed,reviews=reviews,customers=customers,expenses=expenses,
                     comparisonFrom=str(previous_start),comparisonTo=str(start-timedelta(days=1)),
-                    topSales=self._product_sales(report,selected_partner),trend=list(trend.values()),treasury=self._business_treasury(company,ctx,start,end,fmt),
+                    topSales=self._product_sales(report,selected_partner,previous),trend=list(trend.values()),treasury=self._business_treasury(company,ctx,start,end,fmt),
                     scopeNote='Company P&L: all CWH activity. Branch filter applies to customer and order detail only.')
 
-    def _product_sales(self, report, partner_id=None):
+    def _product_sales(self, report, partner_id=None, previous=None):
         """Product rankings from the same posted invoice contribution lines as P&L."""
         amounts=defaultdict(float)
         sources={}
@@ -130,6 +139,15 @@ class CwhBusiness(models.AbstractModel):
                 continue
             amounts[line.id]+=contribution.amount
             sources[line.id]=line
+        prev_categories=defaultdict(float)
+        if previous:
+            for contribution in previous.line_ids.filtered(lambda l:l.category in ('sales','deductions')):
+                line=contribution.move_line_id
+                if not line or line.move_id.state!='posted' or line.move_id.move_type not in ('out_invoice','out_refund') or not line.product_id:
+                    continue
+                if partner_id and line.partner_id.commercial_partner_id.id!=partner_id:
+                    continue
+                prev_categories[line.product_id.categ_id.id]+=contribution.amount
         products={}
         currency=report.currency_id
         fmt=lambda amount:format_amount(self.env,amount,currency)
@@ -158,7 +176,12 @@ class CwhBusiness(models.AbstractModel):
             rows=rank(unit['rows'],'quantity')
             if rows:quantity_groups.append(dict(id=unit['id'],name=unit['name'],rows=rows))
         quantity_groups.sort(key=lambda unit:(-len(unit['rows']),unit['name']))
-        for group in groups.values():group['value']=fmt(group['amount'])
+        for cat_id, group in groups.items():
+            prev_amt=currency.round(max(0.0, prev_categories.get(cat_id, 0.0)))
+            group['value']=fmt(group['amount'])
+            group['prevAmount']=prev_amt
+            group['prevValue']=fmt(prev_amt)
+            group['change']=round((group['amount']-prev_amt)/prev_amt*100,1) if prev_amt else None
         return dict(productCount=len(products),netRevenue=sum(row['amount'] for row in products.values()),
                     netRevenueDisplay=fmt(sum(row['amount'] for row in products.values())),
                     quantityGroups=quantity_groups,revenue=rank(products.values(),'amount'),categories=rank(groups.values(),'amount'))

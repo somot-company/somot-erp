@@ -1,19 +1,19 @@
 .sm-proof-card {
  min-width:260px;max-width:360px;padding:14px 16px;border-radius:16px;
- background:transparent;color:#173e34;font-family:Nunito,sans-serif;
+ background:transparent;color:#1F1F1D;font-family:Nunito,sans-serif;
  .sm-proof-card-top {display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:14px;font-weight:700;}
- .sm-proof-card-status {font-family:Nunito,sans-serif;font-size:14px;font-weight:700;color:#00794b;}
+ .sm-proof-card-status {font-family:Nunito,sans-serif;font-size:14px;font-weight:700;color:#009B0F;}
  .sm-proof-card-status.is-warning {color:#a05c00;}
- .sm-proof-card-amount {text-align:center;color:#008a45;font-size:24px;line-height:1.35;font-weight:700;margin:0;padding:10px 0;}
+ .sm-proof-card-amount {text-align:center;color:#009B0F;font-size:24px;line-height:1.35;font-weight:700;margin:0;padding:10px 0;}
  .sm-proof-card-ref {display:flex;align-items:baseline;gap:12px;font-size:16px;overflow-wrap:anywhere;}
- .sm-proof-card-ref>span {font-size:13px;color:#71847e;}
- .sm-proof-card-meta {font-size:13px;color:#71847e;margin-top:0;padding:10px 0;}
+ .sm-proof-card-ref>span {font-size:13px;color:#787774;}
+ .sm-proof-card-meta {font-size:13px;color:#787774;margin-top:0;padding:10px 0;}
  .sm-proof-card-actions {display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px;font-size:18px;}
  .sm-proof-card-top {padding-bottom:10px;}
  .sm-proof-card-ref {padding:10px 0;}
- .sm-proof-card-top,.sm-proof-card-amount,.sm-proof-card-ref,.sm-proof-card-meta {border-bottom:1px dashed rgba(69,105,91,.28);}
- .sm-proof-card-actions>a {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:#00543c;text-decoration:none;}
- .sm-proof-card-actions>a:hover,.sm-proof-card-actions>a:focus-visible {background:rgba(0,84,60,.07);}
+ .sm-proof-card-top,.sm-proof-card-amount,.sm-proof-card-ref,.sm-proof-card-meta {border-bottom:1px dashed #E5E5E2;}
+ .sm-proof-card-actions>a {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:#009b0f;text-decoration:none;}
+ .sm-proof-card-actions>a:hover,.sm-proof-card-actions>a:focus-visible {background:rgba(55,53,47,.07);}
  .o-mail-Message-edited {display:none;}
 }
 .sm-proof-quick-form .o_input {font-family:Nunito,sans-serif;font-size:16px;}
@@ -82,16 +82,16 @@
 // Message overflow menus are portalled: reset horizontal btn-group corner
 // rules and theme pill buttons only inside this message-action menu.
 body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-ActionList-button[name="pin"],.o-mail-ActionList-button[name="delete"]) {
- padding:6px !important;min-width:210px;border:0 !important;border-radius:14px !important;
- background:rgba(249,249,250,.96) !important;backdrop-filter:blur(16px);
- box-shadow:0 4px 16px rgba(24,53,44,.14) !important;
+ padding:10px !important;min-width:210px;border:1px solid #ECECEB !important;border-radius:32px !important;
+ background:rgba(255,255,255,.96) !important;backdrop-filter:blur(16px);
+ box-shadow:0 10px 28px rgba(15,15,15,.08) !important;
  .o-mail-ActionList {gap:2px;}
  .o-mail-ActionList-group.btn-group {display:flex;flex-direction:column;gap:2px;border:0;border-radius:0;background:transparent;}
  .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item {
-  box-sizing:border-box;width:100%;min-height:36px;margin:0 !important;padding:7px 10px !important;
-  border:0 !important;border-radius:9px !important;box-shadow:none !important;
-  background:transparent !important;color:#173e34 !important;gap:8px !important;
-  font-family:Nunito,sans-serif;font-size:16px;font-weight:700;line-height:22px;
+  box-sizing:border-box;width:100%;min-height:36px;margin:0 !important;padding:7px 12px !important;
+  border:0 !important;border-radius:22px !important;box-shadow:none !important;
+  background:transparent !important;color:#1F1F1D !important;gap:8px !important;
+  font-family:Nunito,sans-serif;font-size:15px;font-weight:600;line-height:22px;
  }
  .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn:hover,
  .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn:focus-visible {background:var(--dropdown-link-hover-bg,rgba(0,0,0,.08)) !important;}
@@ -130,15 +130,15 @@ body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-Action
 }
 .o-mail-ChatWindow .sm-ig-group {--sm-chat-avatar-column:36px;}
 
-.sm-proof-evidence {margin:6px 0 10px;padding:6px 0;border-bottom:1px solid rgba(24,53,44,.08);}
+.sm-proof-evidence {margin:6px 0 10px;padding:6px 0;border-bottom:1px solid #ECECEB;}
 .sm-proof-evidence-row {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:14px;}
 .sm-proof-evidence-row small {font-size:13px;}
-.sm-proof-transfer-hint {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px;font-size:14px;color:#52675d;}
+.sm-proof-transfer-hint {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px;font-size:14px;color:#6F6F6B;}
 .sm-proof-transfer-hint button {flex-shrink:0;font-size:13px;}
-.sm-proof-match-badge {display:inline-flex;align-items:center;margin-left:8px;padding:1px 7px;border-radius:12px;background:#f2f4f3;color:#52675d;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;}
-.sm-proof-match-badge.is-exact {color:#006c43;background:#e5f1eb;}
+.sm-proof-match-badge {display:inline-flex;align-items:center;margin-left:8px;padding:1px 7px;border-radius:12px;background:#F4F4F2;color:#6F6F6B;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;}
+.sm-proof-match-badge.is-exact {color:#009B0F;background:rgba(0,155,15,.10);}
 
-.sm-bank-reference-inline {min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px Nunito,sans-serif;color:#647c76;}
+.sm-bank-reference-inline {min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px Nunito,sans-serif;color:#6F6F6B;}
 .sm-bank-reference-detail {display:flex;gap:12px;justify-content:space-between;padding-top:8px;}
 .sm-bank-reference-detail strong {overflow-wrap:anywhere;}
 
@@ -148,8 +148,8 @@ body.somot-shell-active .somot-workflow-pilot .sm-desk-results table.sm-confiden
  th:nth-child(6) {width:145px !important;text-align:right;}
  th:last-child {width:34px !important;}
  td.sm-confidence-cell {padding:0 8px !important;white-space:nowrap;vertical-align:middle;}
- .sm-confidence-high {display:inline-flex;align-items:center;gap:4px;line-height:20px;height:24px;padding:1px 6px;border:1px solid #c9d8c6;border-radius:7px;background:#eef4eb;color:#547f49;font:700 14px Nunito,sans-serif;box-shadow:0 1px 2px #203c2010;cursor:pointer;}
- .sm-confidence-high:hover {background:#e1eddc;}
+ .sm-confidence-high {display:inline-flex;align-items:center;gap:4px;line-height:20px;height:24px;padding:1px 6px;border:1px solid rgba(0,155,15,.22);border-radius:7px;background:rgba(0,155,15,.08);color:#009B0F;font:700 14px Nunito,sans-serif;box-shadow:none;cursor:pointer;}
+ .sm-confidence-high:hover {background:rgba(0,155,15,.14);}
  .sm-confidence-bars {display:inline-flex;gap:2px;align-items:flex-end;height:12px;}
  .sm-confidence-bars i {display:block;width:3px;background:currentColor;border-radius:1px;}
  .sm-confidence-bars i:nth-child(1) {height:3px;}
@@ -160,14 +160,14 @@ body.somot-shell-active .somot-workflow-pilot .sm-desk-results table.sm-confiden
 
 body.somot-shell-active .somot-workflow-pilot .sm-desk-results table tr.sm-high-match-row {
  td, td>strong, td>span, td.sm-date-column, td.sm-desk-number, td.sm-desk-number>span,
- .sm-confidence-high {font-family:Nunito,sans-serif !important;font-weight:700 !important;font-size:16px !important;color:#00875a !important;}
+ .sm-confidence-high {font-family:Nunito,sans-serif !important;font-weight:700 !important;font-size:16px !important;color:#009B0F !important;}
 }
 
 .sm-high-match-row {cursor:pointer;}
-.sm-proof-image-drawer {position:fixed;right:16px;top:84px;bottom:20px;width:420px;max-width:calc(100vw - 32px);z-index:1050;display:flex;align-items:center;justify-content:center;padding:32px 12px 12px;background:#f9f9fa;border-radius:18px;box-shadow:0 8px 36px #16352b26;overflow:auto;}
-.sm-proof-image-drawer img {display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;}
-.sm-proof-image-close {position:absolute;right:8px;top:6px;width:28px;height:28px;border:0;background:transparent;border-radius:50%;color:#52675d;cursor:pointer;}
-.sm-proof-image-close:hover {background:#e5ece8;}
+.sm-proof-image-drawer {position:fixed;right:16px;top:84px;bottom:20px;width:420px;max-width:calc(100vw - 32px);z-index:1050;display:flex;align-items:center;justify-content:center;padding:32px 12px 12px;background:#FFFFFF;border:1px solid #ECECEB;border-radius:32px;box-shadow:0 12px 32px rgba(15,15,15,.10);overflow:auto;}
+.sm-proof-image-drawer img {display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:20px;}
+.sm-proof-image-close {position:absolute;right:8px;top:6px;width:28px;height:28px;border:0;background:transparent;border-radius:50%;color:#6F6F6B;cursor:pointer;}
+.sm-proof-image-close:hover {background:#F4F4F2;color:#1F1F1D;}
 
 // Keep message-action menu geometry, but use the same native hover as other popups.
 body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-ActionList-button[name="pin"],.o-mail-ActionList-button[name="delete"]) {
@@ -177,4 +177,4 @@ body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-Action
  .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item.btn-danger:focus-visible:not(:disabled) {background:var(--btn-hover-bg,var(--bs-btn-hover-bg,#dc3545)) !important;color:#fff !important;i,span{color:inherit !important;}}
 }
 
-body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-ActionList-button[name="pin"],.o-mail-ActionList-button[name="delete"]) .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item {border-radius:999px !important;}
+body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-ActionList-button[name="pin"],.o-mail-ActionList-button[name="delete"]) .o-mail-ActionList-group.btn-group>.o-mail-ActionList-button.btn.btn-group-item {border-radius:22px !important;}

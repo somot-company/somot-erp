@@ -19,7 +19,7 @@ function fixture(fail=false) {
       async reload(config){events.push("reload");Object.assign(this,{globalContext:config.context,globalDomain:config.domain});},
       trigger(){events.push("update");if(this.globalContext.active_id===2){queueMicrotask(()=>{controller.props.context=this.globalContext;controller.model.load({context:this.globalContext,domain:this.globalDomain}).catch(()=>{});});}}};
     const originalLoad=function(params){events.push("load");assert.equal(params.context.active_id,2);assert.equal(params.context.allowed_company_ids[0],1);return data;};
-    controller.model={load:originalLoad};controller.env={searchModel:search};
+    controller.model={load:originalLoad,root:{records:[{resId:42}]}};controller.state={selectedRecordId:1};controller.updateURL=()=>events.push("url");controller.env={searchModel:search};
     return {controller,search,events,query,originalLoad,resolveLoad,rejectLoad};
 }
 (async()=>{
@@ -29,7 +29,7 @@ function fixture(fail=false) {
     f.resolveLoad();await pending;
     assert.equal(f.search.query,f.query);assert.equal(f.search.globalContext.somot_bank_entry,true);
     assert.deepEqual(f.events,["reload","update","load","select","balance"]);
-    assert.equal(f.controller.selectedRecordIndex,-1);
+    assert.equal(f.controller.selectedRecordIndex,-1);assert.equal(f.controller.somotBankEntrance.recordId,42);
     const bad=fixture();const failed=sandbox.reloadBankSearch(bad.controller,{domain:[],context:{active_id:2}});await tick();bad.rejectLoad(Error("offline"));
     await assert.rejects(failed,/offline/);assert.equal(bad.search.globalContext.active_id,1);assert.equal(bad.controller.model.load,bad.originalLoad);assert(!bad.events.includes("select"));
     const sidebar=Object.create(sandbox.BankSidebar.prototype);

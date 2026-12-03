@@ -1,9 +1,9 @@
 /* Login layout only. Native Odoo authentication, errors, OAuth and database choice remain intact. */
 body.somot_login{
  font-family:"Nunito",system-ui,sans-serif;color:#fff;background:linear-gradient(165deg,#068562 0%,#075e55 48%,#013f4a 100%)!important;min-height:100vh;min-height:100svh;position:relative;isolation:isolate;
- &::before,&::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(80px);}
- &::before{width:400px;height:400px;left:5%;top:7%;background:rgba(52,211,153,.17);}
- &::after{width:350px;height:350px;right:8%;bottom:10%;background:rgba(45,212,191,.1);}
+ &::before,&::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(96px);}
+ &::before{width:460px;height:460px;left:4%;top:6%;background:rgba(0,155,15,.18);}
+ &::after{width:380px;height:380px;right:8%;bottom:8%;background:rgba(22,181,60,.10);}
  #wrapwrap{background:transparent!important;min-height:100svh;}
  #wrapwrap>main{display:flex;min-height:100svh;}
  .somot-login-layout{width:100%;max-width:1200px;margin:auto;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:64px;padding:40px 32px;box-sizing:border-box;}
@@ -121,7 +121,7 @@ body.somot_login #somot-login-form-panel {
  .form-label,.col-form-label {color:#294b3d!important;font-weight:700;}
  .form-control {background:#fff!important;border:1px solid #cbd9d1!important;color:#203c34!important;}
  .form-control::placeholder {color:#75867d!important;opacity:1;}
- .form-control:focus {border-color:#01613b!important;box-shadow:0 0 0 3px rgba(1,97,59,.12)!important;}
+ .form-control:focus {border-color:#009b0f!important;box-shadow:0 0 0 3px rgba(1,97,59,.12)!important;}
  .form-control[readonly] {background:#eef3ef!important;}
  .input-group>.o_show_password,.input-group>a.btn {background:#fff!important;color:#52675d!important;border-color:#cbd9d1!important;}
  a {color:#28653b!important;font-weight:600;}
@@ -133,7 +133,7 @@ body.somot_login #somot-login-form-panel {
  .card-body>.border-top {border-color:#dce5df!important;color:#65776c!important;a {color:#65776c!important;}}
  .alert-danger {color:#84263a;background:#fff0f2;border-color:#f0cbd3;}
  .alert-success {color:#235d3c;background:#eaf6ee;border-color:#c4e1ce;}
- :is(button,a):focus-visible {outline:2px solid #01613b;outline-offset:3px;}
+ :is(button,a):focus-visible {outline:2px solid #009b0f;outline-offset:3px;}
  @media(max-width:767px){.card-body {padding:26px 24px!important;}}
 }
 
@@ -159,9 +159,9 @@ body.somot_login {
  @media(prefers-reduced-motion:reduce){.somot-login-flip-front,.somot-login-flip-back {transition:none;}}
 }
 
-/* Visible frosted glass: retain the artwork behind the sign-in surface. */
+/* Visible frosted glass: crisp readability over the dark botanical canvas. */
 body.somot_login {
- #somot-login-form-panel {background:rgba(255,255,255,.60)!important;backdrop-filter:blur(50px) saturate(120%);-webkit-backdrop-filter:blur(50px) saturate(120%);border-color:rgba(255,255,255,.45)!important;}
+ #somot-login-form-panel {background:rgba(255,255,255,.92)!important;backdrop-filter:blur(40px) saturate(120%);-webkit-backdrop-filter:blur(40px) saturate(120%);border-color:rgba(255,255,255,.32)!important;box-shadow:0 24px 56px rgba(0,0,0,.42)!important;}
  #somot-login-form-panel .card-body {background:transparent!important;}
  .somot-login-flip[data-open="true"] .somot-login-flip-front {transform:rotateY(0);opacity:.65;pointer-events:none;}
  .somot-login-flip-back {position:relative;z-index:1;}
@@ -171,8 +171,8 @@ body.somot_login {
  .somot-login-flip[data-open="true"] .somot-login-flip-front {transform:rotateY(-180deg);opacity:0;pointer-events:none;}
  .somot-login-intro-actions {display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:28px;max-width:640px;}
  .somot-login-intro-actions h2 {margin:0;font-size:24px;}
- .somot-login-intro-actions .somot-login-open {flex:none;min-width:120px;min-height:48px;padding:11px 24px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.60);backdrop-filter:blur(50px);-webkit-backdrop-filter:blur(50px);color:#164b39;}
- .somot-login-intro-actions .somot-login-open:hover {background:rgba(255,255,255,.75);}
+ .somot-login-intro-actions .somot-login-open {flex:none;min-width:120px;min-height:48px;padding:11px 24px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:#009b0f;color:#fff;font-weight:800;box-shadow:0 8px 24px rgba(0,155,15,.32);}
+ .somot-login-intro-actions .somot-login-open:hover {background:#12b022;}
  .somot-login-intro h1 .somot-login-typewriter {display:block;}
  .somot-login-intro h1 .somot-login-typed-text {display:inline;}
  .somot-login-intro h1 .somot-login-caret {display:inline;color:#d5f6e4;font-weight:500;animation:somot-caret-blink 1s step-end infinite;}

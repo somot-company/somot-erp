@@ -87,12 +87,12 @@ function RevenueHero(props:Props){
  return <div className="movement-chart revenue-hero-chart" aria-label="Daily recognized net sales area chart">
  {data.some(d=>d.in_amount!==null)?<ChartContainer config={{in_amount:{label:"Net Sales",color:"#f3ffe4"}}} className="sm-chart-container" initialDimension={{width:500,height:300}}>
  <AreaChart accessibilityLayer data={data} margin={{top:14,right:12,bottom:8,left:0}}>
- <defs><linearGradient id={id+"-sales"} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#edffd2" stopOpacity={.32}/><stop offset="100%" stopColor="#edffd2" stopOpacity={.01}/></linearGradient></defs>
- <CartesianGrid vertical={false} stroke="#ffffff" strokeOpacity={.16}/>
- <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={10} minTickGap={30} tick={{fill:"#e6f6df",fontSize:12}} tickFormatter={dateLabel}/>
- <YAxis axisLine={false} tickLine={false} width={48} tickCount={5} tick={{fill:"#e6f6df",fontSize:12}} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(v)}/>
- <ChartTooltip cursor={{stroke:"#eaffcf",strokeOpacity:.6,strokeDasharray:"3 4"}} content={({active,payload}:any)=>{const day=payload?.[0]?.payload;return active&&day&&day.in_amount!==null?<div className="hero-sales-tooltip"><span>{dateLabel(day.date)}</span><strong>{money(day.in_amount,props.currency)}</strong></div>:null;}}/>
- <Area type="monotone" dataKey="in_amount" name="Net Sales" connectNulls={false} stroke="#f3ffe4" strokeWidth={2.8} fill={`url(#${id}-sales)`} dot={data.filter(d=>d.in_amount!==null).length===1?{r:3,fill:"#f3ffe4"}:false} activeDot={{r:5,fill:"#f3ffe4",stroke:"#e0ffbd",strokeWidth:3}} isAnimationActive={!reduced} animationDuration={850} animationEasing="ease-out"/>
+ <defs><linearGradient id={id+"-sales"} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--sm-hero-chart-fill,#edffd2)" stopOpacity={.24}/><stop offset="100%" stopColor="var(--sm-hero-chart-fill,#edffd2)" stopOpacity={.01}/></linearGradient></defs>
+ <CartesianGrid vertical={false} stroke="var(--sm-hero-chart-grid,#ffffff)" strokeOpacity={.16} strokeDasharray="4 4"/>
+ <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={10} minTickGap={30} tick={{fill:"var(--sm-hero-chart-tick,#e6f6df)",fontSize:12}} tickFormatter={dateLabel}/>
+ <YAxis axisLine={false} tickLine={false} width={48} tickCount={5} tick={{fill:"var(--sm-hero-chart-tick,#e6f6df)",fontSize:12}} tickFormatter={v=>new Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(v)}/>
+ <ChartTooltip cursor={{stroke:"var(--sm-hero-chart-stroke,#eaffcf)",strokeOpacity:.5,strokeDasharray:"3 4"}} content={({active,payload}:any)=>{const day=payload?.[0]?.payload;return active&&day&&day.in_amount!==null?<div className="hero-sales-tooltip"><span>{dateLabel(day.date)}</span><strong>{money(day.in_amount,props.currency)}</strong></div>:null;}}/>
+ <Area type="monotone" dataKey="in_amount" name="Net Sales" connectNulls={true} stroke="var(--sm-hero-chart-stroke,#f3ffe4)" strokeWidth={2.8} fill={`url(#${id}-sales)`} dot={data.filter(d=>d.in_amount!==null).length===1?{r:3,fill:"var(--sm-hero-chart-stroke,#f3ffe4)"}:false} activeDot={{r:5,fill:"var(--sm-hero-chart-stroke,#f3ffe4)",stroke:"var(--sm-hero-chart-dot-ring,#e0ffbd)",strokeWidth:3}} isAnimationActive={!reduced} animationDuration={850} animationEasing="ease-out"/>
  </AreaChart></ChartContainer>:<div className="movement-empty">No recorded net sales in this period.</div>}
  </div>;
 }

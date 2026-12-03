@@ -5,7 +5,7 @@
   height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
   background:#f8f9fa !important;
  }
- html:has(body.somot-workspace-home) {background:#005640 !important;}
+ html:has(body.somot-workspace-home) {background:#07150d !important;}
 
  body.somot-shell-active {
   position:relative;margin:0;min-height:0;
@@ -25,13 +25,13 @@
   .o_main_navbar .somot-header-trail {display:flex;justify-content:flex-start;width:100%;}
   .o_main_navbar .somot-breadcrumb-app {display:flex !important;align-items:center;gap:8px;min-width:0;color:#183b30;font:800 16px "Nunito",sans-serif;}
   .o_main_navbar .somot-breadcrumb-app>span:last-child {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-  .o_main_navbar .somot-breadcrumb-app-icon {display:block !important;flex:0 0 26px;width:26px;height:26px;background:#005640;mask-image:var(--somot-breadcrumb-icon);mask-size:contain;mask-repeat:no-repeat;mask-position:center;-webkit-mask-image:var(--somot-breadcrumb-icon);-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;}
+  .o_main_navbar .somot-breadcrumb-app-icon {display:block !important;flex:0 0 26px;width:26px;height:26px;background:#009b0f;mask-image:var(--somot-breadcrumb-icon);mask-size:contain;mask-repeat:no-repeat;mask-position:center;-webkit-mask-image:var(--somot-breadcrumb-icon);-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;}
   .o_main_navbar .somot-header-breadcrumbs,.o_main_navbar .somot-header-menu-group,.o_main_navbar .somot-header-trail-separator,.o_main_navbar .somot-mobile-app-name {display:none !important;}
   --sm-mobile-subnav-height:0px;
   &:has(.sm-mobile-subnav):not(.somot-workspace-home) {--sm-mobile-subnav-height:44px;}
   .sm-mobile-subnav {position:relative;top:auto;flex:0 0 44px;inset-inline:0;z-index:1030;display:flex;height:44px;gap:4px;overflow-x:auto;white-space:nowrap;background:#fff;padding:0 10px;scrollbar-width:none;}
   .sm-mobile-subnav>button {flex:0 0 auto;min-height:44px;padding:10px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#6b7c74;font:700 14px "Nunito",sans-serif;}
-  .sm-mobile-subnav>button.is-active {color:#005640;}
+  .sm-mobile-subnav>button.is-active {color:#009b0f;}
   &.somot-workspace-home .sm-mobile-subnav {display:none;}
 
   .o_main_navbar .somot-header-trail {min-width:0;max-width:100%;}
@@ -43,7 +43,7 @@
    position:fixed;inset-inline:0;bottom:var(--sm-mobile-bottom-offset,0px);z-index:1042;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
    min-height:var(--sm-mobile-dock-height);height:var(--sm-mobile-dock-height);box-sizing:border-box;
    padding:14px calc(8px + env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
-   background:#005640;
+   background:#009b0f;
    border-top:0;box-shadow:0 -2px 12px #183b3008;
    font-family:"Nunito",sans-serif;
   }
@@ -82,7 +82,7 @@
     color:#6b7c74 !important;box-shadow:none !important;
     >.o-mail-MessagingMenu-tabIcon {display:none !important;}
     >span.o-xsmaller {font-family:"Nunito",sans-serif;font-size:14px;font-weight:700;line-height:20px;}
-    &.active {color:#005640 !important;box-shadow:none !important;}
+    &.active {color:#009b0f !important;box-shadow:none !important;}
     .o-mail-MessagingMenu-tabCounter,.o-mail-MessagingMenu-tabUnread {position:static !important;transform:none !important;}
    }
   }
@@ -95,7 +95,7 @@
     font-family:"Nunito",sans-serif;font-size:14px;font-weight:700;
     padding:10px 12px;box-shadow:none !important;
     >i,>img,>svg {display:none !important;}
-    &.active {color:#005640 !important;box-shadow:none !important;}
+    &.active {color:#009b0f !important;box-shadow:none !important;}
    }
   }
   // One icon baseline and one label baseline for all five dock controls.
@@ -118,7 +118,7 @@
   .o_main_navbar .somot-breadcrumb-app>span:last-child {white-space:normal;line-height:20px;}
   .o_main_navbar .o_menu_brand,.o_main_navbar .somot-header-page-fallback,.o_main_navbar .somot-header-breadcrumbs,.o_main_navbar .somot-header-menu-group {display:none !important;}
   .o_main_navbar .o_navbar_breadcrumbs {display:none !important;}
-  .sm-mobile-discuss-more {display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#005640;font-size:20px;}
+  .sm-mobile-discuss-more {display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#009b0f;font-size:20px;}
   .sm-mobile-discuss-options {max-width:calc(100vw - 24px);max-height:calc(100dvh - var(--sm-header-height) - 24px);overflow-y:auto;}
   .sm-mobile-discuss-options .dropdown-item {font-family:"Nunito",sans-serif;font-size:16px;font-weight:700;}
   .sm-mobile-app-identity {display:flex;align-items:center;gap:6px;flex:1;min-width:0;width:100%;}
@@ -144,9 +144,9 @@
    >button {display:flex;flex:0 0 88px;flex-direction:column;align-items:center;gap:12px;min-width:0;padding:8px 0;border:0;border-radius:16px;background:transparent;color:#6b7c74;font-family:inherit;font-size:14px;font-weight:700;line-height:1.25;}
    .sm-mobile-app-icon {width:64px;height:64px;object-fit:contain;flex-shrink:0;transform:scale(var(--sm-app-scale,.82));opacity:1;transition:none;transform-origin:center;}
    >button>span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%;text-align:center;}
-   >button.is-focused {color:#005640;}
+   >button.is-focused {color:#009b0f;}
    >button.is-active>span {font-weight:800;}
-   >button:focus-visible {outline:2px solid #005640;outline-offset:-2px;}
+   >button:focus-visible {outline:2px solid #009b0f;outline-offset:-2px;}
    >button:disabled {opacity:.6;}
   }
   @keyframes sm-mobile-apps-rise {from {opacity:0;transform:translateY(24px);}to {opacity:1;transform:translateY(0);}}
@@ -158,7 +158,7 @@
    .sm-mobile-account-row {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #e5ebe7;font-size:14px;font-weight:700;}
    .o_switch_company_menu,.o_user_menu {display:block !important;}
    .o_switch_company_menu .oe_topbar_name {display:inline-block !important;max-width:165px;font-size:13px;}
-   .o_switch_company_menu button {height:38px;display:flex;gap:6px;align-items:center;background:#e8f1ed;border:0;border-radius:20px;color:#005640;padding:6px 10px;}
+   .o_switch_company_menu button {height:38px;display:flex;gap:6px;align-items:center;background:#e8f1ed;border:0;border-radius:20px;color:#009b0f;padding:6px 10px;}
    .o_user_menu button {border:0;background:transparent;padding:0;}
    .o_user_avatar {width:36px;height:36px;border-radius:50% !important;}
   }
@@ -180,14 +180,14 @@
    .o_action_manager .o_control_panel {margin:0 !important;border-radius:0 !important;box-shadow:none !important;padding-inline:8px !important;}
   }
   &,&.somot-revenue-nav-active {
-   .o_main_navbar {--sm-text:#fff;--NavBar-entry-color:#fff;--NavBar-brand-color:#fff;background:#005640 !important;color:#fff !important;}
+   .o_main_navbar {--sm-text:#fff;--NavBar-entry-color:#fff;--NavBar-brand-color:#fff;background:#009b0f !important;color:#fff !important;}
   }
   .sm-mobile-header-back,.sm-mobile-app-identity>span,.sm-mobile-discuss-more {color:#fff !important;}
   .sm-mobile-app-identity>img {filter:brightness(0) invert(1) !important;}
-  .sm-mobile-subnav {background:#005640 !important;}
+  .sm-mobile-subnav {background:#009b0f !important;}
   .sm-mobile-subnav>button {color:#ffffffc9;}
   .sm-mobile-subnav>button.is-active {color:#fed350;font-weight:800;}
-  .o-mail-MessagingMenu-navbar {background:#005640 !important;}
+  .o-mail-MessagingMenu-navbar {background:#009b0f !important;}
   .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab {color:#ffffffc9 !important;}
   .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab.active {color:#fed350 !important;font-weight:800;}
   // Soft edges at the boundaries of the two green navigation areas.
@@ -201,11 +201,11 @@
   .sm-mobile-dock {border-radius:18px 18px 0 0;box-shadow:0 -3px 12px #173b3014;}
   // Independent text tabs with a single green pill for the current section.
   .sm-mobile-subnav {background:#fff !important;box-shadow:none !important;align-items:center;gap:4px;}
-  .sm-mobile-subnav>button {min-height:34px;height:34px;padding:6px 14px;color:#005640 !important;border-radius:999px;background:transparent;}
-  .sm-mobile-subnav>button.is-active {background:#005640 !important;color:#fff !important;font-weight:800;}
+  .sm-mobile-subnav>button {min-height:34px;height:34px;padding:6px 14px;color:#009b0f !important;border-radius:999px;background:transparent;}
+  .sm-mobile-subnav>button.is-active {background:#009b0f !important;color:#fff !important;font-weight:800;}
   .o-mail-MessagingMenu-navbar {background:#fff !important;box-shadow:none;align-items:center;}
-  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab {min-height:34px;padding:6px 10px !important;border-radius:999px !important;color:#005640 !important;}
-  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab.active {background:#005640 !important;color:#fff !important;font-weight:800;}
+  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab {min-height:34px;padding:6px 10px !important;border-radius:999px !important;color:#009b0f !important;}
+  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab.active {background:#009b0f !important;color:#fff !important;font-weight:800;}
   // Only the green pill paints navigation; the space around it shows the page.
   .sm-mobile-dock {
    inset-inline:10px;bottom:calc(var(--sm-mobile-dock-gap) + var(--sm-mobile-bottom-offset,0px));
@@ -229,7 +229,7 @@
    .o_main_navbar {background:transparent !important;box-shadow:none !important;border:0 !important;}
   }
   .sm-mobile-app-identity>img {filter:brightness(0) saturate(100%) invert(23%) sepia(43%) saturate(1100%) hue-rotate(113deg) brightness(87%) contrast(105%) !important;}
-  .sm-mobile-header-back,.sm-mobile-discuss-more {color:#005640 !important;}
+  .sm-mobile-header-back,.sm-mobile-discuss-more {color:#009b0f !important;}
   // User pill specification: outer safe-area spacing, compact 54px inner surface.
   .sm-mobile-dock {
    inset-inline:14px;height:54px;min-height:54px;border-radius:9999px;
@@ -256,9 +256,9 @@
    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
    -webkit-mask-composite:xor;mask-composite:exclude;
   }
-  .sm-mobile-dock .sm-mobile-tab,.sm-mobile-dock .sm-mobile-tab-native,.sm-mobile-dock .sm-mobile-tab>span,.sm-mobile-dock .sm-mobile-tab-label,.sm-mobile-dock .sm-mobile-tab-native button {color:#005640 !important;}
+  .sm-mobile-dock .sm-mobile-tab,.sm-mobile-dock .sm-mobile-tab-native,.sm-mobile-dock .sm-mobile-tab>span,.sm-mobile-dock .sm-mobile-tab-label,.sm-mobile-dock .sm-mobile-tab-native button {color:#009b0f !important;}
   .sm-mobile-dock .sm-mobile-icon,.sm-mobile-dock .sm-mobile-tab-native button::before {filter:brightness(0) saturate(100%) invert(23%) sepia(43%) saturate(1100%) hue-rotate(113deg) brightness(87%) contrast(105%) !important;}
-  .sm-mobile-dock .sm-mobile-tab.is-active>span,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-current="page"]) .sm-mobile-tab-label,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-expanded="true"]) .sm-mobile-tab-label {color:#005640 !important;font-weight:800;}
+  .sm-mobile-dock .sm-mobile-tab.is-active>span,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-current="page"]) .sm-mobile-tab-label,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-expanded="true"]) .sm-mobile-tab-label {color:#009b0f !important;font-weight:800;}
   // Reference proportions: a deeper capsule, balanced side margins, one safe-area gap.
   .sm-mobile-dock {
    inset-inline:20px;height:62px;min-height:62px;border-radius:9999px;
@@ -278,8 +278,8 @@
   }
   .sm-mobile-dock .sm-mobile-tab,.sm-mobile-dock .sm-mobile-tab>span,.sm-mobile-dock .sm-mobile-tab-label {color:#26332e !important;}
   .sm-mobile-dock .sm-mobile-tab.is-active {background:transparent !important;}
-  .sm-mobile-dock .sm-mobile-tab.is-active::before,.sm-mobile-dock .sm-mobile-tab-native button[aria-current="page"]::before,.sm-mobile-dock .sm-mobile-tab-native button[aria-expanded="true"]::before {background:#005640 !important;}
-  .sm-mobile-dock .sm-mobile-tab.is-active>span,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-current="page"]) .sm-mobile-tab-label,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-expanded="true"]) .sm-mobile-tab-label {color:#005640 !important;font-weight:800;}
+  .sm-mobile-dock .sm-mobile-tab.is-active::before,.sm-mobile-dock .sm-mobile-tab-native button[aria-current="page"]::before,.sm-mobile-dock .sm-mobile-tab-native button[aria-expanded="true"]::before {background:#009b0f !important;}
+  .sm-mobile-dock .sm-mobile-tab.is-active>span,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-current="page"]) .sm-mobile-tab-label,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-expanded="true"]) .sm-mobile-tab-label {color:#009b0f !important;font-weight:800;}
   .sm-mobile-messages { --sm-nav-icon: url("/somot_theme/static/src/img/nav-puffy-filled/messages.png");}
   .sm-mobile-tasks { --sm-nav-icon: url("/somot_theme/static/src/img/nav-puffy-filled/tasks.png");}
   .sm-mobile-apps { --sm-nav-icon: url("/somot_theme/static/src/img/nav-puffy-filled/apps.png");}
@@ -332,7 +332,7 @@
    .o-mail-Composer {flex:0 0 auto !important;min-height:0;}
    .o-mail-ChatWindow-header,.o-mail-DiscussContent-header {flex:0 0 auto !important;position:relative;z-index:2;}
    .o-mail-Composer-input {font-size:16px !important;}
-   .sm-conversation-back {order:-100;flex:0 0 40px;width:40px;height:44px;padding:0;border:0;background:transparent;color:#005640;font-size:30px;display:flex;align-items:center;justify-content:center;}
+   .sm-conversation-back {order:-100;flex:0 0 40px;width:40px;height:44px;padding:0;border:0;background:transparent;color:#009b0f;font-size:30px;display:flex;align-items:center;justify-content:center;}
    .o-mail-Composer {padding-bottom: #{"max(8px, env(safe-area-inset-bottom, 0px))"} !important;}
    &.somot-mobile-keyboard .o-mail-Composer {padding-bottom:8px !important;}
   }

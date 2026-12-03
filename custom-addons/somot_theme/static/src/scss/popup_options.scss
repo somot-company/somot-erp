@@ -3,17 +3,17 @@
  body.somot-shell-active {
   :is(.o-dropdown--menu,.dropdown-menu):not(.o-simulateDarkTheme),
   .o-autocomplete--dropdown-menu,.sm-glass-picker-menu {
-   background:var(--sm-popup-surface,rgba(248,249,250,.8)) !important;
-   border:0 !important;border-radius:18px !important;
-   box-shadow:var(--sm-popup-shadow,0 2px 5px rgba(0,0,0,.19)) !important;
-   backdrop-filter:blur(var(--sm-popup-blur,20px));-webkit-backdrop-filter:blur(var(--sm-popup-blur,20px));
-   box-sizing:border-box;max-width:calc(100vw - 24px);padding:8px;
+   background:var(--sm-popup-surface,rgba(255,255,255,.95)) !important;
+   border:1px solid #ECECEB !important;border-radius:var(--sm-popup-radius,32px) !important;
+   box-shadow:var(--sm-popup-shadow,0 10px 28px rgba(15,15,15,.08),0 1px 3px rgba(15,15,15,.05)) !important;
+   backdrop-filter:blur(var(--sm-popup-blur,16px));-webkit-backdrop-filter:blur(var(--sm-popup-blur,16px));
+   box-sizing:border-box;max-width:calc(100vw - 24px);padding:var(--sm-popup-pad,10px);
    :is(.dropdown-item,.o-dropdown-item,.o_menu_item,.o-mail-ActionList-button,.somot-profile-item,.ui-menu-item-wrapper,.sm-form-overflow-action .btn) {
-    font-family:Nunito,sans-serif !important;font-size:16px !important;font-weight:700 !important;line-height:22px;
-    border-radius:9px !important;box-shadow:none !important;max-width:100%;box-sizing:border-box;
+    font-family:Nunito,sans-serif !important;font-size:15px !important;font-weight:600 !important;line-height:22px;
+    border-radius:var(--sm-popup-inner-radius,22px) !important;box-shadow:none !important;max-width:100%;box-sizing:border-box;
    }
-   :is(.o-mail-ActionList-actionLabel,.dropdown-item>span,.o-dropdown-item>span) {font-family:Nunito,sans-serif !important;font-size:16px !important;font-weight:700 !important;}
-   .dropdown-divider {border-color:rgba(24,53,44,.12);margin:6px 4px;}
+   :is(.o-mail-ActionList-actionLabel,.dropdown-item>span,.o-dropdown-item>span) {font-family:Nunito,sans-serif !important;font-size:15px !important;font-weight:600 !important;}
+   .dropdown-divider {border-color:#ECECEB;margin:6px 4px;}
   }
   // Core channel/kanban menus may contain actual buttons instead of DropdownItems.
   :is(.o-discuss-dropdownMenu,.o-dropdown--kanban-record-menu):not(.o-simulateDarkTheme) {
@@ -32,11 +32,11 @@
  }
 }
 
-// Pill-shaped hover hit areas, clipped within each popup option.
+// Optical concentric corner radius: R_inner = R_outer (32px) - D (10px) = 22px.
 body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):not(.o-simulateDarkTheme),
 body.somot-shell-active .o-autocomplete--dropdown-menu,
 body.somot-shell-active .sm-glass-picker-menu {
- :is(.dropdown-item,.o-dropdown-item,.o_menu_item,.o-mail-ActionList-button,.somot-profile-item,.ui-menu-item-wrapper,.sm-form-overflow-action,.sm-form-overflow-action .btn) {border-radius:999px !important;}
+ :is(.dropdown-item,.o-dropdown-item,.o_menu_item,.o-mail-ActionList-button,.somot-profile-item,.ui-menu-item-wrapper,.sm-form-overflow-action,.sm-form-overflow-action .btn) {border-radius:var(--sm-popup-inner-radius,22px) !important;}
 }
 
 // Destructive options: red text at rest; red filled pill only during interaction.
@@ -47,7 +47,7 @@ body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):not(.o-simulateDar
  }
 }
 body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu).somot-user-profile-menu:not(.o-simulateDarkTheme) .dropdown-item.somot-profile-item.is-logout:not(.active):not(.selected):not(.sm-picker-selected):not(.is-current):not([aria-selected="true"]) {
- border-radius:999px !important;
+ border-radius:var(--sm-popup-inner-radius,22px) !important;
  &:not(:hover):not(:focus-visible):not(.focus):not(:active) {background:transparent !important;color:#ad1f25 !important;i,span{color:inherit !important;}}
  &:hover:not(:disabled),&:focus-visible:not(:disabled),&.focus:not(:disabled),&:active {background:#ad1f25 !important;color:#fff !important;i,span{color:inherit !important;}}
 }

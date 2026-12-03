@@ -7,7 +7,7 @@
   .btn-primary {background:var(--sm-level-1)!important;border-color:var(--sm-level-1)!important;color:#fff!important;}
   .btn-primary:hover:not(:disabled) {background:var(--sm-level-1-hover)!important;border-color:var(--sm-level-1-hover)!important;}
   .btn-secondary,.btn-light {background:var(--sm-level-2)!important;color:var(--sm-ui-ink);border-color:transparent;}
-  .btn-secondary:hover:not(:disabled),.btn-light:hover:not(:disabled) {background:#d7e8dd!important;}
+  .btn-secondary:hover:not(:disabled),.btn-light:hover:not(:disabled) {background:#EAEAE7!important;}
   .o_control_panel .o_searchview,.o_control_panel .o_cp_searchview>.dropdown-toggle {background:var(--sm-level-3)!important;}
   .o_list_table thead {--table-bg:var(--sm-level-2);--bs-table-bg:var(--sm-level-2);background:var(--sm-level-2)!important;}
   .o_list_table thead th {background:var(--sm-level-2)!important;color:var(--sm-ui-ink);}
@@ -15,7 +15,7 @@
   .o_list_table tbody .o_data_row:not(.o_selected_row):not(.o_data_row_selected):hover {--table-bg:var(--sm-level-2);--bs-table-bg:var(--sm-level-2);}
   .somot-cash-overview.sm-finance-v2 {
    --sf-pill-bg:var(--sm-level-2);
-   .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero {background:var(--sm-level-1)!important;}
+   .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero {background:var(--sm-hero-card)!important;}
    .sf-financial-group .sf-reference-layout .sf-financial-stack .sf-metric {background:var(--sm-level-3)!important;}
    .sf-controls select,.sf-controls .sc-date-range,.sc-compact-filters select,
    .sf-flow-tabs,.sf-attention-tabs,.sf-workspace-segment,.sf-bank-action:not(:disabled),
