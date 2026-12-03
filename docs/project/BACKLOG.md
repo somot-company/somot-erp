@@ -863,3 +863,6 @@ Owner rejected extra statistics row. Replaced it with a single inline toolbar: b
 
 ## 2026-12-03 — Content-sized smart buttons / More spacing
 Replaced fixed148px slot sizing with intrinsic rendered button measurements (temporary inert DOM copies, same CSS context, synchronously removed), cached per visible slot and recalculated on render/container resize/font readiness. Preserve single toolbar row and reserve80px for native More; hidden unmeasured slots use conservative200px estimate until rendered. Direct buttons no longer shrink or ellipsize their labels. Overflow menu padded8px, option padding10x14px, icon column24px/gap10px, Nunito70016px. Browser verified full labels including Forecasted/Bill of Materials, native More content, no pager overlaps or clipped direct labels at965/1280/1750px, native mobile390px. No data changes. UAT only, no staging/production deploy. Impeccable detector0findings for changed SCSS.
+
+## 2026-12-03 — Right-side chatter alignment
+Aside-only chatter gains16px top inset matching the form sheet. Chatter toolbar uses centered36px controls with consistent8px block margins. Browser measured sheet/toolbar tops both74px and all six action/icon button centers100px; screenshot reviewed. Stacked/mobile chatter unaffected by .o-aside scope. Applied UAT only, no data changes or staging/production deploy.
