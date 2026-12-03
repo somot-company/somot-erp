@@ -30,24 +30,26 @@
  }
 }
 
-// Smart buttons get their own wrapping lane; never share pager space.
-@media (min-width: 768px) {
+// Keep smart buttons inline; overflow follows available toolbar width.
+@media (min-width:768px) {
  body.somot-shell-active .o_form_view .o_control_panel_main:has(> .o_control_panel_actions > .o-form-buttonbox) {
-  flex-wrap:wrap!important;
+  flex-wrap:nowrap!important;align-items:center!important;
   > .o_control_panel_actions:has(> .o-form-buttonbox) {
-   order:3!important;flex:1 0 100%!important;width:100%!important;min-width:0;max-width:100%;justify-content:flex-start!important;
+   order:1!important;flex:1 1 0!important;width:0!important;min-width:0;max-width:100%;justify-content:flex-start!important;
    > .o-form-buttonbox {
-    display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:6px;width:100%!important;min-width:0;max-width:100%;
+    display:flex!important;flex-wrap:nowrap;gap:6px;width:100%!important;min-width:0;max-width:100%;
     > .oe_stat_button {
-     flex:0 1 165px!important;min-width:140px;max-width:100%;height:auto;min-height:42px;margin:0!important;border-radius:18px!important;
-     > .o_button_icon {flex:0 0 auto;margin:0 8px 0 0;}
+     flex:0 1 148px!important;min-width:0;max-width:180px;height:auto;min-height:40px;margin:0!important;border-radius:18px!important;
+     > .o_button_icon {flex:0 0 auto;margin:0 7px 0 0;}
      > .o_field_widget, > .o_stat_info, > .d-flex {min-width:0;max-width:100%;}
      .o_stat_text {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
-     > .o_button_more {min-height:42px;border-radius:18px;padding-inline:12px;}
-     &:has(> .o_button_more) {flex:0 0 auto!important;min-width:80px;}
+     > .o_button_more {min-height:40px;border-radius:18px;padding-inline:12px;}
+     &:has(> .o_button_more) {flex:0 0 auto!important;min-width:64px;}
     }
    }
   }
-  > .o_control_panel_navigation {flex:0 0 auto!important;margin-inline-start:auto;align-self:flex-start;}
+  .o_control_panel_main_buttons {flex-wrap:nowrap!important;flex-shrink:0;}
+  > .o_control_panel_breadcrumbs {flex:0 1 auto!important;max-width:28%;min-width:64px;}
+  > .o_control_panel_navigation {flex:0 0 auto!important;margin-inline-start:auto;}
  }
 }

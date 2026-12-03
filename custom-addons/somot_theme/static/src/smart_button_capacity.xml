@@ -1,0 +1,8 @@
+<templates xml:space="preserve">
+ <t t-name="somot_theme.SmartButtonCapacity" t-inherit="web.Form.ButtonBox" t-inherit-mode="extension">
+  <xpath expr="//div[hasclass('o-form-buttonbox')]" position="attributes"><attribute name="t-ref">somotButtonBox</attribute></xpath>
+  <xpath expr="//t[@t-foreach='visibleButtons']" position="attributes"><attribute name="t-foreach">somotVisibleButtons</attribute></xpath>
+  <xpath expr="//div[@t-if='additionalButtons.length']" position="attributes"><attribute name="t-if">somotAdditionalButtons.length</attribute></xpath>
+  <xpath expr="//DropdownItem[@t-foreach='additionalButtons']" position="attributes"><attribute name="t-foreach">somotAdditionalButtons</attribute></xpath>
+ </t>
+</templates>
