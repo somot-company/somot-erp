@@ -7,3 +7,5 @@ from . import tpbank_import
 from . import import_journal
 
 from . import bulk_draft
+
+from . import gcash_import
