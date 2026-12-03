@@ -1,4 +1,7 @@
 """Run in an Odoo shell against UAT; read-only operations/dashboard invariants."""
+import unittest
+if 'env' not in globals():
+    raise unittest.SkipTest('Requires Odoo shell')
 Dashboard = env['somot.cwh.dashboard'].with_context(tz='Asia/Manila')
 data = Dashboard.overview('2026-11-01', '2026-11-30')
 flow = {item['key']: item['count'] for item in data['flow']}
