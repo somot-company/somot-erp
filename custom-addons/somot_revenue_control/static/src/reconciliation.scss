@@ -1,6 +1,6 @@
 // Scoped to the OCA bank reconciliation workspace.
 .o_account_reconcile_oca {
- --somot-green:#205c3b; --somot-line:#e1e7df;
+ --somot-green:#1F1F1D; --somot-line:#F4F4F2;
  background:#f8f9fa; gap:12px; padding:10px; flex-wrap:nowrap;
  font-family:Nunito, sans-serif;
  .o_account_reconcile_oca_selector {
@@ -25,20 +25,20 @@
  .o_notebook_headers {margin-top:12px;}
  .nav-tabs .nav-link.active {color:var(--somot-green); font-weight:800; border-bottom:3px solid var(--somot-green); background:#f8faf4;}
  .alert-info {background:#edf7f8; border:0; color:#285460; font-size:var(--sm-type-secondary, .875rem); padding:10px 12px; border-radius:8px;}
- .somot-workspace-heading {font-size:19px; font-weight:800; margin:14px 0 10px; color:#183b2d;
+ .somot-workspace-heading {font-size:19px; font-weight:800; margin:14px 0 10px; color:#1F1F1D;
   >span {display:block; font-size:var(--sm-type-secondary, .875rem); margin:4px 0 0!important;}
  }
  .somot-stepper {display:flex; gap:8px; margin-bottom:14px;}
- .somot-step {flex:1; display:flex; align-items:center; padding:10px 12px; border:1px solid var(--somot-line); border-radius:8px; background:#f4f8ee; font-size:var(--sm-type-secondary, .875rem);}
+ .somot-step {flex:1; display:flex; align-items:center; padding:10px 12px; border:1px solid var(--somot-line); border-radius:8px; background:#ECECEB; font-size:var(--sm-type-secondary, .875rem);}
  .somot-step-number {display:inline-flex; align-items:center; justify-content:center; height:24px; width:24px; border-radius:50%; background:var(--somot-green); color:white; margin-right:8px;}
  .somot-amount-card {background:#f8faf6; border-color:var(--somot-line)!important; min-height:70px; padding:12px!important;
   .o_field_widget {font-size:20px; font-weight:800; color:var(--somot-green); margin:4px 0 0;}
  }
- .somot-empty-state {display:flex; align-items:center; flex-direction:column; gap:6px; padding:24px 12px; color:var(--sm-text-secondary, #52675d); background:#fafbf8; border:1px dashed #d7e1d3; border-radius:8px;
-  i {font-size:28px; color:var(--sm-text-secondary, #52675d);} span {font-size:var(--sm-type-secondary, .875rem);}
+ .somot-empty-state {display:flex; align-items:center; flex-direction:column; gap:6px; padding:24px 12px; color:var(--sm-text-secondary, #6F6F6B); background:#fafbf8; border:1px dashed #E5E5E2; border-radius:8px;
+  i {font-size:28px; color:var(--sm-text-secondary, #6F6F6B);} span {font-size:var(--sm-type-secondary, .875rem);}
  }
- .somot-review-note {padding:12px; margin:12px 0; border-radius:8px; background:#eef7e7; color:#265932; font-size:var(--sm-type-secondary, .875rem);}
- .o_list_table thead th {background:#f6f8f3; color:#34463b; font-size:var(--sm-type-secondary, .875rem);}
+ .somot-review-note {padding:12px; margin:12px 0; border-radius:8px; background:#ECECEB; color:#1F1F1D; font-size:var(--sm-type-secondary, .875rem);}
+ .o_list_table thead th {background:#f6f8f3; color:#1F1F1D; font-size:var(--sm-type-secondary, .875rem);}
  .o_list_table td {vertical-align:middle;}
  @media(max-width:1000px) {gap:6px; padding:4px; .o_account_reconcile_oca_selector {flex-basis:265px;} .o_form_renderer {padding:8px!important;}}
  @media(max-width:700px) {flex-wrap:wrap; height:auto; .o_account_reconcile_oca_selector {flex-basis:100%; max-height:300px;} .o_account_reconcile_oca_info {width:100%; flex-basis:100%; height:auto;} .somot-stepper {flex-wrap:wrap;}}
@@ -52,11 +52,11 @@
   padding:0!important; margin:0!important; display:block!important;
   >.o_kanban_card_content, >div {min-height:0!important; height:auto!important; padding:0!important;}
   .somot-bank-row {display:grid!important; grid-template-columns:45px minmax(0,1fr) max-content 10px; align-items:center; column-gap:8px; row-gap:3px; padding:9px 7px!important; min-height:51px!important; height:auto!important; border:0!important;}
-  .somot-bank-date {font-size:var(--sm-type-secondary, .875rem); line-height:1.35; color:#33483c; white-space:normal;}
+  .somot-bank-date {font-size:var(--sm-type-secondary, .875rem); line-height:1.35; color:#1F1F1D; white-space:normal;}
   .somot-bank-description {font-size:var(--sm-type-secondary, .875rem); font-weight:700; line-height:1.35; overflow:hidden; overflow-wrap:anywhere;
    >.o_field_widget {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:0!important;}
   }
-  .somot-bank-partner {font-size:var(--sm-type-secondary, .875rem); font-weight:400; color:var(--sm-text-secondary, #52675d); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .somot-bank-partner {font-size:var(--sm-type-secondary, .875rem); font-weight:400; color:var(--sm-text-secondary, #6F6F6B); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .somot-bank-amount {display:flex; flex-direction:column; align-items:flex-end; gap:3px;}
   .somot-money {font-size:var(--sm-type-secondary, .875rem); font-weight:800; white-space:nowrap!important; line-height:1.2;
    * {white-space:nowrap!important;} .o_field_widget {margin:0!important;}
@@ -65,10 +65,10 @@
   .somot-status-pending {background:#ffdf8c; color:#785100;}
   .somot-status-progress {background:#fff0bf; color:#785100;}
   .somot-status-ready {background:#dceff3; color:#235c67;}
-  .somot-status-done {background:#dcf2d3; color:#235a31;}
+  .somot-status-done {background:#dcf2d3; color:#1F1F1D;}
   .somot-status-error {background:#fbe0dc; color:#8b302c;}
   .somot-check-flag {font-size:var(--sm-type-secondary, .875rem); color:#8b690d;}
-  .somot-bank-chevron {color:var(--sm-text-secondary, #52675d); font-size:var(--sm-type-body, 1rem);}
+  .somot-bank-chevron {color:var(--sm-text-secondary, #6F6F6B); font-size:var(--sm-type-body, 1rem);}
   .somot-bank-remainder {grid-column:2 / 4; font-size:var(--sm-type-secondary, .875rem); color:#786128; white-space:normal; line-height:1.4;
    .o_field_widget {margin:0; white-space:nowrap;}
   }
@@ -77,24 +77,24 @@
 }
 
 .o_account_reconcile_oca {
- .somot-sidebar-tools {position:sticky; top:0; z-index:3; width:100%; background:#fff; padding:0 3px 10px; border-bottom:1px solid #e5eade;}
- .somot-sidebar-title {display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 8px; background:#f6f8f0; border-radius:8px; font-size:var(--sm-type-body, 1rem); color:#205c3b;}
- .somot-sidebar-account {padding:9px 2px 6px; font-size:var(--sm-type-secondary, .875rem); span {display:block; color:var(--sm-text-secondary, #52675d); margin-bottom:3px;} strong {display:block; font-size:var(--sm-type-secondary, .875rem);}}
- .somot-sidebar-period {display:flex; align-items:flex-end; gap:5px; margin-bottom:10px; label {flex:1; min-width:0; font-size:var(--sm-type-secondary, .875rem); color:var(--sm-text-secondary, #52675d);} input {display:block; width:100%; min-width:0; padding:5px 3px; border:1px solid #dce4d7; border-radius:5px; font-size:var(--sm-type-secondary, .875rem); background:#fff;} button {padding:5px 7px; height:28px;}}
- .somot-sidebar-status {display:flex; gap:5px; margin-bottom:9px; button {flex:1; border:1px solid #e0e6db; border-radius:6px; background:#f6f8f4; padding:6px 3px; font-size:var(--sm-type-secondary, .875rem); color:#405344; white-space:nowrap;} button.active {background:#205c3b; border-color:#205c3b; color:#fff;}}
- .somot-sidebar-search {display:flex; align-items:center; gap:7px; padding:5px 8px; border:1px solid #dce4d7; border-radius:6px; color:var(--sm-text-secondary, #52675d); input {min-width:0; flex:1; border:0; outline:none; font-size:var(--sm-type-secondary, .875rem); background:transparent;} button {border:0; background:transparent; color:#205c3b; padding:2px;}}
- .somot-sidebar-hint {font-size:var(--sm-type-secondary, .875rem); line-height:1.35; color:var(--sm-text-secondary, #52675d); margin-top:6px;}
+ .somot-sidebar-tools {position:sticky; top:0; z-index:3; width:100%; background:#fff; padding:0 3px 10px; border-bottom:1px solid #E5E5E2;}
+ .somot-sidebar-title {display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 8px; background:#f6f8f0; border-radius:8px; font-size:var(--sm-type-body, 1rem); color:#1F1F1D;}
+ .somot-sidebar-account {padding:9px 2px 6px; font-size:var(--sm-type-secondary, .875rem); span {display:block; color:var(--sm-text-secondary, #6F6F6B); margin-bottom:3px;} strong {display:block; font-size:var(--sm-type-secondary, .875rem);}}
+ .somot-sidebar-period {display:flex; align-items:flex-end; gap:5px; margin-bottom:10px; label {flex:1; min-width:0; font-size:var(--sm-type-secondary, .875rem); color:var(--sm-text-secondary, #6F6F6B);} input {display:block; width:100%; min-width:0; padding:5px 3px; border:1px solid #E5E5E2; border-radius:5px; font-size:var(--sm-type-secondary, .875rem); background:#fff;} button {padding:5px 7px; height:28px;}}
+ .somot-sidebar-status {display:flex; gap:5px; margin-bottom:9px; button {flex:1; border:1px solid #E5E5E2; border-radius:6px; background:#f6f8f4; padding:6px 3px; font-size:var(--sm-type-secondary, .875rem); color:#1F1F1D; white-space:nowrap;} button.active {background:#1F1F1D; border-color:#1F1F1D; color:#fff;}}
+ .somot-sidebar-search {display:flex; align-items:center; gap:7px; padding:5px 8px; border:1px solid #E5E5E2; border-radius:6px; color:var(--sm-text-secondary, #6F6F6B); input {min-width:0; flex:1; border:0; outline:none; font-size:var(--sm-type-secondary, .875rem); background:transparent;} button {border:0; background:transparent; color:#1F1F1D; padding:2px;}}
+ .somot-sidebar-hint {font-size:var(--sm-type-secondary, .875rem); line-height:1.35; color:var(--sm-text-secondary, #6F6F6B); margin-top:6px;}
  // Retain scrolling and keyboard access, remove the native arrow buttons.
  .o_account_reconcile_oca_selector, .o_account_reconcile_oca_info {
   scrollbar-width:thin; scrollbar-color:transparent transparent;
-  &:hover, &:focus-within {scrollbar-color:#a6b5a4 transparent;}
+  &:hover, &:focus-within {scrollbar-color:#D4D4D0 transparent;}
   &::-webkit-scrollbar {width:5px; height:5px;}
   &::-webkit-scrollbar-track {background:transparent;}
   &::-webkit-scrollbar-thumb {background:transparent; border-radius:10px;}
-  &:hover::-webkit-scrollbar-thumb, &:focus-within::-webkit-scrollbar-thumb {background:#a6b5a4;}
+  &:hover::-webkit-scrollbar-thumb, &:focus-within::-webkit-scrollbar-thumb {background:#D4D4D0;}
   &::-webkit-scrollbar-button {display:none; width:0; height:0;}
  }
- .o_account_reconcile_oca_info .o_content {scrollbar-width:thin; scrollbar-color:#c8d2c4 transparent; &::-webkit-scrollbar {width:5px; height:5px;} &::-webkit-scrollbar-button {display:none; width:0; height:0;} &::-webkit-scrollbar-thumb {background:#c8d2c4; border-radius:10px;}}
+ .o_account_reconcile_oca_info .o_content {scrollbar-width:thin; scrollbar-color:#D4D4D0 transparent; &::-webkit-scrollbar {width:5px; height:5px;} &::-webkit-scrollbar-button {display:none; width:0; height:0;} &::-webkit-scrollbar-thumb {background:#D4D4D0; border-radius:10px;}}
 }
 
 .o_account_reconcile_oca .somot-sidebar-ref {
@@ -102,16 +102,16 @@
  .somot-sidebar-title {font-size:var(--sm-type-body, 1rem); padding:9px 8px; gap:5px; min-height:38px;}
  .somot-current-balance {white-space:nowrap; font-size:var(--sm-type-body, 1rem);}
  .somot-sidebar-controls {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; padding:7px 0 8px;}
- .somot-bank-select, .somot-range-control >label {font-size:var(--sm-type-secondary, .875rem); color:#405344; line-height:1.3; display:block; margin:0 0 3px;}
- .somot-bank-select select, .somot-range-trigger {box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:5px; width:100%; min-width:0; height:29px; border:1px solid #dce4d7; border-radius:5px; background:white; color:#243c2e; font-size:var(--sm-type-secondary, .875rem); padding:4px 6px; margin-top:3px;}
+ .somot-bank-select, .somot-range-control >label {font-size:var(--sm-type-secondary, .875rem); color:#1F1F1D; line-height:1.3; display:block; margin:0 0 3px;}
+ .somot-bank-select select, .somot-range-trigger {box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:5px; width:100%; min-width:0; height:29px; border:1px solid #E5E5E2; border-radius:5px; background:white; color:#1F1F1D; font-size:var(--sm-type-secondary, .875rem); padding:4px 6px; margin-top:3px;}
  .somot-bank-select select {text-overflow:ellipsis;}
  .somot-range-trigger span {white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
  .somot-range-trigger {margin-top:0;}
  .somot-sidebar-status {gap:5px; margin-bottom:7px; button {padding:5px 3px; font-size:var(--sm-type-secondary, .875rem);}}
  .somot-sidebar-search {min-height:29px; padding:4px 7px; input {font-size:var(--sm-type-secondary, .875rem);}}
- .somot-range-popover {position:absolute; z-index:20; top:83px; right:0; width:100%; max-width:370px; background:white; border:1px solid #dce4d7; border-radius:9px; box-shadow:0 7px 24px #183b2d26; padding:8px;}
+ .somot-range-popover {position:absolute; z-index:20; top:83px; right:0; width:100%; max-width:370px; background:white; border:1px solid #ECECEB; border-radius:32px; box-shadow:0 10px 28px rgba(15,15,15,.08); padding:12px;}
  .somot-range-heading {display:flex; align-items:center; justify-content:space-between; font-size:var(--sm-type-secondary, .875rem); button {border:0; background:transparent; font-size:20px;}}
- .somot-range-actions {display:flex; justify-content:space-between; padding-top:7px; border-top:1px solid #e5eade;}
+ .somot-range-actions {display:flex; justify-content:space-between; padding-top:7px; border-top:1px solid #E5E5E2;}
 }
 .o_account_reconcile_oca .o_account_reconcile_oca_selector.o_kanban_renderer {padding:6px!important;}
 
@@ -123,7 +123,7 @@
   .o_kanban_record {box-sizing:border-box; max-width:100%;}
  }
  .somot-sidebar-ref {
-  .somot-sidebar-title {background:#205c3b; color:#fffaf0; border:1px solid #205c3b; border-radius:8px; padding:11px 10px;}
+  .somot-sidebar-title {background:#1F1F1D; color:#fffaf0; border:1px solid #1F1F1D; border-radius:8px; padding:11px 10px;}
   .somot-sidebar-title strong, .somot-sidebar-title i, .somot-current-balance {color:#fffaf0!important;}
   .somot-sidebar-controls {gap:8px; padding:8px 0; width:100%; box-sizing:border-box;}
   .somot-bank-select {margin-bottom:0;}
@@ -186,23 +186,23 @@
 // Compact right pane: retain the native accounting table and its interactions.
 .o_account_reconcile_oca .o_account_reconcile_oca_info {
  .somot-right-workspace, .o_form_renderer:has(.somot-workspace-heading) {padding:10px 12px!important;}
- .somot-workspace-heading {margin:0 0 8px!important; padding:11px 13px; border-radius:8px; background:#205c3b; color:#fffaf0; font-size:18px; line-height:1.3;
-  >span {color:#e0e9df!important; font-size:var(--sm-type-secondary, .875rem); margin-top:3px!important;}
+ .somot-workspace-heading {margin:0 0 8px!important; padding:11px 13px; border-radius:8px; background:#1F1F1D; color:#fffaf0; font-size:18px; line-height:1.3;
+  >span {color:#F4F4F2!important; font-size:var(--sm-type-secondary, .875rem); margin-top:3px!important;}
  }
  .o_form_statusbar.o_account_reconcile_oca_statusbar {padding:4px 0 8px!important; min-height:39px; margin:0 0 8px; border:0; box-shadow:none;
   .o_statusbar_buttons {display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
   button {font-size:var(--sm-type-secondary, .875rem); padding:6px 10px; min-height:31px; margin:0!important;}
-  button[name="action_show_move"] {background:#edf4ee; color:#205c3b; border:1px solid #d5e3d5;}
+  button[name="action_show_move"] {background:#F7F7F5; color:#1F1F1D; border:1px solid #E5E5E2;}
  }
- .o_field_widget[name="reconcile_data_info"] {margin-bottom:0!important; overflow-x:auto; border:1px solid #e1e7df; border-radius:8px;}
+ .o_field_widget[name="reconcile_data_info"] {margin-bottom:0!important; overflow-x:auto; border:1px solid #E5E5E2; border-radius:8px;}
  .o_reconcile_widget_table {font-size:var(--sm-type-secondary, .875rem); --table-bg:transparent; table-layout:auto;
-  thead th {font-size:var(--sm-type-secondary, .875rem); color:var(--sm-text-secondary, #52675d); font-weight:600; background:#f6f8f3; padding:7px 8px!important; border-bottom:1px solid #e1e7df;}
-  td {padding:8px!important; line-height:1.4; vertical-align:middle; border-color:#e7ece3;}
-  .o_reconcile_widget_line.liquidity {background:#f2f7ee!important;}
-  .o_reconcile_widget_line.selected {background:#edf4e8!important;}
+  thead th {font-size:var(--sm-type-secondary, .875rem); color:var(--sm-text-secondary, #6F6F6B); font-weight:600; background:#f6f8f3; padding:7px 8px!important; border-bottom:1px solid #E5E5E2;}
+  td {padding:8px!important; line-height:1.4; vertical-align:middle; border-color:#E5E5E2;}
+  .o_reconcile_widget_line.liquidity {background:#F7F7F5!important;}
+  .o_reconcile_widget_line.selected {background:#F7F7F5!important;}
   .o_account_reconcile_oca_data_line_debit, .o_account_reconcile_oca_data_line_credit {font-weight:700; white-space:nowrap;}
   .o_account_reconcile_oca_data_line_account {min-width:160px;}
-  .o_account_reconcile_oca_data_line_account small {font-size:var(--sm-type-secondary, .875rem); color:var(--sm-text-secondary, #52675d);}
+  .o_account_reconcile_oca_data_line_account small {font-size:var(--sm-type-secondary, .875rem); color:var(--sm-text-secondary, #6F6F6B);}
   .btn {font-size:var(--sm-type-secondary, .875rem); padding:3px 6px;}
  }
  .somot-reconcile-shortcuts {margin:8px 0!important; padding:0!important; min-height:0!important;
@@ -220,7 +220,7 @@
  .somot-source-help {padding:8px 10px; margin-bottom:10px; font-size:var(--sm-type-secondary, .875rem); line-height:1.5;}
  .somot-allocation-summary {margin-bottom:10px!important; .row {margin-top:0!important;} }
  .somot-amount-card {min-height:62px; padding:9px 11px!important; .o_field_widget {font-size:19px;} }
- .o_horizontal_separator {font-size:var(--sm-type-secondary, .875rem); margin:12px 0 7px; color:#34563e;}
+ .o_horizontal_separator {font-size:var(--sm-type-secondary, .875rem); margin:12px 0 7px; color:#1F1F1D;}
  .somot-empty-state {padding:16px 10px;}
  .o_list_table {font-size:var(--sm-type-secondary, .875rem);}
  @media(max-width:1000px) {.o_reconcile_widget_table {font-size:var(--sm-type-secondary, .875rem);} .nav-tabs .nav-link {padding:7px 8px;}}
@@ -238,9 +238,9 @@
   position:sticky; top:0; z-index:6;
   box-sizing:border-box; width:100%; margin:0!important;
   padding:12px 12px 9px!important;
-  background:#fff!important; border:0; border-bottom:1px solid #e1e7df;
-  border-radius:0!important; color:#183b2d!important; font-weight:800;
-  >span {color:var(--sm-text-secondary, #52675d)!important; font-weight:400;}
+  background:#fff!important; border:0; border-bottom:1px solid #E5E5E2;
+  border-radius:0!important; color:#1F1F1D!important; font-weight:800;
+  >span {color:var(--sm-text-secondary, #6F6F6B)!important; font-weight:400;}
  }
  .o_form_statusbar.o_account_reconcile_oca_statusbar {
   position:relative!important; top:auto!important;
@@ -299,11 +299,11 @@
  .nav-tabs {margin:0!important;}
 }
 
-.o_account_reconcile_oca .somot-suggested-matches {padding:10px 12px; margin:0 0 12px; border:1px solid #dce7d5; border-radius:8px; background:#f8fbf3; .somot-suggestion-heading {display:flex; align-items:center; justify-content:space-between; color:#205c3b; margin-bottom:6px;} >.o_field_widget {font-size:var(--sm-type-secondary, .875rem); width:100%;} .o_list_table {background:#fff; margin:6px 0;} .o_list_table td {font-size:var(--sm-type-secondary, .875rem);} }
+.o_account_reconcile_oca .somot-suggested-matches {padding:10px 12px; margin:0 0 12px; border:1px solid #E5E5E2; border-radius:8px; background:#f8fbf3; .somot-suggestion-heading {display:flex; align-items:center; justify-content:space-between; color:#1F1F1D; margin-bottom:6px;} >.o_field_widget {font-size:var(--sm-type-secondary, .875rem); width:100%;} .o_list_table {background:#fff; margin:6px 0;} .o_list_table td {font-size:var(--sm-type-secondary, .875rem);} }
 
 /* Reconciliation: native body-size text and a wider transaction selector. */
 body.somot-shell-active .o_account_reconcile_oca{
- font-size:var(--sm-type-body,1rem);color:#203b30;
+ font-size:var(--sm-type-body,1rem);color:#1F1F1D;
  .o_account_reconcile_oca_selector.o_kanban_renderer{flex:0 0 clamp(380px,30vw,520px)!important;width:clamp(380px,30vw,520px)!important;max-width:none!important;min-width:0;}
  .o_account_reconcile_oca_info{min-width:0;flex:1 1 0!important;}
  .o_kanban_record .somot-bank-row{grid-template-columns:50px minmax(0,1fr) max-content 10px;column-gap:10px;min-height:66px!important;padding-block:10px!important;}
@@ -313,7 +313,7 @@ body.somot-shell-active .o_account_reconcile_oca{
  .somot-sidebar-title,.somot-current-balance{font-size:17px!important;font-weight:700;}
  .o_account_reconcile_oca_info{
   .o_reconcile_widget_table,.o_reconcile_widget_table th,.o_reconcile_widget_table td,.o_list_table th,.o_list_table td,.o_field_widget,.o_field_widget input,.o_field_widget select,.nav-tabs .nav-link,.o_form_label,.o_horizontal_separator,.o_statusbar_buttons .btn{font-size:var(--sm-type-body,1rem)!important;}
-  .o_reconcile_widget_table th,.o_list_table th{font-weight:700;color:#52675d;}
+  .o_reconcile_widget_table th,.o_list_table th{font-weight:700;color:#6F6F6B;}
   .o_reconcile_widget_table td,.o_list_table td{line-height:1.45;padding-block:10px!important;}
   small,.small,.somot-source-help,.somot-step,.somot-suggestion-heading{font-size:var(--sm-type-secondary,.875rem)!important;line-height:1.45;}
  }
@@ -353,11 +353,11 @@ body.somot-shell-active {
    border:0 !important;border-right:1px solid #e8ecee !important;border-radius:0 !important;
    background:#f8f9fa !important;padding:0 !important;overflow-y:auto;
    >.somot-sidebar-ref {background:#f8f9fa !important;padding:16px 14px 12px !important;}
-   .somot-sidebar-title {background:transparent;border:0;padding:4px 0 12px;color:#00543c;}
-   .somot-sidebar-title strong,.somot-sidebar-title i,.somot-current-balance {color:#00543c !important;}
+   .somot-sidebar-title {background:transparent;border:0;padding:4px 0 12px;color:#009b0f;}
+   .somot-sidebar-title strong,.somot-sidebar-title i,.somot-current-balance {color:#009b0f !important;}
    >.m-2 {background:transparent;border-radius:0;}
    .o_kanban_record {background:transparent;border-radius:0 !important;}
-   .o_kanban_record_reconcile_oca_selected {background:#e6efeb !important;box-shadow:inset 3px 0 #008a45 !important;}
+   .o_kanban_record_reconcile_oca_selected {background:#F4F4F2 !important;box-shadow:inset 3px 0 #009B0F !important;}
   }
   .o_account_reconcile_oca_info {
    border:0 !important;border-radius:0 !important;background:#fff !important;height:100%;min-height:0;overflow:auto;
@@ -383,7 +383,7 @@ body.somot-shell-active .o_account_reconcile_oca {
   .somot-bank-row {grid-template-columns:max-content minmax(0,1fr) max-content;gap:7px 10px;padding:12px 16px !important;min-height:76px !important;}
   .somot-bank-description {grid-column:1 / -1;grid-row:1;font-size:15px !important;font-weight:650;}
   .somot-bank-description>.o_field_widget {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .somot-bank-date {grid-column:1;grid-row:2;font-size:12px !important;white-space:nowrap;color:#6b7d75;}
+  .somot-bank-date {grid-column:1;grid-row:2;font-size:12px !important;white-space:nowrap;color:#787774;}
   .somot-bank-amount {display:contents;}
   .somot-money {grid-column:3;grid-row:2;font-size:14px !important;line-height:22px;}
   .somot-status {grid-column:2;grid-row:2;justify-self:start;font-size:11px !important;padding:2px 6px;border-radius:6px;}
@@ -391,11 +391,11 @@ body.somot-shell-active .o_account_reconcile_oca {
   .somot-check-flag,.somot-bank-remainder {grid-column:1 / -1;grid-row:auto;}
  }
  .o_account_reconcile_oca_info {
-  .somot-workspace-heading {margin:0 !important;padding:0 0 8px !important;background:transparent !important;color:#00543c !important;border:0;border-radius:0;font-size:18px;}
+  .somot-workspace-heading {margin:0 !important;padding:0 0 8px !important;background:transparent !important;color:#009b0f !important;border:0;border-radius:0;font-size:18px;}
   .somot-workspace-heading>span {display:none !important;}
   .o_form_statusbar.o_account_reconcile_oca_statusbar {margin:0 0 12px !important;padding:0 0 12px !important;background:transparent !important;min-height:0;border-bottom:1px solid #edf0f2 !important;}
   .o_form_statusbar .o_statusbar_buttons {gap:6px;}
-  .o_form_statusbar button[name="unreconcile_bank_line"] {background:transparent !important;border-color:transparent !important;color:#65776e !important;}
+  .o_form_statusbar button[name="unreconcile_bank_line"] {background:transparent !important;border-color:transparent !important;color:#6F6F6B !important;}
   .o_form_statusbar button[name="action_show_move"] {background:#f6f7f8;border:0;}
   .o_field_widget[name="reconcile_data_info"],.o_list_renderer,.o_list_table,.o_reconcile_widget_table {border:0 !important;border-radius:0 !important;box-shadow:none !important;}
   .somot-reconcile-shortcuts {margin:4px 0 8px !important;padding:0 !important;min-height:0;}
@@ -409,20 +409,20 @@ body.somot-shell-active .o_account_reconcile_oca {
 // UAT pilot is activated by a database-specific inherited view only.
 body.somot-shell-active .o_account_reconcile_oca .somot-reconcile-pilot {
  .sm-rec-transaction {display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:4px 0 18px;margin-bottom:12px;border-bottom:1px solid #edf0f2;}
- .sm-rec-identity {min-width:0;flex:1;>.o_field_widget {display:block;font-size:20px !important;font-weight:750;color:#18352c;overflow-wrap:anywhere;}}
- .sm-rec-eyebrow {display:block;font-size:11px;font-weight:750;letter-spacing:1px;color:#7b8c85;margin-bottom:6px;}
- .sm-rec-meta {display:flex;align-items:center;gap:8px;margin-top:6px;color:#6b7d74;font-size:13px;.o_field_widget{font-size:13px !important;}}
- .sm-rec-value {display:flex;flex-direction:column;align-items:flex-end;gap:5px;>.o_field_widget{font-size:27px !important;font-weight:800;color:#00543c;white-space:nowrap;}}
- .sm-rec-complete {font-size:12px;color:#008a45;}
- .sm-rec-accounting,.sm-rec-more {margin:8px 0 12px;padding:0;border:0;summary{cursor:pointer;color:#62786d;font-size:13px;padding:7px 0;} &[open]>summary{margin-bottom:8px;color:#00543c;}}
+ .sm-rec-identity {min-width:0;flex:1;>.o_field_widget {display:block;font-size:20px !important;font-weight:750;color:#1F1F1D;overflow-wrap:anywhere;}}
+ .sm-rec-eyebrow {display:block;font-size:11px;font-weight:750;letter-spacing:1px;color:#787774;margin-bottom:6px;}
+ .sm-rec-meta {display:flex;align-items:center;gap:8px;margin-top:6px;color:#787774;font-size:13px;.o_field_widget{font-size:13px !important;}}
+ .sm-rec-value {display:flex;flex-direction:column;align-items:flex-end;gap:5px;>.o_field_widget{font-size:27px !important;font-weight:800;color:#009b0f;white-space:nowrap;}}
+ .sm-rec-complete {font-size:12px;color:#009B0F;}
+ .sm-rec-accounting,.sm-rec-more {margin:8px 0 12px;padding:0;border:0;summary{cursor:pointer;color:#6F6F6B;font-size:13px;padding:7px 0;} &[open]>summary{margin-bottom:8px;color:#009b0f;}}
  .sm-rec-more-buttons {display:flex;flex-wrap:wrap;gap:6px;}
  .sm-rec-secondary-actions {margin:0 !important;}
  .o_notebook_headers {margin-top:8px !important;}
  .somot-stepper,.somot-review-note {display:none;}
  .somot-suggested-matches {padding:0 !important;background:transparent !important;border:0 !important;margin:8px 0 16px !important;}
  .somot-suggestion-heading {display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
- .sm-rec-footer {position:sticky;bottom:-16px;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:20px;margin:16px -20px -16px;padding:14px 20px;background:rgba(255,255,255,.97);border-top:1px solid #e7ece9;}
- .sm-rec-totals {display:flex;align-items:center;flex-wrap:wrap;gap:24px;>div{display:flex;flex-direction:column;gap:3px;>span{font-size:12px;color:#73847b;}.o_field_widget{font-size:17px !important;font-weight:750;color:#18352c;}}}
+ .sm-rec-footer {position:sticky;bottom:-16px;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:20px;margin:16px -20px -16px;padding:14px 20px;background:rgba(255,255,255,.97);border-top:1px solid #E5E5E2;}
+ .sm-rec-totals {display:flex;align-items:center;flex-wrap:wrap;gap:24px;>div{display:flex;flex-direction:column;gap:3px;>span{font-size:12px;color:#787774;}.o_field_widget{font-size:17px !important;font-weight:750;color:#1F1F1D;}}}
  .sm-rec-footer .o_account_reconcile_oca_statusbar {margin:0 !important;padding:0 !important;border:0 !important;background:transparent !important;flex:0 0 auto;}
  .sm-rec-footer .btn-primary {padding:10px 20px !important;border-radius:999px;font-size:15px !important;}
  @media(max-width:1000px) {.sm-rec-footer{flex-wrap:wrap;}.sm-rec-totals{gap:14px;}.sm-rec-value>.o_field_widget{font-size:22px !important;}}
@@ -439,7 +439,7 @@ body.somot-shell-active .o_account_reconcile_oca .o_account_reconcile_oca_info {
   .sm-rec-secondary-actions {display:none;}
   .sm-rec-body .sm-rec-more .sm-rec-secondary-actions {display:block;}
   .sm-rec-footer {position:static;flex:0 0 auto;margin:0 -20px;padding:14px 20px;background:#fff;box-shadow:0 -2px 8px rgba(24,53,44,.035);}
-  .sm-rec-ready {display:flex;align-items:center;gap:8px;color:#147451;background:#edf6f0;border-radius:10px;padding:11px 14px;margin:12px 0 16px;font-size:14px;}
+  .sm-rec-ready {display:flex;align-items:center;gap:8px;color:#009B0F;background:#F7F7F5;border-radius:10px;padding:11px 14px;margin:12px 0 16px;font-size:14px;}
   .o_field_widget[name="somot_suggestion_note"] {height:auto !important;max-height:none !important;overflow:visible !important;white-space:normal !important;display:block;line-height:1.5 !important;margin:8px 0 12px;}
   .o_field_widget[name="somot_suggestion_note"] span {white-space:normal !important;overflow:visible !important;}
   .somot-suggested-matches>.small {display:none;}
@@ -447,13 +447,13 @@ body.somot-shell-active .o_account_reconcile_oca .o_account_reconcile_oca_info {
   .o_list_table tbody>tr:not([class]) {display:none;}
   .o_list_renderer {min-height:0 !important;background:transparent !important;}
   .somot-suggested-matches {margin-top:16px !important;}
-  .o_horizontal_separator {font-size:13px !important;text-transform:none;color:#62776c;margin:16px 0 8px !important;}
+  .o_horizontal_separator {font-size:13px !important;text-transform:none;color:#6F6F6B;margin:16px 0 8px !important;}
  }
 }
 
 // Keep both panes in place and prevent actions against the previous bank while loading.
 .somot-sidebar-ref {position:relative;}
-.sm-bank-updating {position:absolute;right:18px;top:78px;font-size:12px;color:#65776c;display:flex;gap:6px;align-items:center;}
+.sm-bank-updating {position:absolute;right:18px;top:78px;font-size:12px;color:#6F6F6B;display:flex;gap:6px;align-items:center;}
 .o_account_reconcile_oca:has(.somot-sidebar-ref[aria-busy="true"]) {
     .o_account_reconcile_oca_info {pointer-events:none;opacity:.6;}
     .o_account_reconcile_oca_selector .o_kanban_record,

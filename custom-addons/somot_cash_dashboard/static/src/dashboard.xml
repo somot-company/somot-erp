@@ -5,323 +5,703 @@
   </xpath>
  </t>
  <t t-name="somot_cash_dashboard.Overview">
-  <section class="somot-cash-overview sm-finance-v2" t-att-class="props.context?.somot_financial_workspace ? 'sf-consolidated-finance' : ''" t-att-aria-busy="state.busy">
-   <header class="sf-heading sm-dashboard-control-header">
-    <div class="sf-identity">
-     <h2 title="Confirmed sales and Company P&amp;L for the selected business units. Bank balances are shown in their original currencies.">Financial Overview</h2><span class="sm-dashboard-subtitle" t-esc="appliedRangeLabel"/>
+  <section class="somot-cash-overview sf-v3-dashboard" t-att-class="props.context?.somot_financial_workspace ? 'sf-consolidated-finance' : ''" t-att-aria-busy="state.busy">
+   <header class="sf-v3-header">
+    <div class="sf-v3-title">
+     <h1 title="Confirmed sales and Company P&amp;L for the selected business units. Bank balances are shown in their original currencies.">Financial Overview</h1>
     </div>
-    <div class="sf-controls">
-     <select class="sf-unit-select" aria-label="Business unit for P&amp;L" title="P&amp;L business unit — limited to selected companies" t-model="state.businessScope" t-on-change="()=&gt;this.load()">
+    <div class="sf-v3-dock">
+     <button t-if="state.uiDemoAllowed" type="button" role="switch" t-att-aria-checked="state.demo ? 'true' : 'false'" t-att-class="'cwh-demo-toggle'+(state.demo ? ' is-on' : '')" t-att-title="state.demo ? 'Sample figures for layout preview; detail links disabled' : 'Real UAT data'" t-on-click="toggleDemo">
+      <span class="cwh-demo-track" aria-hidden="true"><i/></span>
+      <span>Demo</span>
+     </button>
+     <select class="sf-v3-unit-select" aria-label="Business unit for P&amp;L" title="P&amp;L business unit — limited to selected companies" t-model="state.businessScope" t-on-change="()=&gt;this.load()">
       <option value="">Selected companies · P&amp;L</option>
       <t t-foreach="state.hero?.units || []" t-as="unit" t-key="unit.id">
        <option t-att-value="unit.id" t-esc="unit.name"/>
       </t>
      </select>
-     <button type="button" t-ref="cash-date-range" class="sc-date-range" t-att-class="{'has-pending-period':hasPendingPeriod}" t-att-title="hasPendingPeriod ? 'Selection not applied. Click Apply to update the dashboard.' : 'Select date range'" t-on-click="()=&gt;this.rangePicker.open(0)" aria-label="Select date range">
+     <button type="button" t-ref="cash-date-range" class="sf-v3-date" t-att-class="{'has-pending-period':hasPendingPeriod}" t-att-title="hasPendingPeriod ? 'Selection not applied. Click Apply to update the dashboard.' : 'Select date range'" t-on-click="()=&gt;this.rangePicker.open(0)" aria-label="Select date range">
       <i class="fa fa-calendar-o"/>
-      <span t-esc="rangeLabel"/><small class="sm-period-pending" t-if="hasPendingPeriod">Not applied</small>
+      <span t-esc="rangeLabel"/>
+      <small class="sm-period-pending" t-if="hasPendingPeriod">Not applied</small>
       <i class="fa fa-angle-down"/>
      </button>
      <button class="btn btn-primary" t-on-click="()=&gt;this.load()" t-att-disabled="state.busy">Apply</button>
      <button class="btn btn-light" t-on-click="()=&gt;this.load()" t-att-disabled="state.busy" title="Refresh" aria-label="Refresh">
       <i class="fa fa-refresh"/>
-      <span class="sc-refresh-label"> Refresh</span>
      </button>
     </div>
    </header>
-   <svg class="sf-color-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="somot-finance-emerald" color-interpolation-filters="sRGB"><feFlood flood-color="#147451" result="tint"/><feComposite in="tint" in2="SourceGraphic" operator="in"/></filter><filter id="somot-finance-fresh-green" color-interpolation-filters="sRGB"><feFlood flood-color="#008A45" result="tint"/><feComposite in="tint" in2="SourceGraphic" operator="in"/></filter></defs></svg><div class="sm-dashboard-body"><section class="sf-financial-group" aria-label="Financial overview"><t t-if="state.data">
-    <div class="sf-overview-layout sf-reference-layout"><div class="sf-top-financials"><article class="sf-bank-hero">
-         <span class="sf-bank-card-watermark" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/banknotes.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/banknotes.png" alt=""/>
+
+   <div class="sm-dashboard-body sf-v3-body" t-if="activeData">
+    <aside t-if="missingOpening and !state.demo" class="sf-v3-warning">
+     <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+     <strong>Missing opening statements</strong>
+     <span t-esc="missingOpening"/>
+     <button type="button" t-on-click="reviewBanks">Review banks <i class="fa fa-angle-right"/></button>
+    </aside>
+
+    <!-- PHASE 1: SIGNATURE TWIN TREASURY HERO (50/50: Left Operating Result + Donut | Right Emerald Cash Position) -->
+    <div class="sf-v3-twin-hero">
+     <!-- Left Hero: Operating Result + 3 Accounting KPIs + Bank Liquidity Donut -->
+     <section class="cwh-panel cwh-profit-hero sf-v3-hero-treasury">
+      <header>
+       <div><h2 t-esc="treasuryHeroCard.title"/></div>
+       <span t-if="treasuryHeroCard.margin !== null" t-att-class="'cwh-profit-margin-pill'+(treasuryHeroCard.negative ? ' is-negative' : '')">
+        <svg t-if="treasuryHeroCard.negative" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 5v3.4M8 10.9h.01"/></svg>
+        <svg t-else="" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.6 8.2 1.6 1.6 3.2-3.4"/></svg>
+        <span><t t-esc="treasuryHeroCard.margin"/>% Margin</span>
+       </span>
+       <span t-elif="treasuryHeroCard.provisional" class="cwh-profit-margin-pill is-provisional">
+        <svg class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.6 13.6 12.6H2.4L8 2.6Z"/><path d="M8 6.4v2.8M8 11.1h.01"/></svg>
+        <span>Provisional</span>
+       </span>
+      </header>
+      <div class="cwh-profit-hero-total">
+       <div t-att-class="'cwh-profit-hero-value'+(treasuryHeroCard.negative ? ' is-negative' : '')">
+        <AnimatedAmount value="treasuryHeroCard.value"/>
+        <button type="button" class="cwh-profit-hero-open" aria-label="Open Company P&amp;L" title="Open Company P&amp;L" t-on-click="openHeroReport"><i class="fa fa-angle-right" aria-hidden="true"/></button>
+       </div>
+       <div class="cwh-profit-hero-growth">
+        <span t-att-class="'sf-v3-status-chip'+(treasuryHeroCard.provisional ? ' is-provisional' : '')">
+         <svg t-if="treasuryHeroCard.provisional" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8v3.4l2.2 1.3"/></svg>
+         <svg t-else="" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.6 8.2 1.6 1.6 3.2-3.4"/></svg>
+         <span t-esc="treasuryHeroCard.statusLabel"/>
         </span>
-        <button type="button" class="sf-bank-detail-link" t-on-click="reviewBanks" title="View bank accounts" aria-label="View bank account details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
-       <div class="sf-bank-title">
-        <div>
-
-        <h3 title="Latest recorded statement balances; not a live bank feed. Currencies are not added together.">Bank Balances</h3>
-        </div>
-
-</div>
-       <div class="sf-bank-balances"><strong class="sf-bank-kpi-value"><AnimatedAmount value="selectedBankBalance?.balance_known ? selectedBankBalance.balance : '—'"/></strong></div><div class="sf-bank-currency-footer">        <div class="sf-balance-hover" t-on-mouseenter="()=&gt;this.state.balanceMenu=true" t-on-mouseleave="()=&gt;this.state.balanceMenu=false" t-on-keydown="balanceMenuKey" t-on-focusout="balanceMenuBlur"><button type="button" class="sf-balance-trigger" aria-label="Choose bank balance currency" aria-haspopup="true" t-att-aria-expanded="state.balanceMenu" t-on-click="()=&gt;this.state.balanceMenu=true"><span t-if="['PHP','VND'].includes(selectedBankBalance?.currency)" class="sf-currency-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(selectedBankBalance.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/><span t-esc="selectedBankBalance?.currency || 'Currency'"/><i class="fa fa-angle-down" aria-hidden="true"/></button><div t-if="state.balanceMenu" class="sf-balance-options"><button t-foreach="state.data.totals" t-as="currency" t-key="currency.id" type="button" t-att-class="selectedBankBalance?.id === currency.id ? 'active' : ''" t-att-aria-pressed="selectedBankBalance?.id === currency.id" t-on-click="()=&gt;this.chooseBankCurrency(currency.id)"><span t-if="['PHP','VND'].includes(currency.currency)" class="sf-currency-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(currency.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/><span t-esc="currency.currency"/><i t-if="selectedBankBalance?.id === currency.id" class="fa fa-check" aria-hidden="true"/></button></div></div></div>
-      </article>
-      <section class="sf-financial-stack" aria-label="Financial performance"><t t-if="state.hero?.available">
-       <article class="sf-metric sf-sales"><button type="button" title="Open revenue sources" aria-label="Open revenue sources" t-on-click="openHeroSales" class="sf-kpi-detail-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
-        <div class="sf-metric-top">
-         <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/bar-chart.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/bar-chart.png" alt=""/>
-         </span>
-         <h3 title="Confirmed management sales plus applicable posted ledger amounts, using Company P&amp;L source and elimination rules.">Net Sales</h3>
-         
-        </div>
-        <div class="sf-kpi-amount-row"><strong class="sf-value"><AnimatedAmount value="state.hero.net_sales || '—'"/></strong>
-       </div><div class="sf-kpi-comparison"><span class="sf-kpi-compare-label" title="Period comparison has not been calculated.">Comparison not available</span></div></article>
-       <article class="sf-metric sf-costs"><button type="button" title="Open P&amp;L cost detail" aria-label="Open P&amp;L cost detail" t-on-click="openHeroReport" class="sf-kpi-detail-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
-        <div class="sf-metric-top">
-         <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/billing.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/billing.png" alt=""/>
-         </span>
-         <h3 title="Recognized COGS and operating expenses from Company P&amp;L.">Costs</h3>
-         
-        </div>
-        <div class="sf-kpi-amount-row"><strong class="sf-value"><AnimatedAmount value="state.hero.recognized_costs || '—'"/></strong>
-       </div><div class="sf-kpi-comparison"><span class="sf-kpi-compare-label" title="Period comparison has not been calculated.">Comparison not available</span></div></article>
-       <article class="sf-metric sf-result"><button type="button" title="Open Company P&amp;L" aria-label="Open Company P&amp;L" t-on-click="openHeroReport" class="sf-kpi-detail-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
-        <div class="sf-metric-top">
-         <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/statistics.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/statistics.png" alt=""/>
-         </span>
-         <h3 title="Operating income before other income, interest and corporate income tax. Provisional until period checks are complete.">Operating Result</h3><span class="sf-result-info" tabindex="0" role="img" t-if="state.hero.provisional" title="Provisional — period review is incomplete. Open Company P&amp;L for review details." aria-label="Provisional operating result: period review is incomplete."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.5V17"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></span>
-         
-        </div>
-        <div class="sf-kpi-amount-row"><strong t-att-class="'sf-value '+(state.hero.negative_result ? 'sf-negative' : '')"><AnimatedAmount value="state.hero.operating_result || '—'"/></strong>
-        </div><div class="sf-kpi-comparison"><span class="sf-kpi-compare-label" title="Period comparison has not been calculated.">Comparison not available</span></div></article>
-       <article class="sf-metric sf-payables"><button type="button" title="Open supplier payables" aria-label="Open supplier payables" t-on-click="openSupplierPayables" class="sf-kpi-detail-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button><div class="sf-metric-top"><span class="sf-metric-icon" aria-hidden="true" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/purchase-order.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/purchase-order.png" alt=""/></span><h3 title="Current unpaid posted supplier bills dated through the selected end date. Internal counterparties within the selected scope are excluded. Amounts are current outstanding balances, not a historical snapshot.">Supplier Payables</h3></div><div class="sf-kpi-amount-row"><strong class="sf-value"><AnimatedAmount value="state.hero.supplier_payables || '—'"/></strong></div><div class="sf-kpi-comparison sf-kpi-detail"><span class="sf-kpi-compare-label">Overdue: </span><strong class="sf-kpi-overdue" t-esc="state.hero.supplier_overdue || '—'"/></div></article></t>
-      <article t-else="" class="sf-hero-unavailable">
-       <img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/>
-       <h3>Financial Summary</h3>
-       <p t-esc="state.hero?.reason || 'Loading financial summary…'"/>
-      </article>
-     </section></div></div></t>
-  </section><t t-if="state.data"><div class="sc-dashboard-grid">
-     <aside t-if="missingOpening" class="sc-opening-warning">
-      <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
-      <strong>Missing opening statements</strong>
-      <span t-esc="missingOpening"/>
-      <button type="button" t-on-click="reviewBanks">Review banks <i class="fa fa-arrow-right"/>
-      </button>
-     </aside>
-     <section class="sc-bank-movement-card" aria-label="Recent reconciled transactions and daily movement"><section class="sc-bank-panel sc-grid-recent" aria-label="Recent reconciled bank transactions">
- <div class="sc-panel-title"><h3><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/></span> Recent Transactions</h3><button type="button" class="sf-recent-all" t-on-click="openRecentTransactions">View all</button></div>
- <div class="sf-recent-frame"><table class="sc-recent-table"><thead><tr><th>Date</th><th>Transaction</th><th>Partner</th><th>Bank</th><th>Amount</th></tr></thead><tbody>
- <tr t-foreach="state.data.recent || []" t-as="tx" t-key="tx.id">
- <td t-att-title="tx.date" t-esc="flowDate(tx.date)"/>
- <td><div class="sf-recent-description"><span t-att-class="'sf-recent-direction '+(tx.incoming ? 'is-in' : 'is-out')" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path t-att-d="tx.incoming ? 'M7 7l10 10M7 17h10V7' : 'M7 17 17 7M7 7h10v10'"/></svg></span><button type="button" class="sf-recent-open" t-on-click="()=&gt;this.openRecentTransaction(tx)" t-att-title="tx.label" t-esc="tx.label"/></div></td>
- <td t-att-title="tx.partner || ''" t-esc="tx.partner || '—'"/><td><span t-att-class="'sf-bank-badge sf-bank-'+bankBadgeKey(tx.bank)" t-att-title="tx.bank" t-esc="bankShortName(tx.bank)"/></td>
- <td t-att-class="tx.incoming ? 'sf-recent-in' : 'sf-recent-out'" t-esc="tx.amount"/>
- </tr></tbody></table>
- <p t-if="!(state.data.recent || []).length" class="sc-empty">No reconciled bank transactions in this period.</p></div>
-</section><article class="sc-bank-panel sc-grid-movement">
-      <div class="sc-panel-title">
-       <h3 title="Money in minus money out · statement dates"><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/bar-chart.png" alt=""/></span> Daily Movement</h3>
+        <span t-if="treasuryHeroCard.scopeName" t-esc="treasuryHeroCard.scopeName"/>
+       </div>
       </div>
-      <div class="sc-movement-frame"><div class="sf-flow-chart">
-<MovementChart days="selectedMovement?.days || []" currency="selectedMovement?.currency || 'PHP'" net="selectedMovement?.net || '—'" currencies="state.data.totals" onCurrencyChange="(id)=&gt;this.state.movementCurrency=id.toString()"/></div></div></article>
-    </section></div>
-    <section class="sf-bank-accounts-below" aria-label="Bank accounts"><div class="sc-bank-panel sc-grid-banks" id="somot-cash-bank-accounts">
-      <div class="sc-panel-title">
-       <h3 title="Balances reflect recorded statements, not a live bank connection."><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/bank-cards.png" alt=""/></span> Bank Accounts</h3>
+      <div class="cwh-profit-kpis">
+       <button t-foreach="treasuryHeroCard.kpis" t-as="kpi" t-key="kpi.key" type="button" t-att-class="'cwh-profit-kpi is-'+kpi.tone" t-on-click="()=&gt;this.openTreasuryKpi(kpi.action)">
+        <img class="cwh-hero-kpi-icon" t-att-src="'/somot_cwh_dashboard/static/src/img/hero-kpi-icons/'+kpi.key+'.png?v=pulsar'" alt="" loading="lazy"/>
+        <div class="cwh-hero-kpi-copy"><strong t-esc="kpi.value"/><small t-esc="kpi.label"/></div>
+       </button>
       </div>
-      <div class="sc-table-wrap">
-       <table class="sc-bank-table sc-bank-accounts-separated">
-        <thead>
-         <tr>
-          <th title="Bank account and currency.">Bank</th>
-          <th title="Current balance from recorded bank statements; not a live bank feed.">Statement Balance</th><th title="Current posted balance in the dedicated liquidity account.">Ledger Balance</th><th title="Recorded statement minus posted ledger; review reconciliation and opening balances.">Difference</th>
-          <th class="sf-account-numeric" title="Money In in the selected period">Money In</th><th class="sf-account-numeric" title="Money Out in the selected period">Money Out</th><th title="Transactions not yet reconciled.">Pending</th>
-          <th>Actions</th>
-         </tr>
-        </thead>
-        <tbody>
-         <tr t-foreach="state.data.rows" t-as="row" t-key="row.id">
-          <td>
-           <div class="sc-bank-name">
-            <div>
-             <button t-on-click="()=&gt;this.open(row.id,'view')" t-esc="bankDisplayName(row)" t-att-title="row.name+(row.account_number?' · Account: '+row.account_number:'')" t-att-class="'sc-name sf-account-bank-'+bankBadgeKey(row.name)"/>
-             <small t-att-title="row.company+(row.legacy_review?' · Existing GCash transactions require wallet review; no balances were moved.':'')">
-              <t t-esc="row.currency"/><t t-if="row.legacy_review"> · Historical Wallet Review</t>
-             </small>
-            </div>
-           </div>
-          </td>
-          <td t-att-title="row.balance_date ? 'Latest statement: '+row.balance_date : 'Opening balance not set'">
-           <strong t-if="row.balance" t-esc="row.balance"/>
-           <span t-else="" class="sc-muted" title="Opening balance not set" aria-label="Opening balance not set">—</span>
-          </td>
-          <td class="sf-account-numeric" t-esc="row.ledger_balance || '—'"/><td class="sf-account-numeric" t-esc="row.balance_gap || '—'"/><td class="sf-account-numeric sf-account-in" t-esc="row.inflow"/><td class="sf-account-numeric sf-account-out" t-esc="row.outflow"/><td>
-           <button class="sc-pending" t-on-click="()=&gt;this.open(row.id,'reconcile')" t-esc="row.pending"/>
-          </td>
-          <td>
-           <div class="sc-actions">
-            <button class="sf-bank-action" t-on-click="()=&gt;this.open(row.id,'import')" title="Import statement" aria-label="Import statement">
-             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg></button>
-            <button class="sf-bank-action" t-on-click="()=&gt;this.open(row.id,'reconcile')" title="Reconcile transactions" aria-label="Reconcile transactions">
-             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button>
-           </div>
-          </td>
-         </tr>
-        </tbody>
-       </table>
-      </div>
-      <p t-if="!state.data.rows.length" class="sc-empty">No bank accounts in the current selection.</p>
-     </div>
-     </section></t><t t-if="state.data"><div class="sf-reference-aux"><section class="sc-bank-panel sc-summary-panel sf-cash-panel" aria-label="Cash flow by currency">
-      <div class="sc-top-toolbar">
-     <h2><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/exchange.png" alt=""/></span> Cash Flow</h2>
-     <div class="sc-filters sc-compact-filters">
-      <select aria-label="Bank" t-model="state.journal" t-on-change="()=&gt;this.load()">
-       <option value="">All banks</option>
-       <t t-foreach="state.data?.journals || []" t-as="j" t-key="j.id">
-        <option t-att-value="j.id" t-esc="bankShortName(j.name)"/>
-       </t>
-      </select>
-      <select aria-label="Currency" t-model="state.currency" t-on-change="()=&gt;this.load()">
-       <option value="">All currencies</option>
-       <t t-foreach="state.data?.currencies || []" t-as="c" t-key="c.id">
-        <option t-att-value="c.id" t-esc="c.name"/>
-       </t>
-      </select>
-     </div>
-    </div>
-    <div class="sc-table-wrap">
-       <table class="sc-summary-table">
-        <thead>
-         <tr>
-          <th scope="col">Currency</th>
-          <th scope="col" title="Current balance from recorded bank statements; not a live bank feed.">Statement Balance</th>
-          <th scope="col">Money In</th>
-          <th scope="col">Money Out</th>
-          <th scope="col" class="sc-net-column" title="Money in minus money out in the selected period.">Net Flow</th>
-         </tr>
-        </thead>
-        <tbody>
-         <tr t-foreach="state.data.totals" t-as="total" t-key="total.id">
-          <td>
-           <span class="sf-currency-name"><span class="sf-currency-flag" t-if="['PHP','VND'].includes(total.currency)" aria-hidden="true" t-att-style="'background-image:url(' + ('/somot_theme/static/src/img/flags/'+(total.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png') + ')'"/><strong t-esc="total.currency"/></span></td>
-          <td>
-           <span t-if="total.balance_known" t-esc="total.balance"/>
-           <span t-else="" title="No recorded statement balance">—</span>
-           <small t-if="total.unknown and total.balance_known" class="sc-incomplete">Partial balance</small>
-          </td>
-          <td t-esc="total.inflow"/>
-          <td t-esc="total.outflow"/>
-          <td class="sc-net-column">
-           <strong t-esc="total.net"/>
-          </td>
-         </tr>
-        </tbody>
-       </table>
+      <div class="cwh-cost-donut-stage">
+       <div class="cwh-cost-donut-wrap" aria-label="Bank liquidity distribution donut chart">
+        <svg viewBox="0 0 120 120" class="cwh-cost-donut-svg">
+         <circle cx="60" cy="60" r="53" fill="none" stroke="#f3f6f4" stroke-width="2"/>
+         <circle cx="60" cy="60" r="42" fill="none" stroke="#edf1ee" stroke-width="14"/>
+         <g t-if="treasuryHeroCard.hasDonutData" transform="rotate(-90 60 60)">
+          <circle t-foreach="treasuryHeroCard.groups" t-as="grp" t-key="grp.key" t-if="grp.amount &gt; 0" cx="60" cy="60" r="42" fill="none" t-att-stroke="grp.color" t-att-stroke-width="state.hoveredBank===grp.key?17:14" t-att-stroke-dasharray="grp.dasharray" t-att-stroke-dashoffset="grp.dashoffset" t-att-class="'cwh-donut-slice'+(state.hoveredBank and state.hoveredBank!==grp.key?' is-dim':'')" t-on-mouseenter="()=&gt;this.state.hoveredBank=grp.key" t-on-mouseleave="()=&gt;this.state.hoveredBank=null" t-on-click="()=&gt;this.openBankFromDonut(grp)"/>
+         </g>
+        </svg>
+        <div class="cwh-cost-donut-center">
+         <small t-esc="treasuryHeroCard.centerLabel"/>
+         <strong t-esc="treasuryHeroCard.centerValue"/>
+         <span t-esc="treasuryHeroCard.centerSub"/>
+        </div>
+       </div>
+       <div class="cwh-cost-legend">
+        <button t-foreach="treasuryHeroCard.groups" t-as="grp" t-key="grp.key" type="button" t-att-class="'cwh-cost-legend-row'+(state.hoveredBank===grp.key?' is-active':'')" t-on-mouseenter="()=&gt;this.state.hoveredBank=grp.key" t-on-mouseleave="()=&gt;this.state.hoveredBank=null" t-on-click="()=&gt;this.openBankFromDonut(grp)">
+         <div class="cwh-cost-row-top">
+          <span class="cwh-cost-dot" t-att-style="'background:'+grp.color"/>
+          <span class="cwh-cost-name" t-esc="grp.label"/>
+          <span class="cwh-cost-share" t-esc="grp.share+'%'"/>
+          <b class="cwh-cost-amt" t-esc="grp.value"/>
+         </div>
+        </button>
+        <p t-if="!treasuryHeroCard.groups.length" class="sf-v3-empty-inline">No recorded bank balances in <t t-esc="cashHeroCard.currency"/>.</p>
+       </div>
       </div>
      </section>
-     <section class="sf-needs-panel" aria-label="Needs attention"><header class="sf-needs-title"><h2><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/folder-invoices.png" alt=""/></span> Needs Attention</h2></header><div class="sf-attention-tabs" role="group" aria-label="Attention category"><button type="button" t-att-aria-pressed="state.attentionTab === 'review' ? 'true' : 'false'" t-att-class="state.attentionTab === 'review' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='review'">Period Review</button><button type="button" t-att-aria-pressed="state.attentionTab === 'reconcile' ? 'true' : 'false'" t-att-class="state.attentionTab === 'reconcile' ? 'active' : ''" t-on-click="()=&gt;this.state.attentionTab='reconcile'">To Reconcile</button></div><article class="sf-metric sf-review sf-review-cell" t-if="state.hero?.available and state.attentionTab === 'review'">
-        <div class="sf-metric-top">
-         <span class="sf-metric-icon" style="--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/folder-invoices.png)"><img src="/somot_theme/static/src/img/card-puffy-filled/folder-invoices.png" alt=""/>
-         </span>
-         <h3>Period Review</h3>
-         <button type="button" title="Open period review" aria-label="Open period review" t-on-click="openHeroReport">
-          <i class="fa fa-arrow-up"/>
+
+     <!-- Right Emerald Hero: Cash Position & Daily Cash Flow -->
+     <section class="cwh-panel cwh-sales-trend sf-v3-hero-cash">
+      <header>
+       <div><h2><span class="cwh-sales-hero-title">Cash Position</span></h2></div>
+       <div class="sf-v3-currency-switch" role="group" aria-label="Select cash currency" t-if="cashHeroCard.currencies.length">
+        <button t-foreach="cashHeroCard.currencies" t-as="cur" t-key="cur.id" type="button" t-att-class="{'is-active': cur.isActive}" t-on-click="()=&gt;this.chooseBankCurrency(cur.id)">
+         <span t-if="['PHP','VND'].includes(cur.currency)" class="sf-v3-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(cur.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/>
+         <span t-esc="cur.currency"/>
+        </button>
+       </div>
+      </header>
+      <div class="cwh-sales-hero-total">
+       <div class="cwh-sales-hero-value">
+        <AnimatedAmount value="cashHeroCard.balanceDisplay"/>
+        <button type="button" class="cwh-sales-hero-open" aria-label="Jump to bank accounts" title="View bank accounts" t-on-click="reviewBanks"><i class="fa fa-angle-right" aria-hidden="true"/></button>
+       </div>
+       <div class="cwh-sales-hero-growth">
+        <span t-att-class="'sf-kpi-trend '+(cashHeroCard.netPositive ? 'favorable' : 'unfavorable')">
+         <i t-att-class="'fa '+(cashHeroCard.netPositive ? 'fa-arrow-up' : 'fa-arrow-down')" aria-hidden="true"/>
+         <b t-esc="cashHeroCard.netDisplay"/>
+        </span>
+        <span>net flow · <t t-esc="cashHeroCard.bankCount"/> <t t-esc="cashHeroCard.currency"/> <t t-esc="cashHeroCard.bankCount === 1 ? 'account' : 'accounts'"/></span>
+       </div>
+      </div>
+      <div class="cwh-trend-kpis">
+       <div t-foreach="cashHeroCard.kpis" t-as="kpi" t-key="kpi.key" t-att-title="kpi.detail">
+        <img class="cwh-hero-kpi-icon" t-att-src="'/somot_cwh_dashboard/static/src/img/hero-kpi-icons/'+kpi.key+'.png?v=pulsar'" alt="" loading="lazy"/>
+        <div class="cwh-hero-kpi-copy"><strong t-esc="kpi.value"/><small t-esc="kpi.label"/></div>
+       </div>
+      </div>
+      <CashFlowHeroChart days="cashHeroCard.days" currency="cashHeroCard.currency" dateFrom="cashHeroCard.dateFrom" dateTo="cashHeroCard.dateTo"/>
+     </section>
+    </div>
+
+    <!-- ROW 2: UNIFIED TREASURY CARD (Left: Aspect-Locked Virtual Bank Vault + Breakdown | Right: Minimalist Recent Activity) -->
+    <section class="sf-v3-section sf-v3-ops-section" id="somot-cash-bank-accounts" aria-label="Bank accounts and recent cash activity">
+     <div class="sf-v3-treasury-card">
+      <div class="sf-v3-section-head">
+       <div class="sf-v3-head-title">
+        <h2>Bank Accounts</h2>
+       </div>
+       <div class="sf-v3-filter-bar">
+        <div class="sf-v3-seg" role="group" aria-label="Filter bank accounts by currency" t-if="bankCurrencyTabs.length &gt; 2">
+         <button t-foreach="bankCurrencyTabs" t-as="tab" t-key="tab.key" type="button" t-att-class="{'is-active': tab.isActive}" t-on-click="()=&gt;this.setBankTableCurrency(tab.key)">
+          <span t-esc="tab.label"/>
+          <small class="sf-v3-seg-cnt" t-esc="tab.count"/>
          </button>
         </div>
-        <div class="sf-review-list">
-         <button type="button" t-on-click="openHeroReport">
-          <span>Sales to confirm</span>
-          <strong t-esc="state.hero.pending_sources"/>
-         <i class="fa fa-angle-right" aria-hidden="true"/></button>
-         <button type="button" t-on-click="openHeroReport">
-          <span>Draft supplier bills</span>
-          <strong t-esc="state.hero.draft_bills"/>
-         <i class="fa fa-angle-right" aria-hidden="true"/></button>
-         <button t-att-title="state.hero.review_notes.join('\n')" type="button" t-on-click="openHeroReport">
-          <span>P&amp;L checks</span>
-          <strong t-esc="state.hero.review_count"/>
-         <i class="fa fa-angle-right" aria-hidden="true"/></button>
-        </div>
-       </article>
-      <article class="sc-bank-panel sc-grid-attention sf-reconcile-cell" t-if="state.attentionTab === 'reconcile'">
-      <div class="sc-panel-title">
-       <h3 title="Unreconciled transactions in selected period"><span class="sf-section-icon sf-reconcile-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/money-transfer.png" alt=""/></span> To Reconcile</h3>
-      </div>
-      <div class="sf-reconcile-frame"><t t-foreach="state.data.rows" t-as="row" t-key="row.id">
-       <button t-if="row.pending" class="sc-attention" t-on-click="()=&gt;this.open(row.id,'reconcile')">
-        <span t-esc="bankShortName(row.name)"/>
-        <strong><t t-esc="row.pending"/></strong><i class="fa fa-angle-right" aria-hidden="true"/></button>
-      </t>
-      <p t-if="!pendingBankCount" class="sc-attention-empty">No pending transactions.</p>
-     </div></article>
-     <p class="sf-attention-no-access" t-if="!state.hero?.available and state.attentionTab === 'review'">Financial review is unavailable for this account or selection.</p></section></div><section t-if="state.board" class="sf-expense-workspace" aria-label="Expense Workspace" t-att-aria-busy="state.boardBusy">
-     <header class="sf-workspace-heading">
-      <div>
-       <h2 title="Owned documents in the selected units and period. Open payables, petty-cash settlements and confirmed source costs are separate figures. Shared allocations remain in Company P&amp;L."><span class="sf-section-icon" aria-hidden="true"><img src="/somot_theme/static/src/img/pulsar-line-green/purchase-order.png" alt=""/></span> Expenses</h2>
-      </div>
-      <div class="sf-workspace-controls">
-       <div class="sf-workspace-segment" role="group" aria-label="Expense workboard filter">
-        <button type="button" t-att-class="state.expenseMode === 'needs_action' ? 'active' : ''" t-att-aria-pressed="state.expenseMode === 'needs_action'" t-on-click="()=&gt;this.setExpenseMode('needs_action')" t-att-disabled="state.boardBusy || state.busy">Needs action</button>
-        <button type="button" t-att-class="state.expenseMode === 'all' ? 'active' : ''" t-att-aria-pressed="state.expenseMode === 'all'" t-on-click="()=&gt;this.setExpenseMode('all')" t-att-disabled="state.boardBusy || state.busy">All</button>
+        <button type="button" class="cwh-ops-link" t-on-click="openRecentTransactions">All activity <i class="fa fa-angle-right" aria-hidden="true"/></button>
        </div>
-       <button t-if="state.board.can_view_bills" type="button" class="btn btn-light" t-on-click="()=&gt;this.openExpenseBills(false)">View bills <i class="fa fa-angle-right"/>
-       </button>
-       <button t-if="state.board.can_create_bill" type="button" class="btn btn-primary" t-on-click="()=&gt;this.openExpenseBills(true)">
-        <i class="fa fa-plus"/> New bill</button>
       </div>
-     </header>
-     <div class="sf-workspace-board" t-att-style="'--sf-money-rows:'+expenseMoneyRows">
-      <article t-foreach="state.board.groups" t-as="group" t-key="group.key" t-att-class="'sf-expense-column sf-expense-'+group.key">
-       <div class="sf-column-heading">
-        <span class="sf-column-icon">
-         <img t-att-src="'/somot_theme/static/src/img/pulsar-line-green/'+group.icon+'.png'" alt=""/>
-        </span>
-        <div>
-         <h3 t-esc="expenseGroupLabel(group.key)" t-att-title="group.title+' — '+group.description"/>
-        </div>
-        <span class="sf-column-count" t-if="group.available" t-esc="group.count"/>
-       </div>
-       <t t-if="group.available">
-        <div class="sf-column-money">
-         <t t-if="group.money.length">
-          <div t-foreach="group.money" t-as="money" t-key="money.label+'-'+money.currency">
-           <span t-esc="expenseMoneyLabel(money.label)"/>
-           <strong t-esc="money.display"/>
+
+      <div class="sf-v3-ops-split">
+       <!-- Left (~57%): Standard 1.586:1 Ratio Virtual Bank Card + Account Switcher + Breakdown -->
+       <div class="sf-v3-ops-col sf-v3-ops-vault">
+        <div t-if="selectedBankCard" class="sf-v3-vault-wrap">
+         <!-- Upper Stage: 1.586:1 Proportional Virtual Card + Height-Locked Vertical Switcher -->
+         <div class="sf-v3-vault-stage">
+          <div class="sf-v3-vcard-deck">
+           <div class="sf-v3-vcard-ghost is-back-2" aria-hidden="true"/>
+           <div class="sf-v3-vcard-ghost is-back-1" aria-hidden="true"/>
+           <div class="sf-v3-vcard-tilt-shell" t-on-mousemove="onCardTiltMove" t-on-mouseleave="onCardTiltLeave">
+            <article t-key="selectedBankCard.id" t-att-class="'sf-v3-vcard is-bank-'+selectedBankCard.badgeTone">
+             <div class="sf-v3-vcard-orb is-orb-1" aria-hidden="true"/>
+             <div class="sf-v3-vcard-orb is-orb-2" aria-hidden="true"/>
+             <div class="sf-v3-vcard-glare" aria-hidden="true"/>
+             <div class="sf-v3-vcard-sheen" aria-hidden="true"/>
+
+             <header class="sf-v3-vcard-top">
+              <div class="sf-v3-vcard-brand">
+               <div class="sf-v3-vcard-brand-copy">
+                <strong t-att-title="selectedBankCard.displayName" t-esc="selectedBankCard.displayName"/>
+                <small t-esc="selectedBankCard.balanceDateLabel"/>
+               </div>
+              </div>
+              <div t-if="selectedBankCard.cutoutUrl" class="sf-v3-vcard-top-logo" aria-hidden="true">
+               <img t-att-src="selectedBankCard.cutoutUrl" alt="" loading="lazy"/>
+              </div>
+             </header>
+
+             <div class="sf-v3-vcard-mid">
+              <div class="sf-v3-vcard-chip-group" aria-hidden="true">
+               <div class="sf-v3-vcard-chip">
+                <svg viewBox="0 0 42 30" fill="none"><rect x="1" y="1" width="40" height="28" rx="6" fill="url(#emvGold)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/><path d="M1 11h13m14 0h13M1 19h13m14 0h13M14 1v28M28 1v28" stroke="rgba(120,82,18,0.42)" stroke-width="1"/><defs><linearGradient id="emvGold" x1="0" y1="0" x2="42" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#FDE68A"/><stop offset="0.5" stop-color="#E5B95B"/><stop offset="1" stop-color="#C99636"/></linearGradient></defs></svg>
+               </div>
+               <svg class="sf-v3-vcard-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></svg>
+              </div>
+              <div class="sf-v3-vcard-balance">
+               <small>Statement Balance</small>
+               <strong t-esc="selectedBankCard.balanceDisplay"/>
+              </div>
+             </div>
+
+             <footer class="sf-v3-vcard-foot">
+              <div class="sf-v3-vcard-holder">
+               <span class="sf-v3-vcard-digits" t-esc="selectedBankCard.cardDigits"/>
+               <small t-esc="selectedBankCard.holderName"/>
+              </div>
+              <div class="sf-v3-vcard-foot-right">
+               <span class="sf-v3-vcard-cur" t-esc="selectedBankCard.currency"/>
+               <div class="sf-v3-vcard-emblem" aria-hidden="true">
+                <i class="is-c1"/><i class="is-c2"/>
+               </div>
+              </div>
+             </footer>
+            </article>
+           </div>
           </div>
-         </t>
-         <div t-else="">
-          <span t-esc="expenseGroupMoneyLabel(group.key)"/>
-          <strong>—</strong>
+
+          <!-- Narrow Minimalist Flat Vertical Account Selector (Bank + Last 4 Digits Only) -->
+          <div class="sf-v3-vault-switcher-wrap">
+           <div class="sf-v3-vault-switcher" role="listbox" aria-label="Select bank account">
+            <button t-foreach="filteredBankRows" t-as="row" t-key="row.id" type="button" role="option" t-att-aria-selected="row.isSelected ? 'true' : 'false'" t-att-class="'sf-v3-switch-item'+(row.isSelected ? ' is-selected' : '')" t-att-title="row.displayName" t-on-click="()=&gt;this.selectBankCard(row)">
+             <strong class="sf-v3-switch-bank" t-esc="row.shortName"/>
+             <span class="sf-v3-switch-card" t-esc="row.last4"/>
+            </button>
+           </div>
+          </div>
+         </div>
+
+         <!-- Compact Card Stepper Dots -->
+         <div t-if="filteredBankRows.length &gt; 1" class="sf-v3-vcard-nav">
+          <button type="button" class="sf-v3-vcard-nav-btn" t-on-click="()=&gt;this.cycleBankCard(-1)" title="Previous account" aria-label="Previous account"><i class="fa fa-angle-left"/></button>
+          <span class="sf-v3-vcard-dots">
+           <button t-foreach="filteredBankRows" t-as="dot" t-key="dot.id" type="button" t-att-class="{'is-active': dot.isSelected}" t-att-title="dot.displayName" t-on-click="()=&gt;this.selectBankCard(dot)"/>
+          </span>
+          <button type="button" class="sf-v3-vcard-nav-btn" t-on-click="()=&gt;this.cycleBankCard(1)" title="Next account" aria-label="Next account"><i class="fa fa-angle-right"/></button>
+         </div>
+
+         <!-- Lower Panel: Detailed Breakdown for the Active Selected Bank -->
+         <div class="sf-v3-vault-breakdown">
+          <div class="sf-v3-vb-grid">
+           <div class="sf-v3-vb-cell">
+            <img class="sf-v3-vb-icon" src="/somot_cwh_dashboard/static/src/img/hero-kpi-icons/total.png?v=pulsar" alt="" loading="lazy"/>
+            <div class="sf-v3-vb-copy">
+             <small>Statement Balance</small>
+             <strong t-esc="selectedBankCard.balanceDisplay"/>
+             <span t-att-class="selectedBankCard.hasBalance ? 'is-muted' : 'is-warn'" t-esc="selectedBankCard.balanceDateLabel"/>
+            </div>
+           </div>
+           <div class="sf-v3-vb-cell">
+            <img class="sf-v3-vb-icon" src="/somot_cwh_dashboard/static/src/img/hero-kpi-icons/vs.png?v=pulsar" alt="" loading="lazy"/>
+            <div class="sf-v3-vb-copy">
+             <small>Ledger Balance</small>
+             <strong t-esc="selectedBankCard.ledgerDisplay"/>
+             <span t-if="selectedBankCard.hasGap" class="sf-v3-diff-pill is-warn" t-esc="selectedBankCard.gapDisplay"/>
+             <span t-elif="selectedBankCard.isMatched" class="sf-v3-diff-pill is-good">Matched</span>
+             <span t-else="" class="is-muted">—</span>
+            </div>
+           </div>
+           <div class="sf-v3-vb-cell">
+            <img class="sf-v3-vb-icon" src="/somot_cwh_dashboard/static/src/img/hero-kpi-icons/peak.png?v=pulsar" alt="" loading="lazy"/>
+            <div class="sf-v3-vb-copy">
+             <small>Money In</small>
+             <strong class="is-positive" t-esc="selectedBankCard.inflowDisplay"/>
+             <span class="is-muted">Period inflow</span>
+            </div>
+           </div>
+           <div class="sf-v3-vb-cell">
+            <img class="sf-v3-vb-icon" src="/somot_cwh_dashboard/static/src/img/hero-kpi-icons/average.png?v=pulsar" alt="" loading="lazy"/>
+            <div class="sf-v3-vb-copy">
+             <small>Money Out</small>
+             <strong t-esc="selectedBankCard.outflowDisplay"/>
+             <span class="is-muted">Period outflow</span>
+            </div>
+           </div>
+          </div>
          </div>
         </div>
-        <div t-att-class="'sf-expense-cards '+(state.expandedColumns.includes(group.key)?'is-expanded':'')">
-         <button t-foreach="visibleExpenseItems(group)" t-as="item" t-key="item.key" type="button" class="sf-expense-card" t-on-click="()=&gt;this.openExpenseItem(item)" t-att-title="item.title+' · '+item.category+' · '+item.detail">
-          <span class="sf-expense-card-top">
-           <span class="sf-expense-unit" t-att-title="item.unit+' · '+item.reference" t-esc="item.unit"/>
-           <span t-att-class="'sf-expense-status '+item.tone" t-esc="expenseStatusLabel(item)" t-att-title="item.status"/>
-          </span>
-          <span class="sf-expense-title" t-esc="item.title"/>
-          <span class="sf-expense-value-row">
-           <strong class="sf-expense-amount" t-esc="item.amount"/>
-           <span class="sf-expense-basis" t-esc="expenseBasisLabel(item)" t-att-title="item.basis"/>
-          </span>
-          <span class="sf-expense-card-foot">
-           <span t-att-title="item.due_end &amp;&amp; item.due_end !== item.due ? 'Due dates: '+item.due+' to '+item.due_end : ''">
-            <i class="fa fa-calendar-o"/>
-            <t t-if="item.due">Due <t t-esc="item.due"/>
-            </t>
-            <t t-else="" t-esc="item.date"/>
-           </span>
-           <span class="sf-bill-group-count">
-            <t t-if="item.bill_count &gt; 1">
-             <t t-esc="item.bill_count"/> bills </t>
-            <i class="fa fa-arrow-up" aria-hidden="true"/>
-           </span>
-          </span>
+        <p t-else="" class="sf-v3-empty">No bank accounts match the current filter.</p>
+       </div>
+
+       <!-- Right (~45%): Flat Borderless Zebra-Striped Notion Recent Transactions Table (height-locked, sticky header, scrollable) -->
+       <div class="sf-v3-ops-col sf-v3-ops-activity">
+        <div class="sf-v3-ops-activity-inner">
+         <div class="sf-v3-table-wrap sf-v3-recent-wrap">
+          <table class="sf-v3-table sf-v3-recent-table">
+           <thead>
+            <tr>
+             <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M5.5 2v2.5M10.5 2v2.5M2.5 6.8h11"/></svg><span>Date</span></span></th>
+             <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h10M3 8h7.5M3 11.5h5.5"/></svg><span>Description</span></span></th>
+             <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2 8 3l5.5 3.2M3.5 6.5v5.5M6.5 6.5v5.5M9.5 6.5v5.5M12.5 6.5v5.5M2.5 12.5h11"/></svg><span>Bank</span></span></th>
+             <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 3 4.8 13M11.2 3 9.8 13M3 6.2h10M2.6 9.8h10"/></svg><span>Amount</span></span></th>
+            </tr>
+           </thead>
+           <tbody>
+            <tr t-foreach="filteredRecentRows" t-as="tx" t-key="tx.id" t-on-click="()=&gt;this.openRecentTransaction(tx)">
+             <td class="is-muted" t-esc="tx.dateLabel"/>
+             <td>
+              <div class="sf-v3-tx-desc">
+               <span t-att-class="'sf-v3-tx-dir '+(tx.incoming ? 'is-in' : 'is-out')" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path t-att-d="tx.incoming ? 'M8 3.5v9M4.8 9.5 8 12.5l3.2-3' : 'M8 12.5v-9M4.8 6.5 8 3.5l3.2 3'"/></svg></span>
+               <div class="sf-v3-tx-copy">
+                <button type="button" class="sf-v3-link-btn" t-on-click.stop="()=&gt;this.openRecentTransaction(tx)" t-att-title="tx.label" t-esc="tx.label"/>
+                <small t-if="tx.partner" t-att-title="tx.partner" t-esc="tx.partner"/>
+               </div>
+              </div>
+             </td>
+             <td><span class="sf-v3-bank-pill" t-esc="this.bankShortName(tx.bank)"/></td>
+             <td t-att-class="tx.incoming ? 'is-positive' : 'is-strong'" t-esc="tx.amount"/>
+            </tr>
+            <tr t-if="!filteredRecentRows.length" class="sf-v3-empty-row">
+             <td colspan="4" class="sf-v3-table-empty">No reconciled bank transactions match this account.</td>
+            </tr>
+           </tbody>
+          </table>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+
+    <!-- ROW 3: ACCOUNTING CONTROL CENTER (3 Equal-Height Bento Control Cards) -->
+    <section class="sf-v3-control-section" aria-label="Accounting control center">
+     <div class="sf-v3-control-grid">
+      <!-- Control Card 1: Working Capital (AR & AP) -->
+      <article class="sf-v3-control-card">
+       <header class="sf-v3-card-head">
+        <div class="sf-v3-card-title">
+         <h3>Working Capital</h3>
+        </div>
+        <span t-att-class="'sf-v3-status-pill is-'+workingCapitalCard.statusTone">
+         <svg t-if="workingCapitalCard.statusTone === 'good'" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.6 8.2 1.6 1.6 3.2-3.4"/></svg>
+         <svg t-elif="workingCapitalCard.statusTone === 'danger'" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 5v3.4M8 10.9h.01"/></svg>
+         <svg t-else="" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M5.6 8h4.8"/></svg>
+         <span t-esc="workingCapitalCard.statusText"/>
+        </span>
+       </header>
+       <div class="sf-v3-card-list">
+        <button type="button" class="sf-v3-metric-row" t-on-click="openPendingCollections">
+         <div class="sf-v3-metric-copy">
+          <span class="sf-v3-metric-name"><i class="sf-v3-dot is-emerald"/>Pending Collections (AR)</span>
+          <small t-esc="workingCapitalCard.arSub"/>
+         </div>
+         <strong class="sf-v3-metric-val is-positive" t-esc="workingCapitalCard.arValue"/>
+        </button>
+        <button type="button" class="sf-v3-metric-row" t-on-click="openSupplierPayables">
+         <div class="sf-v3-metric-copy">
+          <span class="sf-v3-metric-name"><i class="sf-v3-dot is-slate"/>Supplier Payables (AP)</span>
+          <small t-esc="workingCapitalCard.apSub"/>
+         </div>
+         <strong class="sf-v3-metric-val" t-esc="workingCapitalCard.apValue"/>
+        </button>
+        <button type="button" class="sf-v3-metric-row" t-on-click="openSupplierPayables">
+         <div class="sf-v3-metric-copy">
+          <span class="sf-v3-metric-name"><i t-att-class="'sf-v3-dot '+(workingCapitalCard.hasOverdue ? 'is-danger' : 'is-emerald')"/>Overdue Payables</span>
+          <small t-esc="workingCapitalCard.overdueSub"/>
+         </div>
+         <strong t-att-class="'sf-v3-metric-val '+(workingCapitalCard.hasOverdue ? 'is-danger' : 'is-muted')" t-esc="workingCapitalCard.overdueValue"/>
+        </button>
+       </div>
+       <footer class="sf-v3-card-foot">
+        <div t-if="workingCapitalCard.showBar" class="sf-v3-ratio-wrap">
+         <div class="sf-v3-ratio-bar" aria-hidden="true">
+          <span class="is-ar" t-att-style="workingCapitalCard.arStyle"/>
+          <span class="is-ap" t-att-style="workingCapitalCard.apStyle"/>
+         </div>
+         <div class="sf-v3-ratio-meta">
+          <span>AR <b t-esc="workingCapitalCard.arPct"/>%</span>
+          <span>AP <b t-esc="workingCapitalCard.apPct"/>%</span>
+         </div>
+        </div>
+        <div t-else="" class="sf-v3-foot-row">
+         <span class="sf-v3-foot-muted">Receivables &amp; open supplier bills</span>
+         <button type="button" class="sf-v3-foot-link" t-on-click="openSupplierPayables">Open bills <i class="fa fa-angle-right"/></button>
+        </div>
+       </footer>
+      </article>
+
+      <!-- Control Card 2: Reconciliation Health -->
+      <article class="sf-v3-control-card">
+       <header class="sf-v3-card-head">
+        <div class="sf-v3-card-title">
+         <h3>Reconciliation Health</h3>
+        </div>
+        <span t-att-class="'sf-v3-status-pill is-'+reconciliationCard.statusTone">
+         <svg t-if="reconciliationCard.statusTone === 'good'" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.6 8.2 1.6 1.6 3.2-3.4"/></svg>
+         <svg t-else="" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.6 13.6 12.6H2.4L8 2.6Z"/><path d="M8 6.4v2.8M8 11.1h.01"/></svg>
+         <span t-esc="reconciliationCard.statusText"/>
+        </span>
+       </header>
+       <div class="sf-v3-card-list">
+        <button type="button" class="sf-v3-metric-row" t-on-click="reconcileTopPendingBank">
+         <div class="sf-v3-metric-copy">
+          <span class="sf-v3-metric-name">Unreconciled Bank Lines</span>
+          <small t-esc="reconciliationCard.unreconciledSub"/>
+         </div>
+         <span t-att-class="'sf-v3-count-pill '+(reconciliationCard.unreconciledCount ? 'is-warn' : 'is-good')" t-esc="reconciliationCard.unreconciledCount"/>
+        </button>
+        <button type="button" class="sf-v3-metric-row" t-on-click="reviewBanks">
+         <div class="sf-v3-metric-copy">
+          <span class="sf-v3-metric-name">Statement vs Ledger</span>
+          <small t-esc="reconciliationCard.gapSub"/>
+         </div>
+         <span t-att-class="'sf-v3-count-pill '+(reconciliationCard.gapCount ? 'is-warn' : 'is-good')">
+          <svg t-if="reconciliationCard.gapCount" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.6 13.6 12.6H2.4L8 2.6Z"/><path d="M8 6.4v2.8M8 11.1h.01"/></svg>
+          <svg t-else="" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.6 8.2 1.6 1.6 3.2-3.4"/></svg>
+          <span t-esc="reconciliationCard.gapLabel"/>
+         </span>
+        </button>
+        <button type="button" class="sf-v3-metric-row" t-on-click="reviewBanks">
+         <div class="sf-v3-metric-copy">
+          <span class="sf-v3-metric-name">Opening Statements</span>
+          <small t-esc="reconciliationCard.missingSub"/>
+         </div>
+         <span t-att-class="'sf-v3-count-pill '+(reconciliationCard.missingCount ? 'is-warn' : 'is-good')">
+          <svg t-if="reconciliationCard.missingCount" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.6 13.6 12.6H2.4L8 2.6Z"/><path d="M8 6.4v2.8M8 11.1h.01"/></svg>
+          <svg t-else="" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.6 8.2 1.6 1.6 3.2-3.4"/></svg>
+          <span t-esc="reconciliationCard.missingLabel"/>
+         </span>
+        </button>
+       </div>
+       <footer class="sf-v3-card-foot">
+        <div class="sf-v3-health-foot">
+         <div class="sf-v3-health-track" aria-hidden="true">
+          <span t-att-class="reconciliationCard.isBalanced ? 'is-good' : 'is-warn'" t-att-style="reconciliationCard.barStyle"/>
+         </div>
+         <div class="sf-v3-foot-row">
+          <span class="sf-v3-foot-muted"><b t-esc="reconciliationCard.cleanBanks"/> / <t t-esc="reconciliationCard.totalBanks"/> banks balanced</span>
+          <button type="button" class="sf-v3-foot-link" t-on-click="reviewBanks">Review banks <i class="fa fa-angle-right"/></button>
+         </div>
+        </div>
+       </footer>
+      </article>
+
+      <!-- Control Card 3: Period Closing Checklist -->
+      <article class="sf-v3-control-card">
+       <header class="sf-v3-card-head">
+        <div class="sf-v3-card-title">
+         <h3>Closing Checklist</h3>
+        </div>
+        <div class="sf-v3-seg" role="tablist" aria-label="Closing checklist view">
+         <button type="button" role="tab" t-att-aria-selected="closingChecklistCard.tab === 'review' ? 'true' : 'false'" t-att-class="{'is-active': closingChecklistCard.tab === 'review'}" t-on-click="()=&gt;this.setAttentionTab('review')">
+          <span>Review</span>
+          <b t-if="closingChecklistCard.reviewCount" t-esc="closingChecklistCard.reviewCount"/>
+         </button>
+         <button type="button" role="tab" t-att-aria-selected="closingChecklistCard.tab === 'reconcile' ? 'true' : 'false'" t-att-class="{'is-active': closingChecklistCard.tab === 'reconcile'}" t-on-click="()=&gt;this.setAttentionTab('reconcile')">
+          <span>Banks</span>
+          <b t-if="closingChecklistCard.reconcileCount" t-esc="closingChecklistCard.reconcileCount"/>
          </button>
         </div>
-        <div t-if="!group.items.length" class="sf-expense-empty">
-         <span class="sf-empty-symbol">
-          <i class="fa fa-check"/>
-         </span>
-         <strong t-esc="state.expenseMode === 'needs_action' ? 'All clear' : 'No documents'"/>
-        </div>
-        <button t-if="group.items.length &gt; 3" type="button" class="sf-column-more" t-on-click="()=&gt;this.toggleExpenseGroup(group.key)">
-         <t t-if="state.expandedColumns.includes(group.key)">Show less</t>
-         <t t-else="">View all (<t t-esc="group.count"/>)</t>
-         <i class="fa fa-angle-right"/>
+       </header>
+       <div t-if="closingChecklistCard.tab === 'review'" class="sf-v3-card-list">
+        <button t-foreach="closingChecklistCard.reviewRows" t-as="item" t-key="item.key" type="button" class="sf-v3-metric-row" t-on-click="()=&gt;this.openChecklistAction(item.action)">
+         <div class="sf-v3-metric-copy">
+          <span class="sf-v3-metric-name" t-esc="item.label"/>
+          <small t-att-title="item.sub" t-esc="item.sub"/>
+         </div>
+         <span t-att-class="'sf-v3-count-pill '+(item.count ? 'is-warn' : 'is-good')" t-esc="item.count"/>
         </button>
-       </t>
-       <div t-else="" class="sf-expense-empty is-restricted">
-        <i class="fa fa-lock"/>
-        <strong>Access required</strong>
-        <small>Your role does not include these documents.</small>
+       </div>
+       <div t-else="" class="sf-v3-card-list">
+        <button t-foreach="closingChecklistCard.reconcileRows" t-as="bank" t-key="bank.id" type="button" class="sf-v3-metric-row" t-on-click="()=&gt;this.open(bank.id,'reconcile')">
+         <div class="sf-v3-metric-copy">
+          <span class="sf-v3-metric-name" t-esc="bank.name"/>
+          <small t-esc="bank.sub"/>
+         </div>
+         <span class="sf-v3-count-pill is-warn">
+          <svg class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8v3.4l2.2 1.3"/></svg>
+          <span><t t-esc="bank.pending"/> pending</span>
+         </span>
+        </button>
+        <div t-if="!closingChecklistCard.reconcileRows.length" class="sf-v3-all-clear">
+         <i class="fa fa-check-circle" aria-hidden="true"/>
+         <div>
+          <strong>All banks reconciled</strong>
+          <small>No pending statement lines in this period.</small>
+         </div>
+        </div>
+       </div>
+       <footer class="sf-v3-card-foot">
+        <div class="sf-v3-foot-row">
+         <span t-att-class="closingChecklistCard.isReady ? 'sf-v3-foot-good' : 'sf-v3-foot-muted'" t-esc="closingChecklistCard.footerLabel"/>
+         <button type="button" class="sf-v3-foot-link" t-on-click="openHeroReport">Open P&amp;L <i class="fa fa-angle-right"/></button>
+        </div>
+       </footer>
+      </article>
+     </div>
+    </section>
+
+    <!-- ROW 3: FINANCIAL HEALTH (Segmented Gradient Semi-Circle Gauge) + BRANCH PERFORMANCE HEATMAP (5 Restaurants + CWH) -->
+    <section class="sf-v3-section sf-v3-intel-section" aria-label="Financial health and branch performance heatmap">
+     <div class="sf-v3-intel-grid">
+      <!-- Left: Financial Health Segmented Semi-Circle Arc Gauge -->
+      <article class="sf-v3-intel-card sf-v3-health-card">
+       <header class="sf-v3-card-head">
+        <div class="sf-v3-card-title">
+         <h3>Financial Health</h3>
+        </div>
+        <span t-att-class="'sf-v3-status-pill is-'+financialHealthGauge.statusTone">
+         <svg t-if="financialHealthGauge.statusTone === 'good'" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.6 8.2 1.6 1.6 3.2-3.4"/></svg>
+         <svg t-elif="financialHealthGauge.statusTone === 'warn'" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.6 13.6 12.6H2.4L8 2.6Z"/><path d="M8 6.4v2.8M8 11.1h.01"/></svg>
+         <svg t-elif="financialHealthGauge.statusTone === 'danger'" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 5v3.4M8 10.9h.01"/></svg>
+         <svg t-else="" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M5.6 8h4.8"/></svg>
+         <span t-esc="financialHealthGauge.statusText"/>
+        </span>
+       </header>
+
+       <div class="sf-v3-gauge-stage" t-on-mouseleave="()=&gt;this.state.hoveredHealth=null">
+        <svg viewBox="0 0 340 184" class="sf-v3-gauge-svg" role="img" aria-label="Financial health segmented semi-circle gauge">
+         <!-- Subtle inner decorative track -->
+         <path d="M 80 164 A 90 90 0 0 1 260 164" fill="none" stroke="#F0F0EE" stroke-width="2" stroke-dasharray="3 4"/>
+         <!-- 32 modern stepped gradient capsules -->
+         <g t-foreach="financialHealthGauge.notches" t-as="n" t-key="n.idx" t-att-transform="n.transform" class="sf-v3-gauge-notch" t-on-mouseenter="()=&gt;this.state.hoveredHealth = n.key === 'empty' ? null : n.key">
+          <rect x="-4.1" t-att-y="n.y" width="8.2" t-att-height="n.h" rx="4.1" t-att-fill="n.color" t-att-opacity="n.opacity"/>
+         </g>
+        </svg>
+        <div class="sf-v3-gauge-center">
+         <strong t-att-style="'color:'+financialHealthGauge.centerColor" t-esc="financialHealthGauge.centerValue"/>
+         <span t-esc="financialHealthGauge.centerLabel"/>
+         <small t-esc="financialHealthGauge.centerSub"/>
+        </div>
+       </div>
+
+       <div class="sf-v3-health-legend" t-on-mouseleave="()=&gt;this.state.hoveredHealth=null">
+        <button t-foreach="financialHealthGauge.items" t-as="item" t-key="item.key" type="button" t-att-class="'sf-v3-health-pill'+(item.isActive ? ' is-active' : '')+(item.isDim ? ' is-dim' : '')" t-on-mouseenter="()=&gt;this.state.hoveredHealth=item.key" t-on-click="openHeroReport">
+         <div class="sf-v3-hp-top">
+          <span class="sf-v3-hp-dot" t-att-style="item.dotStyle"/>
+          <span class="sf-v3-hp-name" t-esc="item.label"/>
+          <strong class="sf-v3-hp-pct" t-esc="item.pctLabel"/>
+         </div>
+         <div class="sf-v3-hp-sub">
+          <span t-esc="item.display"/>
+          <small t-esc="item.target"/>
+         </div>
+        </button>
+       </div>
+      </article>
+
+      <!-- Right: Branch Performance Heatmap (5 Restaurant Branches + CWH Matrix) -->
+      <article class="sf-v3-intel-card sf-v3-heatmap-card">
+       <header class="sf-v3-card-head">
+        <div class="sf-v3-card-title">
+         <h3>Branch Performance Heatmap</h3>
+        </div>
+        <div class="sf-v3-heat-legend" aria-label="Heatmap intensity legend">
+         <span><i class="is-h4"/>Strong</span>
+         <span><i class="is-h3"/>Good</span>
+         <span><i class="is-h2"/>Watch</span>
+         <span><i class="is-h1"/>Alert</span>
+        </div>
+       </header>
+
+       <div t-if="branchHeatmapCard.hasRows" class="sf-v3-heatmap-matrix">
+        <div class="sf-v3-hm-head">
+         <span>Unit</span>
+         <span>Net Sales</span>
+         <span>COGS</span>
+         <span>Labor</span>
+         <span>OPEX</span>
+         <span>Margin</span>
+        </div>
+        <div class="sf-v3-hm-rows">
+         <button t-foreach="branchHeatmapCard.rows" t-as="row" t-key="row.id" type="button" t-att-class="'sf-v3-hm-row'+(row.isCwh ? ' is-cwh' : '')+(row.isFocused ? ' is-focused' : '')" t-on-click="()=&gt;this.focusHeatmapUnit(row)">
+          <div class="sf-v3-hm-unit">
+           <strong t-att-title="row.name" t-esc="row.name"/>
+           <span t-if="row.isCwh" class="sf-v3-hm-tag">CWH</span>
+          </div>
+          <span t-att-class="'sf-v3-hm-cell is-'+row.salesTier" t-att-title="'Net Sales: '+row.salesFull" t-esc="row.salesLabel"/>
+          <span t-att-class="'sf-v3-hm-cell is-'+row.cogsTier" t-att-title="row.cogsTitle" t-esc="row.cogsLabel"/>
+          <span t-att-class="'sf-v3-hm-cell is-'+row.laborTier" t-att-title="row.laborTitle" t-esc="row.laborLabel"/>
+          <span t-att-class="'sf-v3-hm-cell is-'+row.opexTier" t-att-title="row.opexTitle" t-esc="row.opexLabel"/>
+          <span t-att-class="'sf-v3-hm-cell is-bold is-'+row.marginTier" t-att-title="row.marginTitle" t-esc="row.marginLabel"/>
+         </button>
+        </div>
+       </div>
+       <div t-else="" class="sf-v3-activity-empty">
+        <p>Select companies with restaurant branches or CWH to view the performance heatmap.</p>
        </div>
       </article>
      </div>
     </section>
-   </t></div></section>
+
+    <!-- PHASE 4: EXPENSE & PAYABLES COMMAND DESK (Unified Compact Card matching Bank Accounts) -->
+    <section t-if="expenseDesk and expenseDesk.available" class="sf-v3-section sf-v3-expense-desk" t-att-aria-busy="state.boardBusy" aria-label="Expense and payables command desk">
+     <div class="sf-v3-expense-card">
+      <div class="sf-v3-section-head">
+       <div class="sf-v3-head-title">
+        <h2>Expense &amp; Payables Desk</h2>
+        <span class="sf-v3-pill" t-esc="expenseDesk.scopeName"/>
+       </div>
+       <div class="sf-v3-filter-bar">
+        <div t-if="expenseDesk.hasMultiCurrency" class="sf-v3-seg sf-v3-exp-cur-seg" role="tablist" aria-label="Filter expenses by currency">
+         <button t-foreach="expenseDesk.currencies" t-as="cur" t-key="cur.code" type="button" role="tab" t-att-aria-selected="cur.isActive ? 'true' : 'false'" t-att-class="{'is-active': cur.isActive}" t-on-click="()=&gt;this.setExpenseCurrency(cur.code)">
+          <span t-esc="cur.code"/>
+         </button>
+        </div>
+        <div class="sf-v3-seg" role="tablist" aria-label="Filter expenses by action status">
+         <button type="button" role="tab" t-att-aria-selected="expenseDesk.mode === 'needs_action' ? 'true' : 'false'" t-att-class="{'is-active': expenseDesk.mode === 'needs_action'}" t-on-click="()=&gt;this.setExpenseMode('needs_action')">
+          <span>Needs Action</span>
+          <b t-if="expenseDesk.totalNeedsCount" t-esc="expenseDesk.totalNeedsCount"/>
+         </button>
+         <button type="button" role="tab" t-att-aria-selected="expenseDesk.mode === 'all' ? 'true' : 'false'" t-att-class="{'is-active': expenseDesk.mode === 'all'}" t-on-click="()=&gt;this.setExpenseMode('all')">
+          <span>All Items</span>
+          <small class="sf-v3-seg-cnt" t-esc="expenseDesk.totalAllCount"/>
+         </button>
+        </div>
+        <button t-if="expenseDesk.canViewBills" type="button" class="cwh-ops-link" t-on-click="()=&gt;this.openExpenseBills(false)">View bills</button>
+        <button t-if="expenseDesk.canCreateBill" type="button" class="sf-v3-primary-pill" t-on-click="()=&gt;this.openExpenseBills(true)">+ New bill</button>
+       </div>
+      </div>
+
+      <!-- Unified Horizontal 4-Cell Apple/Linear Metric Strip (Single-Currency Scoped) -->
+      <div class="sf-v3-expense-strip" role="group" aria-label="Expense category summary">
+       <button t-foreach="expenseDesk.tiles" t-as="tile" t-key="tile.key" type="button" t-att-class="'sf-v3-exp-cell'+(tile.isActive ? ' is-active' : '')+(!tile.hasMoney ? ' is-empty' : '')" t-att-aria-pressed="tile.isActive ? 'true' : 'false'" t-att-title="tile.title" t-on-click="()=&gt;this.selectExpenseGroup(tile.key)">
+        <img class="sf-v3-exp-icon" t-att-src="tile.iconUrl" alt="" aria-hidden="true"/>
+        <div class="sf-v3-exp-copy">
+         <div class="sf-v3-exp-top">
+          <span class="sf-v3-exp-title" t-esc="tile.title"/>
+          <span t-att-class="'sf-v3-count-pill '+(tile.hasNeeds ? 'is-warn' : 'is-good')" t-esc="tile.needsCount"/>
+         </div>
+         <div class="sf-v3-exp-val">
+          <strong t-if="tile.hasMoney" t-esc="tile.primaryDisplay"/>
+          <strong t-else="" class="is-zero">No open balance</strong>
+         </div>
+         <div class="sf-v3-exp-meta">
+          <span t-esc="tile.basisLabel"/>
+          <span class="sf-v3-exp-dot" aria-hidden="true">·</span>
+          <span><b t-esc="tile.allCount"/> in period</span>
+         </div>
+        </div>
+       </button>
+      </div>
+
+      <!-- Compact Group Quick Filter Bar -->
+      <div class="sf-v3-desk-subbar">
+       <div class="sf-v3-seg" role="tablist" aria-label="Filter expense items by category group">
+        <button t-foreach="expenseDesk.groupTabs" t-as="gtab" t-key="gtab.key" type="button" role="tab" t-att-aria-selected="gtab.isActive ? 'true' : 'false'" t-att-class="{'is-active': gtab.isActive}" t-on-click="()=&gt;this.state.expenseGroup = gtab.key">
+         <span t-esc="gtab.label"/>
+         <small class="sf-v3-seg-cnt" t-esc="gtab.count"/>
+        </button>
+       </div>
+       <span class="sf-v3-desk-hint">Document &amp; settlement amounts — click any row to open in Odoo</span>
+      </div>
+
+      <!-- Compact Bordered Notion Action Table (6 Clean Columns, sticky header, scrollable) -->
+      <div class="sf-v3-table-wrap sf-v3-expense-wrap">
+       <table class="sf-v3-table sf-v3-expense-table">
+        <thead>
+         <tr>
+          <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.5h6.5L13 5.5v8H3.5v-11Z"/><path d="M9.5 2.5v3.2H13M6 8.5h4M6 11h3"/></svg><span>Document / Supplier</span></span></th>
+          <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13V4.5L8 2.5l5 2V13M6 7h1.5M8.5 7H10M6 9.8h1.5M8.5 9.8H10"/></svg><span>Unit</span></span></th>
+          <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.2 7.8 2.8h5.4v5.4l-5.3 5.3-5.4-5.3Z"/><circle cx="10.4" cy="5.6" r="1"/></svg><span>Category</span></span></th>
+          <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.8 8.2 1.5 1.5 3-3.2"/></svg><span>Status</span></span></th>
+          <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M5.5 2v2.5M10.5 2v2.5M2.5 6.8h11"/></svg><span>Date / Due</span></span></th>
+          <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 3 4.8 13M11.2 3 9.8 13M3 6.2h10M2.6 9.8h10"/></svg><span>Amount</span></span></th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr t-foreach="expenseDesk.rows" t-as="item" t-key="item.key" t-att-class="{'is-urgent-row': item.isDueUrgent}" t-on-click="()=&gt;this.openExpenseItem(item.raw)">
+          <td>
+           <div class="sf-v3-doc-cell">
+            <button type="button" class="sf-v3-link-btn" t-on-click.stop="()=&gt;this.openExpenseItem(item.raw)" t-att-title="item.title" t-esc="item.title"/>
+            <small t-att-title="item.detail">
+             <span t-esc="item.reference"/>
+             <span t-if="item.isGrouped" class="sf-v3-group-chip"><t t-esc="item.billCount"/> bills</span>
+            </small>
+           </div>
+          </td>
+          <td><span class="sf-v3-bank-pill" t-att-title="item.unit" t-esc="item.unit"/></td>
+          <td>
+           <div class="sf-v3-cat-cell">
+            <strong t-esc="item.groupLabel"/>
+            <small t-att-title="item.category" t-esc="item.category"/>
+           </div>
+          </td>
+          <td>
+           <span t-att-class="'sf-v3-exp-status is-'+item.tone">
+            <svg t-if="item.tone === 'urgent'" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 5v3.4M8 10.9h.01"/></svg>
+            <svg t-elif="item.tone === 'review'" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.6 13.6 12.6H2.4L8 2.6Z"/><path d="M8 6.4v2.8M8 11.1h.01"/></svg>
+            <svg t-elif="item.tone === 'done'" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.6 8.2 1.6 1.6 3.2-3.4"/></svg>
+            <svg t-else="" class="sf-v3-pill-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8v3.4l2.2 1.3"/></svg>
+            <span t-esc="item.statusLabel"/>
+           </span>
+          </td>
+          <td t-att-title="item.dateTitle" t-att-class="item.isDueUrgent ? 'is-danger-date' : 'is-muted'" t-esc="item.dateDisplay"/>
+          <td>
+           <div class="sf-v3-num-stack">
+            <strong class="is-strong" t-esc="item.amountDisplay"/>
+            <small t-esc="item.basisLabel"/>
+           </div>
+          </td>
+         </tr>
+         <tr t-if="!expenseDesk.rows.length" class="sf-v3-empty-row">
+          <td colspan="6" class="sf-v3-table-empty">
+           <t t-if="expenseDesk.mode === 'needs_action'">All expense items in this selection are clear — switch to All Items to review settled records.</t>
+           <t t-else="">No expense records in this period and selection.</t>
+          </td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section>
+   </div>
+  </section>
  </t>
 </templates>

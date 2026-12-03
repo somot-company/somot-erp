@@ -1,34 +1,41 @@
 // So Mot approved digital palette. Ref: docs/project/BRAND_COLORS.md
 :root {
- --sm-entry-background:linear-gradient(150deg,#01613b,#034b30);
- --sm-brand-dark:#034b30;
- --sm-brand-green:#01613b;
+ --sm-hero-canvas:radial-gradient(62% 58% at 14% 16%,rgba(0,155,15,.24) 0%,rgba(0,155,15,0) 68%),radial-gradient(50% 48% at 88% 84%,rgba(22,181,60,.14) 0%,rgba(0,155,15,0) 70%),linear-gradient(155deg,#0b1f13 0%,#07150d 52%,#050f09 100%);
+ --sm-hero-backdrop:radial-gradient(ellipse at 10% 0%,rgba(0,155,15,.08) 0%,transparent 52%),radial-gradient(ellipse at 92% 18%,rgba(22,181,60,.06) 0%,transparent 48%),linear-gradient(180deg,#ebf3ec 0%,#f2f7f3 62%,#f6f9f7 100%);
+ --sm-hero-card:radial-gradient(ellipse at 8% 8%,rgba(0,155,15,.26) 0%,transparent 50%),radial-gradient(ellipse at 92% 84%,rgba(34,197,94,.16) 0%,transparent 54%),linear-gradient(145deg,#10351e 0%,#0b2415 58%,#081a0f 100%);
+ --sm-hero-card-border:rgba(255,255,255,.12);
+ --sm-hero-card-accent:#42e361;
+ --sm-hero-card-ink:#f4fff6;
+ --sm-hero-card-muted:#b5d4be;
+ --sm-entry-background:var(--sm-hero-canvas);
+ --sm-brand-dark:#007d0c;
+ --sm-brand-green:#009b0f;
  --sm-brand-yellow:#fed350;
  --sm-brand-red:#ad1f25;
  --sm-brand-white:#fff;
- --sm-brand-tint:#e6f1eb;
- --sm-neutral-page:#f3f6f4;
+ --sm-brand-tint:#f2f2ef;
+ --sm-neutral-page:#f7f7f5;
  --sm-neutral-card:#fff;
- --sm-neutral-subtle:#f6f8f7;
- --sm-neutral-border:#e6e6e6;
+ --sm-neutral-subtle:#f4f4f2;
+ --sm-neutral-border:#e9e9e7;
  --sm-semantic-warning-bg:#fff5d1;
  --sm-semantic-warning-text:#745719;
  --sm-semantic-danger-bg:#fae9e9;
- --sm-semantic-success-bg:#eaf3ea;
- --sm-data-in:#01613b;
+ --sm-semantic-success-bg:#eaf7ec;
+ --sm-data-in:#009b0f;
  --sm-data-out:#c65470;
 }
 
-:root {--sm-finance-ink:#18352c;--sm-finance-icon:#147451;--sm-data-in:#147451;--sm-data-out:#765d94;}
+:root {--sm-finance-ink:#1f1f1d;--sm-finance-icon:#009b0f;--sm-data-in:#009b0f;--sm-data-out:#765d94;}
 
-// UI hierarchy: one source for all repeated surface roles.
+// UI hierarchy: one source for all repeated surface roles (Notion Flat Neutral + #009B0F accent).
 :root {
- --sm-level-1:#01613b;
- --sm-level-1-hover:#034b30;
- --sm-level-2:#e6f1eb;
- --sm-level-3:#f3f6f4;
+ --sm-level-1:#009b0f;
+ --sm-level-1-hover:#007d0c;
+ --sm-level-2:#f2f2ef;
+ --sm-level-3:#f7f7f5;
  --sm-surface-white:#fff;
- --sm-ui-ink:#18352c;
- --sm-ui-icon:#3b7d3b;
- --sm-control-selected-border:#9fc3af;
+ --sm-ui-ink:#1f1f1d;
+ --sm-ui-icon:#37352f;
+ --sm-control-selected-border:#d4d4d0;
 }

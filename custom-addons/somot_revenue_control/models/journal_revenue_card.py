@@ -1,9 +1,12 @@
+import calendar
 import json
 from datetime import datetime, time, timedelta
+from dateutil.relativedelta import relativedelta
 import pytz
 from odoo import api, fields, models, _
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools.misc import format_amount
+from .pnl_config import COGS, OPEX, PNL_CATEGORIES
 
 class RevenueOverviewCompany(models.Model):
     _inherit='res.company'
@@ -153,12 +156,47 @@ class RevenueOverviewCompany(models.Model):
                  'needs_attention':len(records.filtered(lambda r:r.source_state in ('changed','missing')))}
         if include_daily:
             days={}
+            channels_map={}
+            deductions_map={}
             for record in records:
                 key=str(record.date)
                 day=days.setdefault(key,{'date':key,'gross_sales':0,'net_sales':0})
                 day['gross_sales']+=record.gross
                 day['net_sales']+=record.net_sales
+                ch=record.channel or 'other'
+                ch_row=channels_map.setdefault(ch,{'channel':ch,'gross_sales':0.0,'commission':0.0,'net_sales':0.0,'marketing':0.0,'sales_expense':0.0,'expected':0.0,'count':0})
+                ch_row['gross_sales']+=record.gross
+                ch_row['commission']+=record.commission
+                ch_row['net_sales']+=record.net_sales
+                ch_row['marketing']+=record.marketing
+                ch_row['sales_expense']+=record.sales_expense
+                ch_row['expected']+=record.expected_receipts
+                ch_row['count']+=1
+                try:
+                    cls_data=json.loads(record.classification_json or '{}')
+                except (ValueError,TypeError):
+                    cls_data={}
+                comps=cls_data.get('components') or []
+                if comps:
+                    for comp in comps:
+                        amt=float(comp.get('amount') or 0)
+                        if not amt:continue
+                        grp=comp.get('group') or 'sales_expense'
+                        sf=comp.get('source_field') or 'other'
+                        dkey=(grp,sf)
+                        drow=deductions_map.setdefault(dkey,{'group':grp,'source_field':sf,'amount':0.0,'channels':set()})
+                        drow['amount']+=amt
+                        drow['channels'].add(ch)
+                else:
+                    for grp,sf,amt in (('sales_deduction','commission',record.commission),('marketing','marketing',record.marketing),('sales_expense','sales_expense',record.sales_expense)):
+                        if not amt:continue
+                        dkey=(grp,sf)
+                        drow=deductions_map.setdefault(dkey,{'group':grp,'source_field':sf,'amount':0.0,'channels':set()})
+                        drow['amount']+=amt
+                        drow['channels'].add(ch)
             summary['days']=list(days.values())
+            summary['channels']=[dict(v,total_deduction=v['gross_sales']-v['expected']) for v in channels_map.values()]
+            summary['deduction_components']=[dict(group=v['group'],source_field=v['source_field'],amount=self.currency_id.round(v['amount']),channels=sorted(v['channels'])) for v in deductions_map.values()]
         summary['total_deduction']=summary['gross_sales']-summary['expected']
         for key in ('total_deduction','gross_sales','net_sales','marketing','sales_expense','expected','posted_net_sales','received'):
             summary[key+'_display']=format_amount(self.env,summary[key],self.currency_id)
@@ -169,12 +207,178 @@ class RevenueOverviewCompany(models.Model):
         if not self.env.user.has_group('account.group_account_user'):
             raise AccessError(_('Accounting access is required.'))
         start,end=self._somot_overview_dates(date_from,date_to)
-        units=self._somot_overview_units()
+        units=self._somot_overview_units().filtered(lambda c:not c._somot_is_cwh())
         rows=[]
         for unit in units.sorted(lambda c:c.name):
             values=unit._somot_revenue_summary_values(exact_unit=True,date_from=start,date_to=end,include_daily=True)
-            rows.append(dict(values,id=unit.id,name=unit.name,parent_path=unit.parent_path,is_restaurant_group=(not unit.parent_id and 'restaurant' in unit.name.lower()),currency_id=unit.currency_id.id,currency_name=unit.currency_id.name,is_cwh=unit._somot_is_cwh()))
-        return {'rows':rows,'period':str(start)+' - '+str(end),'dateFrom':str(start),'dateTo':str(end)}
+            rows.append(dict(values,id=unit.id,name=unit.name,parent_path=unit.parent_path,is_restaurant_group=(not unit.parent_id and 'restaurant' in unit.name.lower()),currency_id=unit.currency_id.id,currency_name=unit.currency_id.name,is_cwh=False))
+        return {'rows':rows,'period':str(start)+' - '+str(end),'dateFrom':str(start),'dateTo':str(end),'uiDemoAllowed':self.env.cr.dbname=='somot_uat_20261120'}
+
+    def _somot_overview_pnl_context(self, unit_id=None):
+        units=self._somot_overview_units().filtered(lambda c:not c._somot_is_cwh())
+        if unit_id:
+            chosen=units.filtered(lambda c:c.id==int(unit_id))
+            if not chosen:
+                raise AccessError(_('This revenue unit is outside the current company scope.'))
+            scope_units=units.filtered(lambda c:c.id==chosen.id or str(chosen.id) in (c.parent_path or '').split('/'))
+        else:
+            scope_units=units
+        if not scope_units:
+            return None,None,None
+        currencies=scope_units.currency_id
+        if self.env.company.currency_id in currencies:
+            currency=self.env.company.currency_id
+        else:
+            currency=max(currencies,key=lambda cur:len(scope_units.filtered(lambda u:u.currency_id==cur)))
+        scope_units=scope_units.filtered(lambda c:c.currency_id==currency)
+        authorized=self.env.user.company_ids
+        same_cur=authorized.filtered(lambda c:c.currency_id==currency)
+        valid_allowed=self.env['res.company']
+        for comp in same_cur:
+            desc=self.env['res.company'].search([('id','child_of',comp.id)])
+            if desc<=same_cur:
+                valid_allowed|=comp
+        target_units=scope_units & valid_allowed
+        if not target_units:
+            return None,None,None
+        ctx=self._somot_overview_data_context()
+        allowed_ids=list(dict.fromkeys(target_units.ids+valid_allowed.ids))
+        return target_units,currency,dict(ctx,allowed_company_ids=allowed_ids)
+
+    @api.model
+    def somot_overview_pnl(self, date_from=None, date_to=None, unit_id=None):
+        if not self.env.user.has_group('account.group_account_user'):
+            return dict(available=False,uiDemoAllowed=self.env.cr.dbname=='somot_uat_20261120',reason='Accounting access is required.')
+        start,end=self._somot_overview_dates(date_from,date_to)
+        target_units,currency,report_ctx=self._somot_overview_pnl_context(unit_id=unit_id)
+        if not target_units:
+            return dict(available=False,uiDemoAllowed=self.env.cr.dbname=='somot_uat_20261120',reason='Select operating units with the same reporting currency.')
+        days=(end-start).days+1
+        whole_months=start.day==1 and end.day==calendar.monthrange(end.year,end.month)[1]
+        months=(end.year-start.year)*12+end.month-start.month+1
+        prev_start=start-relativedelta(months=months) if whole_months else start-timedelta(days=days)
+        prev_end=start-timedelta(days=1)
+        Report=self.env['somot.pnl.report'].with_context(report_ctx)
+        consolidate=len(target_units.root_id)>1
+        def extract(rep):
+            payload=json.loads(rep.totals_json or '{}')
+            matrix=payload.get('matrix',{})
+            net=matrix.get('net_sales',{}).get('total')
+            raw_cogs=matrix.get('total_cogs',{}).get('total')
+            raw_opex=matrix.get('total_opex',{}).get('total')
+            cogs=-raw_cogs if raw_cogs is not None else None
+            opex=-raw_opex if raw_opex is not None else None
+            ebit=matrix.get('ebit',{}).get('total')
+            total_exp=(cogs+opex) if (cogs is not None and opex is not None) else (opex if opex is not None else None)
+            return payload,matrix,dict(net_sales=net,total_cogs=cogs,total_opex=opex,ebit=ebit,total_expenses=total_exp)
+        try:
+            with self.env.cr.savepoint():
+                report=Report.create({'date_from':start,'date_to':end,'company_ids':[(6,0,target_units.ids)],'consolidate':consolidate})
+                report.action_generate()
+                payload,matrix,cur=extract(report)
+                prev_report=Report.create({'date_from':prev_start,'date_to':prev_end,'company_ids':[(6,0,target_units.ids)],'consolidate':consolidate})
+                prev_report.action_generate()
+                _,_,prior=extract(prev_report)
+                trend={str(start+timedelta(days=i)):dict(date=str(start+timedelta(days=i)),in_amount=0.0,out_amount=0.0,has_data=False) for i in range(days)}
+                for line in report.line_ids.filtered(lambda l:l.category in ('sales','deductions')):
+                    when=line.move_line_id.date or line.management_id.date
+                    if when and str(when) in trend:
+                        trend[str(when)]['in_amount']+=line.amount
+                        trend[str(when)]['has_data']=True
+        except (AccessError,UserError) as exc:
+            return dict(available=False,uiDemoAllowed=self.env.cr.dbname=='somot_uat_20261120',reason=str(exc))
+        fmt=lambda val:format_amount(self.env,val,currency) if val is not None else '—'
+        def pct_change(now_val,old_val):
+            return round((now_val-old_val)/abs(old_val)*100,1) if now_val is not None and old_val not in (None,0) else None
+        cogs_amt=max(0.0,cur['total_cogs'] or 0.0)
+        labor_amt=max(0.0,-(matrix.get('labor',{}).get('total') or 0.0))
+        rental_amt=max(0.0,-(matrix.get('rental',{}).get('total') or 0.0))
+        mkt_sales_amt=max(0.0,-((matrix.get('marketing',{}).get('total') or 0.0)+(matrix.get('sales_expense',{}).get('total') or 0.0)))
+        util_amt=max(0.0,-(matrix.get('utilities',{}).get('total') or 0.0))
+        other_base=sum(max(0.0,-(matrix.get(code,{}).get('total') or 0.0)) for code in ('management_fee','depreciation','other_expense'))
+        if mkt_sales_amt>0:
+            raw_groups=[
+                ('total_cogs','Cost of Goods Sold',cogs_amt,'#009b0f'),
+                ('labor','Labor Costs',labor_amt,'#0ea5e9'),
+                ('rental','Rental',rental_amt,'#f59e0b'),
+                ('marketing_sales','Marketing & Sales',mkt_sales_amt,'#6366f1'),
+                ('other','Other Operating',util_amt+other_base,'#f43f5e'),
+            ]
+        else:
+            raw_groups=[
+                ('total_cogs','Cost of Goods Sold',cogs_amt,'#009b0f'),
+                ('labor','Labor Costs',labor_amt,'#0ea5e9'),
+                ('rental','Rental',rental_amt,'#f59e0b'),
+                ('utilities','Utilities',util_amt,'#6366f1'),
+                ('other','Other Operating',mkt_sales_amt+other_base,'#f43f5e'),
+            ]
+        groups=[dict(key=k,label=lbl,amount=currency.round(amt),value=fmt(amt),color=col) for k,lbl,amt,col in raw_groups]
+        categories=dict(PNL_CATEGORIES)
+        cogs_breakdown=[
+            dict(key=code,label=categories[code].replace('COGS — ',''),amount=-matrix[code]['total'],value=fmt(-matrix[code]['total']))
+            for code in COGS if matrix.get(code,{}).get('total')
+        ]
+        cogs_sum=sum(abs(row['amount']) for row in cogs_breakdown)
+        for row in cogs_breakdown:
+            row['share']=round(abs(row['amount'])/cogs_sum*100,1) if cogs_sum else 0
+        cogs_breakdown.sort(key=lambda row:abs(row['amount']),reverse=True)
+        opex_val=cur['total_opex']
+        expenses=[
+            dict(key=code,label=categories[code],amount=-matrix[code]['total'],value=fmt(-matrix[code]['total']))
+            for code in OPEX if matrix.get(code,{}).get('total')
+        ]
+        for row in expenses:
+            row['share']=round(abs(row['amount'])/abs(opex_val)*100,1) if opex_val else 0
+        expenses.sort(key=lambda row:abs(row['amount']),reverse=True)
+        issues=payload.get('issues',[])
+        provisional=bool(issues or cur['ebit'] is None)
+        net_val=cur['net_sales']
+        ebit_val=cur['ebit']
+        exp_val=cur['total_expenses']
+        margin=round(ebit_val/net_val*100,1) if (ebit_val is not None and net_val) else None
+        ratio=round(exp_val/net_val*100,1) if (exp_val is not None and net_val) else None
+        note='Provisional · inventory closing pending' if ebit_val is None else ('Provisional · review required' if provisional else 'Company P&L · selected period')
+        return dict(
+            available=True,
+            uiDemoAllowed=self.env.cr.dbname=='somot_uat_20261120',
+            currency=currency.name,
+            netSales=net_val,
+            netSalesDisplay=fmt(net_val),
+            netSalesChange=pct_change(net_val,prior['net_sales']),
+            ebit=ebit_val,
+            ebitDisplay=fmt(ebit_val),
+            ebitNegative=bool(ebit_val is not None and ebit_val<0),
+            ebitChange=pct_change(ebit_val,prior['ebit']),
+            ebitMargin=margin,
+            totalCogs=cur['total_cogs'],
+            cogsTotalDisplay=fmt(cur['total_cogs']),
+            totalOpex=cur['total_opex'],
+            opexTotalDisplay=fmt(cur['total_opex']),
+            cogsBreakdown=cogs_breakdown,
+            expenses=expenses,
+            totalExpenses=exp_val,
+            totalExpensesDisplay=fmt(exp_val),
+            totalExpensesChange=pct_change(exp_val,prior['total_expenses']),
+            expenseRatio=ratio,
+            provisional=provisional,
+            note=note,
+            groups=groups,
+            trend=list(trend.values()),
+            hasActivity=bool((net_val or 0)!=0 or (exp_val or 0)!=0 or ebit_val is not None),
+        )
+
+    @api.model
+    def somot_overview_open_pnl(self, date_from=None, date_to=None, unit_id=None):
+        if not self.env.user.has_group('account.group_account_user'):
+            raise AccessError(_('Accounting access is required.'))
+        start,end=self._somot_overview_dates(date_from,date_to)
+        target_units,currency,report_ctx=self._somot_overview_pnl_context(unit_id=unit_id)
+        if not target_units:
+            raise UserError(_('Select operating units with the same reporting currency.'))
+        report=self.env['somot.pnl.report'].with_context(report_ctx).create({
+            'date_from':start,'date_to':end,'company_ids':[(6,0,target_units.ids)],'consolidate':len(target_units.root_id)>1,
+        })
+        return report.action_generate()
 
     @api.model
     def somot_overview_open(self, unit_ids, report=False, date_from=None, date_to=None):

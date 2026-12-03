@@ -1,0 +1,27 @@
+{
+  "messages": {
+    "provider": "Icons8",
+    "style": "iOS Filled",
+    "source": "https://img.icons8.com/ios-filled/50/005640/chat.png"
+  },
+  "tasks": {
+    "provider": "Icons8",
+    "style": "iOS Filled",
+    "source": "https://img.icons8.com/ios-filled/50/005640/clock.png"
+  },
+  "apps": {
+    "provider": "Icons8",
+    "style": "iOS Filled",
+    "source": "https://img.icons8.com/ios-filled/50/005640/apps.png"
+  },
+  "company": {
+    "provider": "Icons8",
+    "style": "iOS Filled",
+    "source": "https://img.icons8.com/ios-filled/50/005640/organization.png"
+  },
+  "profile": {
+    "provider": "Icons8",
+    "style": "iOS Filled",
+    "source": "https://img.icons8.com/ios-filled/50/005640/user.png"
+  }
+}

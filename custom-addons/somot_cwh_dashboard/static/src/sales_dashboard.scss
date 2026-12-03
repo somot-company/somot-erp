@@ -1,18 +1,18 @@
 .sm-sales-dashboard {
- flex:0 0 auto;background:#fff;padding:24px 18px 16px;border-bottom:1px solid #eef0ef;
+ flex:0 0 auto;background:#FFFFFF;padding:24px 18px 16px;border-bottom:1px solid #ECECEB;
  overflow-x:auto;font-family:"Nunito",sans-serif;
  .sm-sales-dashboard-grid {display:grid;grid-template-columns:64px repeat(7,minmax(130px,1fr));gap:4px;min-width:1000px;}
- .sm-sales-row-label {display:flex;align-items:center;justify-content:center;font:500 14px/20px "Nunito",sans-serif;color:#005640;}
- .sm-sales-stat {border:0;background:#f6f7f8;color:#005640;text-align:center;border-radius:16px;box-shadow:none;cursor:pointer;}
+ .sm-sales-row-label {display:flex;align-items:center;justify-content:center;font:600 14px/20px "Nunito",sans-serif;color:#6F6F6B;}
+ .sm-sales-stat {border:1px solid #ECECEB;background:#F4F4F2;color:#1F1F1D;text-align:center;border-radius:16px;box-shadow:none;cursor:pointer;}
  .sm-sales-stat-all {min-height:82px;padding:12px 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:18px 18px 6px 6px;}
  .sm-sales-stat-all strong {font:800 26px/32px "Nunito",sans-serif;}
  .sm-sales-stat-all span {font:500 14px/20px "Nunito",sans-serif;}
  .sm-sales-stat-my {min-height:42px;padding:8px;border-radius:6px 6px 16px 16px;font:500 14px/20px "Nunito",sans-serif;}
- .sm-sales-stat-all.has-value:is(.is-new,.is-confirmed) {background:#e5f1eb;}
- .sm-sales-stat-all.has-value:is(.is-delivery,.is-to_invoice) {background:#fff0ce;color:#8b5900;}
- .sm-sales-stat-all.has-value.is-disputed {background:#fce7e9;color:#c42c40;}
- .sm-sales-stat:hover {background:#d8e9df;}
- .sm-sales-stat:focus-visible {outline:2px solid #005640;outline-offset:-2px;}
+ .sm-sales-stat-all.has-value:is(.is-new,.is-confirmed) {background:#F4F4F2;color:#009B0F;}
+ .sm-sales-stat-all.has-value:is(.is-delivery,.is-to_invoice) {background:#FFF5DA;color:#8b5900;}
+ .sm-sales-stat-all.has-value.is-disputed {background:#FCECED;color:#c42c40;}
+ .sm-sales-stat:hover {background:#EAEAE7;}
+ .sm-sales-stat:focus-visible {outline:2px solid #009b0f;outline-offset:-2px;}
  .sm-sales-dashboard-error {padding:12px;color:#8b5900;}
  @media(max-width:767px) {padding:12px 8px;.sm-sales-dashboard-grid{grid-template-columns:40px repeat(7,130px);min-width:980px;}}
 }

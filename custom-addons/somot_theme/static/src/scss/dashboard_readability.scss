@@ -1,6 +1,6 @@
 // Invoicing dashboard: native Odoo table type and a consistent row rhythm.
-body.somot-shell-active .somot-cash-overview{
- --sf-text:#203b30;--sf-text-muted:#52675d;--sf-row-header:44px;--sf-row-body:48px;--sf-row-detail:64px;
+body.somot-shell-active .somot-cash-overview:not(.sf-v3-dashboard){
+ --sf-text:#1F1F1D;--sf-text-muted:#6F6F6B;--sf-row-header:44px;--sf-row-body:48px;--sf-row-detail:64px;
  color:var(--sf-text);font-size:1rem;line-height:1.45;
  .sc-summary-table,.sc-bank-table{height:auto!important;font-size:1rem!important;color:var(--sf-text);border-collapse:collapse;}
  .sc-summary-table thead tr,.sc-bank-table thead tr{height:var(--sf-row-header);}
@@ -12,14 +12,14 @@ body.somot-shell-active .somot-cash-overview{
  .sc-bank-table .sc-bank-name small,.sc-bank-table td small{display:block;font-size:.875rem!important;line-height:20px!important;color:var(--sf-text-muted)!important;font-weight:500;}
  .sc-summary-table tbody td:not(:first-child),.sc-bank-table tbody td:not(:first-child){font-variant-numeric:tabular-nums;}
  .sc-summary-table .sc-net-column strong,.sc-bank-table td>strong{font-weight:700;}
- .sc-bank-table tbody .sc-in{color:#01613b!important;}
+ .sc-bank-table tbody .sc-in{color:#009b0f!important;}
  .sc-bank-table .sc-actions{align-items:center;min-height:32px;}
  .sf-reference-aux .sf-review-cell .sf-review-list,
  .sf-reference-aux .sf-reconcile-cell .sf-reconcile-frame{display:block;height:auto;min-height:0;max-height:240px;overflow:auto;}
  .sf-review-cell .sf-review-list>button,.sf-reconcile-cell .sf-reconcile-frame>.sc-attention{box-sizing:border-box;flex:0 0 auto!important;min-height:var(--sf-row-body)!important;height:auto!important;padding:12px 0!important;font-size:1rem!important;line-height:24px!important;font-weight:500!important;color:var(--sf-text)!important;align-items:center;}
  .sf-review-cell .sf-review-list>button>strong,.sf-reconcile-cell .sc-attention>strong{font-size:.875rem!important;line-height:20px;min-height:24px;font-weight:700;}
  .sf-needs-panel .sf-attention-tabs button,.sf-flow-tabs button{font-size:1rem!important;line-height:24px;min-height:40px;}
- .sf-needs-title h2,.sc-panel-title h3,.sf-cash-panel .sc-top-toolbar>h2,.sf-workspace-heading h2{font-size:17px!important;line-height:24px!important;font-weight:700!important;color:#205c3b!important;}
+ .sf-needs-title h2,.sc-panel-title h3,.sf-cash-panel .sc-top-toolbar>h2,.sf-workspace-heading h2{font-size:17px!important;line-height:24px!important;font-weight:700!important;color:#1F1F1D!important;}
  .sf-metric-top h3{font-size:1rem!important;line-height:24px!important;font-weight:700!important;}
  .sf-bank-title h3{font-size:1rem!important;line-height:24px!important;font-weight:700!important;}
  .sf-bank-hero .sf-bank-title h3{color:white!important;}

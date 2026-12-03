@@ -2,26 +2,26 @@
 @if $o-webclient-color-scheme == bright {
  @media screen {
   body.somot-shell-active {
-   --somot-workspace-bg:#fff;
-   --sm-bg:#fff;
-   --sm-border:#e4ebe6;
-   --sm-flat-divider:#edf2ef;
-   --sm-flat-hover:#f0f6f2;
-   background-color:#fff;
+   --somot-workspace-bg:#F7F7F5;
+   --sm-bg:#FFFFFF;
+   --sm-border:#ECECEB;
+   --sm-flat-divider:#ECECEB;
+   --sm-flat-hover:#EFEFED;
+   background-color:#F7F7F5;
    .o_action_manager,.o_action,.o_content,.o_list_view,.o_list_renderer,
    .o_form_view,.o_form_renderer,.o_form_sheet_bg,.o_kanban_view,.o_kanban_renderer,
-   .o_graph_view,.o_pivot_view,.o_calendar_view,.o_calendar_renderer{background-color:#fff;}
-   .o_list_table thead{--table-bg:#f5f7f6;background:#f5f7f6;}
-   .o_control_panel .o_searchview,.o_control_panel .o_cp_searchview>.dropdown-toggle{background:#f8faf9;border-color:#e4ebe6;}
+   .o_graph_view,.o_pivot_view,.o_calendar_view,.o_calendar_renderer{background-color:#F7F7F5;}
+   .o_list_table thead{--table-bg:#F4F4F2;background:#F4F4F2;}
+   .o_control_panel .o_searchview,.o_control_panel .o_cp_searchview>.dropdown-toggle{background:#F4F4F2;border-color:#E5E5E2;}
    .o_field_widget:not(.o_field_invalid) input.o_input:not([readonly]),
-   .o_field_widget:not(.o_field_invalid) textarea.o_input:not([readonly]){background-color:#f8faf9;}
+   .o_field_widget:not(.o_field_invalid) textarea.o_input:not([readonly]){background-color:#FFFFFF;}
    .somot-cash-overview {
-    --sc-border:#e4ebe6;
+    --sc-border:#ECECEB;
     .sc-bank-panel,.sf-financial-stack,.sf-review-sidebar,.sc-bank-movement-card{box-shadow:none;}
-    .sf-expense-column{background:#f8faf9;}
-    .sc-filters select,.sc-filters input,.sc-date-range,.sf-controls select{background:#f8faf9;border:1px solid #e4ebe6;}
-    .sc-summary-table thead th,.sc-bank-table thead th{background:#f5f7f6;}
-    .sc-summary-table tbody tr:hover td:not(.sc-net-column),.sc-bank-table tbody tr:hover td{background:#f0f6f2;}
+    .sf-expense-column{background:#F7F7F5;}
+    .sc-filters select,.sc-filters input,.sc-date-range,.sf-controls select{background:#F4F4F2;border:1px solid #E5E5E2;}
+    .sc-summary-table thead th,.sc-bank-table thead th{background:#F4F4F2;}
+    .sc-summary-table tbody tr:hover td:not(.sc-net-column),.sc-bank-table tbody tr:hover td{background:#EFEFED;}
    }
   }
  }

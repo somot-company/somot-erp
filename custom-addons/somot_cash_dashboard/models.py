@@ -50,34 +50,48 @@ class Journal(models.Model):
         for j in journals:
             c = j.currency_id or j.company_id.currency_id
             key = c.id
-            total = totals.setdefault(key, {'id': key, 'currency': c.name, 'balance': 0, 'inflow': 0, 'outflow': 0, 'pending': 0, 'unknown': 0})
+            total = totals.setdefault(key, {'id': key, 'currency': c.name, 'balance': 0, 'ledger': 0, 'ledger_known': False, 'inflow': 0, 'outflow': 0, 'pending': 0, 'unknown': 0, 'accounts': 0, 'gap_count': 0})
             has_balance = bool(j.last_statement_id)
             balance = j.current_statement_balance if has_balance else None
             inflow = incoming.get(j, 0); outflow = -outgoing.get(j, 0)
             code = j.code.lower(); logo = next((n for n in ['tpbank','gcash','bpi','bdo','pnb'] if n in j.name.lower() or n == code), None)
-            rows.append({'id': j.id, 'name': j.name, 'company': j.company_id.name, 'currency': c.name, 'logo': logo, 'account_number':j.bank_account_id.acc_number or '', 'account_holder':j.bank_account_id.acc_holder_name or '', 'account_label':j.name if j.bank_account_id else False, 'legacy_review':j.somot_legacy_account_review, 'ledger_balance':c.format(ledger[j.id]) if ledger[j.id] is not None else None, 'balance_gap':c.format(balance-ledger[j.id]) if balance is not None and ledger[j.id] is not None else None, 'balance': c.format(balance) if balance is not None else None, 'balance_date': str(j.last_statement_id.date) if has_balance else None, 'inflow': c.format(inflow), 'outflow': c.format(outflow), 'pending': pending.get(j, 0)})
+            rows.append({'id': j.id, 'name': j.name, 'company': j.company_id.name, 'currency': c.name, 'logo': logo, 'account_number':j.bank_account_id.acc_number or '', 'account_holder':j.bank_account_id.acc_holder_name or '', 'account_label':j.name if j.bank_account_id else False, 'legacy_review':j.somot_legacy_account_review, 'ledger_balance':c.format(ledger[j.id]) if ledger[j.id] is not None else None, 'ledger_amount':ledger[j.id], 'balance_gap':c.format(balance-ledger[j.id]) if balance is not None and ledger[j.id] is not None else None, 'gap_amount':(balance-ledger[j.id]) if balance is not None and ledger[j.id] is not None else None, 'balance': c.format(balance) if balance is not None else None, 'balance_amount': balance, 'balance_date': str(j.last_statement_id.date) if has_balance else None, 'inflow': c.format(inflow), 'inflow_amount': inflow, 'outflow': c.format(outflow), 'outflow_amount': outflow, 'pending': pending.get(j, 0)})
             total['balance'] += balance or 0; total['unknown'] += not has_balance
+            total['accounts'] += 1
+            if ledger[j.id] is not None:
+                total['ledger'] += ledger[j.id]
+                total['ledger_known'] = True
+            if balance is not None and ledger[j.id] is not None and abs(balance - ledger[j.id]) > 0.01:
+                total['gap_count'] += 1
             total['inflow'] += inflow; total['outflow'] += outflow; total['pending'] += pending.get(j, 0)
         for j, day, amount in daily:
             c = j.currency_id or j.company_id.currency_id
             days[c.id][str(day)[:10]] += amount
         for key, t in totals.items():
             c = self.env['res.currency'].browse(key)
-            t['net'] = c.format(t['inflow'] - t['outflow'])
+            t['balance_amount'] = t['balance']
+            t['ledger_amount'] = t['ledger'] if t['ledger_known'] else None
+            t['ledger_balance'] = c.format(t['ledger']) if t['ledger_known'] else None
+            t['inflow_amount'] = t['inflow']
+            t['outflow_amount'] = t['outflow']
+            t['net_amount'] = t['inflow'] - t['outflow']
+            t['net'] = c.format(t['net_amount'])
             for name in ('balance','inflow','outflow'): t[name] = c.format(t[name])
             values = sorted(days[key].items()); scale = max([abs(v) for _, v in values] or [1]) or 1
             t['balance_known'] = t['unknown'] < len([row for row in rows if row['currency'] == c.name])
             t['days'] = [{'date': d, 'in_amount':day_in[key][d], 'out_amount':day_out[key][d], 'in_value':c.format(day_in[key][d]), 'out_value':c.format(day_out[key][d]), 'value': c.format(v), 'amount':v, 'positive': v >= 0, 'width': max(2, abs(v)/scale*100)} for d,v in values]
         recent = []
         # Read-only cash movements, already reconciled, in the same authorized scope.
-        for line in Line.search(period + [('is_reconciled', '=', True)], order='date desc, id desc', limit=8):
+        for line in Line.search(period + [('is_reconciled', '=', True)], order='date desc, id desc', limit=24):
             currency = line.journal_id.currency_id or line.company_id.currency_id
             label = line.payment_ref or line.move_id.ref or line.partner_id.display_name or line.move_id.name
             recent.append({
-                'id': line.id, 'move_id': line.move_id.id, 'date': str(line.date),
+                'id': line.id, 'move_id': line.move_id.id, 'journal_id': line.journal_id.id,
+                'date': str(line.date),
                 'label': label, 'partner': line.partner_id.display_name or '',
                 'bank': line.journal_id.name, 'currency': currency.name,
                 'amount': ('+' if line.amount >= 0 else '−') + currency.format(abs(line.amount)),
+                'amount_num': line.amount,
                 'incoming': line.amount >= 0,
             })
-        return {'recent': recent, 'rows': rows, 'totals': list(totals.values()), 'journals': options, 'currencies': [{'id': c.id, 'name': c.name} for c in currencies], 'date_from': str(start), 'date_to': str(end)}
+        return {'recent': recent, 'rows': rows, 'totals': list(totals.values()), 'journals': options, 'currencies': [{'id': c.id, 'name': c.name} for c in currencies], 'date_from': str(start), 'date_to': str(end), 'ui_demo_allowed': self.env.cr.dbname == 'somot_uat_20261120'}
