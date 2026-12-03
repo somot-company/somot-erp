@@ -111,7 +111,6 @@
      <section class="cwh-panel cwh-sales-trend sf-v3-hero-cash">
       <header>
        <div><h2><span class="cwh-sales-hero-title">Cash Position</span></h2></div>
-       <FxConverter/>
        <div class="sf-v3-currency-switch" role="group" aria-label="Select cash currency" t-if="cashHeroCard.currencies.length">
         <button t-foreach="cashHeroCard.currencies" t-as="cur" t-key="cur.id" type="button" t-att-class="{'is-active': cur.isActive}" t-on-click="()=&gt;this.chooseBankCurrency(cur.id)">
          <span t-if="['PHP','VND'].includes(cur.currency)" class="sf-v3-flag" aria-hidden="true" t-att-style="'background-image:url(/somot_theme/static/src/img/flags/'+(cur.currency === 'PHP' ? 'philippines' : 'vietnam')+'.png)'"/>
