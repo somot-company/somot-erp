@@ -995,3 +995,6 @@ Aside-only chatter gains16px top inset matching the form sheet. Chatter toolbar 
 
 ## 2026-12-03 — Discuss horizontal search/header axis
 Desktop-only Discuss conversation search reduced excess vertical padding/margin (42px search lane), standard conversation header60px. Aligns shell Find a menu, conversation search and chat header centers at95px in current UAT desktop viewport; previous conversation search center104 vs header94. No mobile changes; no data/action changes. Browser inspected UAT Discuss with general selected.
+
+## 2026-12-03 — Sidebar logo relocated from browser layout edit
+Moved sole brand img from bottom wrapper to first child of desktop #somot-revenue-navigation before app identity header. Dimensions150x82px, centered, no gap before header. Browser measured x84.5/y10,150x82, header beginsy92, logo count1. Native nav scroll/footer preserved; mobile sidebar remains unmounted per existing ui.isSmall condition. UAT only.
