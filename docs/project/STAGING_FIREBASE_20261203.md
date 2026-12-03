@@ -17,3 +17,12 @@ Unit tests cover allowed/denied proxy hosts/ports, ADC token refresh, wrong-proj
 Credential revoke/rotation uses the dedicated service-account key; do not put it into source, browser fields, logs or chat. To disable staging access, remove its systemd Firebase drop-in and loopback firewall exception and stop the dedicated proxy; production stays untouched.
 
 References: https://docs.cloud.google.com/iam/docs/roles-permissions/firestore and https://docs.cloud.google.com/docs/authentication/application-default-credentials .
+
+## Deployment and live verification
+- PR73 -> develop and PR74 -> staging merged with passing isolated checks. Deployed staging SHA `681846685c4cf76a581972d16f5263ee005b32d0`; bundle SHA256 `6590a0ccf980cbfeb48b2f24a6d040c7760766a2ef7cab870177a6a1935ccd57` matched on host.
+- Dedicated Google-only proxy installed as `somot-staging-google-proxy.service`, unprivileged `somot-staging-proxy` user; loopback8182. Staging nftables retains deny default for its UID, with only8182 added to existing permitted loopback ports. Original firewall config retained in root-private `/srv/somot/migrations/20261203-staging-firebase-preconfig`.
+- `/etc/systemd/system/somot-staging.service.d/firebase.conf` sets ADC path/HTTP(S)_PROXY/NO_PROXY; live Odoo process environment verified. Credential permissions640 root:somot-staging. Installed google-auth2.63.2 in staging venv; pip check passed. Production credentials/runtime and local UAT untouched.
+- Read-only adapter test as staging OS user fetched3daily_sales sources for Pioneer Center on2Dec2026. No Firestore write API called.
+- Actual Odoo Sync/Preview wizard as existing accounting admin successfully produced3preview sources, no imported revenue days/accounting entries. Entire diagnostic transaction rolled back, leaving reviews0/revenue days0/account moves0; cron0.
+- Negative checks: CONNECT to production website and example.com rejected by proxy; direct staging Internet socket rejected by firewall. No error-priority proxy journal entries. Staging/proxy/egress/production services active; staging HTTPS200.
+- No automatic sync/import enabled. Owner can now use Sync / Preview Sales manually, select the correct legal root company/branch/date, review and import draft explicitly. Server source/configuration is ready; owner business data acceptance remains separate.
