@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 function load(file,name){
  const code=fs.readFileSync(file,'utf8').replace(/^import .*;$/gm,'').replace('export class '+name,'class '+name);
- const sandbox={Component:class{},AnimatedAmount:class{},MovementChart:class{},RevenueBarChart:class{},CwhLocationMap:class{},DashboardKanbanRenderer:class{},patch(){},registry:{category:()=>({add(){}})},addSpreadsheetActionLazyLoader(){},deserializeDate:value=>({toFormat:()=>value})};
+ const sandbox={Component:class{},AnimatedAmount:class{},MovementChart:class{},CashFlowHeroChart:class{},RevenueBarChart:class{},CwhLocationMap:class{},DashboardKanbanRenderer:class{},patch(){},registry:{category:()=>({add(){}})},addSpreadsheetActionLazyLoader(){},deserializeDate:value=>({toFormat:()=>value})};
  vm.runInNewContext(code+';globalThis.View='+name,sandbox);return new sandbox.View();
 }
 (async()=>{

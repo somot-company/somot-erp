@@ -3,7 +3,7 @@ body.somot-shell-active {
  .somot-shell-sidebar {background:#173c1a!important;border-color:#ffffff12!important;color:#ebf5ec;}
  .somot-shell-link {color:#e0eee1!important;}
  .somot-shell-link:hover {background:#ffffff0d!important;color:white!important;}
- .somot-shell-link.is-active {background:#01613b!important;color:#fff!important;box-shadow:none!important;}
+ .somot-shell-link.is-active {background:#009b0f!important;color:#fff!important;box-shadow:none!important;}
  .somot-shell-link.is-active:before {background:#d6e9d7!important;}
  .somot-app-group h2,.somot-shell-footer small,.somot-icons-credit {color:#b3cfb5!important;}
  .somot-shell-search {background:#ffffff09!important;border-color:#ffffff25!important;}
@@ -11,13 +11,13 @@ body.somot-shell-active {
  .somot-shell-search input::placeholder {color:#c3d9c5!important;}
  .o_kanban_renderer:has(.sm-finance-v2) {background:#a6cda8!important;}
  .somot-cash-overview.sm-finance-v2 {
-  --sf-ink:#173c1a;--sf-muted:#456348;--sf-line:#c5ddc7;--sf-blue:#01613b;--sf-rose:#01613b;--sf-green:#01613b;
+  --sf-ink:#173c1a;--sf-muted:#456348;--sf-line:#c5ddc7;--sf-blue:#009b0f;--sf-rose:#009b0f;--sf-green:#009b0f;
   background:#a6cda8!important;color:#173c1a;
   .sf-identity h2 {color:#173c1a!important;}
   .sf-controls select,.sf-controls .sc-date-range {background:#ebf5ece8!important;color:#173c1a!important;border-color:#ffffff75!important;}
-  .sf-controls .btn-primary {background:#01613b!important;border-color:#01613b!important;}
+  .sf-controls .btn-primary {background:#009b0f!important;border-color:#009b0f!important;}
   .sf-controls .btn-outline-primary {background:#ebf5ec75!important;color:#173c1a!important;border-color:#ffffff80!important;}
-  .sf-reference-layout .sf-top-financials>.sf-bank-hero {background:linear-gradient(135deg,#4b914e,#01613b 65%)!important;border:1px solid #ffffff45!important;}
+  .sf-reference-layout .sf-top-financials>.sf-bank-hero {background:linear-gradient(135deg,#4b914e,#009b0f 65%)!important;border:1px solid #ffffff45!important;}
   .sf-reference-layout .sf-financial-stack .sf-metric {background:linear-gradient(150deg,#ebf5ec,#d6e9d7)!important;border:1px solid #ffffff8c!important;}
   .sf-reference-layout .sf-metric-top h3 {color:#173c1a!important;}
   .sf-reference-layout .sf-financial-stack .sf-value {color:#173c1a!important;}
@@ -25,7 +25,7 @@ body.somot-shell-active {
   .sf-reference-layout .sf-bank-title h3,.sf-reference-layout .sf-bank-kpi-value {color:#fff!important;}
   .sf-kpi-compare-label {color:#456348!important;}
   .sf-kpi-overdue {color:#9a4834!important;}
-  .sf-reference-layout .sf-metric-top>button {background:#ffffff70;color:#01613b;}
+  .sf-reference-layout .sf-metric-top>button {background:#ffffff70;color:#009b0f;}
   .sf-section-icon img,.sf-metric-icon img,.sf-column-icon img {filter:brightness(0) saturate(100%) invert(33%) sepia(23%) saturate(1114%) hue-rotate(73deg) brightness(94%) contrast(88%);}
   .sf-bank-balances .sf-hero-icon img {filter:brightness(0) invert(1);}
   .sc-dashboard-grid .sc-bank-movement-card,
@@ -40,15 +40,15 @@ body.somot-shell-active {
   .sc-summary-table .sc-net-column strong {color:#173c1a!important;}
   .sc-bank-table .sc-bank-name .sc-name {color:#173c1a!important;}
   .sc-bank-table .sc-bank-name small {color:#456348!important;}
-  .sf-bank-action {background:#d6e9d7!important;color:#01613b!important;}
+  .sf-bank-action {background:#d6e9d7!important;color:#009b0f!important;}
   .sf-bank-action:hover:not(:disabled) {background:#c5ddc7!important;}
   .sf-flow-tabs,.sf-attention-tabs {background:#d6e9d7!important;}
   .sf-flow-tabs button.active,.sf-attention-tabs button.active {background:#f7fbf7!important;color:#173c1a!important;}
-  .sf-flow-line.positive {stroke:#01613b!important;}
+  .sf-flow-line.positive {stroke:#009b0f!important;}
   .sf-flow-line.negative {stroke:#79ac7c!important;stroke-dasharray:6 5;}
-  .sf-flow-point.positive {background:#01613b!important;}
+  .sf-flow-point.positive {background:#009b0f!important;}
   .sf-flow-point.negative {background:#79ac7c!important;}
-  .sf-flow-foot i.positive {background:#01613b!important;}
+  .sf-flow-foot i.positive {background:#009b0f!important;}
   .sf-flow-foot i.negative {background:#79ac7c!important;}
   .sf-flow-period,.sf-flow-dates,.sf-flow-axis,.sf-flow-foot {color:#456348!important;}
   .sc-compact-filters select {background:#d6e9d7!important;color:#173c1a!important;}
@@ -62,8 +62,8 @@ body.somot-shell-active {
 }
 
 body.somot-shell-active .sm-finance-v2 {
- #somot-income-fill stop {stop-color:#01613b;}
+ #somot-income-fill stop {stop-color:#009b0f;}
  #somot-outflow-fill stop {stop-color:#79ac7c;}
- .sf-flow-svg circle[fill="#01613b"] {fill:#01613b;}
+ .sf-flow-svg circle[fill="#009b0f"] {fill:#009b0f;}
  .sf-flow-svg circle[fill="#df7183"] {fill:#79ac7c;}
 }

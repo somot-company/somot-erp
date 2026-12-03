@@ -1,7 +1,7 @@
 // Single focus layer, shared by native Odoo controls and custom workspaces.
 @media screen {
  body.somot-shell-active{
-  --sm-focus:#008a45;--sm-focus-border:#008a45;--sm-focus-halo:rgba(0,138,69,.10);--sm-focus-danger:#b83b49;
+  --sm-focus:#009B0F;--sm-focus-border:#009B0F;--sm-focus-halo:rgba(0,155,15,.12);--sm-focus-danger:#b83b49;
   --bs-focus-ring-color:var(--sm-focus-halo);--bs-focus-ring-width:2px;
   :is(button,.btn,a,[role="button"],[role="tab"],.dropdown-item,[tabindex]:not([tabindex="-1"])):focus:not(:focus-visible){outline:none!important;box-shadow:none!important;}
   :is(button,.btn,a,[role="button"],[role="tab"],.dropdown-item,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid var(--sm-focus)!important;outline-offset:2px!important;box-shadow:none!important;}
@@ -58,7 +58,7 @@
 
 @media screen {
  body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav .somot-secondary-search:focus-within {
-  border:1px solid #008a45 !important;box-shadow:0 0 0 2px rgba(0,138,69,.10) !important;
+  border:1px solid #009B0F !important;box-shadow:0 0 0 2px rgba(0,155,15,.12) !important;
  }
  body.somot-shell-active .somot-secondary-nav .somot-secondary-search input:focus,
  body.somot-shell-active .somot-secondary-nav .somot-secondary-search input:focus-visible {

@@ -1,33 +1,33 @@
 // Discuss-only surface pass. Preserve message/call/unread semantics and native actions.
 @if $o-webclient-color-scheme == bright {
  body.somot-shell-active .o_action_manager .o-mail-Discuss {
-  border-top:0 !important;background:#f8f9fa !important;
-  --mail-DiscussSidebar-itemActiveBgColor:#fff;
+  border-top:0 !important;background:#F7F7F5 !important;
+  --mail-DiscussSidebar-itemActiveBgColor:rgba(55,53,47,.085);
   --mail-DiscussSidebar-itemActiveOutlineColor:transparent;
-  .o-mail-DiscussSidebar{background:#f8f9fa !important;border-right:0 !important;padding:8px;}
-  .o-mail-DiscussSearch{background:#f8f9fa !important;gap:8px;}
-  .o-mail-DiscussSearch-inputContainer{background:#fff;border:1px solid #e1e5e8 !important;border-radius:999px !important;min-height:38px;overflow:hidden;}
+  .o-mail-DiscussSidebar{background:#F8F8F7 !important;border-right:1px solid #ECECEB !important;padding:8px;}
+  .o-mail-DiscussSearch{background:#F8F8F7 !important;gap:8px;}
+  .o-mail-DiscussSearch-inputContainer{background:#FFFFFF;border:1px solid #E5E5E2 !important;border-radius:999px !important;min-height:38px;overflow:hidden;}
   .o-mail-DiscussSearch-inputContainer input{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:999px !important;}
   .o-mail-DiscussSearch>.btn{border-radius:999px !important;box-shadow:none !important;}
-  .o-mail-DiscussSidebar-item{border-radius:12px !important;border:0 !important;outline:0 !important;box-shadow:none !important;margin:2px 0;min-height:38px;}
-  .o-mail-DiscussSidebar-item:hover{background:#eef1f3 !important;}
-  .o-mail-DiscussSidebar-item.o-active{background:#e8eeeb !important;color:#00543c;}
+  .o-mail-DiscussSidebar-item{border-radius:10px !important;border:0 !important;outline:0 !important;box-shadow:none !important;margin:2px 0;min-height:38px;color:#6F6F6B;}
+  .o-mail-DiscussSidebar-item:hover{background:rgba(55,53,47,.055) !important;color:#1F1F1D;}
+  .o-mail-DiscussSidebar-item.o-active{background:rgba(55,53,47,.085) !important;color:#1F1F1D;}
   .o-mail-DiscussSidebar-item.o-unread{font-weight:750;}
-  .o-mail-DiscussSidebar-item:focus-visible{outline:2px solid rgba(0,84,60,.35) !important;outline-offset:-2px;}
+  .o-mail-DiscussSidebar-item:focus-visible{outline:2px solid rgba(0,155,15,.35) !important;outline-offset:-2px;}
   .o-mail-DiscussSidebar-badge{border-radius:999px;}
-  .o-mail-DiscussContent{background:#fff;border-radius:0;margin:0;height:100% !important;min-width:0;}
-  .o-mail-DiscussContent-header{background:#fff;border-bottom:1px solid #edf0f2 !important;padding-block:10px !important;min-height:58px;}
+  .o-mail-DiscussContent{background:#FFFFFF;border-radius:0;margin:0;height:100% !important;min-width:0;}
+  .o-mail-DiscussContent-header{background:#FFFFFF;border-bottom:1px solid #ECECEB !important;padding-block:10px !important;min-height:58px;}
   .o-mail-DiscussContent-threadAvatar img{border-radius:50% !important;}
-  .o-mail-Thread{background:#fff !important;}
+  .o-mail-Thread{background:#FFFFFF !important;}
   .o-mail-Message{border-radius:12px !important;}
-  .o-mail-MessageCardList>.card{background:#f8f9fa;border:0 !important;box-shadow:none !important;border-radius:16px !important;overflow:hidden;}
+  .o-mail-MessageCardList>.card{background:#F7F7F5;border:1px solid #ECECEB !important;box-shadow:none !important;border-radius:14px !important;overflow:hidden;}
   .o-mail-Composer{padding:8px 16px 14px !important;background:transparent;}
-  .o-mail-Composer-inputContainer{background:#f8f9fa !important;border:1px solid #e1e5e8 !important;border-radius:20px !important;box-shadow:none !important;overflow:hidden;}
+  .o-mail-Composer-inputContainer{background:#F8F8F7 !important;border:1px solid #E5E5E2 !important;border-radius:18px !important;box-shadow:none !important;overflow:hidden;}
   .o-mail-Composer-input,.o-mail-Composer-input:focus{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;}
-  .o-mail-Composer-inputContainer:focus-within{border-color:#b6cbbf !important;}
+  .o-mail-Composer-inputContainer:focus-within{border-color:#009B0F !important;}
   .o-mail-Composer-footer{background:transparent;border:0;}
   .btn{box-shadow:none !important;border-radius:999px !important;}
-  .btn-light:not(.o-simulateDarkTheme),.btn-secondary:not(.o-simulateDarkTheme){background:#f6f7f8;border-color:transparent;}
+  .btn-light:not(.o-simulateDarkTheme),.btn-secondary:not(.o-simulateDarkTheme){background:#F4F4F2;border-color:transparent;}
   .o-mail-DiscussContent-header .btn:has(>i:only-child),.o-mail-Composer .btn:has(>i:only-child){border-radius:50% !important;}
   @media(max-width:767px){
    .o-mail-DiscussContent{margin:0;border-radius:0;height:100% !important;}
@@ -38,8 +38,8 @@
 
 // One active-row surface: inner inherited backgrounds must not square its corners.
 body.somot-shell-active .o_action_manager .o-mail-Discuss {
- .o-mail-DiscussSidebar-item.btn{border-radius:12px !important;}
- .o-mail-DiscussSidebar-item.btn.o-active{background:#fff !important;color:#00543c !important;border-radius:999px !important;}
+ .o-mail-DiscussSidebar-item.btn{border-radius:10px !important;}
+ .o-mail-DiscussSidebar-item.btn.o-active{background:rgba(55,53,47,.085) !important;color:#1F1F1D !important;font-weight:700 !important;border-radius:10px !important;}
  .o-mail-DiscussSidebar-item>.o-mail-DiscussSidebarChannel-itemMain,
  .o-mail-DiscussSidebar-item .o-mail-DiscussSidebarChannel-actions{background:transparent !important;}
  .o-mail-DiscussSidebarChannel-itemMain>[name="threadAvatar"]{background:transparent !important;}

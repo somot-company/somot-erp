@@ -1,6 +1,6 @@
 // Navigation-only tokens and styles. Do not target content panels, forms or tables.
 body.somot-shell-active{
- --sm-primary:#01613b;--sm-accent:#fed350;--sm-bg:#F5F7F6;--sm-border:#E4EBE6;
+ --sm-primary:#009b0f;--sm-accent:#fed350;--sm-bg:#F5F7F6;--sm-border:#E4EBE6;
  --sm-text:#24332b;--sm-muted:#7b8981;--sm-active:#eaf2e9;--sm-surface:#fff;
  --sm-font:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
  --sm-sidebar-width:232px;--sm-header-height:64px;--sm-secondary-height:42px;
@@ -229,7 +229,7 @@ body.somot-shell-active {
 /* Locally hosted Icons8 Pulsar Gradient assets: see img/pulsar/SOURCES.json. */
 .somot-shell-sidebar .somot-shell-glass-icon{width:32px;height:32px;min-width:32px;object-fit:contain;flex-shrink:0;}
 .somot-shell-sidebar .somot-icons-credit{display:block;text-align:center;font-size:10px;line-height:16px;color:#738279;margin:4px 0 7px;text-decoration:none;flex-shrink:0;}
-.somot-shell-sidebar .somot-icons-credit:hover{text-decoration:underline;color:#01613b;}
+.somot-shell-sidebar .somot-icons-credit:hover{text-decoration:underline;color:#009b0f;}
 .somot-shell-collapsed .somot-icons-credit{font-size:8px;}
 .somot-account-revenue-card .somot-card-gross .somot-card-metric-icon,.somot-account-revenue-card .somot-card-net .somot-card-metric-icon{background:transparent!important;}
 .somot-account-revenue-card .somot-card-metric-icon i{display:none;}

@@ -2,7 +2,7 @@
 .o_list_renderer .sm-inline-quick-row>td {padding:0 !important;background:#fff !important;border:0 !important;overflow:visible !important;white-space:normal !important;}
 .o_list_renderer .sm-inline-quick-view {padding:12px 20px 16px;background:#fff !important;border:0 !important;box-shadow:none !important;font:500 16px Nunito,sans-serif;white-space:normal;}
 .sm-inline-quick-actions {display:flex;justify-content:flex-end;gap:8px;margin-bottom:6px;}
-.sm-inline-quick-actions .btn {font:700 14px Nunito,sans-serif;color:#00543c;}
+.sm-inline-quick-actions .btn {font:700 14px Nunito,sans-serif;color:#009b0f;}
 .sm-inline-quick-table-wrap {width:100%;max-width:100%;overflow-x:auto;}
 .o_list_renderer .sm-inline-quick-view .sm-inline-quick-table {width:100% !important;min-width:620px;table-layout:fixed !important;border-collapse:collapse;background:#fff !important;}
 .sm-inline-quick-table col.sm-quick-description {width:55%;}
@@ -10,7 +10,7 @@
 .sm-inline-quick-table col.sm-quick-price {width:17.5%;}
 .sm-inline-quick-table col.sm-quick-subtotal {width:17.5%;}
 .o_list_renderer .sm-inline-quick-view .sm-inline-quick-table th,
-.o_list_renderer .sm-inline-quick-view .sm-inline-quick-table td {width:auto !important;min-width:0 !important;max-width:none !important;padding:9px 12px !important;border:0;border-bottom:1px solid #edf0ee;background:#fff !important;font:500 16px/22px Nunito,sans-serif;box-sizing:border-box;}
+.o_list_renderer .sm-inline-quick-view .sm-inline-quick-table td {width:auto !important;min-width:0 !important;max-width:none !important;padding:9px 12px !important;border:0;border-bottom:1px solid #ECECEB;background:#fff !important;font:500 16px/22px Nunito,sans-serif;box-sizing:border-box;}
 .o_list_renderer .sm-inline-quick-view .sm-inline-quick-table th {font-weight:700;white-space:nowrap;}
 .o_list_renderer .sm-inline-quick-view .sm-inline-quick-table td:first-child {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;}
 .o_list_renderer .sm-inline-quick-view .sm-inline-quick-table th:not(:first-child),

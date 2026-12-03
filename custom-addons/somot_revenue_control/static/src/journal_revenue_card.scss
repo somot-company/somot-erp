@@ -1,22 +1,22 @@
-.somot-account-revenue-card{color:#254535;padding:3px 2px;font-family:Nunito,sans-serif;.somot-card-heading{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;a{font-size:19px;font-weight:800;color:#205c3b;text-decoration:none;}span{font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #52675d);}}.somot-card-period{font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #52675d);margin:4px 0 13px;}.somot-card-primary{padding:12px 14px;background:#f0f6eb;border:1px solid #dce8d5;border-radius:9px;span{display:block;font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #52675d);}strong{display:block;font-size:29px;font-weight:900;margin-top:3px;letter-spacing:-.5px;}}.somot-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;padding:13px 2px;>div{min-width:0;span{display:block;font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #52675d);}strong{font-size:var(--sm-type-body, 1rem);}}}.somot-card-posted{display:flex;justify-content:space-between;gap:7px;border-top:1px solid #e2e9dd;padding:9px 2px;font-size:var(--sm-type-secondary, .875rem);strong{color:#205c3b;}}.somot-card-note{font-size:var(--sm-type-secondary, .875rem);line-height:1.5;padding:6px 2px;color:var(--sm-text-secondary, #52675d);}.somot-card-actions{display:flex;gap:7px;margin:9px 0 7px;button{font-size:var(--sm-type-secondary, .875rem);border-radius:6px;padding:6px 11px;}} >small{font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #52675d);display:block;line-height:1.4;}}
+.somot-account-revenue-card{color:#1F1F1D;padding:3px 2px;font-family:Nunito,sans-serif;.somot-card-heading{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;a{font-size:19px;font-weight:800;color:#1F1F1D;text-decoration:none;}span{font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #6F6F6B);}}.somot-card-period{font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #6F6F6B);margin:4px 0 13px;}.somot-card-primary{padding:12px 14px;background:#F7F7F5;border:1px solid #ECECEB;border-radius:9px;span{display:block;font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #6F6F6B);}strong{display:block;font-size:29px;font-weight:900;margin-top:3px;letter-spacing:-.5px;}}.somot-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;padding:13px 2px;>div{min-width:0;span{display:block;font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #6F6F6B);}strong{font-size:var(--sm-type-body, 1rem);}}}.somot-card-posted{display:flex;justify-content:space-between;gap:7px;border-top:1px solid #ECECEB;padding:9px 2px;font-size:var(--sm-type-secondary, .875rem);strong{color:#1F1F1D;}}.somot-card-note{font-size:var(--sm-type-secondary, .875rem);line-height:1.5;padding:6px 2px;color:var(--sm-text-secondary, #6F6F6B);}.somot-card-actions{display:flex;gap:7px;margin:9px 0 7px;button{font-size:var(--sm-type-secondary, .875rem);border-radius:6px;padding:6px 11px;}} >small{font-size:var(--sm-type-secondary, .875rem);color:var(--sm-text-secondary, #6F6F6B);display:block;line-height:1.4;}}
 // Scoped revenue metrics; other journal cards keep their existing layout.
 .somot-account-revenue-card {
   .somot-card-sales-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .somot-card-sales-pair .somot-card-primary {
     display: flex; align-items: center; gap: 14px; min-width: 0;
-    padding: 18px 16px; border-radius: 20px; border: 1px solid #e4ebe6; background: #f5f7f6;
+    padding: 18px 16px; border-radius: 16px; border: 1px solid #ECECEB; background: #F7F7F5;
     .somot-card-metric-icon {
       display: flex; align-items: center; justify-content: center; flex: 0 0 52px;
-      width: 52px; height: 52px; color: #01613b; font-size: 30px;
-      background: #e8f0e9; border-radius: 16px;
+      width: 52px; height: 52px; color: #009b0f; font-size: 30px;
+      background: #EFEFED; border-radius: 14px;
     }
     .somot-card-metric-value { min-width: 0; }
     span { font-size:var(--sm-type-body, 1rem); font-weight: 600; }
     strong { font-size: clamp(20px, 1.65vw, 29px); line-height: 1.25; overflow-wrap: anywhere; }
   }
   .somot-card-sales-pair .somot-card-net {
-    background: #edf5ed;
-    .somot-card-metric-icon { background: #01613b; color: #fff; }
+    background: #F4F4F2;
+    .somot-card-metric-icon { background: #009b0f; color: #fff; }
   }
 }
 @media (max-width: 575.98px) {
@@ -38,7 +38,7 @@
  .o_kanban_ghost{display:none!important;}
  .somot-account-revenue-card{width:100%;min-width:0;height:100%;padding:0;display:flex;flex-direction:column;gap:10px;}
  .somot-card-heading{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-height:52px;margin:0;a{font-size:19px;line-height:26px;}span{font-size:1rem;line-height:23px;}}
- .somot-card-period{font-size:.875rem;line-height:20px;margin:0;color:#52675d;}
+ .somot-card-period{font-size:.875rem;line-height:20px;margin:0;color:#6F6F6B;}
  .somot-card-sales-pair{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
  .somot-card-sales-pair .somot-card-primary{display:grid!important;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:10px;padding:14px!important;min-height:104px;border-radius:12px;}
  .somot-card-sales-pair .somot-card-metric-icon{width:34px;height:34px;min-width:0;flex:none;img{width:32px;height:32px;}i{font-size:28px;}}
@@ -47,7 +47,7 @@
  .somot-card-sales-pair .somot-card-metric-value>strong{display:block;font-size:24px!important;line-height:32px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;}
  .somot-card-grid{gap:14px 20px;padding:6px 0;span{font-size:.875rem;line-height:20px;}strong{display:block;font-size:1rem;line-height:24px;white-space:nowrap;}}
  .somot-card-posted{font-size:1rem;line-height:24px;gap:12px;margin:0;padding:12px 0 0;strong{white-space:nowrap;}}
- .somot-card-note{font-size:.875rem;line-height:21px;margin:0;padding:0;color:#52675d;}
+ .somot-card-note{font-size:.875rem;line-height:21px;margin:0;padding:0;color:#6F6F6B;}
  .somot-card-actions{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap;button{font-size:1rem;}}
  .somot-account-revenue-card>small{display:none;}
 }

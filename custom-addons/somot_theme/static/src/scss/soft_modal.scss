@@ -1,26 +1,26 @@
 // Flat, translucent task dialogs. Full document workspaces retain their existing frame.
 @media screen {
  body.somot-shell-active .somot-soft-dialog{
-  >.modal{background:rgba(25,43,35,.18);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:24px!important;}
+  >.modal{background:rgba(15,15,15,.16);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:24px!important;}
   >.modal>.modal-dialog{width:900px;max-width:calc(100vw - 48px);margin:0 auto;min-height:calc(100dvh - 48px);}
-  .modal-content{background:rgba(255,255,255,.95)!important;border:1px solid rgba(255,255,255,.72)!important;border-radius:24px!important;box-shadow:0 16px 54px rgba(24,49,36,.14)!important;overflow:hidden;max-height:calc(100dvh - 48px);}
+  .modal-content{background:rgba(255,255,255,.96)!important;border:1px solid #ECECEB!important;border-radius:32px!important;box-shadow:0 12px 32px rgba(15,15,15,.08),0 2px 6px rgba(15,15,15,.04)!important;overflow:hidden;max-height:calc(100dvh - 48px);}
   .modal-header{background:transparent!important;border-bottom:0!important;padding:22px 26px 12px;gap:10px;cursor:default;min-height:60px;}
-  .modal-title{font-size:18px!important;font-weight:800!important;color:#205c3b;}
+  .modal-title{font-size:18px!important;font-weight:800!important;color:#1F1F1D;}
   .modal-header .btn-close{opacity:.65;}
-  .somot-dialog-size{border:0;background:transparent;border-radius:10px;padding:6px 9px;color:#52675d;}
+  .somot-dialog-size{border:0;background:transparent;border-radius:10px;padding:6px 9px;color:#6F6F6B;}
   .modal-body{background:transparent!important;padding:12px 26px 22px!important;overflow:auto;min-height:0;max-height:none;}
   .modal-body .o_form_renderer,.modal-body .o_form_sheet_bg,.modal-body .o_form_sheet{background:transparent!important;max-width:none!important;min-height:0!important;box-shadow:none!important;border:0!important;}
   .modal-body .o_form_renderer{height:auto!important;}
   .modal-body .o_form_sheet_bg,.modal-body .o_form_sheet{padding:0!important;margin:0!important;width:100%!important;}
-  .modal-body h2{font-size:20px;font-weight:700;margin-bottom:12px;}
-  .modal-body .o_form_label{font-size:14px;color:#52675d;font-weight:700;}
-  .modal-body .o_input,.modal-body textarea.o_input{background:#f0f3f1;border:1px solid transparent;border-radius:12px;padding:9px 12px;color:#203b30;font-size:1rem;min-height:40px;}
-  .modal-body .o_input:focus{border-color:#01613b;outline:2px solid #01613b22;box-shadow:none;}
+  .modal-body h2{font-size:20px;font-weight:700;margin-bottom:12px;color:#1F1F1D;}
+  .modal-body .o_form_label{font-size:14px;color:#6F6F6B;font-weight:700;}
+  .modal-body .o_input,.modal-body textarea.o_input{background:#F4F4F2;border:1px solid #E5E5E2;border-radius:12px;padding:9px 12px;color:#1F1F1D;font-size:1rem;min-height:40px;}
+  .modal-body .o_input:focus{border-color:#009b0f;outline:2px solid rgba(0,155,15,.16);box-shadow:none;}
   .modal-body .o_field_many2one .o_input_dropdown{border-radius:12px;}
   .modal-footer{background:transparent!important;border-top:0!important;padding:4px 26px 24px;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
   .modal-footer .btn{border-radius:14px;padding:10px 16px;font-size:1rem;min-height:42px;margin:0;font-weight:700;}
-  .modal-footer .btn-primary~.btn-primary{background:#e9f0eb;color:#205c3b;border-color:transparent;}
-  .modal-footer .btn-default,.modal-footer .btn-secondary{background:#eff2f0;border-color:transparent;color:#405b4d;}
+  .modal-footer .btn-primary~.btn-primary{background:#F4F4F2;color:#1F1F1D;border-color:#E5E5E2;}
+  .modal-footer .btn-default,.modal-footer .btn-secondary{background:#F4F4F2;border-color:#E5E5E2;color:#37352F;}
  }
  body.somot-shell-active .somot-compact-dialog.somot-soft-dialog>.modal>.modal-dialog{width:760px;}
  body.somot-shell-active .somot-soft-dialog:has(.modal-sm)>.modal>.modal-dialog{max-width:480px;}
@@ -34,7 +34,7 @@
 
 @media screen{body.somot-shell-active .somot-compact-dialog.somot-soft-dialog{
  .o_field_binary{display:block;width:100%;margin:12px 0;}
- .o_field_binary label.o_select_file_button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:92px;padding:22px;background:#eaf2ed;color:#205c3b;border:0;border-radius:16px;font-size:1rem;font-weight:700;cursor:pointer;}
+ .o_field_binary label.o_select_file_button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:92px;padding:22px;background:#F4F4F2;color:#1F1F1D;border:1px dashed #D4D4D0;border-radius:16px;font-size:1rem;font-weight:700;cursor:pointer;}
  .o_field_binary label.o_select_file_button::before{content:"\f093";font-family:FontAwesome;font-size:22px;font-weight:normal;}
- .o_field_binary label.o_select_file_button:hover{background:#dfece3;}
+ .o_field_binary label.o_select_file_button:hover{background:#EAEAE7;}
 }}

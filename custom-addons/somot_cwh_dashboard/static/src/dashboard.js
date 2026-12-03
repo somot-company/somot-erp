@@ -13,7 +13,7 @@ export class CwhDashboard extends Component {
  static path="cwh-sales";
  static displayName="Central Ware House";
  static components={AnimatedAmount,CwhLocationMap,RevenueBarChart};static props=["*"];
- setup(){this.orm=useService("orm");this.action=useService("action");this.notification=useService("notification");this.state=useState({data:null,business:null,selectedCustomer:null,quantityUnit:"",demo:false,from:"",to:"",branch:"",busy:false,error:"",stockUnit:""});const owner=this;this.picker=useDateTimePicker({target:"cwh-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.from?deserializeDate(owner.state.from):false,owner.state.to?deserializeDate(owner.state.to):false]};},onApply:values=>{if(values?.[0]&&values?.[1]){owner.state.from=values[0].toISODate();owner.state.to=values[1].toISODate();}}});this.applied={};onWillStart(()=>this.load());}
+ setup(){this.orm=useService("orm");this.action=useService("action");this.notification=useService("notification");this.state=useState({data:null,business:null,selectedCustomer:null,hoveredCostGroup:null,hoveredCategory:null,topSalesTab:"revenue",opsTab:"attention",quantityUnit:"",demo:false,from:"",to:"",branch:"",busy:false,error:"",stockUnit:""});const owner=this;this.picker=useDateTimePicker({target:"cwh-date-range",get pickerProps(){return {type:"date",range:true,value:[owner.state.from?deserializeDate(owner.state.from):false,owner.state.to?deserializeDate(owner.state.to):false]};},onApply:values=>{if(values?.[0]&&values?.[1]){owner.state.from=values[0].toISODate();owner.state.to=values[1].toISODate();}}});this.applied={};onWillStart(()=>this.load());}
  moneyLabel(value){return dashboardMoney(value);}
  get appliedRangeLabel(){const data=this.state.data;return data?.dateFrom&&data?.dateTo?deserializeDate(data.dateFrom).toFormat("dd LLL yyyy")+" - "+deserializeDate(data.dateTo).toFormat("dd LLL yyyy"):"Select period";}
  get hasPendingPeriod(){const data=this.state.data;return Boolean(data&&(this.state.from!==data.dateFrom||this.state.to!==data.dateTo));}
@@ -41,7 +41,8 @@ export class CwhDashboard extends Component {
   const names=['Pioneer Center','Catholic Trade','Unimart','Ayala Mall','UST'];
   const sales=[48200,36400,42000,31800,28000];
   const customers=names.map((name,i)=>({id:'demo-'+i,name,amount:sales[i],value:money(sales[i]),invoices:8+i,orderCount:[12,9,11,8,7][i],fullyInvoiced:[7,6,8,5,4][i],notFullyInvoiced:[5,3,3,3,3][i],share:Math.round(sales[i]/186.4)/10,percent:sales[i]/482})).sort((a,b)=>b.amount-a.amount);
-  const expenses=[['Labor',18400],['Rental',6200],['Utilities',3200],['Other Expenses',1600]].map(([label,amount],i)=>({key:'demo-'+i,label,amount,value:money(amount),share:Math.round(amount/29.4)/10,percent:amount/184}));
+  const expenses=[['labor','Labor Costs',18400],['rental','Rental',6200],['utilities','Utilities',3200],['other_expense','Other Expenses',1600]].map(([key,label,amount])=>({key,label,amount,value:money(amount),share:Math.round(amount/29.4)/10,percent:amount/184}));
+  const cogsBreakdown=[['cogs_processed','Processed Products',52400],['cogs_vegetables','Vegetables',21800],['cogs_beverages','Beverages',14600],['cogs_groceries','Groceries',11200],['cogs_condiments','Condiments',7400],['cogs_packaging','Take-out Materials',5200]].map(([key,label,amount])=>({key,label,amount,value:money(amount),share:Math.round(amount/1126*10)/10}));
   const trend=real.trend.map((d,i)=>({...d,in_amount:i%4===0?0:4200+(i*1739%9600),has_data:i%4!==0}));
   const trendTotal=trend.reduce((sum,d)=>sum+d.in_amount,0);
   if(trendTotal){let allocated=0;const populated=trend.filter(d=>d.has_data);populated.forEach((d,i)=>{d.in_amount=i===populated.length-1?186400-allocated:Math.round(d.in_amount/trendTotal*186400);allocated+=d.in_amount;});}
@@ -50,17 +51,133 @@ export class CwhDashboard extends Component {
   const productAmounts=[37000,29600,25100,21400,18100,16200,12800,10100,9100,7000];
   const products=productNames.map((name,i)=>({id:'demo-product-'+i,name,quantity:[185,296,502,107,181,108,128,101,91,140][i],uom:'Units',amount:productAmounts[i],value:money(productAmounts[i])}));
   const ranked=(rows,key)=>rows.map(r=>({...r})).sort((a,b)=>b[key]-a[key]).map(r=>({...r,percent:r[key]/Math.max(...rows.map(x=>x[key]),1)*100}));
-  const categories=[['Meal Prep',65000],['Broths',48200],['Bakery',39500],['Sauces',21900],['Beverages',11800]].map(([name,amount],i)=>({id:'demo-category-'+i,name,amount,value:money(amount)}));
+  const categories=[['Meal Prep',65000,54200],['Broths',48200,43500],['Bakery',39500,41800],['Sauces',21900,18400],['Beverages',11800,9600]].map(([name,amount,prevAmount],i)=>({id:'demo-category-'+i,name,amount,value:money(amount),prevAmount,prevValue:money(prevAmount),change:Math.round((amount-prevAmount)/prevAmount*1000)/10}));
   const topSales={productCount:10,netRevenue:186400,netRevenueDisplay:money(186400),quantityGroups:[{id:'demo-units',name:'Units',rows:ranked(products,'quantity')}],revenue:ranked(products,'amount'),categories:ranked(categories,'amount')};
-  return {...real,totalOrderCount:47,fullyInvoiced:30,notFullyInvoiced:17,metrics,customers,expenses,trend,treasury,topSales,provisional:false,reviews:[],scopeNote:'UI DEMO — sample figures for layout only; no accounting records are created.'};
+  return {...real,totalExpenses:142000,totalExpensesDisplay:money(142000),totalExpensesChange:7.2,cogsBreakdown,totalOrderCount:47,fullyInvoiced:30,notFullyInvoiced:17,metrics,customers,expenses,trend,treasury,topSales,provisional:false,reviews:[],scopeNote:'UI DEMO — sample figures for layout only; no accounting records are created.'};
  }
  get orderCount(){return this.state.data?.metrics.find(m=>m.key==='orders')?.value||'0';}
  label(type,value){const maps={state:{draft:"Quotation",sent:"Quotation Sent",sale:"Confirmed"},delivery:{pending:"Pending",partial:"Partial",started:"Started",full:"Delivered",no:"Not required"},invoice:{'to invoice':"To Invoice",invoiced:"Invoiced",no:"Not Ready",upselling:"Upselling"}};return maps[type]?.[value]||value||"—";}
  get topSales(){return this.state.business?.topSales||{productCount:0,netRevenueDisplay:'—',quantityGroups:[],revenue:[],categories:[]};}
  get quantityGroup(){return this.topSales.quantityGroups.find(g=>String(g.id)===this.state.quantityUnit)||this.topSales.quantityGroups[0];}
  get salesRankings(){
-  const decorate=rows=>rows.slice(0,5).map(r=>({...r,tier:r.percent>=67?'high':r.percent>=34?'medium':'low'}));
-  return [{key:'quantity',label:'Top 5 by Quantity',icon:'purchase-order',rows:decorate((this.quantityGroup?.rows||[]).map(r=>({...r,display:this.stockNumber(r.quantity)+' '+r.uom})))},{key:'revenue',label:'Top 5 by Net Revenue',icon:'banknotes',rows:decorate(this.topSales.revenue.map(r=>({...r,display:this.moneyLabel(r.value)})))}];
+  const revRows=this.topSales.revenue||[];
+  const revBase=this.topSales.netRevenue||revRows.reduce((s,r)=>s+(r.amount||0),0);
+  const qtyRows=this.quantityGroup?.rows||[];
+  const qtyBase=qtyRows.reduce((s,r)=>s+(r.quantity||0),0);
+  const decorate=(rows,valFn,base)=>rows.slice(0,8).map(r=>({
+   ...r,
+   tier:r.percent>=67?'high':r.percent>=34?'medium':'low',
+   share:base>0?Math.round((valFn(r)||0)/base*1000)/10:null,
+  }));
+  return [
+   {key:'revenue',label:'Top 8 by Net Revenue',icon:'banknotes',rows:decorate(revRows.map(r=>({...r,display:this.moneyLabel(r.value)})),r=>r.amount,revBase)},
+   {key:'quantity',label:'Top 8 by Quantity',icon:'purchase-order',rows:decorate(qtyRows.map(r=>({...r,display:this.stockNumber(r.quantity)+' '+r.uom})),r=>r.quantity,qtyBase)},
+  ];
+ }
+ get activeTopSalesRanking(){
+  return this.salesRankings.find(r=>r.key===this.state.topSalesTab)||this.salesRankings[0];
+ }
+ compactAxisMoney(value){
+  const cur=this.state.business?.currency||'PHP';
+  const sym=cur==='VND'?'₫':cur==='PHP'?'₱':cur+' ';
+  const abs=Math.abs(Number(value||0));
+  if(abs<0.01)return sym+'0';
+  if(abs>=1e9)return sym+(value/1e9).toFixed(1)+'B';
+  if(abs>=1e6)return sym+(value/1e6).toFixed(1)+'M';
+  if(abs>=1e3)return sym+(value/1e3).toFixed(abs>=1e4?0:1)+'K';
+  return sym+Math.round(value);
+ }
+ get categoryMixChart(){
+  const palette=[
+   {solid:'#009b0f',soft:'#b6eac3'},
+   {solid:'#0ea5e9',soft:'#bae6fd'},
+   {solid:'#f59e0b',soft:'#fde68a'},
+   {solid:'#6366f1',soft:'#c7d2fe'},
+   {solid:'#f43f5e',soft:'#fecdd3'},
+  ];
+  const rows=(this.topSales.categories||[]).slice(0,5);
+  const total=rows.reduce((s,r)=>s+(r.amount||0),0);
+  const rawMax=Math.max(...rows.flatMap(r=>[Number(r.amount||0),Number(r.prevAmount||0)]),1);
+  const rough=rawMax/4;
+  const mag=Math.pow(10,Math.floor(Math.log10(Math.max(rough,1))));
+  const norm=rough/mag;
+  const mult=norm<=1?1:norm<=2?2:norm<=2.5?2.5:norm<=5?5:10;
+  const step=mult*mag;
+  const niceMax=step*4;
+  const ticks=[0,1,2,3,4].map(i=>({
+   idx:i,
+   pct:i*25,
+   leftStyle:`left:${i*25}%`,
+   label:i===0?'0':this.compactAxisMoney(step*i),
+   align:i===0?'is-start':i===4?'is-end':'is-mid',
+  }));
+  const hovered=this.state.hoveredCategory;
+  const items=rows.map((r,i)=>{
+   const pal=palette[i%palette.length];
+   const curAmt=Math.max(0,Number(r.amount||0));
+   const prevAmt=Math.max(0,Number(r.prevAmount||0));
+   const curPct=curAmt>0?Math.min(100,Math.max(2,Math.round(curAmt/niceMax*1000)/10)):0;
+   const prevPct=prevAmt>0?Math.min(100,Math.max(2,Math.round(prevAmt/niceMax*1000)/10)):0;
+   const chg=r.change!==undefined&&r.change!==null?Number(r.change):(prevAmt>0?Math.round((curAmt-prevAmt)/prevAmt*1000)/10:null);
+   const isHovered=hovered===r.id;
+   return {
+    ...r,
+    color:pal.solid,
+    lightColor:pal.soft,
+    display:this.moneyLabel(r.value),
+    prevDisplay:r.prevValue?this.moneyLabel(r.prevValue):'—',
+    share:total>0?Math.round(curAmt/total*1000)/10:0,
+    curBarStyle:`width:${curPct}%;background:${pal.solid}`,
+    prevBarStyle:`width:${prevPct}%;background:${pal.soft}`,
+    hasCur:curAmt>0,
+    hasPrev:prevAmt>0,
+    change:chg,
+    changeLabel:chg===null?'New':`${chg>=0?'+':''}${chg}%`,
+    changeTone:chg===null?'neutral':(chg>=0?'pos':'neg'),
+    isHovered,
+    isDim:Boolean(hovered&&!isHovered),
+   };
+  });
+  return {items,ticks,hasItems:items.length>0};
+ }
+ get topSalesCategories(){return this.categoryMixChart.items;}
+ get activeHoveredCategory(){
+  if(!this.state.hoveredCategory)return null;
+  return this.categoryMixChart.items.find(c=>c.id===this.state.hoveredCategory)||null;
+ }
+ get costStructure(){
+  const b=this.state.business;if(!b?.available)return null;
+  const palette=['#009b0f','#0ea5e9','#f59e0b','#6366f1','#f43f5e','#14b8a6','#8b5cf6'];
+  const validIcons=new Set(['cogs_processed','cogs_bread','cogs_vegetables','cogs_beverages','cogs_groceries','cogs_condiments','cogs_packaging','cogs_other','labor','rental','utilities','marketing','depreciation','management_fee','other_expense']);
+  const cogsMetric=b.metrics.find(m=>m.key==='total_cogs');
+  const opexMetric=b.metrics.find(m=>m.key==='total_opex');
+  const decorate=rows=>{
+   const sum=rows.reduce((s,r)=>s+Math.abs(r.amount||0),0);
+   return rows.map((r,i)=>({
+    ...r,
+    color:palette[i%palette.length],
+    icon:'/somot_cwh_dashboard/static/src/img/cost-icons/'+(validIcons.has(r.key)?r.key:'other_expense')+'.png',
+    display:this.moneyLabel(r.value),
+    share:r.share!==null&&r.share!==undefined?r.share:(sum>0?Math.round(Math.abs(r.amount||0)/sum*1000)/10:0),
+   }));
+  };
+  return {
+   cogsTotal:cogsMetric?this.moneyLabel(cogsMetric.value):'—',
+   opexTotal:opexMetric?this.moneyLabel(opexMetric.value):'—',
+   cogsGroups:decorate(b.cogsBreakdown||[]),
+   opexGroups:decorate(b.expenses||[]),
+  };
+ }
+ get cashPulse(){
+  const b=this.state.business;if(!b?.available)return [];
+  const shortLabel={receipts:'Bank Receipts',payments:'Bank Payments',receivables:'Customer Receivables',payables:'Supplier Payables'};
+  const valid=new Set(['receipts','payments','receivables','payables']);
+  return (b.treasury||[]).map(item=>({
+   ...item,
+   shortLabel:shortLabel[item.key]||item.label,
+   display:this.moneyLabel(item.value),
+   icon:'/somot_cwh_dashboard/static/src/img/pulse-icons/'+(valid.has(item.key)?item.key:'receipts')+'.png',
+  }));
  }
  get trendKpis(){
   const business=this.state.business;const days=business?.trend||[];
@@ -72,6 +189,50 @@ export class CwhDashboard extends Component {
   return [{key:'average',label:'Average / Day',value:recorded.length&&days.length?this.moneyLabel(money(total/days.length)):'—',detail:'Calendar days in selected period'},
    {key:'peak',label:'Highest Day',value:peak?this.moneyLabel(money(peak.in_amount)):'—',detail:peakDate},
    {key:'active',label:'Days with Sales',value:positive.length+'/'+days.length,detail:'Days with positive recognized sales'}];
+ }
+ get profitCard(){
+  const b=this.state.business;if(!b?.available)return null;
+  const byKey=k=>b.metrics.find(m=>m.key===k);
+  const ebit=byKey('ebit'),sales=byKey('net_sales'),cogs=byKey('total_cogs'),opex=byKey('total_opex');
+  const fmt=v=>v===null||v===undefined?'—':this.moneyLabel(new Intl.NumberFormat('en-PH',{style:'currency',currency:b.currency}).format(v));
+  const expMap=Object.fromEntries((b.expenses||[]).map(e=>[e.key,e.amount||0]));
+  const cogsAmt=cogs?.amount??null,opexAmt=opex?.amount??null;
+  const laborAmt=expMap.labor||0,rentalAmt=expMap.rental||0,utilitiesAmt=expMap.utilities||0;
+  const otherAmt=(b.expenses||[]).filter(e=>!['labor','rental','utilities'].includes(e.key)).reduce((s,e)=>s+(e.amount||0),0);
+  const totalExp=b.totalExpenses!==undefined?b.totalExpenses:(cogsAmt!==null&&opexAmt!==null?cogsAmt+opexAmt:(opexAmt!==null?opexAmt:null));
+  const ratio=totalExp!==null&&sales?.amount?Math.round(totalExp/sales.amount*1000)/10:null;
+  const expChange=b.totalExpensesChange!==undefined?b.totalExpensesChange:opex?.change??null;
+  const rawGroups=[
+   {key:'total_cogs',label:'Cost of Goods Sold',amount:Math.max(0,cogsAmt||0),color:'#009b0f',kind:'total_cogs',cat:null},
+   {key:'labor',label:'Labor Costs',amount:Math.max(0,laborAmt),color:'#0ea5e9',kind:'category',cat:'labor'},
+   {key:'rental',label:'Rental',amount:Math.max(0,rentalAmt),color:'#f59e0b',kind:'category',cat:'rental'},
+   {key:'utilities',label:'Utilities',amount:Math.max(0,utilitiesAmt),color:'#6366f1',kind:'category',cat:'utilities'},
+   {key:'other',label:'Other Operating',amount:Math.max(0,otherAmt),color:'#f43f5e',kind:'total_opex',cat:null},
+  ];
+  const groupSum=rawGroups.reduce((s,g)=>s+g.amount,0);
+  const C=2*Math.PI*42;let acc=0;
+  const groups=rawGroups.map(g=>{
+   const share=groupSum>0?Math.round(g.amount/groupSum*1000)/10:0;
+   const segLen=groupSum>0?(g.amount/groupSum)*C:0;
+   const gap=segLen>4?2.4:0;
+   const dash=Math.max(0,segLen-gap);
+   const offset=-acc;acc+=segLen;
+   return {...g,share,value:fmt(g.amount),dasharray:`${dash.toFixed(2)} ${(C-dash).toFixed(2)}`,dashoffset:offset.toFixed(2)};
+  });
+  const activeGroup=groups.find(g=>g.key===this.state.hoveredCostGroup)||null;
+  return {
+   title:'Operating Profit',value:ebit?this.moneyLabel(ebit.value):'—',negative:Boolean(ebit?.negative),
+   change:ebit?.change??null,note:ebit?.note||'',margin:ebit?.margin??null,
+   kpis:[
+    {key:'total',label:'Total Expenses',value:totalExp!==null?fmt(totalExp):'—',tone:'neutral'},
+    {key:'vs',label:'vs Previous Period',value:expChange!==null?(expChange>0?'+':'')+expChange+'%':'—',tone:expChange===null||expChange===0?'neutral':expChange<0?'favorable':'unfavorable'},
+    {key:'ratio',label:'Expense Ratio',value:ratio!==null?ratio+'%':'—',tone:'neutral'},
+   ],
+   groups,hasDonutData:groupSum>0,
+   centerLabel:activeGroup?activeGroup.label:'Total Costs',
+   centerValue:activeGroup?activeGroup.share+'%':(ratio!==null?ratio+'%':'—'),
+   centerSub:activeGroup?activeGroup.value:(totalExp!==null?fmt(totalExp):'No data'),
+  };
  }
  get distributionRows(){return this.state.business?.available?this.state.business.customers:[];}
  get distributionSelected(){return this.distributionRows.find(row=>row.id===this.state.selectedCustomer);}
