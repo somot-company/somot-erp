@@ -834,3 +834,6 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 
 ## 2026-12-03 — BPI XLSX empty trailing row
 Custom sheet parser normalizes genuine empty XLSX cells to empty strings, preserving literal text, dates and numeric zero. Prevents blank footer rows becoming dates "None". Applied to local UAT source and staging hotfix; production unchanged. Original uploaded BPI file parsed read-only in staging; no transactions imported. Staging source backup: /srv/somot/migrations/bpi_sheet_parser_before_20261203.py.
+
+## 2026-12-03 — BPI chronological running balances
+BPI BizLink parser validates the balance chain and preserves within-day chronological order, with explicit reverse Odoo sequences. Original 32-row export verified: opening PHP333179.26, net PHP55825.18, closing PHP389004.44; all 31 consecutive balance links match. Staging targeted hotfix; production unchanged.
