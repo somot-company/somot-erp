@@ -992,3 +992,6 @@ Replaced fixed148px slot sizing with intrinsic rendered button measurements (tem
 
 ## 2026-12-03 — Right-side chatter alignment
 Aside-only chatter gains16px top inset matching the form sheet. Chatter toolbar uses centered36px controls with consistent8px block margins. Browser measured sheet/toolbar tops both74px and all six action/icon button centers100px; screenshot reviewed. Stacked/mobile chatter unaffected by .o-aside scope. Applied UAT only, no data changes or staging/production deploy.
+
+## 2026-12-03 — Discuss horizontal search/header axis
+Desktop-only Discuss conversation search reduced excess vertical padding/margin (42px search lane), standard conversation header60px. Aligns shell Find a menu, conversation search and chat header centers at95px in current UAT desktop viewport; previous conversation search center104 vs header94. No mobile changes; no data/action changes. Browser inspected UAT Discuss with general selected.
