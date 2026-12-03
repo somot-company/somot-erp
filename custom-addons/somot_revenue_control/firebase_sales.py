@@ -2,6 +2,7 @@
 import hashlib
 import json
 import math
+import os
 import subprocess
 from pathlib import Path
 import requests
@@ -109,11 +110,28 @@ def _decode(v):
         if key in v:return v[key]
     return None
 
-def fetch_sales(branch,start,end):
+def _access_token():
+    if os.environ.get('GOOGLE_APPLICATION_CREDENTIALS'):
+        try:
+            import google.auth
+            from google.auth.transport.requests import Request
+            credentials, project = google.auth.default(scopes=['https://www.googleapis.com/auth/datastore'])
+            if project and project != PROJECT:
+                raise ValueError('Credential project does not match the sales source.')
+            credentials.refresh(Request())
+            if not credentials.token:
+                raise ValueError('No access token returned.')
+            return credentials.token
+        except Exception as exc:
+            raise ValueError('Firebase server authentication failed. Check the configured read-only credential.') from exc
     cli=Path.home()/'.local/share/somot-gcloud/google-cloud-sdk/bin/gcloud'
     auth=subprocess.run([str(cli),'auth','application-default','print-access-token'],capture_output=True,text=True,timeout=60)
     if auth.returncode:raise ValueError('Firebase authentication failed. Renew the local read-only service account login.')
-    token=auth.stdout.strip(); rows=[]; cursor=None
+    return auth.stdout.strip()
+
+
+def fetch_sales(branch,start,end):
+    token=_access_token(); rows=[]; cursor=None
     while True:
         query={'from':[{'collectionId':'daily_sales'}],'where':{'compositeFilter':{'op':'AND','filters':[
             {'fieldFilter':{'field':{'fieldPath':'branchId'},'op':'EQUAL','value':{'stringValue':branch}}},
