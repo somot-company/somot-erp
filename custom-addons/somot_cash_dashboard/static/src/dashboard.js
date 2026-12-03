@@ -8,6 +8,7 @@ import { DashboardKanbanRenderer } from "@account/views/account_dashboard_kanban
 import { dashboardMoney } from "@somot_revenue_control/dashboard_money";
 import { MovementChart, CashFlowHeroChart } from "./movement_chart";
 import { AnimatedAmount } from "./animated_amount";
+import { FxConverter } from "./fx_converter";
 
 const DONUT_PALETTE = ["#009b0f", "#0ea5e9", "#f59e0b", "#6366f1", "#f43f5e"];
 
@@ -22,7 +23,7 @@ function lerpHex(hexA, hexB, t) {
 }
 
 export class CashOverview extends Component {
- static components = { MovementChart, CashFlowHeroChart, AnimatedAmount };
+ static components = { MovementChart, CashFlowHeroChart, AnimatedAmount, FxConverter };
  static template = "somot_cash_dashboard.Overview";
  static props = ["domain", "context"];
 
