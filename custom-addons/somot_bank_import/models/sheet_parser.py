@@ -22,3 +22,15 @@ class StatementSheetParser(models.TransientModel):
         except (xlrd.XLRDError, ValueError, OSError, EOFError):
             pass
         return sheet_type
+
+    def _get_xlsx_row_values(self, mapping, xlsx, rows, label_line):
+        # Upstream stringifies empty cells as "None", defeating skip_empty_lines.
+        # Normalize only genuine empty cells; retain literal text for validation.
+        values = super()._get_xlsx_row_values(mapping, xlsx, rows, label_line)
+        for row_number, parsed in zip(rows, values):
+            for index, column in enumerate(
+                range(mapping.offset_column + 1, xlsx.max_column + 1)
+            ):
+                if xlsx.cell(row=row_number, column=column).value is None:
+                    parsed[index] = ""
+        return values

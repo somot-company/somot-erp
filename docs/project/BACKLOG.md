@@ -831,3 +831,6 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 - 2026-12-03: Implementing owner-approved manual staging Firestore access: dedicated project read-only service account, server ADC adapter (local gcloud fallback retained), Google-only loopback TLS proxy and narrow staging UID firewall exception. Credentials outside Git; no automatic import/cron or production changes. Source/unit policy tests passed; deployment/live checks pending. See STAGING_FIREBASE_20261203.md.
 
 - 2026-12-03: Manual staging Firestore sync configured and verified, SHA6818466 (PR73/74). Dedicated read-only identity/key, ADC and Google-only loopback proxy; production/direct Internet blocked in negative tests. Real Odoo wizard preview returned3Pioneer sources for2Dec2026; test rolled back, reviews/days/moves0, cron0. Services active/HTTPS200; production/UAT untouched. See STAGING_FIREBASE_20261203.md.
+
+## 2026-12-03 — BPI XLSX empty trailing row
+Custom sheet parser normalizes genuine empty XLSX cells to empty strings, preserving literal text, dates and numeric zero. Prevents blank footer rows becoming dates "None". Applied to local UAT source and staging hotfix; production unchanged. Original uploaded BPI file parsed read-only in staging; no transactions imported. Staging source backup: /srv/somot/migrations/bpi_sheet_parser_before_20261203.py.
