@@ -980,3 +980,6 @@ PDF import now fills account.move inherited ref in addition to unique_import_id/
 
 ## 2026-12-03 — Reference converter removed at owner request
 Reverted060f7a9 and removed the PHP/VND converter assets/component from local UAT source. Financial dashboard restored to previous layout; accounting data unchanged. Staging/production were never deployed with this widget.
+
+## 2026-12-03 — Form smart-button overflow (UAT)
+Reproduced product form smart buttons colliding with native pager at965px. On desktop/tablet >=768px, forms containing a direct native ButtonBox now allocate a full-width wrapping lane below toolbar/navigation, preserving native More menu and slots. Smart buttons have bounded165px width,42px minimum height,6px gap and truncation instead of overlap; More retains compact80px footprint. Existing mobile button-box behavior unchanged. Browser verified product543 with many smart buttons: no pager/button overlap at768/965/1280/1440px, final965px layout2rows, native More menu opens and displays remaining actions. Theme module upgraded and CSS rendered on UAT; no production/staging changes, no business-data edits.
