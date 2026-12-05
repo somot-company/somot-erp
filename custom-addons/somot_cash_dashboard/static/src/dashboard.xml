@@ -394,7 +394,7 @@
           <span class="sf-v3-metric-name">Unreconciled Bank Lines</span>
           <small t-esc="reconciliationCard.unreconciledSub"/>
          </div>
-         <span t-att-class="'sf-v3-count-pill '+(reconciliationCard.unreconciledCount ? 'is-warn' : 'is-good')" t-esc="reconciliationCard.unreconciledCount"/>
+         <span t-att-class="'sf-v3-count-pill is-num '+(reconciliationCard.unreconciledCount ? 'is-warn' : 'is-good')" t-esc="reconciliationCard.unreconciledCount"/>
         </button>
         <button type="button" class="sf-v3-metric-row" t-on-click="reviewBanks">
          <div class="sf-v3-metric-copy">
@@ -455,7 +455,7 @@
           <span class="sf-v3-metric-name" t-esc="item.label"/>
           <small t-att-title="item.sub" t-esc="item.sub"/>
          </div>
-         <span t-att-class="'sf-v3-count-pill '+(item.count ? 'is-warn' : 'is-good')" t-esc="item.count"/>
+         <span t-att-class="'sf-v3-count-pill is-num '+(item.count ? 'is-warn' : 'is-good')" t-esc="item.count"/>
         </button>
        </div>
        <div t-else="" class="sf-v3-card-list">
@@ -605,7 +605,7 @@
          </button>
         </div>
         <button t-if="expenseDesk.canViewBills" type="button" class="cwh-ops-link" t-on-click="()=&gt;this.openExpenseBills(false)">View bills</button>
-        <button t-if="expenseDesk.canCreateBill" type="button" class="sf-v3-primary-pill" t-on-click="()=&gt;this.openExpenseBills(true)">+ New bill</button>
+        <button t-if="expenseDesk.canCreateBill" type="button" class="sf-v3-primary-pill" t-on-click="()=&gt;this.openExpenseBills(true)">New bill</button>
        </div>
       </div>
 
@@ -616,7 +616,7 @@
         <div class="sf-v3-exp-copy">
          <div class="sf-v3-exp-top">
           <span class="sf-v3-exp-title" t-esc="tile.title"/>
-          <span t-att-class="'sf-v3-count-pill '+(tile.hasNeeds ? 'is-warn' : 'is-good')" t-esc="tile.needsCount"/>
+          <span t-att-class="'sf-v3-count-pill is-num '+(tile.hasNeeds ? 'is-warn' : 'is-good')" t-esc="tile.needsCount"/>
          </div>
          <div class="sf-v3-exp-val">
           <strong t-if="tile.hasMoney" t-esc="tile.primaryDisplay"/>

@@ -1,0 +1,51 @@
+UAT CHANGE REVIEW — 5 December 2026 (Asia/Manila)
+
+Scope and baselines
+- Active UAT: /home/jimmy/projects/somot-erp/custom-addons; database somot_uat_20261120; HTTP8070.
+- Compare against last captured source commit d4a9ec8 (3 December), not runtime Git HEAD3757d49 (old production snapshot).
+- 28 new/modified addon files across5modules:23modified,5new;2019insertions/433deletions.
+- Source-only review snapshot: /home/jimmy/projects/somot-erp-environments/uat-review-20261205, branch codex/uat-review-20261205. No commit, push, merge or deployment performed for this review.
+- Source snapshot excludes DB, filestore, credentials and environment configuration.
+
+1. Petty Cash —8files, material workflow change
+- Read-only Expense Transactions ledger with List/Form/Pivot/Graph, filters and search panel.
+- Stored Fund and Batch Status related fields support grouping/filtering.
+- Split-screen Audit: row selection changes receipt preview, auto-select first receipt, empty state and active-row styling.
+- Worksheet single click stays read-only, double click/Edit enters edit, Done exits; delete confirmation; default today date and Description focus.
+- Receipt indicators and attachment controls revised.
+- Treasurer-only Accept All Pending marks pending expense reviews accepted; no accounting posting in this action.
+
+2. Global theme/navigation —16files
+- Semantic action icons via data attributes and CSS masks; no action handler replacement.
+- Three tiers of popup/menu/modal corner radii and revised inner padding.
+- Sidebar open/closed preference persisted; toggle presentation revised.
+- Sticky42px Filter heading above desktop search panel.
+- Dashboard header/headroom first-paint and mutation handling revised.
+
+3. Dashboard refinements —4files
+- Financial Overview count badges and tool buttons adjusted.
+- CWH/Revenue/hero KPI geometry and visual rules consolidated/overridden.
+- Financial New bill label simplified; no new financial formula changes in this28file batch.
+
+Validation independently performed now
+- Source checker PASS:180Python,83XML,14modules; fresh-install menu order PASS.
+- Changed Python/XML/JS syntax:0errors.
+- Sidebar pre-render, Iconsax navigation, dashboard motion and Sales dashboard tests PASS.
+- Live UAT ORM: all5Expense Transactions views compile; required stored fields exist; transaction action scoped to petty_batch_id.
+- Accept All Pending: public user denied; submitted5-line batch dry-run matched pending->accept only; draft batch denied. All temporary writes rolled back.
+- UAT service active, HTTP200.
+
+Limitations / items before promotion
+- This audit did not independently run a complete browser workflow across staff roles, phone devices, receipt file formats, edit/add/delete keyboard interactions or final accounting approval.
+- Petty Cash and Theme manifest versions are unchanged despite new schema/views/assets. Bump versions and require explicit module upgrades when promoting; source copy alone is insufficient.
+- Headroom MutationObserver now runs synchronously and scans dashboard selectors on DOM mutations; performance impact is a review concern, not a confirmed defect.
+- Global action-icon enhancer covers many screens; visually check dialogs, destructive actions and long button labels.
+- Large accumulated SCSS files (dashboard_kpis~120KB, secondary_nav~57KB) retain override/cascade risk; source syntax checks alone do not prove visual consistency.
+- Older3December fixes (BPI/GCash/bulk draft/sidebar/smart-button work) already exist as Git commits on a feature branch but have not been merged into current origin/develop/staging refs. Preserve these when promoting; avoid a snapshot based on stale runtime Git HEAD.
+- Database data/configuration changes are NOT included in a source commit. Import mappings/schema require the documented migration/upgrade steps.
+
+Recommended commit grouping
+A. feat(petty-cash): add expense ledger and receipt audit workflow —8files.
+B. feat(theme): unify action icons, sidebar state and popup/search surfaces —16files.
+C. style(dashboards): refine KPI badges and dashboard spacing —4files.
+Keep release notes/tests alongside the relevant changes. Review readiness is not production acceptance.

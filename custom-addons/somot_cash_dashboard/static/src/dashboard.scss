@@ -63,7 +63,7 @@
    background: rgba(255, 255, 255, .86);
    backdrop-filter: blur(16px);
    -webkit-backdrop-filter: blur(16px);
-   border: 1px solid rgba(229, 229, 226, .92);
+   border: 0;
    box-shadow: 0 4px 14px rgba(15, 15, 15, .045);
 
    .cwh-demo-toggle {
@@ -96,12 +96,14 @@
     height: 34px;
     padding: 0 26px 0 12px;
     margin: 0;
-    border: 1px solid #E5E5E2;
+    border: 0;
     border-radius: 999px;
-    background: #FFFFFF;
+    background-color: #EFEFED;
     color: #1F1F1D;
     font: 700 14px/1 "Nunito", sans-serif;
     cursor: pointer;
+    transition: background-color .14s ease;
+    &:hover { background-color: #E6E6E3; }
    }
 
    .sf-v3-date {
@@ -111,17 +113,17 @@
     height: 34px;
     padding: 0 13px;
     margin: 0;
-    border: 1px solid #E5E5E2;
+    border: 0;
     border-radius: 999px;
-    background: #FFFFFF;
+    background-color: #EFEFED;
     color: #1F1F1D;
     font: 700 14px/1 "Nunito", sans-serif;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color .14s ease, border-color .14s ease;
+    transition: background-color .14s ease, box-shadow .14s ease;
     i { color: #787774; font-size: 13px; }
-    &:hover { background: #FAF9F7; border-color: #D4D4D0; }
-    &.has-pending-period { border-color: #009B0F; }
+    &:hover { background-color: #E6E6E3; }
+    &.has-pending-period { box-shadow: inset 0 0 0 1.5px #009B0F; }
     .sm-period-pending { font-size: 11px; font-weight: 700; color: #009B0F; }
    }
 
@@ -456,14 +458,14 @@
     gap: 5px;
     padding: 4px 11px 4px 9px;
     border-radius: 999px 999px 999px 0;
-    background: #F4F4F2;
+    background: #009B0F;
     border: 0;
     font: 800 12px/16px "Nunito", sans-serif;
-    color: #009b0f;
+    color: #FFFFFF;
     white-space: nowrap;
     .sf-v3-pill-icon { width: 12px; height: 12px; flex: 0 0 12px; display: block; }
-    &.is-negative { background: #F4F4F2; color: #c62828; }
-    &.is-provisional { background: #F4F4F2; color: #b45309; }
+    &.is-negative { background: #C62828; color: #FFFFFF; }
+    &.is-provisional { background: #B45309; color: #FFFFFF; }
    }
   }
 
@@ -511,11 +513,11 @@
      gap: 5px;
      padding: 2px 10px 2px 8px;
      border-radius: 999px 999px 999px 0;
-     background: #F4F4F2;
-     color: #555450;
+     background: #555450;
+     color: #FFFFFF;
      font: 750 12px/18px "Nunito", sans-serif;
      .sf-v3-pill-icon { width: 12px; height: 12px; flex: 0 0 12px; display: block; }
-     &.is-provisional { background: #F4F4F2; color: #b45309; }
+     &.is-provisional { background: #B45309; color: #FFFFFF; }
     }
    }
   }
@@ -844,8 +846,8 @@
   padding: 0 9px;
   border: 0;
   border-radius: 999px 999px 999px 0;
-  background: #F4F4F2;
-  color: #B45309;
+  background: #D53544;
+  color: #FFFFFF;
   font: 800 12px/1 "Nunito", sans-serif;
   cursor: pointer;
  }
@@ -938,14 +940,15 @@
    height: 24px;
    padding: 0 10px 0 9px;
    border-radius: 999px 999px 999px 0;
-   background: #F4F4F2;
+   background: #787774;
+   color: #FFFFFF;
    font: 800 12px/1 "Nunito", sans-serif;
    white-space: nowrap;
    .sf-v3-pill-icon { width: 12px; height: 12px; flex: 0 0 12px; display: block; }
-   &.is-good { background: #F4F4F2; color: #009B0F; }
-   &.is-warn { background: #F4F4F2; color: #B45309; }
-   &.is-danger { background: #F4F4F2; color: #C62828; }
-   &.is-muted { background: #F4F4F2; color: #787774; }
+   &.is-good { background: #009B0F; color: #FFFFFF; }
+   &.is-warn { background: #B45309; color: #FFFFFF; }
+   &.is-danger { background: #C62828; color: #FFFFFF; }
+   &.is-muted { background: #787774; color: #FFFFFF; }
   }
 
   .sf-v3-card-list {
@@ -1109,8 +1112,14 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   .sf-v3-pill-icon { width: 12px; height: 12px; flex: 0 0 12px; display: block; }
-  &.is-good { background: #F4F4F2; color: #009B0F; }
-  &.is-warn { background: #F4F4F2; color: #B45309; }
+  &.is-good { background: #009B0F; color: #FFFFFF; }
+  &.is-warn { background: #B45309; color: #FFFFFF; }
+  &.is-num,
+  &.is-num.is-good,
+  &.is-num.is-warn {
+   background: #D53544;
+   color: #FFFFFF;
+  }
  }
 
  // === PHASE 2: MULTI-CURRENCY CASH FLOW HEADER FILTERS & TABLE ===
@@ -1222,14 +1231,15 @@
    height: 24px;
    padding: 0 11px 0 9px;
    border-radius: 999px 999px 999px 0;
-   background: #F4F4F2;
+   background: #787774;
+   color: #FFFFFF;
    font: 800 12px/1 "Nunito", sans-serif;
    white-space: nowrap;
    .sf-v3-pill-icon { width: 12px; height: 12px; flex: 0 0 12px; display: block; }
-   &.is-good { background: #F4F4F2; color: #009B0F; }
-   &.is-warn { background: #F4F4F2; color: #B45309; }
-   &.is-danger { background: #F4F4F2; color: #C62828; }
-   &.is-muted { background: #F4F4F2; color: #787774; }
+   &.is-good { background: #009B0F; color: #FFFFFF; }
+   &.is-warn { background: #B45309; color: #FFFFFF; }
+   &.is-danger { background: #C62828; color: #FFFFFF; }
+   &.is-muted { background: #787774; color: #FFFFFF; }
   }
  }
 
@@ -1501,8 +1511,8 @@
     height: 17px;
     padding: 0 5px;
     border-radius: 999px 999px 999px 0;
-    background: #F4F4F2;
-    color: #B45309;
+    background: #D53544;
+    color: #FFFFFF;
     font: 800 11px/1 "Nunito", sans-serif;
    }
    .sf-v3-seg-cnt {
@@ -1577,8 +1587,8 @@
   height: 20px;
   padding: 0 7px;
   border-radius: 999px 999px 999px 0;
-  background: #F4F4F2;
-  color: #B45309;
+  background: #B45309;
+  color: #FFFFFF;
   font: 800 11px/1 "Nunito", sans-serif;
   flex: 0 0 auto;
  }
@@ -1590,12 +1600,13 @@
   height: 18px;
   padding: 0 7px;
   border-radius: 999px 999px 999px 0;
-  background: #F4F4F2;
+  background: #555450;
+  color: #FFFFFF;
   font: 800 11px/1 "Nunito", sans-serif;
   font-variant-numeric: tabular-nums;
   flex: 0 0 auto;
-  &.is-good { background: #F4F4F2; color: #009B0F; }
-  &.is-warn { background: #F4F4F2; color: #B45309; }
+  &.is-good { background: #009B0F; color: #FFFFFF; }
+  &.is-warn { background: #B45309; color: #FFFFFF; }
  }
 
  .sf-v3-row-actions .sf-v3-icon-btn.is-accent {
@@ -2572,9 +2583,10 @@
  }
 
  .sf-v3-expense-wrap {
-  border: 1px solid #ECECEB;
-  border-radius: 16px;
-  background: #FFFFFF;
+  border: 0;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #F8F8F7 0%, #F3F3F0 100%);
+  box-shadow: none;
   max-height: 416px;
   overflow: auto;
   overscroll-behavior: contain;
@@ -2588,6 +2600,7 @@
  .sf-v3-table.sf-v3-expense-table {
   table-layout: fixed;
   min-width: 820px;
+  border: 0;
   th:nth-child(1) { width: 31%; text-align: left; }
   th:nth-child(2) { width: 14%; text-align: left; }
   th:nth-child(3) { width: 16%; text-align: left; }
@@ -2603,31 +2616,31 @@
    z-index: 2;
    height: 36px;
    padding: 6px 11px;
-   background: #F4F4F2;
+   background: #F1F1EE;
    font-size: 12px;
-   border-bottom: 1px solid #ECECEB;
-   border-right: 1px solid #ECECEB;
-   &:last-child { border-right: 0; }
+   border: 0;
+   border-bottom: 0;
+   border-right: 0;
   }
 
   tbody tr {
    cursor: pointer;
+   background: rgba(255, 255, 255, .74);
+   &:nth-child(even) { background: rgba(242, 242, 239, .58); }
+   &:hover { background: rgba(235, 235, 231, .86); }
    td {
     height: 38px;
     padding: 5px 11px;
     font-size: 13px;
     line-height: 17px;
-    border-bottom: 1px solid #F1F1EF;
-    border-right: 1px solid #F1F1EF;
-    &:last-child { border-right: 0; }
-   }
-   &.is-urgent-row {
-    background: #FFF9F9;
-    &:hover { background: #FDF2F2; }
+    border: 0;
+    border-bottom: 0;
+    border-right: 0;
    }
    &.sf-v3-empty-row {
     cursor: default;
-    &:hover { background: #FFFFFF; }
+    background: transparent;
+    &:hover { background: transparent; }
    }
   }
 
@@ -2688,15 +2701,16 @@
    height: 22px;
    padding: 0 9px 0 8px;
    border-radius: 999px 999px 999px 0;
-   background: #F4F4F2;
+   background: #555450;
+   color: #FFFFFF;
    font: 800 11px/1 "Nunito", sans-serif;
    white-space: nowrap;
    .sf-v3-pill-icon { width: 11px; height: 11px; flex: 0 0 11px; display: block; }
-   &.is-urgent { background: #F4F4F2; color: #C62828; }
-   &.is-review { background: #F4F4F2; color: #B45309; }
-   &.is-pending { background: #F4F4F2; color: #0284C7; }
-   &.is-scheduled { background: #F4F4F2; color: #555450; }
-   &.is-done { background: #F4F4F2; color: #009B0F; }
+   &.is-urgent { background: #C62828; color: #FFFFFF; }
+   &.is-review { background: #B45309; color: #FFFFFF; }
+   &.is-pending { background: #0284C7; color: #FFFFFF; }
+   &.is-scheduled { background: #555450; color: #FFFFFF; }
+   &.is-done { background: #009B0F; color: #FFFFFF; }
   }
 
   td.is-danger-date { color: #C62828; font-weight: 800; }

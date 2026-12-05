@@ -58,7 +58,7 @@
 
 @media screen {
  body.somot-shell-active.somot-revenue-nav-active .somot-secondary-nav .somot-secondary-search:focus-within {
-  border:1px solid #009B0F !important;box-shadow:0 0 0 2px rgba(0,155,15,.12) !important;
+  border:0 !important;box-shadow:inset 0 0 0 1.5px #009B0F,0 0 0 2px rgba(0,155,15,.12) !important;
  }
  body.somot-shell-active .somot-secondary-nav .somot-secondary-search input:focus,
  body.somot-shell-active .somot-secondary-nav .somot-secondary-search input:focus-visible {

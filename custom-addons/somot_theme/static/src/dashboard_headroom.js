@@ -7,7 +7,11 @@
 // Other Odoo screens remain completely unchanged.
 
 const DASHBOARD_SEL =
-    ".sm-cwh-dashboard, .somot-cash-overview.sf-v3-dashboard, .somot-cash-overview.sm-finance-v2, .sm-revenue-workspace";
+    ".sm-cwh-dashboard, .somot-cash-overview.sf-v3-dashboard, .somot-cash-overview.sm-finance-v2, .somot-cash-overview, .sm-revenue-workspace";
+const NON_DASHBOARD_VIEW_SEL =
+    ".o_list_view, .o_form_view, .o_graph_view, .o_pivot_view, .o_calendar_view, .o_activity_view, .o-mail-Discuss, .o_settings_container";
+const DASHBOARD_PATH_RE =
+    /^\/odoo\/(?:financial-overview|cwh-sales|dashboards|revenue-overview)(?:\/|$)/i;
 const MAIN_SCROLLER_SEL =
     ".sm-cwh-dashboard, .sm-revenue-workspace, .o_kanban_renderer, .o_content, .o_action_manager";
 const IGNORE_SCROLLER_SEL =
@@ -18,7 +22,6 @@ const HEADER_FOCUS_SEL =
     ".o_main_navbar, .sm-dashboard-control-header, .sm-revenue-toolbar";
 
 const lastScrollMap = new WeakMap();
-let syncScheduled = false;
 
 function isDesktop() {
     return window.matchMedia && window.matchMedia("(min-width: 768px)").matches;
@@ -30,11 +33,19 @@ function hasActiveDashboard() {
         return false;
     }
     const mgr = document.querySelector(".o_action_manager");
-    return Boolean(mgr && mgr.querySelector(DASHBOARD_SEL));
+    if (mgr && mgr.querySelector(DASHBOARD_SEL)) {
+        return true;
+    }
+    // Pre-emptively match dashboard URLs while Odoo is still mounting the action (prevents 1st-paint flicker).
+    if (DASHBOARD_PATH_RE.test(window.location.pathname || "")) {
+        if (!mgr || !mgr.querySelector(NON_DASHBOARD_VIEW_SEL)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function syncImmersiveState() {
-    syncScheduled = false;
     const body = document.body;
     if (!body) {
         return;
@@ -54,11 +65,8 @@ function syncImmersiveState() {
 }
 
 function scheduleSync() {
-    if (syncScheduled) {
-        return;
-    }
-    syncScheduled = true;
-    requestAnimationFrame(syncImmersiveState);
+    // Run synchronously so CSS state updates BEFORE the browser paints the mutated DOM (zero 1-frame flicker).
+    syncImmersiveState();
 }
 
 function isHeaderInteractive() {
@@ -118,12 +126,13 @@ function initDashboardHeadroom() {
     }
     window.__somotDashboardHeadroomInit = true;
     window.addEventListener("scroll", onScrollCapture, { capture: true, passive: true });
-    window.addEventListener("resize", scheduleSync, { passive: true });
-    const observer = new MutationObserver(scheduleSync);
+    window.addEventListener("resize", syncImmersiveState, { passive: true });
+    window.addEventListener("popstate", syncImmersiveState, { passive: true });
+    const observer = new MutationObserver(syncImmersiveState);
     const startObserve = () => {
         if (document.body) {
             observer.observe(document.body, { childList: true, subtree: true });
-            scheduleSync();
+            syncImmersiveState();
         }
     };
     if (document.readyState === "loading") {
