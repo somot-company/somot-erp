@@ -21,9 +21,11 @@ body.somot-shell-active .o_form_view.somot-form-workspace{
  >.o_form_view_container{height:100%!important;}
  .o_control_panel{background:white;gap:4px!important;padding:8px 16px!important;}
  .o_control_panel_main{align-items:center!important;min-height:42px;}
- .o_control_panel_main_buttons .somot-workspace-back{order:-1;background:transparent;}
- .somot-workspace-navigation .btn,.somot-workspace-back{width:32px;height:32px;padding:5px;border:0;color:#6F6F6B;flex-shrink:0;}
- .somot-workspace-navigation .btn:hover,.somot-workspace-back:hover{background:#F4F4F2;color:#1F1F1D;}
+ .o_control_panel_main_buttons .somot-workspace-back{order:-1;background:#F4F4F2 !important;}
+ .somot-workspace-navigation .btn{width:32px;height:32px;padding:5px;border:0;color:#6F6F6B;flex-shrink:0;}
+ .somot-workspace-back{display:inline-flex !important;align-items:center;justify-content:center;width:37px !important;height:37px !important;min-width:37px !important;min-height:37px !important;padding:0 !important;border:0 !important;border-radius:999px !important;background:#F4F4F2 !important;color:#6F6F6B;flex-shrink:0;transition:background-color 150ms ease,color 150ms ease;}
+ .somot-workspace-navigation .btn:hover{background:#F4F4F2;color:#1F1F1D;}
+ .somot-workspace-back:hover{background:#E6E6E3 !important;color:#1F1F1D;}
  .o_control_panel_breadcrumbs{min-width:0;}
  .o_control_panel_breadcrumbs .o_last_breadcrumb_item{font-size:16px!important;line-height:1.35;}
  .o_control_panel_navigation{align-items:center;flex-grow:0!important;}

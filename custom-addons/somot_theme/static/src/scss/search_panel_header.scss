@@ -1,0 +1,79 @@
+// Clean sticky 42px "Filter" header on desktop SearchPanel aligned with list table headers.
+body.somot-shell-active:not(.somot-workspace-home) {
+ @media (min-width: 768px) {
+  .o_search_panel {
+   padding: 0 0 28px 0 !important;
+   border-top: 0 !important;
+   border-bottom: 0 !important;
+   border-left: 0 !important;
+   border-right: 1px solid #ECECE8 !important;
+   background: #FFFFFF !important;
+
+   .somot-search-panel-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0 8px 0 16px;
+    background: var(--sm-table-header, #F4F4F2);
+    border: 0 !important;
+    box-shadow: none !important;
+   }
+
+   .somot-search-panel-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Nunito", sans-serif;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1;
+    color: #37352F;
+    letter-spacing: 0.01em;
+
+    i {
+     font-size: 15px;
+     color: #6F6F6B;
+    }
+   }
+
+   .somot-search-panel-collapse {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: #787774;
+    box-shadow: none !important;
+    transition: background-color 150ms ease, color 150ms ease;
+
+    &:hover, &:focus-visible {
+     background: rgba(15, 23, 20, 0.06) !important;
+     color: #1F1E1B;
+    }
+   }
+
+   .o_search_panel_section,
+   .o_search_panel_empty_state {
+    padding-left: 16px;
+    padding-right: 8px;
+   }
+
+   .o_search_panel_section:first-of-type {
+    padding-top: 0;
+    .o_search_panel_section_header {
+     padding-top: 12px !important;
+    }
+   }
+  }
+ }
+}
