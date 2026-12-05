@@ -1,0 +1,203 @@
+<odoo>
+  <record id="petty_transaction_list" model="ir.ui.view">
+    <field name="name">somot.petty.transaction.list</field>
+    <field name="model">hr.expense</field>
+    <field name="priority">50</field>
+    <field name="arch" type="xml">
+      <list string="Expense Transactions" create="0" edit="0" delete="0" default_order="date desc, id desc" decoration-muted="petty_decision == 'refuse'">
+        <field name="currency_id" column_invisible="True" />
+        <field name="company_currency_id" column_invisible="True" />
+        <field name="nb_attachment" column_invisible="True" />
+        <field name="date" string="Date" optional="show" />
+        <field name="employee_id" string="Custodian" widget="many2one_avatar_employee" optional="show" />
+        <field name="name" string="Description" />
+        <field name="product_id" string="Category" optional="show" />
+        <field name="petty_batch_id" string="Batch" optional="show" />
+        <field name="petty_fund_id" string="Fund" optional="hide" />
+        <field name="company_id" string="Branch" groups="base.group_multi_company" optional="show" />
+        <field name="account_id" groups="account.group_account_readonly" optional="hide" />
+        <field name="petty_move_id" string="Journal Entry" groups="somot_petty_cash.group_treasurer" optional="hide" />
+        <field name="petty_review_note" string="Review Note" optional="hide" />
+        <field name="petty_recovered" string="Recovered" optional="hide" />
+        <field name="nb_attachment" widget="nb_attachment" nolabel="1" readonly="1" />
+        <field name="total_amount_currency" string="Amount" widget="monetary" options="{'currency_field': 'currency_id'}" decoration-bf="1" />
+        <field name="currency_id" optional="hide" groups="base.group_multi_currency" />
+        <field name="petty_decision" string="Review" widget="badge" optional="show"
+               decoration-info="petty_decision == 'pending'"
+               decoration-success="petty_decision == 'accept'"
+               decoration-danger="petty_decision == 'refuse'" />
+        <field name="petty_batch_state" string="Batch Status" widget="badge" optional="show"
+               decoration-info="petty_batch_state == 'draft'"
+               decoration-warning="petty_batch_state in ('submitted', 'returned')"
+               decoration-primary="petty_batch_state == 'approved'"
+               decoration-success="petty_batch_state in ('retained', 'closed')"
+               decoration-danger="petty_batch_state == 'reversed'"
+               decoration-muted="petty_batch_state == 'merged'" />
+      </list>
+    </field>
+  </record>
+
+  <record id="petty_transaction_form" model="ir.ui.view">
+    <field name="name">somot.petty.transaction.form</field>
+    <field name="model">hr.expense</field>
+    <field name="priority">50</field>
+    <field name="arch" type="xml">
+      <form string="Petty Cash Transaction" create="0" edit="0" delete="0">
+        <header>
+          <button name="action_open_petty_batch" type="object" string="Open Batch" class="btn-secondary" invisible="not petty_batch_id" />
+          <button name="action_open_petty_move" type="object" string="Journal Entry" class="btn-secondary" groups="somot_petty_cash.group_treasurer" invisible="not petty_move_id" />
+          <field name="petty_batch_state" widget="statusbar" statusbar_visible="draft,submitted,approved,retained" />
+        </header>
+        <sheet>
+          <field name="currency_id" invisible="1" />
+          <field name="company_currency_id" invisible="1" />
+          <div class="oe_title">
+            <label for="name" string="Description" />
+            <h1>
+              <field name="name" readonly="1" />
+            </h1>
+          </div>
+          <group>
+            <group>
+              <field name="date" string="Date" readonly="1" />
+              <field name="product_id" string="Category" readonly="1" />
+              <field name="total_amount_currency" string="Amount" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1" />
+              <field name="petty_receipt_ids" string="Receipts" widget="many2many_binary" readonly="1" />
+            </group>
+            <group>
+              <field name="petty_batch_id" string="Batch" readonly="1" />
+              <field name="petty_fund_id" string="Fund" readonly="1" />
+              <field name="company_id" string="Branch" groups="base.group_multi_company" readonly="1" />
+              <field name="employee_id" string="Custodian" widget="many2one_avatar_employee" readonly="1" />
+              <field name="petty_decision" string="Review" widget="badge" readonly="1"
+                     decoration-info="petty_decision == 'pending'"
+                     decoration-success="petty_decision == 'accept'"
+                     decoration-danger="petty_decision == 'refuse'" />
+              <field name="petty_review_note" string="Review Note" readonly="1" invisible="not petty_review_note" />
+              <field name="petty_recovered" string="Refused Cash Recovered" readonly="1" invisible="petty_decision != 'refuse'" />
+              <field name="account_id" groups="account.group_account_readonly" readonly="1" />
+              <field name="petty_move_id" string="Journal Entry" groups="somot_petty_cash.group_treasurer" readonly="1" invisible="not petty_move_id" />
+            </group>
+          </group>
+        </sheet>
+        <div class="o_attachment_preview o_center_attachment" />
+        <chatter />
+      </form>
+    </field>
+  </record>
+
+  <record id="petty_transaction_pivot" model="ir.ui.view">
+    <field name="name">somot.petty.transaction.pivot</field>
+    <field name="model">hr.expense</field>
+    <field name="priority">50</field>
+    <field name="arch" type="xml">
+      <pivot string="Petty Cash Analysis">
+        <field name="company_id" type="row" />
+        <field name="product_id" type="row" />
+        <field name="date" interval="month" type="col" />
+        <field name="total_amount_currency" type="measure" />
+      </pivot>
+    </field>
+  </record>
+
+  <record id="petty_transaction_graph" model="ir.ui.view">
+    <field name="name">somot.petty.transaction.graph</field>
+    <field name="model">hr.expense</field>
+    <field name="priority">50</field>
+    <field name="arch" type="xml">
+      <graph string="Petty Cash Analysis" type="bar">
+        <field name="product_id" />
+        <field name="total_amount_currency" type="measure" />
+      </graph>
+    </field>
+  </record>
+
+  <record id="petty_transaction_search" model="ir.ui.view">
+    <field name="name">somot.petty.transaction.search</field>
+    <field name="model">hr.expense</field>
+    <field name="priority">50</field>
+    <field name="arch" type="xml">
+      <search string="Petty Cash Transactions">
+        <field name="name" string="Description" filter_domain="[('name', 'ilike', self)]" />
+        <field name="petty_batch_id" string="Batch" />
+        <field name="product_id" string="Category" />
+        <field name="employee_id" string="Custodian" />
+        <field name="petty_fund_id" string="Fund" />
+        <field name="company_id" string="Branch" groups="base.group_multi_company" />
+
+        <filter name="my_expenses" string="My Fund Expenses" domain="[('employee_id.user_id', '=', uid)]" />
+        <separator />
+        <filter name="state_draft" string="Draft / Returned" domain="[('petty_batch_state', 'in', ('draft', 'returned'))]" />
+        <filter name="state_submitted" string="Waiting Approval" domain="[('petty_batch_state', '=', 'submitted')]" />
+        <filter name="state_approved" string="Approved" domain="[('petty_batch_state', '=', 'approved')]" />
+        <filter name="state_retained" string="Retained / Closed" domain="[('petty_batch_state', 'in', ('retained', 'closed'))]" />
+        <separator />
+        <filter name="decision_accept" string="Accepted" domain="[('petty_decision', '=', 'accept')]" />
+        <filter name="decision_refuse" string="Refused" domain="[('petty_decision', '=', 'refuse')]" />
+        <filter name="missing_receipt" string="Missing Receipt" domain="[('petty_receipt_ids', '=', False), ('attachment_ids', '=', False)]" />
+        <separator />
+        <filter name="date" string="Expense Date" date="date" />
+
+        <group name="group_by_petty">
+          <filter name="group_branch" string="Branch" groups="base.group_multi_company" context="{'group_by': 'company_id'}" />
+          <filter name="group_category" string="Category" context="{'group_by': 'product_id'}" />
+          <filter name="group_batch" string="Batch" context="{'group_by': 'petty_batch_id'}" />
+          <filter name="group_status" string="Batch Status" context="{'group_by': 'petty_batch_state'}" />
+          <filter name="group_review" string="Review" context="{'group_by': 'petty_decision'}" />
+          <filter name="group_date" string="Expense Date" context="{'group_by': 'date:month'}" />
+          <filter name="group_custodian" string="Custodian" context="{'group_by': 'employee_id'}" />
+        </group>
+
+        <searchpanel>
+          <field name="petty_batch_state" string="Batch Status" expand="1" select="multi" icon="fa-check-square-o" enable_counters="1" />
+          <field name="petty_decision" string="Review" expand="1" select="multi" icon="fa-gavel" enable_counters="1" />
+          <field name="company_id" string="Branch" expand="1" icon="fa-building" groups="base.group_multi_company" enable_counters="1" />
+          <field name="product_id" string="Category" limit="30" hierarchize="0" select="one" icon="fa-tags" enable_counters="1" />
+        </searchpanel>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_transactions" model="ir.actions.act_window">
+    <field name="name">Expense Transactions</field>
+    <field name="path">petty-cash-transactions</field>
+    <field name="res_model">hr.expense</field>
+    <field name="view_mode">list,form,pivot,graph</field>
+    <field name="domain">[('petty_batch_id', '!=', False)]</field>
+    <field name="search_view_id" ref="petty_transaction_search" />
+    <field name="context">{'create': False, 'edit': False, 'delete': False}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">No petty cash transactions yet</p>
+      <p>Individual expense lines recorded in Petty Cash batches appear here for review, filtering, and export.</p>
+    </field>
+  </record>
+
+  <record id="action_transactions_view_list" model="ir.actions.act_window.view">
+    <field name="sequence" eval="1" />
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="petty_transaction_list" />
+    <field name="act_window_id" ref="action_transactions" />
+  </record>
+  <record id="action_transactions_view_form" model="ir.actions.act_window.view">
+    <field name="sequence" eval="2" />
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="petty_transaction_form" />
+    <field name="act_window_id" ref="action_transactions" />
+  </record>
+  <record id="action_transactions_view_pivot" model="ir.actions.act_window.view">
+    <field name="sequence" eval="3" />
+    <field name="view_mode">pivot</field>
+    <field name="view_id" ref="petty_transaction_pivot" />
+    <field name="act_window_id" ref="action_transactions" />
+  </record>
+  <record id="action_transactions_view_graph" model="ir.actions.act_window.view">
+    <field name="sequence" eval="4" />
+    <field name="view_mode">graph</field>
+    <field name="view_id" ref="petty_transaction_graph" />
+    <field name="act_window_id" ref="action_transactions" />
+  </record>
+
+  <menuitem id="menu_app_transactions" name="Expense Transactions" parent="menu_petty_app" action="action_transactions" sequence="2" />
+  <menuitem id="menu_transactions" name="Expense Transactions" parent="menu_petty" action="action_transactions" sequence="2" />
+  <menuitem id="menu_transactions_accounting" name="Expense Transactions" parent="menu_petty_accounting" action="action_transactions" sequence="2" />
+</odoo>

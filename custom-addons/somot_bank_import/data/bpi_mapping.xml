@@ -17,7 +17,7 @@
     <field name="description_column">Transaction Description</field>
     <field name="reference_column">Check Number,SBA Reference No.</field>
     <field name="notes_column">Branch,Transaction Code</field>
-    <field name="balance_column" eval="False"/>
+    <field name="balance_column">Running Balance</field>
     <field name="transaction_id_column" eval="False"/>
     <field name="skip_empty_lines" eval="True"/>
   </record>

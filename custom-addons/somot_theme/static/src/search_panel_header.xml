@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-inherit="web.SearchPanel.Regular" t-inherit-mode="extension">
+    <xpath expr="//button[@t-on-click='toggleSidebar']" position="replace">
+      <div t-if="!env.isSmall" class="somot-search-panel-header">
+        <span class="somot-search-panel-title">
+          <i class="fa fa-sliders" aria-hidden="true"/>
+          <span>Filter</span>
+        </span>
+        <button type="button" class="btn somot-search-panel-collapse" title="Collapse filters" aria-label="Collapse filters" t-on-click="toggleSidebar">
+          <i class="oi oi-fw oi-panel-right fa-flip-horizontal" aria-hidden="true"/>
+        </button>
+      </div>
+    </xpath>
+  </t>
+</templates>

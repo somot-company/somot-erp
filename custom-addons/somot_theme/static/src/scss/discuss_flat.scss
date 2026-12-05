@@ -79,3 +79,17 @@ body.somot-shell-active .o-mail-DiscussSearch>button[data-hotkey="m"] {
 body.somot-shell-active .o-mail-DiscussSearch>button[data-hotkey="m"]>svg {
  display:block;width:17px !important;height:13px !important;min-width:17px;flex:0 0 17px;transform:none;
 }
+
+// Desktop search controls and conversation header share one horizontal axis.
+@media (min-width:768px) {
+ body.somot-shell-active .o_action_manager .o-mail-Discuss {
+  .o-mail-DiscussSearch {
+   height:42px;min-height:42px;flex:0 0 42px;
+   margin-block:0!important;margin-top:1px!important;padding-block:2px!important;
+  }
+  .o-mail-DiscussContent-header {
+   height:60px;min-height:60px;flex-basis:60px;
+   align-items:center;
+  }
+ }
+}
