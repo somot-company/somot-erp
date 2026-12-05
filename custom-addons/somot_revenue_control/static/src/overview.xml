@@ -1,7 +1,247 @@
 <templates xml:space="preserve">
-<t t-name="somot_revenue_control.Overview"><div class="sm-revenue-workspace">
-<section class="sm-revenue-summary"><header class="sm-revenue-toolbar"><div class="sm-revenue-identity"><div><h1>Revenue Overview</h1><span class="sm-dashboard-subtitle" t-esc="rangeLabel"/></div></div><div class="sm-revenue-tools"><select aria-label="Revenue unit" t-model="state.unit"><option value="">All Permitted Units</option><option t-foreach="orderedUnits" t-as="r" t-key="r.id" t-att-value="r.id" t-esc="unitLabel(r)"/></select><button type="button" t-ref="revenue-date-range" class="sm-revenue-range-button" t-on-click="()=&gt;this.rangePicker.open(0)" aria-label="Select date range"><i class="fa fa-calendar-o"/><span t-esc="rangeLabel"/><i class="fa fa-angle-down"/></button><button class="btn btn-primary" t-on-click="load" t-att-disabled="state.busy">Apply</button><button class="btn btn-primary" t-on-click="()=&gt;this.openSelected(false)" t-att-disabled="!rows.length">Daily Revenue</button><button class="btn btn-secondary" t-on-click="()=&gt;this.openSelected(true)" t-att-disabled="!rows.length">Revenue P&amp;L</button><button class="btn btn-light" t-on-click="load" t-att-disabled="state.busy" aria-label="Refresh"><i class="fa fa-refresh"/></button></div></header>
-<div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
-<section class="sm-revenue-metrics"><article t-foreach="metrics" t-as="metric" t-key="metric.key" t-att-class="'sm-revenue-kpi is-'+metric.tone"><span class="sm-revenue-watermark" t-att-style="'--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/'+metric.icon+'.png)'" aria-hidden="true"/><h2 t-esc="metric.label" t-att-title="metric.key === 'total_deduction' ? (cwhOnly ? 'Posted credit notes reducing invoiced CWH sales.' : 'Gross Sales minus Net Settlement: all source deductions before settlement.') : metric.label"/><strong t-foreach="metric.values" t-as="v" t-key="v.id" t-att-title="v.value" t-esc="v.value"/><strong t-if="!metric.values.length">&#8212;</strong></article></section></section>
-<div class="sm-revenue-lower"><section class="sm-revenue-chart-panel" t-att-aria-busy="state.chartBusy"><div class="sm-revenue-table-heading"><h2>Daily Revenue</h2><select aria-label="Revenue chart measure" t-model="state.chartMetric"><option value="gross_sales">Gross Sales</option><option value="net_sales">Net Sales</option></select></div><div class="sm-revenue-chart-presets" role="group" aria-label="Chart date range"><button t-foreach="['30','15','7']" t-as="preset" t-key="preset" t-att-class="state.chartPreset===preset?'active':''" t-att-aria-pressed="state.chartPreset===preset" t-on-click="()=&gt;this.setChartPreset(preset)"><t t-esc="preset"/> Days</button><button t-ref="revenue-chart-custom" t-att-class="state.chartPreset==='custom'?'active':''" t-on-click="()=&gt;this.chartPicker.open(0)">Custom <i class="fa fa-angle-down"/></button></div><div class="sm-revenue-chart-caption"><span><t t-esc="state.chartFrom"/> - <t t-esc="state.chartTo"/></span><select t-if="chartCurrencies.length&gt;1" aria-label="Chart currency" t-model="state.chartCurrency"><option t-foreach="chartCurrencies" t-as="currency" t-key="currency" t-att-value="currency" t-esc="currency"/></select><span t-else="" t-esc="selectedChartCurrency"/></div><p t-if="state.chartError" role="alert" t-esc="state.chartError"/><RevenueBarChart days="chartDays" currency="selectedChartCurrency"/></section><section class="sm-revenue-comparison"><div class="sm-revenue-table-heading"><h2>Revenue by unit</h2><span><t t-esc="pending"/> awaiting confirmation &#183; <t t-esc="changed"/> changed sources</span></div><div class="sm-revenue-table-scroll"><table><thead><tr><th>Unit</th><th t-esc="cwhOnly ? 'Posted Sales' : 'Gross Sales'"/><th t-esc="cwhOnly ? 'Net Posted Sales' : 'Net Sales'"/><th t-esc="cwhOnly ? 'Invoiced Value' : 'Net Settlement'"/><th>Reconciled Receipts</th><th>Details</th></tr></thead><tbody><tr t-foreach="tableRows" t-as="r" t-key="r.id"><td><button class="sm-revenue-unit" t-on-click="()=&gt;this.open(r,false)" t-esc="r.name"/></td><td t-att-title="r.basis || ''" t-esc="r.gross_sales_display"/><td t-esc="r.net_sales_display"/><td t-esc="r.expected_display"/><td t-att-title="r.unavailable_metrics?.includes('received') ? 'CWH bank receipts are not linked here; unavailable does not mean zero collected.' : ''" t-esc="r.received_display"/><td><button class="sm-revenue-detail" t-on-click="()=&gt;this.open(r,true)" t-att-aria-label="'Open revenue for '+r.name"><i class="fa fa-angle-right" aria-hidden="true"/></button></td></tr></tbody></table></div><p t-if="!tableRows.length" class="p-3">No revenue units available in the current scope.</p><p class="sm-revenue-footnote">Each unit is counted once. CWH uses posted invoices less credit notes; restaurant units use confirmed sales sources. Order value, posted revenue and cash receipts are separate. — means the measure is unavailable, not zero.</p></section>
+<t t-name="somot_revenue_control.Overview"><div class="sm-revenue-workspace" t-att-aria-busy="state.busy || state.pnlBusy">
+<header class="sm-revenue-space-header"><div class="sm-revenue-space-title"><h1>Revenue Overview</h1></div><div class="sm-revenue-tools sm-revenue-dock"><button t-if="state.uiDemoAllowed" type="button" role="switch" t-att-aria-checked="state.demo?'true':'false'" t-att-class="'cwh-demo-toggle'+(state.demo?' is-on':'')" t-att-title="state.demo?'Sample figures for layout preview; detail links disabled':'Real UAT data'" t-on-click="toggleDemo"><span class="cwh-demo-track" aria-hidden="true"><i/></span><span>Demo</span></button><select aria-label="Revenue unit" t-model="state.unit" t-on-change="onUnitChange"><option value="">All Restaurant Branches</option><option t-foreach="orderedUnits" t-as="r" t-key="r.id" t-att-value="r.id" t-esc="unitLabel(r)"/></select><button type="button" t-ref="revenue-date-range" class="sm-revenue-range-button" t-att-class="{'has-pending-period':hasPendingPeriod}" t-att-title="hasPendingPeriod ? 'Selection not applied. Click Apply to update the dashboard.' : 'Select date range'" t-on-click="()=&gt;this.rangePicker.open(0)" aria-label="Select date range"><i class="fa fa-calendar-o"/><span t-esc="rangeLabel"/><small class="sm-period-pending" t-if="hasPendingPeriod">Not applied</small><i class="fa fa-angle-down"/></button><button class="btn btn-primary" t-on-click="load" t-att-disabled="state.busy">Apply</button><button class="btn btn-secondary" t-on-click="()=&gt;this.openSelected(false)" t-att-disabled="!rows.length || state.demo">Daily Revenue</button><button class="btn btn-secondary" t-on-click="()=&gt;this.openSelected(true)" t-att-disabled="!rows.length || state.demo">Revenue P&amp;L</button><button class="btn btn-light" t-on-click="load" t-att-disabled="state.busy" aria-label="Refresh"><i class="fa fa-refresh"/></button></div></header>
+<div class="sm-dashboard-body"><div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+<div class="sm-rev-twin-hero">
+ <section class="cwh-panel cwh-sales-trend sm-rev-hero-sales">
+  <header>
+   <div><h2><span class="cwh-sales-hero-title" t-esc="salesHeroCard.title"/></h2></div>
+  </header>
+  <div class="cwh-sales-hero-total">
+   <div class="cwh-sales-hero-value"><AnimatedAmount value="salesHeroCard.value"/><button type="button" class="cwh-sales-hero-open" aria-label="View daily revenue details" t-on-click="()=&gt;this.openSelected(false)"><i class="fa fa-angle-right" aria-hidden="true"/></button></div>
+   <div class="cwh-sales-hero-growth"><t t-if="salesHeroCard.change!==null"><span t-att-class="'sf-kpi-trend '+(salesHeroCard.change===0?'neutral':salesHeroCard.change&gt;0?'favorable':'unfavorable')"><i t-att-class="'fa '+(salesHeroCard.change&gt;0?'fa-arrow-up':salesHeroCard.change&lt;0?'fa-arrow-down':'fa-minus')" aria-hidden="true"/><b t-esc="Math.abs(salesHeroCard.change)+'%'"/></span><span>vs previous period</span></t><t t-else="" t-esc="salesHeroCard.note"/></div>
+  </div>
+  <div class="cwh-trend-kpis">
+   <div t-foreach="salesHeroCard.kpis" t-as="kpi" t-key="kpi.key" t-att-title="kpi.detail">
+    <img class="cwh-hero-kpi-icon" t-att-src="'/somot_cwh_dashboard/static/src/img/hero-kpi-icons/'+kpi.key+'.png?v=pulsar'" alt="" loading="lazy"/>
+    <div class="cwh-hero-kpi-copy"><strong t-esc="kpi.value"/><small t-esc="kpi.label"/></div>
+   </div>
+  </div>
+  <RevenueBarChart variant="'hero'" days="salesHeroCard.trend" currency="salesHeroCard.currency" placeholders="true" hideNotes="true" stretch="true"/>
+ </section>
+
+ <section class="cwh-panel cwh-profit-hero sm-rev-hero-profit">
+  <header>
+   <div><h2 t-esc="profitCard.title"/></div>
+   <span t-if="profitCard.margin!==null" t-att-class="'cwh-profit-margin-pill'+(profitCard.negative?' is-negative':'')"><t t-esc="profitCard.margin"/>% Margin</span>
+  </header>
+  <div class="cwh-profit-hero-total">
+   <div t-att-class="'cwh-profit-hero-value'+(profitCard.negative?' is-negative':'')"><AnimatedAmount value="profitCard.value"/><button type="button" class="cwh-profit-hero-open" aria-label="Open Company P&amp;L" t-on-click="openPnl"><i class="fa fa-angle-right" aria-hidden="true"/></button></div>
+   <div class="cwh-profit-hero-growth"><t t-if="profitCard.change!==null"><span t-att-class="'sf-kpi-trend '+(profitCard.change===0?'neutral':profitCard.change&gt;0?'favorable':'unfavorable')"><i t-att-class="'fa '+(profitCard.change&gt;0?'fa-arrow-up':profitCard.change&lt;0?'fa-arrow-down':'fa-minus')" aria-hidden="true"/><b t-esc="Math.abs(profitCard.change)+'%'"/></span><span>vs previous period</span></t><t t-else="" t-esc="profitCard.note"/></div>
+  </div>
+  <div class="cwh-profit-kpis">
+   <div t-foreach="profitCard.kpis" t-as="kpi" t-key="kpi.key" t-att-class="'cwh-profit-kpi is-'+kpi.tone">
+    <img class="cwh-hero-kpi-icon" t-att-src="'/somot_cwh_dashboard/static/src/img/hero-kpi-icons/'+kpi.key+'.png?v=pulsar'" alt="" loading="lazy"/>
+    <div class="cwh-hero-kpi-copy"><strong t-esc="kpi.value"/><small t-esc="kpi.label"/></div>
+   </div>
+  </div>
+  <div class="cwh-cost-donut-stage">
+   <div class="cwh-cost-donut-wrap" aria-label="5-group cost breakdown donut chart">
+    <svg viewBox="0 0 120 120" class="cwh-cost-donut-svg">
+     <circle cx="60" cy="60" r="53" fill="none" stroke="#f3f6f4" stroke-width="2"/>
+     <circle cx="60" cy="60" r="42" fill="none" stroke="#edf1ee" stroke-width="14"/>
+     <g t-if="profitCard.hasDonutData" transform="rotate(-90 60 60)">
+      <circle t-foreach="profitCard.groups" t-as="grp" t-key="grp.key" t-if="grp.amount &gt; 0" cx="60" cy="60" r="42" fill="none" t-att-stroke="grp.color" t-att-stroke-width="state.hoveredCostGroup===grp.key?17:14" t-att-stroke-dasharray="grp.dasharray" t-att-stroke-dashoffset="grp.dashoffset" t-att-class="'cwh-donut-slice'+(state.hoveredCostGroup and state.hoveredCostGroup!==grp.key?' is-dim':'')" t-on-mouseenter="()=&gt;this.state.hoveredCostGroup=grp.key" t-on-mouseleave="()=&gt;this.state.hoveredCostGroup=null" t-on-click="openPnl"/>
+     </g>
+    </svg>
+    <div class="cwh-cost-donut-center"><small t-esc="profitCard.centerLabel"/><strong t-esc="profitCard.centerValue"/><span t-esc="profitCard.centerSub"/></div>
+   </div>
+   <div class="cwh-cost-legend">
+    <button t-foreach="profitCard.groups" t-as="grp" t-key="grp.key" type="button" t-att-class="'cwh-cost-legend-row'+(state.hoveredCostGroup===grp.key?' is-active':'')" t-on-mouseenter="()=&gt;this.state.hoveredCostGroup=grp.key" t-on-mouseleave="()=&gt;this.state.hoveredCostGroup=null" t-on-click="openPnl">
+     <div class="cwh-cost-row-top"><span class="cwh-cost-dot" t-att-style="'background:'+grp.color"/><span class="cwh-cost-name" t-esc="grp.label"/><span class="cwh-cost-share" t-esc="grp.share+'%'"/><b class="cwh-cost-amt" t-esc="grp.value"/></div>
+    </button>
+   </div>
+  </div>
+ </section>
+</div>
+
+<section class="sm-revenue-comparison sm-rev-channel-section">
+ <div class="sm-revenue-table-heading">
+  <h2>Revenue by Channel</h2>
+  <span class="sm-revenue-status-pill"><t t-esc="channelBreakdown.rows.length"/> channels · <t t-esc="selectedCurrency"/></span>
+ </div>
+ <div t-if="channelBreakdown.rows.length" class="sm-rev-channel-bar" aria-hidden="true">
+  <i t-foreach="channelBreakdown.rows" t-as="ch" t-key="ch.key" t-att-style="'width:'+ch.share+'%;background:'+ch.color" t-att-title="ch.label+' · '+ch.share+'%'"/>
+ </div>
+ <div class="sm-revenue-table-scroll">
+  <table>
+   <thead>
+    <tr>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11l-1-3.5h-9l-1 3.5Z"/><path d="M3.5 6.5v6.5h9V6.5"/></svg><span>Channel</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 1 0 5.8 5.8H8V2.2Z"/><path d="M10.5 2.7A5.8 5.8 0 0 1 13.3 5.5H10.5V2.7Z"/></svg><span>Share</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="12" height="8" rx="1.5"/><circle cx="8" cy="8" r="1.8"/></svg><span>Gross Sales</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M5.5 8h5"/></svg><span>Commissions</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 11.5 6.2 7.8l2.5 2.5 4.8-5.3"/><path d="M10.5 5h3v3"/></svg><span>Net Sales</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v-3l7.5-2.5v8L3 9.5Z"/><path d="M5 10.2 5.8 13"/></svg><span>Marketing</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-2-1.2-2 1.2-2-1.2-2 1.2v-11Z"/><path d="M6 6h4M6 8.8h3"/></svg><span>Sales Expenses</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="3.5" width="11.6" height="9" rx="1.8"/><path d="M10.2 8h3.6"/></svg><span>Net Settlement</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 4 12"/><circle cx="5" cy="5" r="1.3"/><circle cx="11" cy="11" r="1.3"/></svg><span>Ded. %</span></span></th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr t-foreach="channelBreakdown.rows" t-as="ch" t-key="ch.key">
+     <td><span class="sm-rev-ch-label"><i class="sm-rev-dot" t-att-style="'background:'+ch.color"/><strong t-esc="ch.label"/></span></td>
+     <td><span class="sm-rev-share-pill" t-esc="ch.share+'%'"/></td>
+     <td t-esc="ch.grossDisplay"/>
+     <td class="is-deduction" t-esc="ch.commissionDisplay"/>
+     <td class="is-net" t-esc="ch.netDisplay"/>
+     <td class="is-deduction" t-esc="ch.marketingDisplay"/>
+     <td class="is-deduction" t-esc="ch.salesExpenseDisplay"/>
+     <td class="is-strong" t-esc="ch.expectedDisplay"/>
+     <td><span class="sm-rev-rate-pill" t-esc="ch.dedRate+'%'"/></td>
+    </tr>
+   </tbody>
+   <tfoot t-if="channelBreakdown.rows.length">
+    <tr>
+     <td><strong>Total</strong></td>
+     <td><span class="sm-rev-share-pill">100%</span></td>
+     <td t-esc="channelBreakdown.totals.grossDisplay"/>
+     <td class="is-deduction" t-esc="channelBreakdown.totals.commissionDisplay"/>
+     <td class="is-net" t-esc="channelBreakdown.totals.netDisplay"/>
+     <td class="is-deduction" t-esc="channelBreakdown.totals.marketingDisplay"/>
+     <td class="is-deduction" t-esc="channelBreakdown.totals.salesExpenseDisplay"/>
+     <td class="is-strong" t-esc="channelBreakdown.totals.expectedDisplay"/>
+     <td><span class="sm-rev-rate-pill" t-esc="channelBreakdown.totals.dedRate+'%'"/></td>
+    </tr>
+   </tfoot>
+  </table>
+ </div>
+ <p t-if="!channelBreakdown.rows.length" class="sm-rev-empty">No confirmed channel revenue recorded in the selected period.</p>
+</section>
+
+<section class="sm-revenue-comparison sm-rev-deduction-section">
+ <div class="sm-revenue-table-heading">
+  <div class="sm-rev-section-title-group">
+   <h2>Sales Expenses &amp; Deductions Breakdown</h2>
+   <span class="sm-revenue-status-pill">Total <strong t-esc="deductionBreakdown.totalDisplay"/> · <t t-esc="deductionBreakdown.effectiveRate"/>% of Gross</span>
+  </div>
+  <div class="sm-rev-segmented" role="tablist" aria-label="Filter deduction group">
+   <button type="button" role="tab" t-att-aria-selected="state.expenseGroupTab==='all'" t-att-class="{'is-active':state.expenseGroupTab==='all'}" t-on-click="()=&gt;this.setExpenseGroupTab('all')">All</button>
+   <button t-foreach="deductionBreakdown.groups" t-as="grp" t-key="grp.key" type="button" role="tab" t-att-aria-selected="state.expenseGroupTab===grp.key" t-att-class="{'is-active':state.expenseGroupTab===grp.key}" t-on-click="()=&gt;this.setExpenseGroupTab(grp.key)" t-esc="grp.shortLabel"/>
+  </div>
+ </div>
+ <div class="sm-rev-ded-groups" role="group" aria-label="Sales expenses and deductions summary">
+  <button t-foreach="deductionBreakdown.groups" t-as="grp" t-key="grp.key" type="button" t-att-class="'sm-rev-ded-tile is-'+grp.tone+(state.expenseGroupTab===grp.key?' is-selected':'')+(!grp.hasAmount?' is-empty':'')" t-att-aria-pressed="state.expenseGroupTab===grp.key ? 'true' : 'false'" t-att-title="grp.label" t-on-click="()=&gt;this.setExpenseGroupTab(grp.key)">
+   <img class="sm-rev-ded-icon" t-att-src="grp.iconUrl" alt="" aria-hidden="true"/>
+   <div class="sm-rev-ded-copy">
+    <div class="sm-rev-ded-tile-top">
+     <span class="sm-rev-ded-tile-name" t-esc="grp.label"/>
+     <span t-att-class="'sm-rev-ded-tile-share is-'+grp.tone" t-esc="grp.shareDed+'%'"/>
+    </div>
+    <div class="sm-rev-ded-tile-val">
+     <strong t-att-class="'sm-rev-ded-tile-amt'+(!grp.hasAmount?' is-zero':'')" t-esc="grp.display"/>
+    </div>
+    <div class="sm-rev-ded-tile-meta">
+     <span><b t-esc="grp.shareGross+'%'"/> of Gross</span>
+     <span class="sm-rev-ded-dot" aria-hidden="true">·</span>
+     <span><b t-esc="grp.itemCount"/> items</span>
+    </div>
+   </div>
+  </button>
+ </div>
+ <div class="sm-revenue-table-scroll">
+  <table>
+   <thead>
+    <tr>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h10M3 8h7M3 12h9"/></svg><span>Deduction Item</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.2V3.5a1 1 0 0 1 1-1h4.7l5.3 5.3-4.7 4.7-6.3-4.3Z"/><circle cx="5.8" cy="5.8" r=".8"/></svg><span>Group</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg><span>Channels</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 1 0 5.8 5.8H8V2.2Z"/><path d="M10.5 2.7A5.8 5.8 0 0 1 13.3 5.5H10.5V2.7Z"/></svg><span>% of Deductions</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 4 12"/><circle cx="5" cy="5" r="1.3"/><circle cx="11" cy="11" r="1.3"/></svg><span>% of Gross</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 3 4.8 13M11.2 3 9.8 13M3 6.2h10M2.6 9.8h10"/></svg><span>Amount</span></span></th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr t-foreach="deductionBreakdown.filteredItems" t-as="item" t-key="item.key">
+     <td><span class="sm-rev-ch-label"><i class="sm-rev-dot" t-att-style="'background:'+item.color"/><strong t-esc="item.label"/></span></td>
+     <td><span t-att-class="'sm-rev-group-pill is-'+item.groupTone" t-esc="item.groupBadge"/></td>
+     <td><div class="sm-rev-channel-tags"><span t-foreach="item.channelBadges" t-as="cb" t-key="cb.key" class="sm-rev-ch-tag"><i t-att-style="'background:'+cb.color"/><t t-esc="cb.label"/></span></div></td>
+     <td><span class="sm-rev-share-pill" t-esc="item.shareDed+'%'"/></td>
+     <td class="is-muted" t-esc="item.shareGross+'%'"/>
+     <td class="is-strong" t-esc="item.display"/>
+    </tr>
+   </tbody>
+   <tfoot t-if="deductionBreakdown.filteredItems.length">
+    <tr>
+     <td><strong>Total (<t t-esc="deductionBreakdown.filteredItems.length"/> items)</strong></td>
+     <td/>
+     <td/>
+     <td><span class="sm-rev-share-pill" t-esc="deductionBreakdown.filteredShareDed+'%'"/></td>
+     <td class="is-muted" t-esc="deductionBreakdown.filteredShareGross+'%'"/>
+     <td class="is-strong" t-esc="deductionBreakdown.filteredTotalDisplay"/>
+    </tr>
+   </tfoot>
+  </table>
+ </div>
+ <p t-if="!deductionBreakdown.filteredItems.length" class="sm-rev-empty">No sales expenses or deduction items recorded in this group for the selected period.</p>
+</section>
+
+<section class="sm-revenue-comparison sm-rev-units-section">
+ <div class="sm-revenue-table-heading">
+  <h2>Revenue by Branch</h2>
+  <span class="sm-revenue-status-pill"><t t-esc="tableRows.length"/> branches · <t t-esc="selectedCurrency"/></span>
+ </div>
+ <div class="sm-revenue-table-scroll">
+  <table>
+   <thead>
+    <tr>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13.5V3.5a1 1 0 0 1 1-1h5.5a1 1 0 0 1 1 1v10"/><path d="M10.5 6.5H13v7M2 13.5h12M5.5 5.5h2M5.5 8.5h2"/></svg><span>Branch</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="12" height="8" rx="1.5"/><circle cx="8" cy="8" r="1.8"/></svg><span>Gross Sales</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 11.5 6.2 7.8l2.5 2.5 4.8-5.3"/><path d="M10.5 5h3v3"/></svg><span>Net Sales</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="3.5" width="11.6" height="9" rx="1.8"/><path d="M10.2 8h3.6"/></svg><span>Net Settlement</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m5.6 8.1 1.6 1.6 3.2-3.4"/></svg><span>Reconciled Receipts</span></span></th>
+     <th><span class="sm-th-inner"><svg class="sm-th-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="m7 5.6 2.5 2.4L7 10.4"/></svg><span>Details</span></span></th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr t-foreach="tableRows" t-as="r" t-key="r.id">
+     <td><button class="sm-revenue-unit" t-on-click="()=&gt;this.open(r,false)" t-esc="r.name"/></td>
+     <td t-att-title="r.basis || ''" t-esc="r.gross_sales_display"/>
+     <td class="is-net" t-esc="r.net_sales_display"/>
+     <td t-esc="r.expected_display"/>
+     <td t-esc="r.received_display"/>
+     <td><button class="sm-revenue-detail" t-on-click="()=&gt;this.open(r,true)" t-att-aria-label="'Open revenue for '+r.name"><i class="fa fa-angle-right" aria-hidden="true"/></button></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+ <p t-if="!tableRows.length" class="sm-rev-empty">No restaurant branches available in the current scope.</p>
+ <p class="sm-revenue-footnote">Each branch is counted once from confirmed sales sources (CWH is tracked separately in Central Ware House). Order value, posted revenue and cash receipts are separate. — means the measure is unavailable, not zero.</p>
+</section>
+
+<section t-if="costStructure" class="cwh-panel cwh-cost-structure">
+ <header>
+  <div class="cwh-cost-heading"><h2>Cost &amp; Margin Breakdown</h2></div>
+  <button type="button" class="cwh-ops-link" t-on-click="openPnl">View ledger <i class="fa fa-angle-right" aria-hidden="true"/></button>
+ </header>
+ <div class="cwh-cost-bento">
+  <div class="cwh-cogs-column">
+   <div class="cwh-subblock-head">
+    <div class="cwh-subblock-title"><h3>Cost of Goods Sold</h3><span class="cwh-sub-pill" t-esc="costStructure.cogsTotal"/></div>
+    <span class="cwh-subblock-meta" t-esc="costStructure.cogsGroups.length+' material groups'"/>
+   </div>
+   <div class="cwh-cogs-grid">
+    <button t-foreach="costStructure.cogsGroups" t-as="grp" t-key="grp.key" type="button" t-att-class="'cwh-cogs-tile'+(grp_index===0?' is-lead':'')" t-on-click="openPnl">
+     <div class="cwh-cogs-tile-top"><img class="cwh-cost-icon" t-att-src="grp.icon" alt="" loading="lazy"/><span class="cwh-cogs-share" t-esc="grp.share+'%'"/></div>
+     <div class="cwh-cogs-tile-body"><strong class="cwh-cogs-name" t-esc="grp.label"/><b class="cwh-cogs-amt" t-esc="grp.display"/></div>
+    </button>
+    <p t-if="!costStructure.cogsGroups.length" class="cwh-empty">No recorded COGS categories in this period.</p>
+   </div>
+  </div>
+  <div class="cwh-opex-column">
+   <div class="cwh-subblock-head">
+    <div class="cwh-subblock-title"><h3>Operating Expenses</h3><span class="cwh-sub-pill" t-esc="costStructure.opexTotal"/></div>
+    <span class="cwh-subblock-meta" t-esc="costStructure.opexGroups.length+' accounts'"/>
+   </div>
+   <div class="cwh-opex-stack">
+    <button t-foreach="costStructure.opexGroups" t-as="grp" t-key="grp.key" type="button" t-att-class="'cwh-opex-card'+(grp_index===0?' is-lead':'')" t-on-click="openPnl">
+     <img class="cwh-cost-icon" t-att-src="grp.icon" alt="" loading="lazy"/>
+     <div class="cwh-opex-copy"><strong t-esc="grp.label"/><small t-esc="grp.share+'% of OPEX'"/></div>
+     <b class="cwh-opex-amt" t-esc="grp.display"/>
+    </button>
+    <p t-if="!costStructure.opexGroups.length" class="cwh-empty">No recorded operating expenses in this period.</p>
+   </div>
+  </div>
+ </div>
+</section>
 </div></div></t></templates>

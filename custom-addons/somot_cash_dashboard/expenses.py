@@ -69,7 +69,7 @@ class ExpenseWorkspace(models.Model):
                 names=sorted(label.get(c,c).replace('COGS — ','') for c in categories)
                 category=names[0] if len(names)==1 else 'Mixed categories' if names else 'Accounting review'
                 item={'model':'account.move','move_type':bill.move_type,'id':bill.id,'title':bill.partner_id.name or 'Vendor bill','reference':bill.name if bill.name!='/' else 'Draft bill',
-                      'unit':company_name(bill.company_id),'category':category,'detail':', '.join(names),'amount':bill.currency_id.format(value),'basis':basis,
+                      'unit':company_name(bill.company_id),'category':category,'detail':', '.join(names),'currency':bill.currency_id.name,'amount':bill.currency_id.format(value),'basis':basis,
                       'status':status,'tone':tone,'needs_action':needs,'date':str(bill.date),'due':str(due) if due else None,'priority':priority}
                 if exception:
                     # Individual problems must not disappear into a supplier total.
@@ -85,7 +85,7 @@ class ExpenseWorkspace(models.Model):
                 if due:bucket['dates'].append(due)
             for bucket_key,bucket in buckets.items():
                 item=bucket['item'];count=len(bucket['ids']);period_label=bucket['period'].strftime('%b %Y')
-                item.update({'bill_ids':bucket['ids'],'bill_count':count,'amount':bucket['currency'].format(bucket['value']),
+                item.update({'bill_ids':bucket['ids'],'bill_count':count,'currency':bucket['currency'].name,'amount':bucket['currency'].format(bucket['value']),
                              'title':bucket['vendor']+' · '+period_label,'reference':str(count)+' bill'+('s' if count!=1 else '')+' · '+period_label,
                              'category':next(iter(bucket['categories'])) if len(bucket['categories'])==1 else 'Mixed categories' if bucket['categories'] else 'Accounting review',
                              'detail':'Grouped display only; original bills remain separate. '+', '.join(sorted(bucket['categories']))})
@@ -115,7 +115,7 @@ class ExpenseWorkspace(models.Model):
                              'view_id':self.env.ref('somot_petty_cash.worksheet_form' if batch.state in ('draft','returned') else 'somot_petty_cash.batch_form').id,
                              'initial_mode':'edit' if batch.state in ('draft','returned') and batch.has_access('write') else 'view',
                              'category':'Fund + employee' if bank_mode and batch.cwh_employee_due else 'Petty cash','detail':'Settlement is a fund movement, not another expense.',
-                             'amount':batch.currency_id.format(outstanding if batch.state=='approved' else batch.spent_total),'basis':'Settlement balance' if batch.state=='approved' else 'Expense batch total',
+                             'currency':batch.currency_id.name,'amount':batch.currency_id.format(outstanding if batch.state=='approved' else batch.spent_total),'basis':'Settlement balance' if batch.state=='approved' else 'Expense batch total',
                              'status':status,'tone':tone,'needs_action':needs,'date':str(max(dates)),'due':None,'priority':priority})
         Source=self.env['somot.revenue.firebase.source']
         if Source.has_access('read'):
@@ -133,7 +133,7 @@ class ExpenseWorkspace(models.Model):
                 status='Confirmation access required' if not confirmation_access else 'Source changed' if changed else 'Review source' if source.issue_text else 'Awaiting confirmation' if not confirmed else 'Confirmed'
                 add('sales',{'model':'somot.revenue.firebase.source','id':source.id,'title':channels.get(source.channel,source.channel or 'Sales source')+' · Fees & ads',
                              'reference':source.name,'unit':company_name(source.branch_id),'category':'Sales & Marketing','detail':source.issue_text or 'Commission is excluded; it remains a sales deduction.',
-                             'amount':source.currency_id.format(value),'basis':'Source costs — confirmed' if confirmed else 'Source cost estimate',
+                             'currency':source.currency_id.name,'amount':source.currency_id.format(value),'basis':'Source costs — confirmed' if confirmed else 'Source cost estimate',
                              'status':status,'tone':'urgent' if changed else 'review' if needs else 'done','needs_action':needs,'date':str(source.date),'due':None,'priority':0 if changed else 1 if needs else 9})
         for key,group in groups.items():
             for (money_key,basis),currencies in amounts.items():
@@ -143,6 +143,13 @@ class ExpenseWorkspace(models.Model):
                     c=self.env['res.currency'].browse(currency_id)
                     group['money'].append({'label':basis,'currency':c.name,'display':c.format(value)})
             items=group['items'];group['all_count']=len(items);group['needs_count']=sum(bool(i['needs_action']) for i in items)
+            cur_counts=defaultdict(lambda:{'all':0,'needs':0})
+            for i in items:
+                c_code=i.get('currency') or ''
+                if c_code:
+                    cur_counts[c_code]['all']+=1
+                    if i['needs_action']:cur_counts[c_code]['needs']+=1
+            group['currency_counts']=dict(cur_counts)
             if mode=='needs_action':items=[i for i in items if i['needs_action']]
             group['items']=sorted(items,key=lambda i:(i['priority'],i['due'] or i['date'],i['id']))
             group['count']=len(group['items'])

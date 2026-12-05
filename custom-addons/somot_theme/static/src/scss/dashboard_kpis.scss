@@ -1,5 +1,35 @@
 // Shared desktop KPI contract for Finance, Central and Revenue Overview.
 // Change dimensions/typography here; each dashboard owns only content and actions.
+
+// Unified 9-Step Executive Dashboard Typography Scale (Nunito, zero fractional .5px sizes)
+// Hero: 42px (Hero Primary) | 28px (Gauge/Donut Center) | 20px (Hero Sub-KPI / Tile)
+// Headings: 26px (H1 Page) | 20px (H2 Section/Hero) | 16px (H3 Card/Subblock)
+// Content: 14px (Body/Table Cell) | 13px (Table Head/UI Control) | 12px (Caption/Meta/Badge) | 11px (Micro/Axis)
+:is(.somot-cash-overview.sf-v3-dashboard, .sm-cwh-dashboard, .sm-revenue-workspace) {
+ --sm-fs-hero: 42px;
+ --sm-fs-hero-sub: 28px;
+ --sm-fs-kpi: 20px;
+ --sm-fs-h1: 26px;
+ --sm-fs-h2: 20px;
+ --sm-fs-h3: 16px;
+ --sm-fs-body: 14px;
+ --sm-fs-ui: 13px;
+ --sm-fs-caption: 12px;
+ --sm-fs-micro: 11px;
+ // Jimmy Pill signature contract (999/999/999/0 leaf shape, locked #F4F4F2 neutral bg, semantic status ink)
+ --sm-jimmy-pill-bg: #F4F4F2;
+ --sm-jimmy-pill-radius: 999px 999px 999px 0;
+ @media (max-width: 1380px) {
+  --sm-fs-hero: 36px;
+ }
+ @media (max-width: 767px) {
+  --sm-fs-hero: 30px;
+  --sm-fs-hero-sub: 24px;
+  --sm-fs-h1: 22px;
+  --sm-fs-h2: 18px;
+ }
+}
+
 @media screen and (min-width:768px) {
  body.somot-shell-active {
   :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard,.sm-revenue-workspace) {
@@ -21,7 +51,7 @@
     margin:0 0 var(--sm-kpi-title-gap)!important;padding:0!important;
    }
    :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2) {
-    font:800 16px/22px "Nunito",sans-serif!important;color:#fff!important;
+    font:800 16px/22px "Nunito",sans-serif!important;color:var(--sm-kpi-label-ink,#fff)!important;
     text-align:left!important;white-space:normal!important;margin:0!important;
    }
    :is(.sf-bank-hero,.cwh-kpi-revenue,.sm-revenue-kpi.is-gross) {--sm-kpi-shade:#006b47;--sm-kpi-light:#28aa76;--sm-kpi-ink:#d8ffeb;}
@@ -40,7 +70,7 @@
    :is(.sf-bank-kpi-value,.sf-financial-stack .sf-value,.cwh-kpi>strong,.sm-revenue-kpi>strong) {
     display:block;position:relative;z-index:1;min-width:0;margin:0!important;padding:0!important;
     text-align:left!important;align-self:flex-start!important;white-space:normal!important;
-    overflow-wrap:anywhere;font:800 32px/40px "Nunito",sans-serif!important;
+    overflow-wrap:anywhere;font:800 28px/40px "Nunito",sans-serif!important;
     font-variant-numeric:tabular-nums;
    }
    :is(.sf-kpi-comparison,.sf-bank-foot,.cwh-kpi-note) {
@@ -202,7 +232,7 @@ body.somot-shell-active {
    position:absolute!important;top:23px!important;right:22px!important;bottom:auto!important;left:auto!important;
    display:inline-flex!important;visibility:visible!important;opacity:1!important;z-index:4;
    width:26px!important;height:26px!important;min-width:26px!important;margin:0!important;padding:4px!important;
-   border:0!important;background:transparent!important;transform:none!important;color:#00543c!important;
+   border:0!important;background:transparent!important;transform:none!important;color:#009b0f!important;
    svg {display:block;width:18px!important;height:18px!important;stroke-width:2.2;}
   }
   .sf-bank-hero>.sf-bank-detail-link {color:#fff!important;}
@@ -210,7 +240,7 @@ body.somot-shell-active {
   .sf-result-info {
    display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 16px;
    width:16px!important;height:16px!important;padding:0!important;margin:0 0 0 5px!important;
-   border:0!important;border-radius:0!important;background:none!important;color:#00543c!important;
+   border:0!important;border-radius:0!important;background:none!important;color:#009b0f!important;
    vertical-align:middle;cursor:help;line-height:1;
    svg {width:16px;height:16px;display:block;}
   }
@@ -221,7 +251,7 @@ body.somot-shell-active {
  body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials {
   .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link {
    position:absolute!important;top:14px!important;right:14px!important;left:auto!important;bottom:auto!important;
-   display:inline-flex!important;width:26px;height:26px;padding:4px;border:0;background:transparent;color:#00543c;z-index:4;
+   display:inline-flex!important;width:26px;height:26px;padding:4px;border:0;background:transparent;color:#009b0f;z-index:4;
    svg {width:18px;height:18px;}
   }
   .sf-bank-hero>.sf-bank-detail-link {color:#fff;}
@@ -286,8 +316,8 @@ body.somot-shell-active {
   }
   .somot-cash-overview.sm-finance-v2 .sf-heading .sf-identity h2,
   .sm-cwh-dashboard .cwh-toolbar h1,.sm-revenue-workspace .sm-revenue-toolbar h1 {
-   margin:0!important;padding:0!important;color:#00543c!important;
-   font:800 24px/32px "Nunito",sans-serif!important;letter-spacing:0!important;
+   margin:0!important;padding:0!important;color:#009b0f!important;
+   font:800 28px/32px "Nunito",sans-serif!important;letter-spacing:0!important;
   }
   .somot-cash-overview.sm-finance-v2 .sm-dashboard-subtitle,
   .sm-cwh-dashboard .sm-dashboard-subtitle,.sm-revenue-workspace .sm-dashboard-subtitle {
@@ -328,3 +358,1797 @@ body.somot-shell-active {
   }
  }
 }
+
+// Bank balance follows the same fixed desktop type size as the other KPI values.
+@media screen and (min-width:768px) {
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-balances>.sf-bank-kpi-value {
+  font-size:28px!important;line-height:40px!important;flex:0 1 auto!important;
+ }
+}
+
+
+// Shared 150px geometry. :is() keeps equal specificity for all three dashboards;
+// otherwise the earlier shared Finance selector outweighs CWH/Revenue overrides.
+@media screen and (min-width:768px){
+ body.somot-shell-active{
+  :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,
+      .sm-cwh-dashboard .cwh-kpis,
+      .sm-revenue-workspace .sm-revenue-metrics){
+   :is(.sf-bank-hero,.sf-financial-stack .sf-metric,.cwh-kpi,.sm-revenue-kpi){height:150px!important;min-height:150px!important;max-height:150px!important;padding:18px 28px!important;gap:0!important;}
+   :is(.sf-bank-title,.sf-metric-top,.cwh-kpi-heading,.sm-revenue-kpi>h2){height:22px!important;min-height:22px!important;max-height:22px!important;flex:0 0 22px!important;margin:0 0 14px!important;}
+   :is(.sf-bank-title h3,.sf-metric-top h3,.cwh-kpi-heading>span,.sm-revenue-kpi>h2){line-height:22px!important;}
+   :is(.sf-bank-balances,.sf-kpi-amount-row){height:40px!important;min-height:40px!important;max-height:40px!important;}
+   :is(.sf-bank-kpi-value,.sf-financial-stack .sf-value,.cwh-kpi>strong,.sm-revenue-kpi>strong){font-size:28px!important;line-height:40px!important;}
+   :is(.sf-kpi-comparison,.sf-bank-foot,.cwh-kpi-note){margin:auto 0 0!important;padding:6px 0 0!important;height:26px!important;min-height:26px!important;max-height:26px!important;}
+   :is(.sf-kpi-comparison,.sf-kpi-comparison small,.sf-kpi-compare-label,.sf-kpi-overdue,.cwh-kpi-note){font-size:12px!important;line-height:20px!important;}
+   .sf-bank-currency-footer{height:26px!important;min-height:26px!important;max-height:26px!important;padding-top:6px!important;margin-top:auto!important;}
+   .sf-bank-currency-footer .sf-balance-trigger{height:20px!important;min-height:20px!important;line-height:20px!important;}
+   .sf-bank-hero>.sf-bank-detail-link,.sf-financial-stack .sf-metric>.sf-kpi-detail-link{top:16px!important;}
+  }
+  .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials>.sf-bank-hero>.sf-bank-balances>.sf-bank-kpi-value{line-height:40px!important;}
+ }
+}
+
+// Match Financial's compact comparison badge on every dashboard.
+body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-workspace){
+ .sf-kpi-trend{display:inline-flex!important;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font:700 12px/18px Nunito,sans-serif!important;background:#ffffff90!important;white-space:nowrap;flex:0 0 auto;}
+ .sf-kpi-trend.favorable{color:#27824b!important;}.sf-kpi-trend.unfavorable{color:#c64f68!important;}.sf-kpi-trend.neutral{color:#63746d!important;}
+ .sf-kpi-trend i{font-size:11px;}.sf-kpi-compare-label{color:#52675d!important;font-weight:500;}
+}
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials,.sm-cwh-dashboard .cwh-kpis,.sm-revenue-workspace .sm-revenue-metrics){
+  .cwh-kpi-note:has(.sf-kpi-trend){display:flex!important;align-items:center;gap:6px;overflow:visible!important;white-space:nowrap!important;}
+  .cwh-kpi-note .sf-kpi-compare-label{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+ }
+}
+
+// Native-style white control header outside the dashboard content canvas.
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace){
+  padding:0!important;
+  >.sm-dashboard-control-header{
+   box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-direction:row!important;flex-wrap:wrap!important;
+   position:sticky;top:0;z-index:12;gap:8px 16px;height:62px!important;min-height:62px!important;max-height:62px!important;
+   margin:0!important;padding:8px 24px!important;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+   >:is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity){flex:1 1 200px!important;min-width:0!important;}
+   :is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity>div){display:flex;flex-direction:column;gap:3px!important;}
+   :is(h1,h2){margin:0!important;padding:0!important;color:#009b0f!important;font:800 20px/23px Nunito,sans-serif!important;}
+   .sm-dashboard-subtitle{margin:0!important;color:#718279!important;font:500 12px/18px Nunito,sans-serif!important;}
+   >:is(.sf-controls,.cwh-controls,.sm-revenue-tools){display:flex!important;flex:0 1 auto!important;align-items:center!important;justify-content:flex-end!important;flex-direction:row!important;flex-wrap:wrap!important;gap:8px!important;width:auto!important;max-width:100%!important;}
+   :is(select,button,.btn,.sc-date-range,.cwh-date,.sm-revenue-range-button){box-sizing:border-box!important;border:1px solid #e5e8e6!important;}
+   >:is(.sf-controls,.cwh-controls,.sm-revenue-tools)>:is(select,button,.btn){width:auto!important;flex:0 0 auto!important;margin:0!important;}
+   select{max-width:220px;}
+  }
+  >.sm-dashboard-body{padding:24px 46px 46px;min-width:0;}
+ }
+ body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sm-dashboard-body>.sf-financial-group,
+ body.somot-shell-active .sm-cwh-dashboard .sm-dashboard-body>.cwh-summary,
+ body.somot-shell-active .sm-revenue-workspace .sm-dashboard-body>.sm-revenue-summary{padding:0!important;}
+}
+@media screen and (max-width:767px){
+ :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-body{display:contents;}
+}
+
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+  flex-wrap:nowrap!important;
+  >:is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity){flex:0 1 240px!important;min-width:150px!important;}
+  :is(h1,h2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  >:is(.sf-controls,.cwh-controls,.sm-revenue-tools){flex-wrap:nowrap!important;flex:0 1 auto!important;min-width:0;overflow-x:auto;scrollbar-width:thin;}
+  :is(.sf-controls,.cwh-controls,.sm-revenue-tools)>:is(select,button,.btn){min-height:36px!important;height:36px!important;font-size:13px!important;}
+  .sm-dashboard-subtitle{font-size:11px!important;line-height:15px!important;}
+ }
+}
+
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+  padding-left:var(--sm-dashboard-axis,24px)!important;
+  padding-right:24px!important;
+  :is(h1,h2){font:850 20px/24px Nunito,sans-serif!important;white-space:nowrap!important;}
+ }
+}
+
+// Keep title and period on the same line with explicit native Financial selectors.
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+  >:is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity){flex:1 1 auto!important;min-width:0!important;}
+  :is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity>div){display:flex!important;flex-direction:row!important;align-items:baseline!important;flex-wrap:nowrap!important;gap:12px!important;min-width:0;}
+  :is(.sf-identity h2,.sm-dashboard-identity h1,.sm-revenue-identity h1){display:block!important;height:24px!important;padding:0!important;font-family:Nunito,sans-serif!important;font-size:20px!important;font-weight:850!important;line-height:24px!important;letter-spacing:0!important;white-space:nowrap!important;margin:0!important;flex:0 0 auto!important;}
+  .sm-dashboard-subtitle{display:block!important;font-family:Nunito,sans-serif!important;font-size:14px!important;font-weight:650!important;line-height:24px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .sm-dashboard-subtitle::before{content:'—';margin-right:10px;color:#92a198;}
+ }
+}
+
+// Approved desktop dashboard axis: navbar 8px inset + 34px app-label offset.
+// Container edges follow that axis; existing inner gutters remain unchanged.
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace){
+  --sm-dashboard-axis:52px;
+  --sm-dashboard-gutter:28px;
+  >.sm-dashboard-control-header{padding-left:var(--sm-dashboard-axis)!important;padding-right:var(--sm-dashboard-axis)!important;}
+  >.sm-dashboard-body{
+   padding:24px var(--sm-dashboard-axis) 46px var(--sm-dashboard-axis)!important;
+   :is(.sc-bank-panel,.sf-needs-panel,.sf-expense-workspace,.cwh-operations .cwh-panel:not(.cwh-geo-map),.sm-revenue-chart-panel,.sm-revenue-comparison){
+    padding-inline:var(--sm-dashboard-gutter)!important;
+   }
+   // Remove the doubled Bank Accounts inset while preserving its white surface.
+   .sf-bank-accounts-below{padding:0!important;background:#fff!important;}
+   :is(.sc-panel-title,.sf-needs-title,.sf-workspace-heading,.sf-cash-panel .sc-top-toolbar,.cwh-panel>header,.sm-revenue-table-heading){
+    padding-left:0!important;margin-left:0!important;
+   }
+   :is(.sc-panel-title h3,.sf-needs-title h2,.sf-workspace-heading h2,.sf-cash-panel h2,.cwh-panel>header h2,.sm-revenue-table-heading h2){
+    display:flex!important;align-items:center!important;gap:10px!important;
+    position:static!important;margin:0!important;padding:0!important;line-height:26px!important;
+   }
+   :is(.sf-section-icon,.cwh-section-icon,.sm-revenue-section-icon){
+    display:block!important;position:static!important;transform:none!important;
+    width:24px!important;height:24px!important;flex:0 0 24px!important;margin:0!important;padding:0!important;object-fit:contain;
+   }
+   .sf-section-icon img{width:24px!important;height:24px!important;object-fit:contain;}
+   // Tables have their own readable cell gutter, independent of the app-title axis.
+   table :is(th,td):first-child{padding-left:12px!important;}
+  }
+ }
+}
+
+@media screen and (max-width:767px){
+ .sm-revenue-table-heading .sm-revenue-section-icon,.sf-workspace-heading h2>.sf-section-icon{display:none;}
+}
+
+// Readable titles keep the approved gradients and amount colors.
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout .sf-top-financials{
+ .sf-sales{--sm-kpi-label-ink:#104768;}
+ .sf-costs{--sm-kpi-label-ink:#73310f;}
+ .sf-result{--sm-kpi-label-ink:#124c2e;}
+ .sf-payables{--sm-kpi-label-ink:#624816;}
+ .sf-financial-stack .sf-metric .sf-metric-top h3,
+ .sf-financial-stack .sf-metric>.sf-kpi-detail-link{color:var(--sm-kpi-label-ink,#fff)!important;}
+}
+body.somot-shell-active.somot-revenue-nav-active .sm-revenue-workspace .sm-revenue-summary .sm-revenue-metrics{
+ .is-gross{--sm-kpi-label-ink:#fff;}
+ .is-deduction{--sm-kpi-label-ink:#104768;}
+ .is-net{--sm-kpi-label-ink:#73310f;}
+ .is-settlement{--sm-kpi-label-ink:#124c2e;}
+ .is-received{--sm-kpi-label-ink:#624816;}
+ .sm-revenue-kpi>h2{color:var(--sm-kpi-label-ink,#009b0f)!important;}
+}
+// CWH mobile is deliberately unchanged in this pass.
+@media screen and (min-width:768px){
+ body.somot-shell-active .sm-cwh-dashboard .cwh-kpis{
+  .cwh-kpi-revenue{--sm-kpi-label-ink:#fff;}
+  .cwh-kpi-quotations{--sm-kpi-label-ink:#73310f;}
+  .cwh-kpi-orders{--sm-kpi-label-ink:#124c2e;}
+  .cwh-kpi-delivery{--sm-kpi-label-ink:#493070;}
+  .cwh-kpi-result{--sm-kpi-label-ink:#104768;}
+  .cwh-kpi .cwh-kpi-arrow{color:var(--sm-kpi-label-ink,#fff)!important;}
+ }
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-body{
+  .sm-revenue-summary .sm-revenue-metrics{margin-top:0!important;margin-bottom:0!important;}
+  :is(.sc-bank-panel,.sf-needs-panel,.sf-expense-workspace,.cwh-operations .cwh-panel:not(.cwh-geo-map),.sm-revenue-chart-panel,.sm-revenue-comparison){padding-block:24px!important;}
+ }
+}
+body.somot-shell-active :is(.somot-cash-overview,.sm-cwh-dashboard,.sm-revenue-workspace) .sm-period-pending{
+ display:inline-block;color:#73310f;background:#fff0d2;border-radius:999px;padding:2px 6px;
+ font:750 11px/15px Nunito,sans-serif;white-space:nowrap;
+}
+@media screen and (max-width:767px){
+ .sm-cwh-dashboard .sm-period-pending{display:none!important;}
+}
+
+// Title/period alignment captured from the owner's browser, on all dashboards.
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2.sf-consolidated-finance,.sm-cwh-dashboard,.sm-revenue-workspace)>.sm-dashboard-control-header{
+  padding-left:calc(var(--sm-dashboard-axis,42px) + 27px)!important;
+  :is(.sf-identity,.sm-dashboard-identity,.sm-revenue-identity>div){gap:9px!important;}
+ }
+ body.somot-shell-active .sm-cwh-dashboard .cwh-kpis{
+  .cwh-kpi-quotations>strong>span{color:#ed6c26!important;}
+  .cwh-kpi-orders>strong>span{color:#0f8a48!important;}
+  .cwh-kpi-delivery>strong>span{color:#7f5757!important;}
+  .cwh-kpi-revenue .sf-kpi-compare-label{color:#54695f!important;}
+ }
+}
+
+// Reversible CWH hero experiment: flat paper layers and local monochrome scenes.
+.cwh-card-scene{display:none;}
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard) .cwh-summary .cwh-kpis>.cwh-kpi{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:var(--cwh-paper,#eef7f1)!important;
+  &.cwh-kpi-revenue{--cwh-paper:#e4f1eb;--cwh-art:#2a8867;--sm-kpi-ink:#009b0f;--sm-kpi-label-ink:#009b0f;}
+  &.cwh-kpi-quotations{--cwh-paper:#fff0e2;--cwh-art:#d47d45;}
+  &.cwh-kpi-orders{--cwh-paper:#e5f4eb;--cwh-art:#53a97c;}
+  &.cwh-kpi-delivery{--cwh-paper:#eee8f6;--cwh-art:#9673b8;}
+  &.cwh-kpi-result{--cwh-paper:#e4f2fa;--cwh-art:#4b9bc1;}
+  &::before,&::after{content:'';position:absolute;pointer-events:none;z-index:-1;inset:0;background:var(--cwh-art);border-radius:0;mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;-webkit-mask-repeat:no-repeat;}
+  &::before{mask-image:url('/somot_cwh_dashboard/static/src/img/hero-scenes/wave-back.svg?v=3');-webkit-mask-image:url('/somot_cwh_dashboard/static/src/img/hero-scenes/wave-back.svg?v=3');opacity:.12;}
+  &::after{mask-image:url('/somot_cwh_dashboard/static/src/img/hero-scenes/wave-front.svg?v=3');-webkit-mask-image:url('/somot_cwh_dashboard/static/src/img/hero-scenes/wave-front.svg?v=3');opacity:.14;}
+  .cwh-kpi-icon{display:none!important;}
+  .cwh-card-scene{display:block;position:absolute;pointer-events:none;z-index:0;right:-8px;bottom:-4px;width:145px;height:100px;background:var(--cwh-art);opacity:.40;mask:var(--cwh-scene) center/contain no-repeat;-webkit-mask:var(--cwh-scene) center/contain no-repeat;}
+  .cwh-kpi-heading,.cwh-kpi-note{position:relative;z-index:1;}
+  &.cwh-kpi-revenue>strong{color:#009b0f!important;}
+  .cwh-kpi-note{max-width:calc(100% - 65px);}
+  @media(max-width:1400px){.cwh-card-scene{width:110px;height:83px;opacity:.28;right:-12px;}.cwh-kpi-note{max-width:100%;}}
+ }
+}
+
+// Net Sales + recognized trend form one desktop hero; mobile remains unchanged.
+.cwh-sales-hero-total,.cwh-sales-hero-title{display:none;}
+@media screen and (min-width:768px){
+ body.somot-shell-active :is(.somot-cash-overview.sm-finance-v2 .sf-financial-group .sf-reference-layout,.sm-cwh-dashboard){
+  .cwh-summary>.cwh-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+  .cwh-summary>.cwh-kpis>.cwh-kpi-revenue{display:none!important;}
+  .cwh-operations .cwh-sales-insights>.cwh-sales-trend{
+   background:radial-gradient(ellipse at 4% 5%,rgba(220,242,102,.46) 0%,transparent 44%),radial-gradient(ellipse at 86% 24%,#25b67d 0%,transparent 56%),radial-gradient(ellipse at 20% 88%,rgba(148,218,86,.44) 0%,transparent 55%),linear-gradient(135deg,#25b67d,#059b72 62%,#008262);position:relative;isolation:isolate;overflow:hidden;
+   &::before{content:'';position:absolute;top:14px;right:24px;width:136px;height:136px;z-index:1;pointer-events:none;background:url('/somot_cwh_dashboard/static/src/img/hero-scenes/icons8-net-sales-3d.png?v=2') center/contain no-repeat;opacity:.94;filter:drop-shadow(0 12px 22px rgba(0,62,40,.28));}
+   &::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:url('/somot_cwh_dashboard/static/src/img/hero-scenes/matte-grain.svg') repeat;opacity:.065;mix-blend-mode:soft-light;}
+   >header{margin-bottom:12px!important;}
+   .cwh-trend-title-mobile{display:none;}.cwh-sales-hero-title{display:inline;font-size:20px;color:#f4fff4;}
+   .cwh-sales-hero-total{display:block;margin-bottom:20px;}
+   .cwh-sales-hero-value{display:flex;align-items:center;gap:16px;font:850 42px/50px Nunito,sans-serif;letter-spacing:-1px;color:#f4fff4;font-variant-numeric:tabular-nums;}
+   .cwh-sales-hero-open{display:grid;place-items:center;border:1px solid #00564024;border-radius:50%;width:32px;height:32px;background:#ffffff70;color:#008262;font:700 20px/1 Nunito,sans-serif;flex:0 0 32px;}
+   .cwh-sales-hero-open:hover{background:#fff;}.cwh-sales-hero-open:focus-visible{outline:2px solid #009b0f;outline-offset:3px;}
+   .cwh-sales-hero-growth{display:flex;align-items:center;gap:8px;min-height:24px;margin-top:8px;font:600 12px/20px Nunito,sans-serif;color:#effff0;letter-spacing:0;}
+   .cwh-trend-kpis{margin-bottom:16px;}
+   .cwh-trend-kpis>div{background:#eff9e5e6;}
+   >.sm-revenue-chart{min-height:240px;background:transparent;border-radius:0;padding:0;}
+   @media(max-width:1250px){.cwh-sales-hero-value{font-size:36px;line-height:44px;}}
+  }
+ }
+}
+
+
+// Desktop overview order: sales hero/distribution, then supporting KPI cards.
+@media screen and (min-width:768px){
+ body.somot-shell-active .sm-cwh-dashboard>.sm-dashboard-body{
+  display:flex;flex-direction:column;gap:24px;
+  >.cwh-summary{order:2;margin:0!important;}
+  >t{display:contents;}
+  >.cwh-operations{display:contents;}
+  >.cwh-operations>.cwh-sales-insights{order:1;margin:0!important;}
+  >.cwh-operations>:not(.cwh-sales-insights){order:3;margin-top:0;}
+ }
+}
+
+// Desktop CWH dashboard hero backdrop: 550px Apple Light Mist surface covering header & top content.
+@media screen and (min-width:768px){
+ body.somot-shell-active .sm-cwh-dashboard{
+  position:relative;isolation:isolate;
+  &::before{
+   content:'';position:absolute;top:0;left:0;right:0;height:550px;z-index:0;pointer-events:none;
+   border-radius:0 0 32px 32px;
+   background:var(--sm-hero-backdrop);
+   border-bottom:1px solid rgba(20,42,28,.06);
+  }
+  &::after{
+   content:'';position:absolute;top:0;left:0;right:0;height:550px;z-index:0;pointer-events:none;
+   border-radius:0 0 32px 32px;
+   background:url('/somot_cwh_dashboard/static/src/img/hero-scenes/matte-grain.svg') repeat;
+   opacity:.035;mix-blend-mode:multiply;
+  }
+  >header.cwh-toolbar.sm-dashboard-control-header{
+   position:relative!important;top:auto!important;z-index:2;
+   background:transparent!important;
+   border-bottom:1px solid rgba(20,42,28,.08)!important;
+   box-shadow:none!important;
+   h1{color:#142319!important;}
+   .sm-dashboard-subtitle{color:#54665b!important;}
+   .sm-dashboard-subtitle::before{color:rgba(20,35,25,.35)!important;}
+   .cwh-controls{
+    :is(select,.cwh-date,.cwh-demo-toggle,.btn-light){
+     background:rgba(255,255,255,.84)!important;
+     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+     border-color:rgba(20,42,28,.12)!important;
+     color:#182a1e!important;box-shadow:none!important;
+     &:hover{background:#fff!important;border-color:rgba(20,42,28,.20)!important;}
+    }
+    select option{color:#182a1e;background:#fff;}
+    .cwh-demo-track{background:rgba(20,42,28,.18)!important;}
+    .cwh-demo-toggle.is-on .cwh-demo-track{background:#009b0f!important;}
+    .btn-primary{
+     background:#009b0f!important;
+     border-color:#009b0f!important;
+     color:#fff!important;font-weight:750;box-shadow:none!important;
+     &:hover{background:#007d0c!important;border-color:#007d0c!important;}
+    }
+   }
+  }
+  >.sm-dashboard-body{
+   position:relative;z-index:1;
+   // Apple Minimal Full-Bleed Positron Map (36px rounded stage) + External 28px Green Page Title + Floating Liquid Glass Islands.
+   .cwh-operations .cwh-sales-insights>.cwh-distribution{
+    position:relative;overflow:visible!important;padding:0!important;min-height:0!important;
+    background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+
+    // External page-level green title aligned cleanly along the 80px (52 + 28) vertical rail
+    &.cwh-panel>header{
+     position:static!important;width:auto!important;height:auto!important;min-height:36px!important;
+     display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+     margin:0 0 18px!important;padding:0 28px!important;z-index:auto;
+     background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+     border:0!important;border-radius:0!important;box-shadow:none!important;
+     @media(max-width:767px){padding:0!important;}
+     >div:first-child{min-width:0;flex:1 1 auto;margin:0;padding:0;}
+     h2{margin:0!important;font:800 28px/34px Nunito,sans-serif!important;color:#009B0F!important;letter-spacing:-.45px!important;white-space:normal!important;overflow:visible!important;}
+     .cwh-distribution-actions{
+      display:inline-flex!important;align-items:center;gap:8px;
+      .cwh-distribution-selection{
+       display:inline-flex;align-items:center;height:28px;padding:0 12px;
+       border:0;border-radius:999px 999px 999px 0;background:#F4F4F2;color:#555450;
+       font:700 12px/1 Nunito,sans-serif;cursor:pointer;
+       &:hover{background:#EAEAE7;color:#1F1F1D;}
+      }
+     }
+    }
+
+    // 36px Rounded Map Stage matching Twin Hero cards above
+    .cwh-dist-stage{
+     position:relative;overflow:hidden;min-height:460px;width:100%;
+     border-radius:36px!important;
+     background:#f4f5f6!important;
+     border:1px solid #EFEFED!important;
+     box-shadow:0 2px 10px rgba(15,23,20,.05),0 1px 2px rgba(15,23,20,.04)!important;
+    }
+
+    // 100% Full-bleed Positron cartographic canvas clipped cleanly to 36px stage corners
+    .cwh-distribution-body{display:contents!important;}
+    .cwh-geo-map{
+     position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+     min-height:100%!important;border-radius:36px!important;border:0!important;z-index:1;
+    }
+    .cwh-map-canvas{
+     width:100%!important;height:100%!important;min-height:100%!important;
+     border:0!important;border-radius:36px!important;box-shadow:none!important;
+     .leaflet-tile-pane{filter:none!important;}
+     .leaflet-tile-container img.leaflet-tile{width:256.5px!important;height:256.5px!important;border:0!important;outline:1px solid transparent;box-shadow:none!important;}
+     .leaflet-top.leaflet-right{top:14px;right:14px;display:flex;flex-direction:column;gap:6px;}
+     .leaflet-control-zoom{
+      margin:0!important;border:1px solid rgba(15,23,20,.09)!important;border-radius:11px!important;
+      overflow:hidden;box-shadow:none!important;background:rgba(255,255,255,.78)!important;
+      backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+     }
+     .leaflet-control-zoom a{
+      width:32px!important;height:32px!important;line-height:32px!important;
+      background:transparent!important;color:#123228!important;font-weight:700;
+      border-bottom-color:rgba(15,23,20,.08)!important;
+      &:hover{background:rgba(15,23,20,.05)!important;}
+     }
+     .leaflet-control-attribution{
+      background:rgba(255,255,255,.58)!important;backdrop-filter:blur(8px);
+      border-radius:8px 0 0 0;padding:1px 7px;color:#7c8a83;font-size:9px!important;
+     }
+     // Sleek 32px circular Apple-style map pins using fresh Net Sales emerald
+     .sm-map-pin{
+      width:32px!important;height:32px!important;border-radius:50%!important;
+      transform:none!important;border:2px solid #fff!important;background:#fff!important;
+      box-shadow:0 2px 6px rgba(5,134,107,.16)!important;
+      img{width:20px!important;height:20px!important;transform:none!important;}
+      &.is-warehouse{
+       width:34px!important;height:34px!important;border-radius:50%!important;
+       background:linear-gradient(135deg,#16b53c,#009b0f)!important;border:2px solid #fff!important;
+       font-size:14px!important;color:#fff!important;
+      }
+      &.is-selected{
+       border-color:#009b0f!important;
+       box-shadow:0 0 0 6px rgba(0,155,15,.22),0 2px 6px rgba(0,125,12,.18)!important;
+      }
+     }
+    }
+    .cwh-map-controls{top:88px!important;right:14px!important;z-index:5!important;}
+    .cwh-map-fit{
+     width:34px!important;height:34px!important;border-radius:11px!important;
+     border:1px solid rgba(15,23,20,.09)!important;box-shadow:none!important;
+     background:rgba(255,255,255,.78)!important;color:#123228!important;
+     backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+     &:hover{background:rgba(255,255,255,.94)!important;}
+    }
+
+    // Island 1: 268px Apple Liquid Glass Branch Sheet (all 4 corners rounded 18px, header moved cleanly outside map)
+    .cwh-distribution-list{
+     position:absolute;top:24px;left:24px;bottom:auto!important;max-height:calc(100% - 48px);width:268px;z-index:4;
+     padding:8px 8px 10px;gap:3px!important;justify-content:flex-start!important;overflow-y:auto;
+     background:rgba(255,255,255,.78);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);
+     border:1px solid rgba(15,23,20,.08);border-radius:18px;
+    }
+
+    // Pure Apple typography: fresh Net Sales emerald amounts + soft Apple-gray active selection
+    .cwh-distribution-row{
+     display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;
+     column-gap:8px;row-gap:1px;
+     background:transparent!important;border:0!important;border-radius:10px!important;
+     padding:8px 10px!important;min-height:0!important;box-shadow:none!important;
+     transition:background-color .15s ease;
+     >div:first-child{
+      display:contents!important;
+      strong{grid-column:1;grid-row:1;font-size:13px!important;font-weight:700!important;color:#1c2b25!important;line-height:17px;}
+      b{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:13px!important;font-weight:800!important;color:#008f0e!important;line-height:17px;font-variant-numeric:tabular-nums;}
+     }
+     .cwh-distribution-bottom{
+      grid-column:1;grid-row:2;margin:0!important;padding:0!important;gap:0!important;justify-content:flex-start!important;
+      .cwh-distribution-bar{display:none!important;}
+      small{
+       min-width:0!important;padding:0!important;border-radius:0!important;background:transparent!important;
+       color:#6b7c73!important;font-size:11px!important;font-weight:600!important;text-align:left!important;line-height:14px!important;
+      }
+     }
+     &:hover{background:rgba(15,23,20,.045)!important;}
+     &.is-selected{
+      background:rgba(15,23,20,.09)!important;
+      >div:first-child strong{color:#111f1a!important;font-weight:800!important;}
+      >div:first-child b{color:#009b0f!important;}
+      .cwh-distribution-bottom small{color:#465a50!important;}
+     }
+    }
+
+    // Island 2: Detached Floating Bottom-Right Capsule (Orders · ● Invoiced · ● Pending)
+    .cwh-distribution-kpis{
+     position:absolute!important;left:auto!important;right:14px!important;bottom:24px!important;
+     width:auto!important;height:34px!important;z-index:4;
+     display:inline-flex!important;align-items:center!important;gap:12px!important;
+     margin:0!important;padding:0 15px!important;
+     background:rgba(255,255,255,.78)!important;backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);
+     border:1px solid rgba(15,23,20,.08)!important;border-radius:999px!important;box-shadow:none!important;
+    }
+    .cwh-distribution-kpis>div{
+     display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;
+     background:transparent!important;border:0!important;border-radius:0!important;
+     box-shadow:none!important;padding:0!important;white-space:nowrap;
+     &:nth-child(1),&:nth-child(3){display:none!important;}
+     &:nth-child(4),&:nth-child(5){padding-left:12px!important;border-left:1px solid rgba(15,23,20,.09)!important;}
+     strong{font-size:13px!important;line-height:1!important;font-weight:800!important;color:#1c2b25!important;margin:0!important;}
+     small{font-size:11px!important;line-height:1!important;font-weight:600!important;color:#5a6f65!important;margin:0!important;}
+     &:nth-child(4)::before{content:'';width:6px;height:6px;border-radius:50%;background:#009b0f;flex:0 0 6px;}
+     &:nth-child(4) strong{color:#008f0e!important;}
+     &:nth-child(5)::before{content:'';width:6px;height:6px;border-radius:50%;background:#d98218;flex:0 0 6px;}
+     &:nth-child(5) strong{color:#b85d00!important;}
+    }
+   }
+   .cwh-operations .cwh-sales-insights>.cwh-sales-trend{
+    box-shadow:0 2px 6px rgba(0,52,36,.14),0 1px 2px rgba(0,52,36,.08)!important;
+    border:1px solid rgba(255,255,255,.24)!important;
+    .cwh-sales-hero-open{
+     background:rgba(255,255,255,.20)!important;border:1px solid rgba(255,255,255,.30)!important;
+     color:#fff!important;box-shadow:none!important;
+     &:hover{background:rgba(255,255,255,.32)!important;}
+    }
+    .cwh-sales-hero-growth .sf-kpi-trend{
+     background:rgba(234,255,210,.20)!important;border:1px solid rgba(255,255,255,.26);
+     color:#edffd6!important;box-shadow:none!important;
+    }
+    .cwh-trend-kpis>div{
+     background:rgba(255,255,255,.14)!important;
+     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+     border:1px solid rgba(255,255,255,.24)!important;
+     border-radius:14px!important;box-shadow:none!important;
+     strong{color:#fff!important;}
+     small{color:rgba(236,255,240,.84)!important;}
+    }
+   }
+  }
+ }
+}
+
+// === DESKTOP CWH TWIN HERO LAYOUT: Green Net Sales (Left) + Operating Profit & 5-Cost Donut (Right) ===
+// Mobile < 768px keeps original 4 KPI cards and hides the desktop twin profit card.
+.sm-cwh-dashboard .cwh-profit-hero{display:none;}
+.sm-cwh-dashboard .cwh-hero-kpi-icon{width:22px;height:22px;object-fit:contain;display:inline-block;}
+@media screen and (min-width:768px){
+ body.somot-shell-active .sm-cwh-dashboard{
+  // Keep CWH page background clean neutral canvas (no 550px backdrop strip).
+  &::before,&::after{display:none!important;}
+
+  >.sm-dashboard-body{
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+   column-gap:20px!important;
+   row-gap:100px!important;
+   align-items:stretch!important;
+
+   >.cwh-operations{display:contents!important;}
+   >.cwh-operations>.cwh-sales-insights{display:contents!important;}
+
+   // Unified 36px container radius across all CWH dashboard panels (excluding inner full-bleed map)
+   .cwh-panel:not(.cwh-geo-map){border-radius:36px!important;}
+
+   // Left column: Original fresh emerald-green Net Sales hero card
+   >.cwh-operations>.cwh-sales-insights>.cwh-sales-trend{
+    grid-column:1;grid-row:1;order:unset!important;
+    margin:0!important;width:auto!important;
+    border-radius:36px!important;
+    .cwh-trend-kpis>div{
+     display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;
+     height:68px!important;min-height:68px!important;max-height:68px!important;
+     padding:10px 14px!important;text-align:left!important;
+     background:rgba(255,255,255,.20)!important;
+     opacity:.95!important;
+     backdrop-filter:blur(60px)!important;-webkit-backdrop-filter:blur(60px)!important;
+     border:0!important;box-shadow:none!important;
+     .cwh-hero-kpi-icon{width:26px;height:26px;flex:0 0 26px;object-fit:contain;filter:brightness(0) invert(1);opacity:.94;}
+     .cwh-hero-kpi-copy{min-width:0;display:flex;flex-direction:column;justify-content:center;}
+     strong{color:#ffffff!important;font:800 20px/24px Nunito,sans-serif!important;margin:0!important;}
+     small{color:rgba(255,255,255,.86)!important;font:600 11px/15px Nunito,sans-serif!important;margin-top:2px!important;}
+    }
+   }
+
+   // Right column: Twin Operating Profit + 3 Expense KPIs + 5-Group Cost Donut Card
+   >section.cwh-summary{
+    grid-column:2;grid-row:1;order:unset!important;
+    margin:0!important;display:flex!important;flex-direction:column!important;min-width:0!important;
+
+    // Hide legacy 4-KPI row on desktop (preserved on mobile < 768px); beats (0,6,1) :is(...) display:grid!important.
+    >div.cwh-kpis.cwh-kpis.cwh-kpis{display:none!important;}
+
+    >.cwh-profit-hero{
+     display:flex!important;flex-direction:column!important;flex:1 1 auto!important;
+     margin:0!important;padding:24px 28px 24px!important;
+     background:#ffffff!important;
+     border:1px solid rgba(15,23,20,.08)!important;
+     border-radius:36px!important;
+     box-shadow:0 1px 3px rgba(15,23,20,.04)!important;
+
+     >header{
+      display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+      min-height:34px!important;margin:0 0 12px!important;padding:0!important;flex:0 0 34px!important;
+      h2{margin:0!important;font:800 20px/26px Nunito,sans-serif!important;color:#182a1e!important;}
+      .cwh-profit-margin-pill{
+       display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px 999px 999px 0;
+       background:#009B0F;border:0;
+       font:800 12px/16px Nunito,sans-serif;color:#FFFFFF;letter-spacing:-.1px;white-space:nowrap;
+       &.is-negative{background:#C62828;color:#FFFFFF;}
+      }
+     }
+
+     .cwh-profit-hero-total{
+      display:block;margin-bottom:20px;flex:0 0 auto;
+      .cwh-profit-hero-value{
+       display:flex;align-items:center;gap:16px;
+       font:850 42px/50px Nunito,sans-serif;letter-spacing:-1px;color:#009b0f;
+       font-variant-numeric:tabular-nums;
+       &.is-negative{color:#ad1f25;}
+       @media(max-width:1250px){font-size:36px;line-height:44px;}
+      }
+      .cwh-profit-hero-open{
+       display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;
+       border-radius:50%;border:1px solid rgba(15,23,20,.10);
+       background:#f5f7f6;color:#3f4e45;font:700 20px/1 Nunito,sans-serif;
+       transition:background .16s ease,color .16s ease,border-color .16s ease;
+       &:hover{background:#eaf7ec;border-color:rgba(0,155,15,.28);color:#009b0f;}
+       &:focus-visible{outline:2px solid #009b0f;outline-offset:3px;}
+      }
+      .cwh-profit-hero-growth{
+       display:flex;align-items:center;gap:8px;min-height:24px;margin-top:8px;
+       font:600 12px/20px Nunito,sans-serif;color:#6c7a72;
+       .sf-kpi-trend{
+        display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px 999px 999px 0;
+        font-weight:800;font-size:12px;border:0;background:#5A6760;color:#FFFFFF;
+       }
+       .sf-kpi-trend.favorable{background:#009B0F;color:#FFFFFF;}
+       .sf-kpi-trend.unfavorable{background:#C62828;color:#FFFFFF;}
+       .sf-kpi-trend.neutral{background:#5A6760;color:#FFFFFF;}
+      }
+     }
+
+     // 3 Expense KPIs (exact pixel height, icon & typography match with Left Net Sales 3 boxes)
+     .cwh-profit-kpis{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+      margin:0 0 16px;flex:0 0 auto;
+      .cwh-profit-kpi{
+       box-sizing:border-box;min-width:0;height:68px;min-height:68px;max-height:68px;
+       display:flex;align-items:center;justify-content:flex-start;gap:10px;
+       padding:10px 14px;border-radius:14px;text-align:left;
+       background:#f6f8f7;border:0;
+       .cwh-hero-kpi-icon{width:26px;height:26px;flex:0 0 26px;object-fit:contain;filter:none;opacity:.78;}
+       .cwh-hero-kpi-copy{min-width:0;display:flex;flex-direction:column;justify-content:center;}
+       strong{display:block;font:800 20px/24px Nunito,sans-serif;color:#111814;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+       small{display:block;font:600 11px/15px Nunito,sans-serif;color:#6e7d74;margin-top:2px;white-space:nowrap;}
+       &.is-favorable{background:#f2faf3;strong{color:#009b0f;}}
+       &.is-unfavorable{background:#fff5f5;strong{color:#c62828;}}
+      }
+     }
+
+     // 5-Group Cost Donut Chart + Interactive Legend with micro proportion bars
+     .cwh-cost-donut-stage{
+      flex:1 1 auto;min-height:224px;
+      display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:center;
+      @media(max-width:1320px){grid-template-columns:166px minmax(0,1fr);gap:14px;}
+     }
+     .cwh-cost-donut-wrap{
+      position:relative;width:200px;height:200px;margin:0 auto;
+      @media(max-width:1320px){width:166px;height:166px;}
+      .cwh-cost-donut-svg{display:block;width:100%;height:100%;overflow:visible;}
+      .cwh-donut-slice{cursor:pointer;transition:stroke-width .18s ease,opacity .18s ease;}
+      .cwh-donut-slice.is-dim{opacity:.28;}
+      .cwh-cost-donut-center{
+       position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       pointer-events:none;text-align:center;padding:0 26px;
+       small{font:700 11px/14px Nunito,sans-serif;color:#728078;text-transform:uppercase;letter-spacing:.45px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+       strong{font:850 28px/28px Nunito,sans-serif;color:#111814;letter-spacing:-0.6px;font-variant-numeric:tabular-nums;margin:2px 0;}
+       span{font:600 12px/15px Nunito,sans-serif;color:#5c6b62;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      }
+     }
+     .cwh-cost-legend{
+      display:flex;flex-direction:column;gap:2px;min-width:0;
+      .cwh-cost-legend-row{
+       display:flex;flex-direction:column;
+       width:100%;padding:9px 10px;border:0;border-bottom:1px solid rgba(15,23,20,.05);
+       border-radius:10px;background:transparent;
+       text-align:left;cursor:pointer;transition:background-color .15s ease;
+       &:last-child{border-bottom:0;}
+       &:hover,&.is-active{background:rgba(15,23,20,.045);border-bottom-color:transparent;}
+       .cwh-cost-row-top{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;align-items:center;gap:9px;width:100%;}
+       .cwh-cost-dot{width:9px;height:9px;border-radius:50%;display:block;}
+       .cwh-cost-name{font:750 14px/20px Nunito,sans-serif;color:#1f3026;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+       .cwh-cost-share{font:750 12px/16px Nunito,sans-serif;color:#6c7a72;font-variant-numeric:tabular-nums;min-width:40px;text-align:right;}
+       .cwh-cost-amt{font:850 20px/24px Nunito,sans-serif;color:#111814;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;letter-spacing:-.4px;}
+      }
+     }
+    }
+   }
+
+   // Row 2: Sales section eyebrow + Full-width Branch Sales Distribution map
+   >.cwh-operations>.cwh-sales-insights>.cwh-eyebrow-sales{
+    grid-column:1 / -1;grid-row:2;order:unset!important;
+   }
+   >.cwh-operations>.cwh-sales-insights>.cwh-distribution{
+    grid-column:1 / -1;grid-row:3;order:unset!important;
+    width:100%;min-height:470px;margin:0!important;
+    border-radius:36px!important;
+   }
+
+   // Row 4+: Remaining sections full width
+   >.cwh-operations>:not(.cwh-sales-insights){
+    grid-column:1 / -1;order:unset!important;margin-top:0!important;
+   }
+
+   // Responsive laptop breakpoint
+   @media(max-width:1180px){
+    grid-template-columns:1fr!important;
+    >.cwh-operations>.cwh-sales-insights>.cwh-sales-trend{grid-column:1;grid-row:1;}
+    >section.cwh-summary{grid-column:1;grid-row:2;}
+    >.cwh-operations>.cwh-sales-insights>.cwh-eyebrow-sales{grid-column:1;grid-row:3;}
+    >.cwh-operations>.cwh-sales-insights>.cwh-distribution{grid-column:1;grid-row:4;}
+   }
+  }
+ }
+}
+// === END DESKTOP CWH TWIN HERO LAYOUT ===
+
+// === UI 2027 LOWER SECTIONS (Shared Single-Source System for CWH & Revenue Overview) ===
+body.somot-shell-active :is(.sm-cwh-dashboard,.sm-revenue-workspace) {
+ // Shared Apple Segmented Control
+ .cwh-segmented{
+  display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:999px;
+  background:#f1f4f2;border:0;
+  button{
+   display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:0;border-radius:999px;
+   background:transparent;color:#5c6b62;font:700 13px/16px Nunito,sans-serif;cursor:pointer;
+   transition:background-color .16s ease,color .16s ease,box-shadow .16s ease;white-space:nowrap;
+   &:hover{color:#111814;}
+   &.is-active{background:#ffffff;color:#111814;font-weight:800;box-shadow:0 1px 3px rgba(15,23,20,.08);}
+   em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fff1dc;color:#b85d00;}
+  }
+ }
+ .cwh-ops-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  height:34px;padding:0 14px;margin:0;border-radius:999px;
+  background:#f4f7f5;border:1px solid rgba(15,23,20,.07);color:#1f3026;
+  font:750 13px/1 Nunito,sans-serif;cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease;
+  &:hover{background:#eaf7ec;border-color:rgba(0,155,15,.22);color:#009b0f;}
+ }
+
+ // Row 3: Top Sales — Twin 50/50 No-BG Product Leaderboard + Horizontal Dual-Bar Category Mix (aligned 1:1 with Twin Hero columns)
+ .cwh-top-sales{
+  padding:24px 28px!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;
+
+  .cwh-top-sales-bento{
+   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:76px;align-items:stretch;
+   @media(max-width:1180px){grid-template-columns:1fr;gap:28px;}
+  }
+
+  .cwh-top-sales-left{
+   display:flex;flex-direction:column;min-width:0;
+  }
+
+  .cwh-top-col-head{
+   display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap;gap:10px;
+   min-height:36px!important;margin:0 0 18px!important;padding:0!important;
+   .cwh-top-sales-heading{
+    display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+    h2{margin:0!important;font:800 28px/34px Nunito,sans-serif!important;color:#009B0F!important;letter-spacing:-.45px!important;@media(max-width:767px){font-size:22px!important;line-height:28px!important;}}
+   }
+   .cwh-top-totals{
+    display:inline-flex!important;align-items:center!important;gap:6px!important;margin:0!important;
+    span{
+     display:inline-flex!important;align-items:center!important;gap:4px;
+     height:26px!important;padding:0 10px!important;margin:0!important;
+     border-radius:999px 999px 999px 0;background:#F4F4F2;color:#6F6F6B;
+     font:650 12px/1 Nunito,sans-serif!important;font-variant-numeric:tabular-nums;
+     b{color:#1F1F1D;font-weight:800;}
+    }
+   }
+   .cwh-top-sales-controls{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;}
+   .cwh-unit-select{
+    height:32px;padding:0 11px;border-radius:999px;border:1px solid #E5E5E2;
+    background:#ffffff;color:#1F1F1D;font:700 13px/16px Nunito,sans-serif;
+   }
+  }
+
+  .cwh-top-leaderboard{
+   display:flex;flex-direction:column;gap:2px;min-width:0;justify-content:flex-start;
+   .cwh-leader-row{
+    display:grid;grid-template-columns:28px minmax(0,1fr) 54px 108px;align-items:center;gap:10px;
+    padding:7px 0;margin-inline:0;border-bottom:1px solid #F0F0EE;border-radius:10px;
+    transition:background-color .15s ease,padding-inline .15s ease;
+    &:last-child{border-bottom:0;}
+    &:hover{background:#F5F5F3;border-bottom-color:transparent;padding-inline:8px;margin-inline:-8px;}
+    .cwh-leader-rank{
+     display:grid;place-items:center;width:28px;height:28px;border-radius:9px;
+     background:#F4F4F2;color:#6F6F6B;font:800 12px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;
+    }
+    .cwh-leader-main{
+     min-width:0;
+     strong{display:block;font:700 14px/20px Nunito,sans-serif;color:#1F1F1D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    }
+    .cwh-leader-share{
+     display:inline-flex;align-items:center;justify-content:center;width:54px;padding:2px 0;
+     border-radius:999px 999px 999px 0;background:#F4F4F2;color:#6F6F6B;
+     font:750 12px/16px Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;
+    }
+    .cwh-leader-val{
+     font:800 16px/22px Nunito,sans-serif;color:#1F1F1D;font-variant-numeric:tabular-nums;
+     white-space:nowrap;text-align:right;width:108px;min-width:108px;letter-spacing:-.3px;
+    }
+    &.is-rank-1{
+     .cwh-leader-rank{background:#F4F4F2;color:#009b0f;font-size:12px;}
+     .cwh-leader-main strong{font-weight:800;color:#009b0f;}
+     .cwh-leader-share{background:#F4F4F2;color:#009b0f;font-weight:800;}
+     .cwh-leader-val{color:#009b0f;}
+    }
+    &.is-rank-2{
+     .cwh-leader-rank{background:#F4F4F2;color:#0ea5e9;}
+     .cwh-leader-main strong{color:#0284c7;}
+     .cwh-leader-share{background:#F4F4F2;color:#0284c7;}
+     .cwh-leader-val{color:#0284c7;}
+    }
+    &.is-rank-3{
+     .cwh-leader-rank{background:#F4F4F2;color:#d97706;}
+     .cwh-leader-main strong{color:#b45309;}
+     .cwh-leader-share{background:#F4F4F2;color:#b45309;}
+     .cwh-leader-val{color:#d97706;}
+    }
+   }
+  }
+
+  // Right Half: Pure No-BG Horizontal Dual-Bar Chart (18px equal bars, vertical dashed amount grid, zero empty track fill)
+  .cwh-category-mix{
+   display:flex;flex-direction:column;justify-content:flex-start;gap:18px;
+   padding:0!important;border-radius:0!important;background:transparent!important;border:0!important;min-width:0;
+
+   .cwh-category-mix-head{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+    min-height:36px;margin:0;padding:0;
+    .cwh-cat-head-left{
+     display:inline-flex;align-items:center;gap:10px;
+     h2{margin:0!important;font:800 28px/34px Nunito,sans-serif!important;color:#009B0F!important;letter-spacing:-.45px!important;@media(max-width:767px){font-size:22px!important;line-height:28px!important;}}
+     .cwh-cat-groups-pill{
+      display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px 999px 999px 0;
+      background:#F4F4F2;color:#6F6F6B;font:650 12px/1 Nunito,sans-serif;
+     }
+    }
+    .cwh-cat-bar-legend{
+     display:inline-flex;align-items:center;gap:12px;
+     font:700 12px/16px Nunito,sans-serif;color:#6F6F6B;
+     span{display:inline-flex;align-items:center;gap:6px;}
+     i{width:14px;height:8px;border-radius:3px;display:block;}
+     i.is-cur{background:#009b0f;}
+     i.is-prev{background:#b6eac3;}
+    }
+    .cwh-cat-hover-readout{
+     display:inline-flex;align-items:center;gap:9px;
+     padding:4px 12px;border-radius:999px;background:#F4F4F2;
+     font:650 12px/16px Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#555450;
+     .is-name{color:#1F1F1D;font-weight:800;}
+     b{color:#1F1F1D;font-weight:800;}
+     .is-delta{font-weight:800;&.is-pos{color:#009b0f;}&.is-neg{color:#c62828;}}
+    }
+   }
+
+   .cwh-cat-chart{
+    display:flex;flex-direction:column;gap:8px;flex:1 1 auto;justify-content:space-between;min-width:0;
+   }
+
+   .cwh-cat-chart-body{
+    position:relative;flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between;
+   }
+
+   .cwh-cat-grid-layer{
+    position:absolute;inset:0;pointer-events:none;z-index:0;
+    display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;
+    .cwh-cat-grid-lines{
+     position:relative;height:100%;
+     i{
+      position:absolute;top:0;bottom:0;width:0;border-left:1px dashed #E2E2DE;display:block;
+      &.is-zero{border-left:1px solid #D6D6D2;}
+     }
+    }
+   }
+
+   .cwh-cat-rows{
+    position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;flex:1 1 auto;justify-content:space-between;padding:4px 0;
+   }
+
+   .cwh-cat-bar-row{
+    display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;
+    background:transparent!important;cursor:pointer;
+    transition:opacity .15s ease;
+    &.is-dim{opacity:.36;}
+
+    .cwh-cat-label{
+     min-width:0;padding-right:2px;
+     .cwh-cat-name{
+      display:block;font:750 14px/18px Nunito,sans-serif;color:#1F1F1D;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+     }
+    }
+
+    .cwh-cat-plot{
+     position:relative;min-width:0;
+    }
+
+    .cwh-cat-bars-stack{
+     display:flex;flex-direction:column;gap:4px;background:transparent!important;
+     .cwh-cat-bar{
+      display:block;height:18px;border-radius:0 6px 6px 0;
+      transition:width .35s cubic-bezier(.22,.75,.25,1),filter .15s ease;
+     }
+    }
+    &:hover .cwh-cat-bar{filter:brightness(1.03);}
+
+    .cwh-cat-float-tip{
+     position:absolute;right:0;top:-34px;z-index:5;pointer-events:none;
+     display:inline-flex;align-items:center;gap:10px;
+     padding:5px 12px;border-radius:999px;
+     background:#1F1F1D;color:rgba(255,255,255,.86);
+     box-shadow:0 6px 18px rgba(15,15,15,.14);
+     font:650 12px/15px Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;
+     strong{color:#FFFFFF;font-weight:800;}
+     b{color:#FFFFFF;font-weight:800;}
+     .is-pos{color:#6EE7B7;font-weight:800;}
+     .is-neg{color:#FCA5A5;font-weight:800;}
+    }
+   }
+
+   .cwh-cat-axis-row{
+    display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding-top:4px;
+    .cwh-cat-axis-ticks{
+     position:relative;height:16px;
+     span{
+      position:absolute;top:0;font:700 11px/16px Nunito,sans-serif;color:#9B9A97;
+      font-variant-numeric:tabular-nums;white-space:nowrap;
+      &.is-start{transform:translateX(0);}
+      &.is-mid{transform:translateX(-50%);}
+      &.is-end{transform:translateX(-100%);}
+     }
+    }
+   }
+  }
+ }
+
+ // Apple Storytelling Section Eyebrow
+ .cwh-section-eyebrow{
+  display:flex;align-items:center;gap:12px;padding:12px 10px 0;margin:0;
+  span{
+   font:800 11px/14px Nunito,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#85948b;white-space:nowrap;
+  }
+  &::after{content:'';flex:1;height:1px;background:rgba(15,23,20,.06);}
+ }
+
+ // Section 03: Cost Structure — Option 1 (COGS 3D-Icon Bento Tiles 58% | 4 Stretch OPEX Cards 42%)
+ .cwh-cost-structure{
+  padding:0 28px!important;background:transparent!important;
+  border:0!important;box-shadow:none!important;
+  @media(max-width:767px){padding:0!important;}
+  >header{
+   display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap;gap:14px;
+   min-height:36px!important;margin:0 0 22px!important;padding:0!important;
+   .cwh-cost-heading{
+    display:flex;align-items:center;flex-wrap:wrap;gap:12px;
+    h2{margin:0!important;font:800 28px/34px Nunito,sans-serif!important;color:#009B0F!important;letter-spacing:-.45px!important;@media(max-width:767px){font-size:22px!important;line-height:28px!important;}}
+   }
+   .cwh-top-totals{
+    display:inline-flex!important;align-items:center!important;gap:8px!important;margin:0!important;
+    span{
+     display:inline-flex!important;align-items:center!important;gap:4px;
+     height:28px!important;padding:0 12px!important;margin:0!important;
+     border-radius:999px;background:#f5f7f6;color:#5c6b62;
+     font:650 12px/1 Nunito,sans-serif!important;font-variant-numeric:tabular-nums;
+     b{color:#111814;font-weight:800;margin-left:0;}
+    }
+   }
+  }
+  .cwh-cost-bento{
+   display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:stretch;
+   @media(max-width:1120px){grid-template-columns:1fr;gap:22px;}
+  }
+  .cwh-subblock-head{
+   display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;margin-bottom:14px;
+   .cwh-subblock-title{display:inline-flex;align-items:center;gap:10px;min-width:0;}
+   h3{margin:0;font:800 16px/20px Nunito,sans-serif;color:#182a1e;letter-spacing:-.1px;white-space:nowrap;}
+   .cwh-sub-pill{
+    display:inline-flex;align-items:center;height:26px;padding:0 11px;margin:0;border-radius:999px 999px 999px 0;
+    background:#F4F4F2;color:#111814;font:800 12px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;
+   }
+   .cwh-subblock-meta{font:750 11px/14px Nunito,sans-serif;color:#728078;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+  }
+  .cwh-cost-icon{display:block;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(15,23,20,.10));}
+
+  // Left 58%: Symmetric 3x2 COGS Bento Tile Grid (6 CWH material groups, height matched to 4 OPEX cards)
+  .cwh-cogs-column{
+   display:flex;flex-direction:column;min-width:0;
+   .cwh-cogs-grid{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(152px,1fr);gap:12px;flex:1 1 auto;
+    >.cwh-cogs-tile{grid-column:span 2;}
+    &:has(>.cwh-cogs-tile:nth-child(1):last-child)>.cwh-cogs-tile{grid-column:span 6;}
+    &:has(>.cwh-cogs-tile:nth-child(2):last-child),
+    &:has(>.cwh-cogs-tile:nth-child(4):last-child){>.cwh-cogs-tile{grid-column:span 3;}}
+    &:has(>.cwh-cogs-tile:nth-child(5):last-child){>.cwh-cogs-tile:nth-child(-n+2){grid-column:span 3;}}
+    &:has(>.cwh-cogs-tile:nth-child(7):last-child){>.cwh-cogs-tile:nth-child(-n+2),>.cwh-cogs-tile:nth-child(n+6){grid-column:span 3;}}
+    &:has(>.cwh-cogs-tile:nth-child(8):last-child){>.cwh-cogs-tile:nth-child(-n+2){grid-column:span 3;}}
+    @media(max-width:680px){
+     grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;
+     >.cwh-cogs-tile{grid-column:span 1 !important;}
+     &:has(>.cwh-cogs-tile:last-child:nth-child(odd))>.cwh-cogs-tile:first-child{grid-column:span 2 !important;}
+    }
+   }
+   .cwh-cogs-tile{
+    display:flex;flex-direction:column;justify-content:space-between;gap:18px;
+    padding:20px 20px;border:0;border-radius:24px;background:#f6f8f7;
+    text-align:left;cursor:pointer;transition:background-color .16s ease,transform .16s ease;
+    &:hover{background:#edf3ef;transform:translateY(-2px);}
+    .cwh-cogs-tile-top{
+     display:flex;align-items:flex-start;justify-content:space-between;gap:8px;width:100%;
+     .cwh-cost-icon{width:46px;height:46px;}
+     .cwh-cogs-share{
+      padding:4px 10px;border-radius:999px;background:#ffffff;color:#5c6b62;
+      font:750 12px/16px Nunito,sans-serif;font-variant-numeric:tabular-nums;
+     }
+    }
+    .cwh-cogs-tile-body{
+     display:flex;flex-direction:column;gap:4px;min-width:0;
+     .cwh-cogs-name{font:750 14px/20px Nunito,sans-serif;color:#182a1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+     .cwh-cogs-amt{font:850 20px/24px Nunito,sans-serif;color:#111814;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.4px;}
+    }
+
+    // Tile #1 Spotlight: Soft green accent inside the symmetric 3x2 grid
+    &.is-lead{
+     background:#f2faf3;
+     &:hover{background:#eaf7ec;}
+     .cwh-cogs-tile-top .cwh-cogs-share{background:#ffffff;color:#009b0f;font-weight:800;}
+     .cwh-cogs-tile-body{
+      .cwh-cogs-name{font-weight:800;color:#182a1e;}
+      .cwh-cogs-amt{color:#009b0f;font-size:20px;}
+     }
+    }
+   }
+  }
+
+  // Right 42%: 4 Stretch OPEX Cards matching 100% height of COGS Bento Grid
+  .cwh-opex-column{
+   display:flex;flex-direction:column;min-width:0;
+   .cwh-opex-stack{
+    display:flex;flex-direction:column;gap:12px;flex:1 1 auto;
+   }
+   .cwh-opex-card{
+    flex:1 1 0;
+    display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:14px;
+    width:100%;padding:16px 20px;border:0;border-radius:22px;background:#f6f8f7;
+    text-align:left;cursor:pointer;transition:background-color .16s ease,transform .16s ease;
+    &:hover{background:#edf3ef;transform:translateY(-1px);}
+    .cwh-cost-icon{width:40px;height:40px;}
+    .cwh-opex-copy{
+     display:flex;flex-direction:column;gap:2px;min-width:0;
+     strong{font:750 14px/20px Nunito,sans-serif;color:#182a1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+     small{font:750 12px/16px Nunito,sans-serif;color:#6c7a72;font-variant-numeric:tabular-nums;}
+    }
+    .cwh-opex-amt{font:850 20px/24px Nunito,sans-serif;color:#111814;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.4px;}
+    &.is-lead{
+     background:#f0f7fe;
+     &:hover{background:#e5f2fd;}
+     .cwh-opex-copy strong{font-weight:800;}
+     .cwh-opex-copy small{color:#0ea5e9;}
+     .cwh-opex-amt{color:#0284c7;font-size:20px;}
+    }
+   }
+  }
+ }
+
+ // Section 04: Cash & Inventory Pulse (50/50 Twin Executive Closing Cards)
+ .cwh-pulse-row{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch;
+  @media(max-width:1120px){grid-template-columns:1fr;}
+  >.cwh-panel{
+   margin:0!important;padding:26px 28px!important;background:#ffffff!important;
+   border:1px solid rgba(15,23,20,.08)!important;box-shadow:0 1px 3px rgba(15,23,20,.04)!important;
+   display:flex;flex-direction:column;gap:18px;
+   >header{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    min-height:36px!important;margin:0!important;padding:0!important;
+    .cwh-pulse-heading{
+     display:flex;align-items:center;flex-wrap:wrap;gap:12px;
+     h2{margin:0!important;font:800 20px/26px Nunito,sans-serif!important;color:#182a1e!important;}
+     .cwh-sub-pill{
+      display:inline-flex!important;align-items:center!important;height:28px!important;padding:0 12px!important;margin:0!important;
+      border-radius:999px;background:#f5f7f6;color:#5c6b62;font:750 12px/1 Nunito,sans-serif!important;white-space:nowrap;
+     }
+    }
+   }
+  }
+  .cwh-pulse-icon{width:42px;height:42px;flex:0 0 42px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(15,23,20,.10));}
+  .cwh-cash-body{
+   display:flex;flex-direction:column;gap:3px;min-width:0;
+   .cwh-cash-label{font:750 14px/20px Nunito,sans-serif;color:#5c6b62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+   .cwh-cash-amt{
+    font:850 20px/24px Nunito,sans-serif;color:#111814;font-variant-numeric:tabular-nums;
+    white-space:nowrap;letter-spacing:-.4px;
+    &.is-hero{font-size:20px;line-height:26px;}
+   }
+  }
+
+  // Left 50%: 2x2 Cash & Balances Bento Grid
+  .cwh-cash-grid{
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(108px,1fr));
+   gap:12px;flex:1 1 auto;
+   @media(max-width:560px){grid-template-columns:1fr;grid-template-rows:auto;}
+   .cwh-cash-tile{
+    display:flex;align-items:center;gap:14px;padding:18px 20px;border:0;border-radius:22px;
+    background:#f6f8f7;text-align:left;cursor:pointer;transition:background-color .16s ease,transform .16s ease;
+    &:hover{background:#edf3ef;transform:translateY(-2px);}
+    &.is-receipts{background:#f2faf3;&:hover{background:#eaf7ec;}.cwh-cash-amt{color:#009b0f;font-size:20px;}}
+    &.is-receivables{background:#f0f7fe;&:hover{background:#e5f2fd;}.cwh-cash-amt{color:#0284c7;}}
+    &.is-payables{background:#fff8eb;&:hover{background:#fef1d8;}.cwh-cash-amt{color:#d97706;}}
+   }
+  }
+
+  // Right 50%: Inventory Health (2 Hero Tiles + Compact 2x2 Stock Snapshot)
+  .cwh-inv-top{
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+   @media(max-width:560px){grid-template-columns:1fr;}
+   .cwh-inv-tile{
+    display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:22px;background:#f6f8f7;min-height:108px;
+    &.is-ok{background:#f2faf3;.cwh-cash-amt{color:#009b0f;}}
+    &.is-alert{background:#fff5f5;.cwh-cash-amt{color:#c62828;}}
+   }
+  }
+  .cwh-inv-stock-grid{
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1 1 auto;
+   @media(max-width:560px){grid-template-columns:1fr;}
+   .cwh-inv-stock-pill{
+    display:flex;flex-direction:column;justify-content:center;gap:4px;
+    padding:12px 16px;border-radius:16px;background:#f7f9f8;min-width:0;
+    strong{font:750 14px/19px Nunito,sans-serif;color:#182a1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .cwh-inv-stock-nums{
+     display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+     span{font:750 12px/16px Nunito,sans-serif;color:#009b0f;font-variant-numeric:tabular-nums;b{font-weight:850;}}
+     small{font:700 12px/16px Nunito,sans-serif;color:#728078;font-variant-numeric:tabular-nums;}
+    }
+   }
+  }
+  .cwh-inv-alert-strip{
+   display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 16px;border-radius:14px;
+   background:#fff5f5;color:#991b1b;font:700 12px/16px Nunito,sans-serif;
+   strong{font-weight:800;}
+   span{padding:2px 8px;border-radius:999px;background:#ffffff;color:#b91c1c;font-variant-numeric:tabular-nums;}
+  }
+ }
+ // === NOTION FLAT NEUTRAL SYNCHRONIZATION FOR CWH DASHBOARD ===
+ // Harmonizes all neutral grays, hairlines, and inner surfaces with the Notion Flat Shell (#F8F8F7 / #1F1F1D / #6F6F6B),
+ // keeping #009B0F strictly as the 5-8% Action & Positive Data Accent.
+ .cwh-toolbar.sm-dashboard-control-header{
+  border-bottom:1px solid #ececeb!important;
+  h1{color:#1f1f1d!important;}
+  .sm-dashboard-subtitle{color:#6f6f6b!important;}
+  .sm-dashboard-subtitle::before{color:#b4b3af!important;}
+  .cwh-controls{
+   :is(select,.cwh-date,.cwh-demo-toggle,.btn-light){
+    background:#ffffff!important;border-color:#e5e5e2!important;color:#1f1f1d!important;box-shadow:none!important;
+    &:hover{background:#f4f4f2!important;border-color:#d8d8d4!important;}
+   }
+   .cwh-demo-track{background:#d8d8d4!important;}
+   .cwh-demo-toggle.is-on .cwh-demo-track{background:#009b0f!important;}
+  }
+ }
+ .cwh-panel:not(.cwh-sales-trend):not(.cwh-geo-map){
+  border:1px solid #ececeb!important;box-shadow:none!important;
+ }
+ .cwh-section-eyebrow{
+  span{color:#9b9a97!important;}
+  &::after{background:#ececeb!important;}
+ }
+ .cwh-segmented{
+  background:#efefed!important;
+  button{
+   color:#6f6f6b!important;
+   &:hover,&.is-active{color:#1f1f1d!important;}
+   &.is-active{box-shadow:0 1px 2px rgba(55,53,47,.08)!important;}
+  }
+ }
+ .cwh-ops-link{
+  background:#f4f4f2!important;border-color:#e8e8e5!important;color:#1f1f1d!important;
+  &:hover{background:#eaeae7!important;border-color:#d8d8d4!important;color:#1f1f1d!important;}
+ }
+ :is(.cwh-profit-hero,.cwh-top-sales,.cwh-cost-structure,.cwh-cash-pulse,.cwh-inventory-pulse){
+  h2,h3{color:#1f1f1d!important;}
+  .cwh-top-totals span,.cwh-sub-pill{background:#f4f4f2!important;color:#6f6f6b!important;b{color:#1f1f1d!important;}}
+  .cwh-subblock-meta,.cwh-category-mix-head span{color:#9b9a97!important;}
+ }
+ .cwh-profit-hero{
+  .cwh-profit-hero-open{background:#f4f4f2!important;border-color:#e8e8e5!important;color:#37352f!important;&:hover{background:#eaeae7!important;color:#1f1f1d!important;}}
+  .cwh-profit-hero-growth{color:#6f6f6b!important;}
+  .cwh-profit-kpi:not(.is-favorable):not(.is-unfavorable){background:#f6f6f4!important;strong{color:#1f1f1d!important;}small{color:#6f6f6b!important;}}
+  .cwh-cost-donut-center{small{color:#9b9a97!important;}strong{color:#1f1f1d!important;}span{color:#6f6f6b!important;}}
+  .cwh-cost-legend-row{
+   border-bottom-color:#f0f0ee!important;
+   &:hover,&.is-active{background:#f5f5f3!important;}
+   .cwh-cost-name{color:#1f1f1d!important;}.cwh-cost-share{color:#6f6f6b!important;}.cwh-cost-amt{color:#1f1f1d!important;}
+  }
+ }
+ .cwh-top-sales{
+  .cwh-leader-row{
+   border-bottom-color:#f0f0ee!important;
+   &:hover{background:#f6f6f4!important;}
+   &:not(.is-rank-1):not(.is-rank-2):not(.is-rank-3){
+    .cwh-leader-rank,.cwh-leader-share{background:#f4f4f2!important;color:#6f6f6b!important;}
+    .cwh-leader-main strong,.cwh-leader-val{color:#1f1f1d!important;}
+   }
+  }
+  .cwh-category-mix{
+   background:transparent!important;
+  }
+ }
+ .cwh-cost-structure{
+  .cwh-cogs-tile:not(.is-lead){
+   background:#f6f6f4!important;&:hover{background:#efefec!important;}
+   .cwh-cogs-share{color:#6f6f6b!important;}.cwh-cogs-name,.cwh-cogs-amt{color:#1f1f1d!important;}
+  }
+  .cwh-opex-card:not(.is-lead){
+   background:#f6f6f4!important;&:hover{background:#efefec!important;}
+   .cwh-opex-copy strong,.cwh-opex-amt{color:#1f1f1d!important;}.cwh-opex-copy small{color:#6f6f6b!important;}
+  }
+ }
+ .cwh-pulse-row{
+  .cwh-cash-tile:not(.is-receipts):not(.is-receivables):not(.is-payables),
+  .cwh-inv-tile:not(.is-ok):not(.is-alert){
+   background:#f6f6f4!important;&:hover{background:#efefec!important;}
+  }
+  .cwh-cash-label{color:#6f6f6b!important;}
+  .cwh-inv-stock-pill{
+   background:#f6f6f4!important;
+   strong{color:#1f1f1d!important;}
+   small{color:#6f6f6b!important;}
+  }
+ }
+}
+
+// === IMMERSIVE FULL-SCREEN SINGLE-PLANE + HEADER-2 HEADROOM (3 DASHBOARDS ONLY) ===
+@media screen and (min-width:768px){
+ // Zero-flicker CSS :has() / :empty guard so 3 Dashboards NEVER flash a shadow or rounded box before JS runs
+ body.somot-shell-active:not(.somot-workspace-home) {
+  :is(>.o_action_manager,>.o_web_client>.o_action_manager):is(:empty,:has(.sm-cwh-dashboard,.somot-cash-overview,.sm-revenue-workspace)){
+   margin-block:0 !important;
+   margin-inline-start:var(--sm-sidebar-width,296px) !important;
+   margin-inline-end:0 !important;
+   width:calc(100% - var(--sm-sidebar-width,296px)) !important;
+   background:#FCFCFB !important;
+   border:0 !important;
+   border-radius:0 !important;
+   box-shadow:none !important;
+  }
+ }
+ body.somot-shell-active.somot-dashboard-immersive:not(.somot-workspace-home){
+  --sm-right-plane:#FCFCFB;
+
+  // Header 1 (Top Navbar) stays fixed at top as usual, borderless #FCFCFB
+  .o_main_navbar{
+   background:#FCFCFB !important;
+   border:0 !important;
+   box-shadow:none !important;
+  }
+
+  // Exception for 3 Dashboards: flat full-bleed right workspace below Header 1 (no shadow, no border, no frame)
+  >.o_action_manager,
+  >.o_web_client>.o_action_manager{
+   margin-block:0 !important;
+   margin-inline-start:var(--sm-sidebar-width,296px) !important;
+   margin-inline-end:0 !important;
+   width:calc(100% - var(--sm-sidebar-width,296px)) !important;
+   background:var(--sm-right-plane) !important;
+   border:0 !important;
+   border-radius:0 !important;
+   box-shadow:none !important;
+  }
+
+  .sm-cwh-dashboard,
+  .sm-revenue-workspace,
+  .o_kanban_renderer:has(.somot-cash-overview.sf-v3-dashboard),
+  .somot-cash-overview.sf-v3-dashboard,
+  .o_kanban_renderer:has(.somot-cash-overview.sm-finance-v2),
+  .somot-cash-overview.sm-finance-v2{
+   background:var(--sm-right-plane) !important;
+  }
+
+  // Header 2 (Dashboard filter/control bar ONLY): sticky at top:0 of scroll container
+  // Scrolls away smoothly on scroll DOWN; glides softly back down on scroll UP
+  .sm-cwh-dashboard .cwh-toolbar.sm-dashboard-control-header,
+  .somot-cash-overview.sm-finance-v2 .sf-heading.sm-dashboard-control-header,
+  .sm-revenue-workspace .sm-revenue-toolbar{
+   position:sticky !important;top:0 !important;z-index:25 !important;
+   background:var(--sm-right-plane);
+   transform:translateY(0);opacity:1;
+   transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .2s ease,background-color .2s ease,border-color .2s ease;
+  }
+
+  // Scroll DOWN -> smoothly hide Header 2 only (Header 1 stays fixed)
+  &.somot-dash-header-hidden{
+   .sm-cwh-dashboard .cwh-toolbar.sm-dashboard-control-header,
+   .somot-cash-overview.sm-finance-v2 .sf-heading.sm-dashboard-control-header,
+   .sm-revenue-workspace .sm-revenue-toolbar{
+    transform:translateY(-110%) !important;opacity:0 !important;pointer-events:none !important;
+   }
+  }
+
+  // Scroll UP -> gently slide Header 2 down right beneath fixed Header 1
+  &.somot-dash-header-revealed{
+   .sm-cwh-dashboard .cwh-toolbar.sm-dashboard-control-header,
+   .somot-cash-overview.sm-finance-v2 .sf-heading.sm-dashboard-control-header,
+   .sm-revenue-workspace .sm-revenue-toolbar{
+    background:rgba(252,252,251,.94) !important;
+    backdrop-filter:blur(14px) !important;-webkit-backdrop-filter:blur(14px) !important;
+    border-bottom:1px solid #EFEFED !important;
+   }
+  }
+
+  // Remove outer container blocks ONLY on the 3 dashboards
+  .sm-revenue-workspace :is(.sm-revenue-summary,.sm-revenue-comparison,.sm-revenue-chart-panel),
+  .somot-cash-overview.sm-finance-v2 :is(.sf-financial-group,.sc-grid-banks,.sc-grid-movement,.sf-cash-panel,.sf-needs-panel,.sf-expense-workspace){
+   background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;
+  }
+
+  :is(.sm-cwh-dashboard,.sm-revenue-workspace){
+   padding-bottom:72px !important;
+   .cwh-panel:not(.cwh-sales-trend):not(.cwh-profit-hero):not(.sm-rev-hero-profit):not(.cwh-geo-map){
+    background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;
+    padding:0 28px !important;
+    @media(max-width:767px){padding:0 !important;}
+   }
+   .cwh-profit-hero,
+   .sm-rev-hero-profit{
+    padding:24px 28px !important;
+    background:#FFFFFF !important;
+    border:1px solid #EFEFED !important;
+    border-radius:36px !important;
+    box-shadow:none !important;
+    @media(max-width:767px){padding:20px !important;border-radius:24px !important;}
+   }
+   .cwh-panel.cwh-distribution,
+   .cwh-panel.cwh-sales-trend{
+    border:0 !important;box-shadow:none !important;
+   }
+   .cwh-panel.cwh-distribution{
+    margin-top:0 !important;
+    padding:0 !important;
+    min-height:0 !important;
+    >header h2{margin:0!important;font:800 28px/34px Nunito,sans-serif!important;color:#009B0F!important;letter-spacing:-.45px!important;@media(max-width:767px){font-size:22px!important;line-height:28px!important;}}
+   }
+   .cwh-panel.cwh-top-sales{margin-top:0 !important;padding:0 28px !important;@media(max-width:767px){padding:0 !important;}}
+   .cwh-panel.cwh-cost-structure{margin-top:0 !important;padding:0 28px !important;@media(max-width:767px){padding:0 !important;}}
+   .cwh-section-eyebrow{display:none !important;}
+   .cwh-cogs-tile:not(.is-lead),
+   .cwh-opex-card:not(.is-lead),
+   .cwh-cash-tile:not(.is-receipts):not(.is-receivables):not(.is-payables),
+   .cwh-inv-tile:not(.is-ok):not(.is-alert),
+   .cwh-inv-stock-pill,
+   .cwh-profit-kpi:not(.is-favorable):not(.is-unfavorable){
+    background:#F5F5F3 !important;border:0 !important;box-shadow:none !important;
+   }
+  }
+
+  // === CWH EDITORIAL SPACE HEADER (CLEAN TRANSPARENT + BOTTOM-RIGHT DATE DOCK) ===
+  .sm-cwh-dashboard>.cwh-space-header{
+   position:relative !important;
+   display:flex !important;align-items:flex-end !important;justify-content:space-between !important;
+   flex-wrap:wrap;gap:16px 24px;
+   min-height:0;
+   margin:0 !important;
+   padding:22px 52px 14px 52px !important;
+   border-radius:0 !important;
+   border:0 !important;
+   box-shadow:none !important;
+   background:transparent !important;
+
+   .cwh-space-left{
+    display:flex;align-items:center;min-width:0;
+   }
+
+   .cwh-space-title{
+    display:flex;flex-direction:column;gap:4px;min-width:0;
+    h1{margin:0;font:800 28px/34px Nunito,sans-serif;letter-spacing:-.45px;color:#009B0F;@media(max-width:767px){font-size:22px;line-height:28px;}}
+    .cwh-space-desc{
+     margin:0;font:500 14px/20px Nunito,sans-serif;color:#6F6F6B;
+     strong{font-weight:700;color:#1F1F1D;}
+    }
+   }
+
+   .cwh-space-dock{
+    position:relative;z-index:2;
+    display:inline-flex !important;align-items:center !important;gap:6px !important;flex-wrap:nowrap;
+    padding:5px 6px !important;border-radius:999px !important;
+    background:rgba(255,255,255,.86) !important;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:0 !important;
+    box-shadow:0 4px 14px rgba(15,15,15,.045) !important;margin-left:auto;
+
+    .cwh-demo-toggle{
+     display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px;margin:0;
+     border:0 !important;border-radius:999px !important;background:transparent !important;
+     font:700 13px/1 Nunito,sans-serif;color:#6F6F6B !important;cursor:pointer;
+     &:hover{background:rgba(55,53,47,.06) !important;color:#1F1F1D !important;}
+     .cwh-demo-track{width:30px;height:18px;border-radius:999px;background:#D4D4D0;position:relative;display:inline-flex;align-items:center;padding:2px;transition:background-color .16s ease;
+      i{width:14px;height:14px;border-radius:50%;background:#FFFFFF;display:block;transition:transform .16s ease;}
+     }
+     &.is-on .cwh-demo-track{background:#009B0F;i{transform:translateX(12px);}}
+    }
+    .cwh-date{
+     display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;margin:0;
+     border:0 !important;border-radius:999px !important;
+     background-color:#EFEFED !important;color:#1F1F1D !important;
+     font:700 14px/1 Nunito,sans-serif;white-space:nowrap;cursor:pointer;
+     transition:background-color .14s ease,box-shadow .14s ease;
+     i{color:#787774;font-size:13px;}
+     &:hover{background-color:#E6E6E3 !important;}
+     &.has-pending-period{box-shadow:inset 0 0 0 1.5px #009B0F !important;}
+     .sm-period-pending{font-size:11px;font-weight:700;color:#009B0F;margin-left:2px;}
+    }
+    .btn-primary{
+     height:34px !important;min-height:34px !important;padding:0 15px !important;margin:0 !important;
+     border:0 !important;border-radius:999px !important;
+     background:#009B0F !important;color:#FFFFFF !important;
+     font:700 14px/1 Nunito,sans-serif !important;
+     &:hover:not(:disabled){background:#007D0C !important;}
+    }
+    .btn-light{
+     display:inline-flex;align-items:center;justify-content:center;
+     width:34px !important;height:34px !important;min-width:34px !important;min-height:34px !important;
+     padding:0 !important;margin:0 !important;border:0 !important;border-radius:50% !important;
+     background:transparent !important;color:#6F6F6B !important;
+     &:hover:not(:disabled){background:#EAEAE7 !important;color:#1F1F1D !important;}
+    }
+   }
+  }
+
+  // === REVENUE OVERVIEW: EXACT 1:1 CWH TWIN HERO + 100px BLOCK HIERARCHY ===
+  .sm-revenue-workspace{
+   padding:0 0 72px !important;
+   >.sm-dashboard-body{
+    display:flex !important;flex-direction:column !important;gap:100px !important;
+    @media(max-width:767px){gap:24px !important;}
+   }
+   .sm-revenue-space-header{
+    display:flex !important;align-items:flex-end !important;justify-content:space-between !important;
+    flex-wrap:wrap !important;gap:16px 24px !important;
+    padding:22px 52px 14px 52px !important;margin:0 !important;
+    background:transparent !important;border:0 !important;box-shadow:none !important;
+    .sm-revenue-space-title{
+     display:flex;flex-direction:column;gap:4px;min-width:0;
+     h1{margin:0;font:800 28px/34px Nunito,sans-serif;letter-spacing:-.45px;color:#009B0F;@media(max-width:767px){font-size:22px;line-height:28px;}}
+     .sm-revenue-space-desc{margin:0;font:500 14px/20px Nunito,sans-serif;color:#6F6F6B;strong{font-weight:700;color:#1F1F1D;}}
+    }
+    .sm-revenue-dock{
+     position:relative;z-index:2;
+     display:inline-flex !important;flex-wrap:nowrap !important;align-items:center !important;
+     gap:6px !important;padding:5px 6px !important;width:auto !important;max-width:100% !important;
+     border-radius:999px !important;
+     background:rgba(255,255,255,.86) !important;
+     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+     border:0 !important;
+     box-shadow:0 4px 14px rgba(15,15,15,.045) !important;margin-left:auto;
+     .cwh-demo-toggle{
+      display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px;margin:0;
+      border:0 !important;border-radius:999px !important;background:transparent !important;
+      font:700 13px/1 Nunito,sans-serif;color:#6F6F6B !important;cursor:pointer;white-space:nowrap;
+      &:hover{background:rgba(55,53,47,.06) !important;color:#1F1F1D !important;}
+      .cwh-demo-track{width:30px;height:18px;border-radius:999px;background:#D4D4D0;position:relative;display:inline-flex;align-items:center;padding:2px;transition:background-color .16s ease;
+       i{width:14px;height:14px;border-radius:50%;background:#FFFFFF;display:block;transition:transform .16s ease;}
+      }
+      &.is-on .cwh-demo-track{background:#009B0F;i{transform:translateX(12px);}}
+     }
+     >select{
+      width:auto !important;max-width:190px !important;flex:0 1 auto !important;
+      height:34px !important;min-height:34px !important;padding:0 26px 0 12px !important;margin:0 !important;
+      border:0 !important;border-radius:999px !important;
+      background-color:#EFEFED !important;color:#1F1F1D !important;font:700 14px/1 Nunito,sans-serif !important;
+      transition:background-color .14s ease;
+      &:hover{background-color:#E6E6E3 !important;}
+     }
+     >.sm-revenue-range-button{
+      width:auto !important;flex:0 0 auto !important;height:34px !important;min-height:34px !important;
+      display:inline-flex !important;align-items:center;gap:8px;padding:0 13px !important;margin:0 !important;
+      border:0 !important;border-radius:999px !important;
+      background-color:#EFEFED !important;color:#1F1F1D !important;font:700 14px/1 Nunito,sans-serif !important;white-space:nowrap !important;
+      transition:background-color .14s ease,box-shadow .14s ease;
+      i{color:#787774;font-size:13px;}
+      &:hover{background-color:#E6E6E3 !important;}
+      &.has-pending-period{box-shadow:inset 0 0 0 1.5px #009B0F !important;}
+     }
+     >.btn{width:auto !important;flex:0 0 auto !important;height:34px !important;min-height:34px !important;white-space:nowrap !important;margin:0 !important;border-radius:999px !important;}
+     >.btn-primary{padding:0 15px !important;border:0 !important;background:#009B0F !important;color:#FFFFFF !important;font:700 14px/1 Nunito,sans-serif !important;&:hover:not(:disabled){background:#007D0C !important;}}
+     >.btn-secondary{padding:0 13px !important;border:0 !important;background-color:#EFEFED !important;color:#1F1F1D !important;font:700 13px/1 Nunito,sans-serif !important;&:hover:not(:disabled){background-color:#E6E6E3 !important;}}
+     >.btn-light{display:inline-flex;align-items:center;justify-content:center;width:34px !important;min-width:34px !important;padding:0 !important;border:0 !important;border-radius:50% !important;background:transparent !important;color:#6F6F6B !important;&:hover:not(:disabled){background:#EAEAE7 !important;color:#1F1F1D !important;}}
+    }
+   }
+
+   // Twin Hero Grid (50/50 split pixel-identical to CWH)
+   .sm-rev-twin-hero{
+    display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    gap:20px !important;align-items:stretch !important;margin:0 !important;
+    @media(max-width:1180px){grid-template-columns:1fr !important;}
+   }
+
+   // Left Hero: Exact 1:1 duplicate of CWH .cwh-sales-trend (emerald-lime radial glow + 3D icon + matte grain + 3 glass KPIs + white hero bar chart)
+   .sm-rev-hero-sales{
+    position:relative !important;isolation:isolate !important;overflow:hidden !important;
+    display:flex !important;flex-direction:column !important;gap:0 !important;min-width:0 !important;
+    margin:0 !important;padding:24px 28px 24px !important;
+    border-radius:36px !important;border:0 !important;box-shadow:none !important;
+    background:
+     radial-gradient(ellipse at 4% 5%,rgba(220,242,102,.46) 0%,transparent 44%),
+     radial-gradient(ellipse at 86% 24%,#25b67d 0%,transparent 56%),
+     radial-gradient(ellipse at 20% 88%,rgba(148,218,86,.44) 0%,transparent 55%),
+     linear-gradient(135deg,#25b67d,#059b72 62%,#008262) !important;
+    color:#f4fff4 !important;
+    &::before{
+     content:'';position:absolute;top:14px;right:24px;width:136px;height:136px;z-index:1;pointer-events:none;
+     background:url('/somot_cwh_dashboard/static/src/img/hero-scenes/icons8-net-sales-3d.png?v=2') center/contain no-repeat;
+     opacity:.94;filter:drop-shadow(0 12px 22px rgba(0,62,40,.28));
+    }
+    &::after{
+     content:'';position:absolute;inset:0;z-index:3;pointer-events:none;
+     background:url('/somot_cwh_dashboard/static/src/img/hero-scenes/matte-grain.svg') repeat;
+     opacity:.065;mix-blend-mode:soft-light;
+    }
+    >header{
+     position:relative;z-index:2;
+     display:flex !important;align-items:center !important;justify-content:space-between !important;
+     min-height:34px !important;flex:0 0 34px !important;margin:0 0 12px !important;padding:0 !important;border:0 !important;box-shadow:none !important;
+     &::after{display:none !important;}
+     h2{margin:0 !important;font:800 20px/26px Nunito,sans-serif !important;color:#f4fff4 !important;}
+     .cwh-sales-hero-title{display:inline !important;font-size:20px !important;color:#f4fff4 !important;}
+    }
+    .cwh-sales-hero-total{display:block !important;position:relative;z-index:2;margin-bottom:20px;flex:0 0 auto;}
+    .cwh-sales-hero-value{
+     display:flex;align-items:center;gap:16px;
+     font:850 42px/50px Nunito,sans-serif;letter-spacing:-1px;color:#f4fff4;font-variant-numeric:tabular-nums;
+     @media(max-width:1250px){font-size:36px;line-height:44px;}
+     .cwh-sales-hero-open{
+      display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;
+      background:rgba(255,255,255,.20) !important;border:1px solid rgba(255,255,255,.30) !important;
+      color:#ffffff !important;font:700 20px/1 Nunito,sans-serif;cursor:pointer;box-shadow:none !important;
+      transition:background-color .16s ease;
+      &:hover{background:rgba(255,255,255,.32) !important;}
+      &:focus-visible{outline:2px solid #ffffff;outline-offset:3px;}
+     }
+    }
+    .cwh-sales-hero-growth{
+     display:flex;align-items:center;gap:8px;min-height:24px;margin-top:8px;
+     font:600 12px/20px Nunito,sans-serif;color:#effff0;letter-spacing:0;
+     .sf-kpi-trend{
+      display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;
+      font-weight:800;font-size:12px;
+      background:rgba(234,255,210,.20) !important;border:1px solid rgba(255,255,255,.26);
+      color:#edffd6 !important;box-shadow:none !important;
+     }
+    }
+    .cwh-trend-kpis{
+     position:relative;z-index:2;
+     display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+     gap:8px !important;margin:0 0 16px !important;flex:0 0 auto;
+     >div{
+      box-sizing:border-box;min-width:0;
+      display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:10px !important;
+      height:68px !important;min-height:68px !important;max-height:68px !important;
+      padding:10px 14px !important;text-align:left !important;border-radius:14px !important;
+      background:rgba(255,255,255,.20) !important;opacity:.95 !important;
+      backdrop-filter:blur(60px) !important;-webkit-backdrop-filter:blur(60px) !important;
+      border:0 !important;box-shadow:none !important;
+      .cwh-hero-kpi-icon{width:26px;height:26px;flex:0 0 26px;object-fit:contain;filter:brightness(0) invert(1);opacity:.94;}
+      .cwh-hero-kpi-copy{min-width:0;display:flex;flex-direction:column;justify-content:center;}
+      strong{display:block;color:#ffffff !important;font:800 20px/24px Nunito,sans-serif !important;font-variant-numeric:tabular-nums;margin:0 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+      small{display:block;color:rgba(255,255,255,.86) !important;font:600 11px/15px Nunito,sans-serif !important;margin-top:2px !important;white-space:nowrap;}
+     }
+    }
+    >.sm-revenue-chart{
+     position:relative;z-index:2;flex:1 1 auto !important;min-height:240px !important;
+     background:transparent !important;border-radius:0 !important;padding:0 !important;
+     display:flex;flex-direction:column;
+     .sm-chart-fill{flex:1;min-height:240px;}
+    }
+   }
+
+   // Right Hero: Exact 1:1 36px white twin of Emerald Net Sales Hero (Operating Result + 3 Expense KPIs + 200px 5-Group Cost Donut & Legend)
+   .sm-rev-hero-profit{
+    display:flex !important;flex-direction:column !important;flex:1 1 auto !important;min-width:0 !important;
+    margin:0 !important;padding:24px 28px 24px !important;
+    background:#FFFFFF !important;border:1px solid #EFEFED !important;border-radius:36px !important;box-shadow:none !important;
+    @media(max-width:767px){padding:20px !important;border-radius:24px !important;}
+    >header{
+     display:flex !important;align-items:center !important;justify-content:space-between !important;gap:12px !important;
+     min-height:34px !important;margin:0 0 12px !important;padding:0 !important;flex:0 0 34px !important;border:0 !important;box-shadow:none !important;
+     &::after{display:none !important;}
+     h2{margin:0 !important;font:800 20px/26px Nunito,sans-serif !important;color:#1f1f1d !important;}
+     .cwh-profit-margin-pill{
+      display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px 999px 999px 0;
+      background:#009B0F;border:0;
+      font:800 12px/16px Nunito,sans-serif;color:#FFFFFF;letter-spacing:-.1px;white-space:nowrap;
+      &.is-negative{background:#C62828;color:#FFFFFF;}
+     }
+    }
+    .cwh-profit-hero-total{
+     display:block;margin-bottom:20px;flex:0 0 auto;
+     .cwh-profit-hero-value{
+      display:flex;align-items:center;gap:16px;
+      font:850 42px/50px Nunito,sans-serif;letter-spacing:-1px;color:#009b0f;font-variant-numeric:tabular-nums;
+      &.is-negative{color:#ad1f25;}
+      @media(max-width:1250px){font-size:36px;line-height:44px;}
+     }
+     .cwh-profit-hero-open{
+      display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;
+      background:#f4f4f2 !important;border:1px solid #e8e8e5 !important;color:#37352f !important;
+      font:700 20px/1 Nunito,sans-serif;cursor:pointer;
+      transition:background .16s ease,color .16s ease,border-color .16s ease;
+      &:hover{background:#eaeae7 !important;color:#1f1f1d !important;}
+      &:focus-visible{outline:2px solid #009b0f;outline-offset:3px;}
+     }
+     .cwh-profit-hero-growth{
+      display:flex;align-items:center;gap:8px;min-height:24px;margin-top:8px;
+      font:600 12px/20px Nunito,sans-serif;color:#6f6f6b;
+      .sf-kpi-trend{
+       display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px 999px 999px 0;
+       font-weight:800;font-size:12px;border:0;background:#5A6760;color:#FFFFFF;
+      }
+      .sf-kpi-trend.favorable{background:#009B0F;color:#FFFFFF;}
+      .sf-kpi-trend.unfavorable{background:#C62828;color:#FFFFFF;}
+      .sf-kpi-trend.neutral{background:#5A6760;color:#FFFFFF;}
+     }
+    }
+    .cwh-profit-kpis{
+     display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+     gap:8px !important;margin:0 0 16px !important;flex:0 0 auto;
+     .cwh-profit-kpi{
+      box-sizing:border-box;min-width:0;height:68px;min-height:68px;max-height:68px;
+      display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:10px !important;
+      padding:10px 14px !important;border-radius:14px !important;text-align:left !important;
+      background:#F5F5F3 !important;border:0 !important;box-shadow:none !important;
+      .cwh-hero-kpi-icon{width:26px;height:26px;flex:0 0 26px;object-fit:contain;filter:none;opacity:.78;}
+      .cwh-hero-kpi-copy{min-width:0;display:flex;flex-direction:column;justify-content:center;}
+      strong{display:block;font:800 20px/24px Nunito,sans-serif;color:#1f1f1d;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+      small{display:block;font:600 11px/15px Nunito,sans-serif;color:#6f6f6b;margin-top:2px;white-space:nowrap;}
+      &.is-favorable{background:#f2faf3 !important;strong{color:#009b0f !important;}}
+      &.is-unfavorable{background:#fff5f5 !important;strong{color:#c62828 !important;}}
+     }
+    }
+    .cwh-cost-donut-stage{
+     flex:1 1 auto;min-height:224px;
+     display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:center;
+     @media(max-width:1320px){grid-template-columns:166px minmax(0,1fr);gap:14px;}
+    }
+    .cwh-cost-donut-wrap{
+     position:relative;width:200px;height:200px;margin:0 auto;
+     @media(max-width:1320px){width:166px;height:166px;}
+     .cwh-cost-donut-svg{display:block;width:100%;height:100%;overflow:visible;}
+     .cwh-donut-slice{cursor:pointer;transition:stroke-width .18s ease,opacity .18s ease;}
+     .cwh-donut-slice.is-dim{opacity:.28;}
+     .cwh-cost-donut-center{
+      position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      pointer-events:none;text-align:center;padding:0 26px;
+      small{font:700 11px/14px Nunito,sans-serif;color:#9b9a97;text-transform:uppercase;letter-spacing:.45px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      strong{font:850 28px/28px Nunito,sans-serif;color:#1f1f1d;letter-spacing:-.6px;font-variant-numeric:tabular-nums;margin:2px 0;}
+      span{font:600 12px/15px Nunito,sans-serif;color:#6f6f6b;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+     }
+    }
+    .cwh-cost-legend{
+     display:flex;flex-direction:column;gap:2px;min-width:0;
+     .cwh-cost-legend-row{
+      display:flex;flex-direction:column;
+      width:100%;padding:9px 10px;border:0;border-bottom:1px solid #f0f0ee;
+      border-radius:10px;background:transparent;
+      text-align:left;cursor:pointer;transition:background-color .15s ease;
+      &:last-child{border-bottom:0;}
+      &:hover,&.is-active{background:#f5f5f3;border-bottom-color:transparent;}
+      .cwh-cost-row-top{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;align-items:center;gap:9px;width:100%;}
+      .cwh-cost-dot{width:9px;height:9px;border-radius:50%;display:block;}
+      .cwh-cost-name{font:750 14px/20px Nunito,sans-serif;color:#1f1f1d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+      .cwh-cost-share{font:750 12px/16px Nunito,sans-serif;color:#6f6f6b;font-variant-numeric:tabular-nums;min-width:40px;text-align:right;}
+      .cwh-cost-amt{font:850 20px/24px Nunito,sans-serif;color:#1f1f1d;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;letter-spacing:-.4px;}
+     }
+    }
+   }
+
+   // Lower Editorial Breakdown Sections (Revenue by Channel, Sales Expenses & Deductions, Revenue by Branch)
+   :is(.sm-rev-channel-section,.sm-rev-deduction-section,.sm-rev-units-section){
+    padding:0 28px !important;margin:0 !important;
+    @media(max-width:767px){padding:0 !important;margin:0 !important;}
+    .sm-revenue-table-heading{
+     display:flex !important;flex-direction:row !important;align-items:center !important;justify-content:space-between !important;
+     flex-wrap:wrap;gap:12px 16px;margin:0 0 18px 0 !important;
+     h2{margin:0 !important;font:800 28px/34px Nunito,sans-serif !important;color:#009B0F !important;letter-spacing:-.45px !important;@media(max-width:767px){font-size:22px !important;line-height:28px !important;}}
+     .sm-rev-section-title-group{display:inline-flex;align-items:center;flex-wrap:wrap;gap:10px;}
+     .sm-revenue-status-pill{
+      display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 12px;border-radius:999px 999px 999px 0;
+      background:#F4F4F2;color:#6f6f6b;font:650 13px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;
+      strong{color:#1f1f1d;font-weight:800;}
+     }
+    }
+    .sm-rev-empty{margin:14px 0 0;color:#9b9a97;font:600 14px/20px Nunito,sans-serif;}
+   }
+
+   // Stacked channel proportion bar (identical rhythm to CWH Category Mix)
+   .sm-rev-channel-bar{
+    display:flex;width:100%;height:12px;border-radius:999px;overflow:hidden;gap:3px;
+    background:#efefed;margin:0 0 16px;
+    i{display:block;height:100%;border-radius:3px;transition:width .4s ease;}
+   }
+
+   // Apple Segmented Filter for Deduction Groups
+   .sm-rev-segmented{
+    display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:999px;background:#efefed;
+    button{
+     border:0;border-radius:999px;padding:6px 14px;background:transparent;color:#6f6f6b;
+     font:700 13px/16px Nunito,sans-serif;cursor:pointer;white-space:nowrap;
+     transition:background-color .15s ease,color .15s ease,box-shadow .15s ease;
+     &:hover{color:#1f1f1d;}
+     &.is-active{background:#ffffff;color:#1f1f1d;font-weight:800;box-shadow:0 1px 2px rgba(55,53,47,.10);}
+    }
+   }
+
+   // Unified Horizontal Apple/Linear Metric Strip above Detailed Deductions Table
+   .sm-rev-ded-groups{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;
+    padding:8px;margin:0 0 14px;border:0;border-radius:20px;
+    background:linear-gradient(160deg,#F8F8F7 0%,#F3F3F0 100%);
+    .sm-rev-ded-tile{
+     position:relative;display:flex;align-items:center;gap:12px;min-width:0;
+     padding:13px 16px;border:0;border-radius:14px;background:transparent;
+     text-align:left;cursor:pointer;transition:background-color .16s ease,box-shadow .16s ease;
+     &::after{
+      content:"";position:absolute;top:16px;bottom:16px;right:0;width:1px;
+      background:rgba(15,23,20,.07);pointer-events:none;transition:opacity .15s ease;
+     }
+     &:last-child::after{display:none;}
+     @media (max-width:1080px){&::after{display:none;}}
+     &:hover{
+      background:rgba(255,255,255,.62);
+      &::after{opacity:0;}
+      .sm-rev-ded-icon{transform:translateY(-1px) scale(1.04);}
+      .sm-rev-ded-tile-name{color:#1F1F1D;}
+     }
+     &:has(+ .sm-rev-ded-tile:hover)::after,
+     &:has(+ .sm-rev-ded-tile.is-selected)::after{opacity:0;}
+     &.is-selected{
+      background:#FFFFFF;
+      box-shadow:0 2px 10px rgba(15,23,20,.06),0 0 0 1px rgba(0,155,15,.24);
+      &::after{opacity:0;}
+      .sm-rev-ded-icon{transform:translateY(-1px) scale(1.04);}
+      .sm-rev-ded-tile-name{color:#009B0F;}
+     }
+     &.is-empty{
+      .sm-rev-ded-icon{opacity:.52;filter:saturate(.4);}
+     }
+     .sm-rev-ded-icon{
+      width:30px;height:30px;flex:0 0 30px;object-fit:contain;
+      transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .16s ease,filter .16s ease;
+     }
+     .sm-rev-ded-copy{
+      display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto;
+     }
+     .sm-rev-ded-tile-top{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%;
+     }
+     .sm-rev-ded-tile-name{
+      min-width:0;font:750 13px/18px Nunito,sans-serif;color:#555450;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s ease;
+     }
+     .sm-rev-ded-tile-share{
+      display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+      min-width:34px;height:22px;padding:0 8px;border:0;
+      border-radius:999px 999px 999px 0;background:#F4F4F2;color:#555450;
+      font:800 11px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;
+      &.is-amber{color:#B45309;}
+      &.is-indigo{color:#4338CA;}
+      &.is-rose{color:#BE123C;}
+      &.is-neutral{color:#555450;}
+     }
+     .sm-rev-ded-tile-val{min-width:0;}
+     .sm-rev-ded-tile-amt{
+      display:block;font:850 20px/26px Nunito,sans-serif;color:#1F1F1D;letter-spacing:-.4px;
+      font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      &.is-zero{font:700 14px/26px Nunito,sans-serif;letter-spacing:0;color:#9B9A97;}
+     }
+     .sm-rev-ded-tile-meta{
+      display:flex;align-items:center;gap:6px;min-width:0;
+      font:600 12px/16px Nunito,sans-serif;color:#787774;font-variant-numeric:tabular-nums;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      .sm-rev-ded-dot{color:#C2C1BC;flex:0 0 auto;}
+      b{color:#1F1F1D;font-weight:800;}
+     }
+    }
+   }
+
+   // Shared Table Cell Helpers for Channel & Deduction Tables
+   .sm-rev-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 9px;}
+   .sm-rev-ch-label{display:inline-flex;align-items:center;gap:9px;strong{font-weight:750;color:#1f1f1d;}}
+   .sm-rev-share-pill{
+    display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:2px 9px;
+    border-radius:999px 999px 999px 0;background:#F4F4F2;color:#555450;font:750 13px/18px Nunito,sans-serif;font-variant-numeric:tabular-nums;
+   }
+   .sm-rev-rate-pill{
+    display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:2px 9px;
+    border-radius:999px 999px 999px 0;background:#F4F4F2;color:#b91c1c;font:750 13px/18px Nunito,sans-serif;font-variant-numeric:tabular-nums;
+   }
+   .sm-rev-group-pill{
+    display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px 999px 999px 0;
+    background:#555450;color:#FFFFFF;font:750 12px/16px Nunito,sans-serif;white-space:nowrap;
+    &.is-amber{background:#B45309;color:#FFFFFF;}
+    &.is-indigo{background:#4338CA;color:#FFFFFF;}
+    &.is-rose{background:#BE123C;color:#FFFFFF;}
+    &.is-neutral{background:#555450;color:#FFFFFF;}
+   }
+   .sm-rev-channel-tags{
+    display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+    .sm-rev-ch-tag{
+     display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px 999px 999px 0;
+     background:#F4F4F2;color:#37352f;font:700 12px/16px Nunito,sans-serif;white-space:nowrap;
+     i{width:6px;height:6px;border-radius:50%;display:block;}
+    }
+   }
+   .sm-rev-deduction-section table{
+    th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left !important;}
+    th:nth-child(2) .sm-th-inner,th:nth-child(3) .sm-th-inner{justify-content:flex-start !important;}
+   }
+   .sm-revenue-table-scroll{
+    border:0 !important;border-radius:20px !important;
+    background:linear-gradient(160deg,#F8F8F7 0%,#F3F3F0 100%) !important;
+    box-shadow:none !important;overflow:auto;
+   }
+   .sm-revenue-table-scroll table{
+    border-collapse:separate !important;border-spacing:0 !important;border:0 !important;
+    th,td{
+     height:44px !important;padding:8px 14px !important;
+     font:600 14px/20px Nunito,sans-serif !important;
+     border:0 !important;border-bottom:0 !important;border-right:0 !important;
+    }
+    th{
+     height:40px !important;background:#F1F1EE !important;color:#6F6F6B !important;
+     font:700 13px/18px Nunito,sans-serif !important;border-radius:0 !important;
+     .sm-th-inner{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;vertical-align:middle;}
+     .sm-th-icon{width:14px;height:14px;flex:0 0 14px;color:#9B9A97;display:block;}
+    }
+    th:first-child .sm-th-inner{justify-content:flex-start;}
+    tbody tr{
+     background:rgba(255,255,255,.74) !important;
+     &:nth-child(even){background:rgba(242,242,239,.58) !important;}
+     &:hover{background:rgba(235,235,231,.86) !important;}
+    }
+    td.is-net{color:#009b0f !important;font-weight:800 !important;}
+    td.is-deduction{color:#6f6f6b !important;}
+    td.is-strong{color:#1f1f1d !important;font-weight:800 !important;}
+    td.is-muted{color:#787774 !important;}
+    tfoot tr{
+     background:#F1F1EE !important;
+     td{border:0 !important;font-weight:800 !important;color:#1f1f1d;}
+    }
+   }
+  }
+ }
+}
+// === END IMMERSIVE FULL-SCREEN 3 DASHBOARDS ===
+// === END UI 2027 LOWER SECTIONS ===

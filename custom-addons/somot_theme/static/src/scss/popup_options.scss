@@ -1,20 +1,38 @@
-// Shared action/selection popups. Preserve native placement, keyboard and selected states.
+// Shared action/selection popups (3-tier concentric corner radius).
+// Tier 1A: Autocomplete (14px outer / 5px pad / 9px inner)
+// Tier 1B: Compact Dropdowns & Action Menus (16px outer / 6px pad / 10px inner)
+// Tier 2: Medium Popover Menus (.o_search_bar_menu, .o-mail-DiscussSystray, .o_switch_company_menu_dropdown, .somot-user-profile-menu -> 20px / 8-10px / 12px)
 @if $o-webclient-color-scheme == bright {
  body.somot-shell-active {
-  :is(.o-dropdown--menu,.dropdown-menu):not(.o-simulateDarkTheme),
-  .o-autocomplete--dropdown-menu,.sm-glass-picker-menu {
-   background:var(--sm-popup-surface,rgba(248,249,250,.8)) !important;
-   border:0 !important;border-radius:18px !important;
-   box-shadow:var(--sm-popup-shadow,0 2px 5px rgba(0,0,0,.19)) !important;
-   backdrop-filter:blur(var(--sm-popup-blur,20px));-webkit-backdrop-filter:blur(var(--sm-popup-blur,20px));
-   box-sizing:border-box;max-width:calc(100vw - 24px);padding:8px;
+  :is(.o-dropdown--menu,.dropdown-menu):not(.o-simulateDarkTheme):not(.o_search_bar_menu):not(.o-mail-DiscussSystray):not(.o_switch_company_menu_dropdown):not(.somot-user-profile-menu),
+  .sm-glass-picker-menu {
+   background:var(--sm-popup-surface,rgba(255,255,255,.95)) !important;
+   border:1px solid #ECECEB !important;border-radius:var(--sm-dropdown-radius,16px) !important;
+   box-shadow:var(--sm-popup-shadow,0 10px 28px rgba(15,15,15,.08),0 1px 3px rgba(15,15,15,.05)) !important;
+   backdrop-filter:blur(var(--sm-popup-blur,16px));-webkit-backdrop-filter:blur(var(--sm-popup-blur,16px));
+   box-sizing:border-box;max-width:calc(100vw - 24px);padding:var(--sm-dropdown-pad,6px);
    :is(.dropdown-item,.o-dropdown-item,.o_menu_item,.o-mail-ActionList-button,.somot-profile-item,.ui-menu-item-wrapper,.sm-form-overflow-action .btn) {
-    font-family:Nunito,sans-serif !important;font-size:16px !important;font-weight:700 !important;line-height:22px;
-    border-radius:9px !important;box-shadow:none !important;max-width:100%;box-sizing:border-box;
+    font-family:Nunito,sans-serif !important;font-size:15px !important;font-weight:600 !important;line-height:22px;
+    border-radius:var(--sm-dropdown-inner-radius,10px) !important;box-shadow:none !important;max-width:100%;box-sizing:border-box;
    }
-   :is(.o-mail-ActionList-actionLabel,.dropdown-item>span,.o-dropdown-item>span) {font-family:Nunito,sans-serif !important;font-size:16px !important;font-weight:700 !important;}
-   .dropdown-divider {border-color:rgba(24,53,44,.12);margin:6px 4px;}
+   :is(.o-mail-ActionList-actionLabel,.dropdown-item>span,.o-dropdown-item>span) {font-family:Nunito,sans-serif !important;font-size:15px !important;font-weight:600 !important;}
+   .dropdown-divider {border-color:#ECECEB;margin:5px 4px;}
   }
+
+  // Tier 1A: Autocomplete menus (often 1-5 compact rows) use crisp 14px outer / 9px inner corners.
+  .o-autocomplete--dropdown-menu {
+   background:var(--sm-popup-surface,rgba(255,255,255,.96)) !important;
+   border:1px solid #ECECEB !important;border-radius:var(--sm-autocomplete-radius,14px) !important;
+   box-shadow:var(--sm-popup-shadow,0 10px 28px rgba(15,15,15,.08),0 1px 3px rgba(15,15,15,.05)) !important;
+   backdrop-filter:blur(var(--sm-popup-blur,16px));-webkit-backdrop-filter:blur(var(--sm-popup-blur,16px));
+   box-sizing:border-box;max-width:calc(100vw - 24px);padding:var(--sm-autocomplete-pad,5px) !important;
+   :is(.dropdown-item,.o-dropdown-item,.ui-menu-item-wrapper) {
+    font-family:Nunito,sans-serif !important;font-size:14.5px !important;font-weight:600 !important;line-height:20px;
+    border-radius:var(--sm-autocomplete-inner-radius,9px) !important;box-shadow:none !important;max-width:100%;box-sizing:border-box;
+   }
+   .dropdown-divider {border-color:#ECECEB;margin:4px 4px;}
+  }
+
   // Core channel/kanban menus may contain actual buttons instead of DropdownItems.
   :is(.o-discuss-dropdownMenu,.o-dropdown--kanban-record-menu):not(.o-simulateDarkTheme) {
    .o-mail-ActionList-group {background:transparent !important;border:0 !important;box-shadow:none !important;}
@@ -25,6 +43,7 @@
     &.btn-danger:hover:not(:disabled),&.btn-danger:focus-visible:not(:disabled) {background:var(--btn-hover-bg,#{$danger}) !important;color:#fff !important;i,span {color:inherit !important;}}
    }
   }
+
   // Autocomplete is not always rendered as a native Dropdown.
   .o-autocomplete--dropdown-menu :is(.dropdown-item,.ui-menu-item-wrapper):not(.active):not([aria-selected="true"]) {
    &:hover,&.ui-state-active {background:var(--dropdown-link-hover-bg,#{$dropdown-link-hover-bg}) !important;box-shadow:none !important;}
@@ -32,11 +51,16 @@
  }
 }
 
-// Pill-shaped hover hit areas, clipped within each popup option.
-body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):not(.o-simulateDarkTheme),
-body.somot-shell-active .o-autocomplete--dropdown-menu,
+// Optical concentric inner radii per surface tier.
+body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):not(.o-simulateDarkTheme):not(.o_search_bar_menu):not(.o-mail-DiscussSystray):not(.o_switch_company_menu_dropdown):not(.somot-user-profile-menu),
 body.somot-shell-active .sm-glass-picker-menu {
- :is(.dropdown-item,.o-dropdown-item,.o_menu_item,.o-mail-ActionList-button,.somot-profile-item,.ui-menu-item-wrapper,.sm-form-overflow-action,.sm-form-overflow-action .btn) {border-radius:999px !important;}
+ :is(.dropdown-item,.o-dropdown-item,.o_menu_item,.o-mail-ActionList-button,.somot-profile-item,.ui-menu-item-wrapper,.sm-form-overflow-action,.sm-form-overflow-action .btn) {border-radius:var(--sm-dropdown-inner-radius,10px) !important;}
+}
+body.somot-shell-active .o-autocomplete--dropdown-menu {
+ :is(.dropdown-item,.o-dropdown-item,.ui-menu-item-wrapper) {border-radius:var(--sm-autocomplete-inner-radius,9px) !important;}
+}
+body.somot-shell-active :is(.o_search_bar_menu,.o-mail-DiscussSystray,.o_switch_company_menu_dropdown,.somot-user-profile-menu) {
+ :is(.dropdown-item,.o-dropdown-item,.somot-profile-item) {border-radius:var(--sm-popover-inner-radius,12px) !important;}
 }
 
 // Destructive options: red text at rest; red filled pill only during interaction.
@@ -47,7 +71,7 @@ body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):not(.o-simulateDar
  }
 }
 body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu).somot-user-profile-menu:not(.o-simulateDarkTheme) .dropdown-item.somot-profile-item.is-logout:not(.active):not(.selected):not(.sm-picker-selected):not(.is-current):not([aria-selected="true"]) {
- border-radius:999px !important;
+ border-radius:var(--sm-popover-inner-radius,12px) !important;
  &:not(:hover):not(:focus-visible):not(.focus):not(:active) {background:transparent !important;color:#ad1f25 !important;i,span{color:inherit !important;}}
  &:hover:not(:disabled),&:focus-visible:not(:disabled),&.focus:not(:disabled),&:active {background:#ad1f25 !important;color:#fff !important;i,span{color:inherit !important;}}
 }

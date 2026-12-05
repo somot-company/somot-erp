@@ -331,6 +331,15 @@ class Batch(models.Model):
     def _expense_move_lines(self,e,analytic):
         return [Command.create({'name':e.name,'product_id':e.product_id.id,'account_id':e.account_id.id,'debit':e.total_amount,'analytic_distribution':analytic}),Command.create({'name':self.name,'account_id':self.fund_id.account_id.id,'credit':e.total_amount})]
 
+    def action_accept_all_pending(self):
+        treasury(self)
+        for b in self:
+            b.check_access('write');lock(b,'somot_petty_batch')
+            if b.state!='submitted':raise UserError('Accept pending expenses on a submitted batch only.')
+            pending=b.expense_ids.filtered(lambda e:e.petty_decision=='pending')
+            if pending:internal(pending).write({'petty_decision':'accept'})
+        return True
+
     def action_approve(self):
         treasury(self)
         for b in self:
@@ -421,11 +430,19 @@ class Expense(models.Model):
                 if a.res_id and (a.res_model!='hr.expense' or a.res_id!=e.id):raise UserError('Use a receipt uploaded for this expense only.')
                 if a.res_model!='hr.expense' or a.res_id!=e.id:a.write({'res_model':'hr.expense','res_id':e.id})
 
-    petty_batch_state=fields.Selection(related='petty_batch_id.state')
-    petty_decision=fields.Selection([('pending','Pending'),('accept','Accept'),('refuse','Refuse')],default='pending',copy=False)
+    petty_fund_id=fields.Many2one(related='petty_batch_id.fund_id',store=True,readonly=True,string='Fund')
+    petty_batch_state=fields.Selection(related='petty_batch_id.state',store=True,readonly=True,string='Batch Status')
+    petty_decision=fields.Selection([('pending','Pending'),('accept','Accept'),('refuse','Refuse')],default='pending',copy=False,string='Review')
     petty_review_note=fields.Text()
     petty_recovered=fields.Boolean(readonly=True,copy=False)
     petty_move_id=fields.Many2one('account.move',readonly=True,copy=False,ondelete='restrict')
+
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        if 'date' in fields_list and not values.get('date') and (self.env.context.get('default_petty_batch_id') or self.env.context.get('petty_worksheet')):
+            values['date'] = fields.Date.context_today(self)
+        return values
 
     @api.model_create_multi
     def create(self,values_list):
@@ -434,6 +451,8 @@ class Expense(models.Model):
             if values.get('petty_batch_id'):
                 b=self.env['somot.petty.batch'].browse(values['petty_batch_id']);b.check_access('write')
                 if b.state not in ('draft','returned'):raise UserError('Add expenses to a draft or returned batch only.')
+                if not values.get('date'):
+                    values['date'] = fields.Date.context_today(self)
                 values.update(company_id=b.company_id.id,employee_id=b.employee_id.id,payment_mode='company_account')
                 if values.get('petty_decision','pending')!='pending':treasury(self)
         records=super().create(values_list)
@@ -489,6 +508,26 @@ class Expense(models.Model):
             internal(e).write({'petty_recovered':True})
             e.petty_batch_id.message_post(body='Cash physically recovered for refused expense: '+e.name)
         return True
+
+    def action_open_petty_batch(self):
+        self.ensure_one()
+        if not self.petty_batch_id:
+            raise UserError('This expense is not linked to a petty cash batch.')
+        return self.petty_batch_id.action_batch_details()
+
+    def action_open_petty_move(self):
+        self.ensure_one()
+        if not self.petty_move_id:
+            raise UserError('No posted petty cash journal entry is linked to this expense yet.')
+        self.petty_move_id.check_access('read')
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.petty_move_id.name or 'Journal Entry',
+            'res_model': 'account.move',
+            'res_id': self.petty_move_id.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
 
 class CashSource(models.Model):

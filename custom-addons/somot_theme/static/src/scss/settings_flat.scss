@@ -1,29 +1,29 @@
 // Settings hierarchy only. Native font sizes, field widgets and layout stay intact.
 body.somot-shell-active .o_base_settings_view {
- --settings__tab-bg:#F8F9FA;
- --settings__tab-bg--active:transparent;
- --settings__tab-color:#36564B;
- --settings__title-bg:#F6F7F8;
- .o_form_renderer {background:#F8F9FA !important;}
+ --settings__tab-bg:#F8F8F7;
+ --settings__tab-bg--active:rgba(55,53,47,.085);
+ --settings__tab-color:#6F6F6B;
+ --settings__title-bg:#F4F4F2;
+ .o_form_renderer {background:#F7F7F5 !important;}
  .settings_tab {
-  background:#F8F9FA !important;border:0 !important;
-  .tab {color:#36564B;
-   &:hover {background:#EEF1F3;}
-   &.selected {background:transparent !important;color:#00543C !important;font-weight:700;box-shadow:none !important;}
+  background:#F8F8F7 !important;border-right:1px solid #ECECEB !important;
+  .tab {color:#6F6F6B;border-radius:10px;
+   &:hover {background:rgba(55,53,47,.055);color:#1F1F1D;}
+   &.selected {background:rgba(55,53,47,.085) !important;color:#1F1F1D !important;font-weight:700;box-shadow:none !important;}
   }
  }
  .settings {
   background:#FFFFFF !important;
   >.app_settings_block {
-   h2 {color:#00543C;font-weight:700;background:#F6F7F8 !important;
-    border:0 !important;position:sticky;top:0;z-index:2;}
+   h2 {color:#1F1F1D;font-weight:700;background:#F4F4F2 !important;
+    border-top:1px solid #ECECEB !important;border-bottom:1px solid #ECECEB !important;position:sticky;top:0;z-index:2;}
    h2 .o_highlight {color:inherit;}
   }
-  .settingSearchHeader {background:#F6F7F8 !important;color:#00543C;}
+  .settingSearchHeader {background:#F4F4F2 !important;color:#1F1F1D;}
  }
  .o_setting_right_pane {
   border-left:0 !important;
-  .o_form_label {color:#18352C;}
+  .o_form_label {color:#1F1F1D;}
  }
  // No added field frames, input padding, typography or widget dimensions here.
 }

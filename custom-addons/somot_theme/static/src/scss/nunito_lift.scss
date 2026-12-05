@@ -42,18 +42,18 @@ body.somot-shell-active {
 body.somot-shell-active .somot-cash-overview .sf-financial-stack {
  .sf-sales .sf-value{color:#2563eb;}
  .sf-costs .sf-value{color:#dc4c64;}
- .sf-result .sf-value{color:#23834b;}
+ .sf-result .sf-value{color:#009B0F;}
 }
 
 /* Financial summary outline and neutral Period Review icon treatment. */
 body.somot-shell-active .somot-cash-overview {
- .sf-top-financials>.sf-financial-stack{border:1px solid #e4ebe6;}
- .sf-review-cell .sf-metric-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border:1px solid #dce8df;border-radius:10px;background:transparent;img{width:24px;height:24px;object-fit:contain;}}
+ .sf-top-financials>.sf-financial-stack{border:1px solid #ECECEB;}
+ .sf-review-cell .sf-metric-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;border:1px solid #ECECEB;border-radius:10px;background:transparent;img{width:24px;height:24px;object-fit:contain;}}
 }
 
-/* Shared pale green, taken from So Mot Revenue's Net Sales card. */
+/* Shared neutral tint. */
 body.somot-shell-active {
- --somot-finance-tint:#e9ecef;
+ --somot-finance-tint:#F4F4F2;
  .somot-cash-overview {
   .sf-top-financials>.sf-financial-stack{background:var(--somot-finance-tint);}
   .sf-cash-panel .sc-summary-table thead th,
@@ -62,32 +62,32 @@ body.somot-shell-active {
  }
 }
 
-/* Neutral surfaces, So Mot headings and slightly stronger outlines. */
+/* Neutral surfaces, Notion-flat headings and hairline outlines. */
 body.somot-shell-active .somot-cash-overview {
- .sf-top-financials>.sf-financial-stack{background:#fff;border-width:1.5px;}
+ .sf-top-financials>.sf-financial-stack{background:#FFFFFF;border-width:1px;}
  .sf-cash-panel .sc-summary-table thead th,
  .sf-cash-panel .sc-summary-table thead th.sc-net-column,
- .sc-dashboard-grid .sc-bank-table thead th{background:#e9ecef;}
+ .sc-dashboard-grid .sc-bank-table thead th{background:#F4F4F2;}
  .sf-heading .sf-identity h2,.sf-workspace-heading>div>h2,
  .sf-financial-stack .sf-metric-top h3,
  .sf-review-cell .sf-metric-top h3,.sf-reconcile-cell .sc-panel-title h3,
  .sf-cash-panel .sc-top-toolbar>h2,
  .sc-dashboard-grid .sc-bank-movement-card .sc-panel-title h3,
- .sf-column-heading h3{color:#205c3b;}
+ .sf-column-heading h3{color:#1F1F1D;}
  .sf-bank-title h3{color:#fff;}
  .sf-section-icon,.sf-financial-stack .sf-metric-icon,
- .sf-review-cell .sf-metric-icon,.sf-column-icon{border-width:1.5px;border-color:#cadbd0;}
- .sf-bank-hero .sf-hero-icon{border-width:1.5px;border-color:#ffffff55;}
+ .sf-review-cell .sf-metric-icon,.sf-column-icon{border-width:1px;border-color:#ECECEB;}
+ .sf-bank-hero .sf-hero-icon{border-width:1px;border-color:#ffffff55;}
  .sf-cash-panel>.sc-table-wrap,
  .sf-review-cell .sf-review-list,
  .sf-reconcile-cell .sf-reconcile-frame,
  .sc-dashboard-grid .sc-bank-movement-card .sc-grid-banks>.sc-table-wrap,
- .sc-dashboard-grid .sc-bank-movement-card .sc-movement-frame{border-width:1.5px;border-color:#d7e1db;}
+ .sc-dashboard-grid .sc-bank-movement-card .sc-movement-frame{border-width:1px;border-color:#ECECEB;}
 }
 
-/* Restore the initial light green-grey table heading surface. */
+/* Neutral table heading surface. */
 body.somot-shell-active .somot-cash-overview {
  .sf-cash-panel .sc-summary-table thead th,
  .sf-cash-panel .sc-summary-table thead th.sc-net-column,
- .sc-dashboard-grid .sc-bank-table thead th{background:#f5f7f6;}
+ .sc-dashboard-grid .sc-bank-table thead th{background:#F4F4F2;}
 }

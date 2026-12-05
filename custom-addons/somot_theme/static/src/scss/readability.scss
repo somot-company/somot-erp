@@ -1,10 +1,10 @@
 // Shared readable type scale, matched to native Odoo body/table text.
-body.somot-shell-active{--sm-type-body:1rem;--sm-type-secondary:.875rem;--sm-text-secondary:#52675d;
- .somot-cash-overview{--sc-muted:#52675d;}
- .somot-entry-workspace,.somot-workbench,.somot-cash-overview,.somot-payroll-preview,.somot-petty-entry,.somot-petty-worksheet,.o_account_reconcile_oca,.somot-account-revenue-card{font-size:var(--sm-type-body);line-height:1.45;}
- .somot-entry-workspace table,.somot-workbench table,.somot-cash-overview table,.somot-payroll-preview table,.somot-petty-entry table{font-size:var(--sm-type-body);}
+body.somot-shell-active{--sm-type-body:1rem;--sm-type-secondary:.875rem;--sm-text-secondary:#6F6F6B;
+ .somot-cash-overview:not(.sf-v3-dashboard){--sc-muted:#6F6F6B;}
+ .somot-entry-workspace,.somot-workbench,.somot-cash-overview:not(.sf-v3-dashboard),.somot-payroll-preview,.somot-petty-entry,.somot-petty-worksheet,.o_account_reconcile_oca,.somot-account-revenue-card{font-size:var(--sm-type-body);line-height:1.45;}
+ .somot-entry-workspace table,.somot-workbench table,.somot-cash-overview:not(.sf-v3-dashboard) table,.somot-payroll-preview table,.somot-petty-entry table{font-size:var(--sm-type-body);}
  .somot-entry-workspace input,.somot-entry-workspace select,.somot-workbench input,.somot-workbench select,.somot-payroll-preview input,.somot-payroll-preview select{font-size:var(--sm-type-body);}
- .somot-entry-workspace input::placeholder,.somot-workbench input::placeholder,.somot-payroll-preview input::placeholder{color:#64756c;opacity:1;}
- .somot-entry-workspace th,.somot-workbench th,.somot-cash-overview th,.somot-payroll-preview th{font-size:var(--sm-type-body)!important;font-weight:700;}
- .somot-entry-workspace td,.somot-workbench td,.somot-cash-overview td,.somot-payroll-preview td{font-size:var(--sm-type-body)!important;line-height:1.45;}
+ .somot-entry-workspace input::placeholder,.somot-workbench input::placeholder,.somot-payroll-preview input::placeholder{color:#9B9A97;opacity:1;}
+ .somot-entry-workspace th,.somot-workbench th,.somot-cash-overview:not(.sf-v3-dashboard) th,.somot-payroll-preview th{font-size:var(--sm-type-body)!important;font-weight:700;}
+ .somot-entry-workspace td,.somot-workbench td,.somot-cash-overview:not(.sf-v3-dashboard) td,.somot-payroll-preview td{font-size:var(--sm-type-body)!important;line-height:1.45;}
 }

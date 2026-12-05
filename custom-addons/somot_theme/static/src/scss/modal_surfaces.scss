@@ -14,25 +14,25 @@
   .somot-soft-dialog.somot-compact-dialog>.modal>.modal-dialog{width:760px;}
   .somot-soft-dialog:has(.modal-sm)>.modal>.modal-dialog{width:480px;}
   .somot-soft-dialog .modal-content,.somot-workspace-expanded .modal-content {
-   background:rgba(248,249,250,.75) !important;backdrop-filter:blur(12px) !important;-webkit-backdrop-filter:blur(12px) !important;
-   border:1px solid rgba(255,255,255,.65) !important;border-radius:22px !important;
-   box-shadow:0 8px 24px rgba(25,30,35,.18),0 2px 5px rgba(25,30,35,.08) !important;
+   background:rgba(255,255,255,.94) !important;backdrop-filter:blur(16px) !important;-webkit-backdrop-filter:blur(16px) !important;
+   border:1px solid #ECECEB !important;border-radius:32px !important;
+   box-shadow:0 12px 32px rgba(15,15,15,.08),0 2px 6px rgba(15,15,15,.04) !important;
    max-height:calc(100dvh - 84px) !important;
   }
   .somot-soft-dialog .modal-header{background:transparent !important;border:0 !important;padding:20px 22px 12px !important;}
-  .somot-soft-dialog .modal-title{color:#18352c !important;font-size:18px !important;font-weight:800 !important;}
+  .somot-soft-dialog .modal-title{color:#1F1F1D !important;font-size:18px !important;font-weight:800 !important;}
   .somot-soft-dialog .modal-body{background:transparent !important;padding:10px 22px 20px !important;}
-  .somot-soft-dialog .modal-footer{background:rgba(255,255,255,.22) !important;border:0 !important;padding:12px 22px 18px !important;}
+  .somot-soft-dialog .modal-footer{background:rgba(248,248,247,.65) !important;border-top:1px solid #ECECEB !important;padding:12px 22px 18px !important;}
   .somot-soft-dialog .modal-body .o_input,.somot-soft-dialog .modal-body textarea.o_input{
-   background:rgba(255,255,255,.64) !important;border-color:#e1e5e8 !important;color:#18352c;
+   background:#FFFFFF !important;border-color:#E5E5E2 !important;color:#1F1F1D;
   }
-  .somot-soft-dialog .modal-footer .btn{border-radius:999px;min-height:38px;padding:7px 16px;}
+  .somot-soft-dialog .modal-footer .btn{border-radius:14px;min-height:38px;padding:7px 16px;}
   @media(max-width:767px){
    .somot-soft-dialog>.modal{left:0 !important;top:0 !important;padding:8px !important;}
    .somot-soft-dialog .modal-content{max-height:calc(100dvh - 16px) !important;border-radius:18px !important;}
   }
   @supports not (backdrop-filter:blur(12px)){
-   .somot-soft-dialog .modal-content{background:#f8f9fa !important;}
+   .somot-soft-dialog .modal-content{background:#FFFFFF !important;}
   }
  }
 }
@@ -49,8 +49,8 @@ body.somot-shell-active .o_dialog .modal-content .modal-body {
   border:0 !important;background:transparent !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important;
  }
  .o_field_many2many_tags .o_tags_input{
-  border:1px solid #e1e5e8 !important;border-radius:18px !important;
-  background:rgba(255,255,255,.60) !important;box-shadow:none !important;padding:7px 10px !important;
+  border:1px solid #E5E5E2 !important;border-radius:18px !important;
+  background:#FFFFFF !important;box-shadow:none !important;padding:7px 10px !important;
  }
  .o_field_many2many_tags .o_field_many2many_selection,
  .o_field_many2many_tags .o-autocomplete,
@@ -61,30 +61,61 @@ body.somot-shell-active .o_dialog .modal-content .modal-body {
   background:transparent !important;box-shadow:none !important;
  }
  .o_field_many2many_tags input.o_input{min-height:28px !important;padding:2px 4px !important;}
- .o_field_many2many_tags .o_tags_input:focus-within{border-color:#b6cbbf !important;}
+ .o_field_many2many_tags .o_tags_input:focus-within{border-color:#009B0F !important;}
 }
 
-// Shared popup glass: fifty-percent neutral surface, twenty-pixel blur.
+// Shared popup glass: crisp Notion flat surface.
 body.somot-shell-active .o_dialog .modal-content {
- background:rgba(248,249,250,.80) !important;
- backdrop-filter:blur(20px) !important;-webkit-backdrop-filter:blur(20px) !important;
+ background:rgba(255,255,255,.95) !important;
+ backdrop-filter:blur(16px) !important;-webkit-backdrop-filter:blur(16px) !important;
 }
 
-// One shared surface for Applications and every internal modal variant.
+// 3-tier concentric radius system (R_inner = R_outer - D):
+// Tier 1: Autocomplete (14/5/9) & Dropdowns (16/6/10)
+// Tier 2: Popovers & Small/Medium/Confirm Dialogs (20–22 / 8–10 / 12)
+// Tier 3: Large Modals, Command Palette & App Picker (32 / 10 / 22)
 body.somot-shell-active {
- --sm-popup-surface:rgba(248,249,250,.80);
- --sm-popup-shadow:0 2px 5px rgba(0,0,0,.19);
- --sm-popup-radius:21px;
- --sm-popup-blur:20px;
+ --sm-popup-surface:rgba(255,255,255,.95);
+ --sm-popup-shadow:0 10px 28px rgba(15,15,15,.08),0 1px 3px rgba(15,15,15,.05);
+ --sm-autocomplete-radius:14px;
+ --sm-autocomplete-pad:5px;
+ --sm-autocomplete-inner-radius:9px;
+ --sm-dropdown-radius:16px;
+ --sm-dropdown-pad:6px;
+ --sm-dropdown-inner-radius:10px;
+ --sm-popover-radius:20px;
+ --sm-popover-pad:8px;
+ --sm-popover-inner-radius:12px;
+ --sm-dialog-sm-radius:22px;
+ --sm-popup-radius:32px;
+ --sm-popup-pad:10px;
+ --sm-popup-inner-radius:calc(var(--sm-popup-radius) - var(--sm-popup-pad));
+ --sm-popup-blur:16px;
  .somot-app-picker.somot-app-popover,
  .modal .modal-dialog .modal-content,
  .o_dialog .modal .modal-dialog .modal-content {
   background:var(--sm-popup-surface) !important;
-  border:0 solid #f6f7f8 !important;
+  border:1px solid #ECECEB !important;
   box-shadow:var(--sm-popup-shadow) !important;
   border-radius:var(--sm-popup-radius) !important;
   backdrop-filter:blur(var(--sm-popup-blur)) !important;
   -webkit-backdrop-filter:blur(var(--sm-popup-blur)) !important;
+ }
+ // Tier 2: Small / medium / confirmation dialogs get 22px radius so compact dialogs never look pill-warped.
+ .modal .modal-dialog.modal-sm .modal-content,
+ .modal .modal-dialog.modal-md .modal-content,
+ .modal .modal-dialog:not(.modal-lg):not(.modal-xl):not(.modal-fs) .modal-content:not(.o_command_palette),
+ .o_dialog .modal .modal-dialog.modal-sm .modal-content,
+ .o_dialog .modal .modal-dialog.modal-md .modal-content,
+ .o_dialog .modal .modal-dialog:not(.modal-lg):not(.modal-xl):not(.modal-fs) .modal-content:not(.o_command_palette),
+ .somot-soft-dialog > .modal > .modal-dialog.modal-sm .modal-content,
+ .somot-soft-dialog > .modal > .modal-dialog.modal-md .modal-content,
+ .somot-soft-dialog > .modal > .modal-dialog:not(.modal-lg):not(.modal-xl):not(.modal-fs) .modal-content:not(.o_command_palette) {
+  border-radius:var(--sm-dialog-sm-radius,22px) !important;
+ }
+ // Tier 2: Popovers (DateTimePicker, tooltips/popovers) use 20px balanced corners.
+ .o_popover:not(.o-dropdown--menu):not(.o-simulateDarkTheme) {
+  border-radius:var(--sm-popover-radius,20px) !important;
  }
  .o_dialog .modal-content>.modal-header,
  .o_dialog .modal-content>.modal-body,
@@ -110,39 +141,93 @@ body.somot-shell-active .somot-soft-dialog>.modal>.modal-dialog>.modal-content {
  body.somot-shell-active .somot-soft-dialog>.modal>.modal-dialog>.modal-content{max-height:calc(100dvh - 16px) !important;}
 }
 
-// Four native dropdown surfaces share the Applications popup material.
+// Medium native popover/menu panels (Tier 2: R_outer = 20px, D = 8–10px -> R_inner = 12px).
 body.somot-shell-active {
  .o_search_bar_menu,.o-mail-DiscussSystray,.o_switch_company_menu_dropdown {
   background:var(--sm-popup-surface) !important;
-  border:0 !important;border-radius:var(--sm-popup-radius) !important;
+  border:1px solid #ECECEB !important;border-radius:var(--sm-popover-radius,20px) !important;
   box-shadow:var(--sm-popup-shadow) !important;
   backdrop-filter:blur(var(--sm-popup-blur)) !important;-webkit-backdrop-filter:blur(var(--sm-popup-blur)) !important;
-  color:#18352c;
+  color:#1F1F1D;
  }
  .o_search_bar_menu {
+  padding:var(--sm-popover-pad,8px) !important;
   .o_dropdown_container{background:transparent;border-right:0 !important;}
-  .o_dropdown_title{color:#00543c;font-size:15px;font-weight:800;}
-  .dropdown-item{border-radius:10px;}
-  .dropdown-item:hover{background:rgba(24,53,44,.055);}
-  .dropdown-divider{border-color:rgba(24,53,44,.12);}
+  .o_dropdown_title{color:#1F1F1D;font-size:15px;font-weight:800;}
+  .dropdown-item{border-radius:var(--sm-popover-inner-radius,12px) !important;}
+  .dropdown-item:hover{background:rgba(55,53,47,.06);}
+  .dropdown-divider{border-color:#ECECEB;}
  }
  .o-mail-DiscussSystray {
+  padding:10px !important;
   overflow:hidden;
-  .o-mail-MessagingMenu,.o-mail-MessagingMenu-list,.o-mail-ActivityMenu{background:transparent !important;}
-  .o-mail-NotificationItem,.o-mail-ActivityGroup{border:0 !important;background:transparent !important;}
-  .o-mail-NotificationItem:hover,.o-mail-ActivityGroup:hover{background:rgba(24,53,44,.055) !important;}
-  .o-mail-NotificationItem.o-active{background:rgba(24,53,44,.08) !important;}
-  .o-mail-ActivityMenu-empty{opacity:1 !important;color:#63746d !important;}
+  .o-mail-MessagingMenu{width:440px;max-width:calc(100vw - 24px);background:transparent !important;}
+  .o-mail-MessagingMenu-header{
+   padding:0 0 10px 0 !important;margin:0 0 8px 0 !important;
+   border:0 !important;border-bottom:1px solid #ECECEB !important;
+   align-items:center;gap:4px;
+   .o-mail-MessagingMenu-headerFilter{
+    margin:0 !important;padding:6px 12px !important;border-radius:12px !important;
+    box-shadow:none !important;text-decoration:none !important;
+    font-size:14px !important;font-weight:600 !important;color:#6F6F6B !important;
+    &:hover{background:rgba(55,53,47,.055) !important;color:#1F1F1D !important;}
+    &.o-active{background:rgba(55,53,47,.085) !important;color:#1F1F1D !important;font-weight:700 !important;}
+   }
+   .btn-link:not(.o-mail-MessagingMenu-headerFilter){
+    margin:0 !important;padding:6px 12px !important;border-radius:12px !important;
+    box-shadow:none !important;text-decoration:none !important;
+    font-size:14px !important;font-weight:700 !important;color:#009B0F !important;
+    &:hover{background:rgba(0,155,15,.08) !important;}
+   }
+  }
+  .o-mail-MessagingMenu-list,.o-mail-ActivityMenu{
+   background:transparent !important;padding:0 !important;gap:4px;
+  }
+  .o-mail-NotificationItem,.o-mail-ActivityGroup{
+   border:0 !important;background:transparent !important;
+   padding:10px 12px !important;border-radius:12px !important;
+  }
+  .o-mail-NotificationItem:hover,.o-mail-ActivityGroup:hover{background:rgba(55,53,47,.055) !important;}
+  .o-mail-NotificationItem.o-active{background:rgba(55,53,47,.085) !important;}
+  .o-mail-ActivityMenu-empty{opacity:1 !important;color:#787774 !important;}
   .o-mail-NotificationItem-avatarContainer{background:transparent !important;}
-  .nav-link,.btn{border-radius:999px;box-shadow:none;}
+  .nav-link,.btn{border-radius:12px;box-shadow:none;}
  }
  .o_switch_company_menu_dropdown {
-  padding:12px !important;
-  .o_switch_company_menu_items{background:transparent;}
-  .dropdown-item{border-radius:10px;}
-  .dropdown-item:hover{background:rgba(24,53,44,.055);}
-  .o_switch_company_menu_buttons{border-top:0;}
-  .o_switch_company_menu_buttons .btn{border-radius:999px;}
+  padding:10px !important;
+  min-width:300px;
+  >div.d-flex.flex-row:not(.o_switch_company_menu_buttons){
+   padding:0 !important;margin:0 0 10px 0 !important;gap:6px;align-items:center;
+   .form-control{min-height:38px;border-radius:12px !important;background:#F4F4F2 !important;border:1px solid #E5E5E2 !important;padding:4px 12px !important;}
+  }
+  .o_switch_company_menu_items{
+   background:transparent;padding:0 !important;
+   display:flex;flex-direction:column;gap:4px;
+  }
+  .o_switch_company_item.dropdown-item{
+   height:auto !important;min-height:40px !important;
+   padding:2px 10px 2px 6px !important;
+   border-radius:12px !important;overflow:hidden;
+   background:transparent !important;color:#1F1F1D !important;
+   align-items:center;gap:2px;
+   &:hover,&.focus{background:rgba(55,53,47,.055) !important;}
+   &.focus>*{background:transparent !important;}
+   &:has(.log_into.bg-primary-subtle){background:rgba(55,53,47,.08) !important;font-weight:700 !important;}
+   >[role="menuitemcheckbox"]{
+    border:0 !important;background:transparent !important;flex:0 0 auto;
+    .btn{padding:6px 8px !important;background:transparent !important;box-shadow:none !important;}
+   }
+   >.log_into{
+    background:transparent !important;border:0 !important;box-shadow:none !important;
+    padding:6px 8px 6px 4px !important;min-height:36px;color:#1F1F1D !important;
+   }
+   .company_label{color:#1F1F1D !important;font-weight:inherit;}
+  }
+  .o_switch_company_menu_buttons{
+   padding:10px 0 0 0 !important;margin:8px 0 0 0 !important;
+   border-top:1px solid #ECECEB !important;gap:8px !important;
+   .btn{min-height:38px;border-radius:12px !important;box-shadow:none !important;}
+  }
  }
 }
 
@@ -166,13 +251,13 @@ body.somot-shell-active .o_dialog .o_command_palette > .modal-body {
 
 // Compact system toasts: retain native placement, timing, live announcements and actions.
 body.somot-shell-active .o_notification_manager .o_notification {
- --sm-toast-accent: #00543C;
- --sm-toast-tint: #EAF3EE;
+ --sm-toast-accent: #009b0f;
+ --sm-toast-tint: #F4F4F2;
  --sm-toast-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
  background:rgba(255,255,255,.97) !important;
- border:0 !important;border-radius:18px !important;
- box-shadow:0 2px 5px rgba(0,0,0,.19) !important;
- color:#18352C;overflow:hidden;
+ border:1px solid #ECECEB !important;border-radius:16px !important;
+ box-shadow:0 8px 24px rgba(15,15,15,.08),0 1px 3px rgba(15,15,15,.04) !important;
+ color:#1F1F1D;overflow:hidden;
  &:has(>.o_notification_bar.bg-info) {
   --sm-toast-accent: #216F91;--sm-toast-tint: #EAF3F8;
   --sm-toast-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6m0-10v.1'/%3E%3C/svg%3E");
@@ -228,7 +313,7 @@ body.somot-shell-active .o_notification_manager .o_notification.somot-success-ce
  position:fixed !important;top:50%;left:50%;right:auto;bottom:auto;
  transform:translate(-50%,-50%);width:280px;min-width:0;
  max-width:calc(100vw - 32px);margin:0 !important;
- border-radius:24px !important;background:rgba(248,249,250,.94) !important;
+ border-radius:32px !important;background:rgba(255,255,255,.95) !important;
  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
  box-shadow:0 2px 5px rgba(0,0,0,.19) !important;
  >div.w-100 {padding:20px 22px 24px !important;}

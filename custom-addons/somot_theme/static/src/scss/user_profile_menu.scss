@@ -1,23 +1,28 @@
-// Native account actions and presence controls, in an Applications-style profile menu.
+// Native account actions and presence controls (Tier 2 profile card: 20/8/12; Tier 1 status list: 16/6/10).
 body.somot-shell-active {
- .somot-user-profile-menu,.o-mail-ImStatusDropdown{
-  background:var(--sm-popup-surface) !important;border:0 !important;border-radius:var(--sm-popup-radius) !important;
+ .somot-user-profile-menu{
+  background:var(--sm-popup-surface) !important;border:1px solid #ECECEB !important;border-radius:var(--sm-popover-radius,20px) !important;
   box-shadow:var(--sm-popup-shadow) !important;backdrop-filter:blur(var(--sm-popup-blur)) !important;-webkit-backdrop-filter:blur(var(--sm-popup-blur)) !important;
-  color:#18352c;padding:10px;width:300px;min-width:0;max-width:calc(100vw - 24px);
+  color:#1F1F1D;padding:var(--sm-popover-pad,8px);width:300px;min-width:0;max-width:calc(100vw - 24px);
  }
- .somot-profile-identity{display:flex;align-items:center;gap:12px;padding:10px 8px 18px;margin-bottom:6px;border-bottom:1px solid rgba(24,53,44,.08);}
+ .o-mail-ImStatusDropdown{
+  background:var(--sm-popup-surface) !important;border:1px solid #ECECEB !important;border-radius:var(--sm-dropdown-radius,16px) !important;
+  box-shadow:var(--sm-popup-shadow) !important;backdrop-filter:blur(var(--sm-popup-blur)) !important;-webkit-backdrop-filter:blur(var(--sm-popup-blur)) !important;
+  color:#1F1F1D;padding:var(--sm-dropdown-pad,6px);width:260px;min-width:0;max-width:calc(100vw - 24px);
+ }
+ .somot-profile-identity{display:flex;align-items:center;gap:12px;padding:10px 8px 14px;margin-bottom:6px;border-bottom:1px solid #ECECEB;}
  .somot-profile-identity>img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:0 0 46px;}
  .somot-profile-identity>div{display:flex;flex-direction:column;gap:3px;min-width:0;}
- .somot-profile-identity strong{font-size:16px;line-height:22px;font-weight:800;color:#00543c;overflow-wrap:anywhere;}
- .somot-profile-identity small{font-size:12px;line-height:17px;color:#63746d;overflow-wrap:anywhere;}
- .somot-profile-identity span{font-size:11px;color:#718079;}
- .somot-user-profile-menu .somot-profile-item{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 10px;border-radius:12px;color:#18352c;font-size:14px;}
- .somot-profile-menu-icon{width:18px;height:18px;flex:0 0 18px;background:#52675d;mask:var(--sm-profile-icon) center/contain no-repeat;-webkit-mask:var(--sm-profile-icon) center/contain no-repeat;}
- .somot-user-profile-menu .dropdown-divider{border-color:rgba(24,53,44,.08);margin:7px 4px;}
- .somot-user-profile-menu .dropdown-item:hover,.o-mail-ImStatusDropdown .dropdown-item:hover{background:rgba(24,53,44,.055);}
- .somot-user-profile-menu .is-logout{color:#ad1f25;margin-top:6px;background:rgba(173,31,37,.04);}
+ .somot-profile-identity strong{font-size:16px;line-height:22px;font-weight:800;color:#1F1F1D;overflow-wrap:anywhere;}
+ .somot-profile-identity small{font-size:12px;line-height:17px;color:#6F6F6B;overflow-wrap:anywhere;}
+ .somot-profile-identity span{font-size:11px;color:#9B9A97;}
+ .somot-user-profile-menu .somot-profile-item{display:flex;align-items:center;gap:10px;min-height:38px;padding:8px 12px;border-radius:var(--sm-popover-inner-radius,12px) !important;color:#1F1F1D;font-size:14px;}
+ .somot-profile-menu-icon{width:18px;height:18px;flex:0 0 18px;background:#6F6F6B;mask:var(--sm-profile-icon) center/contain no-repeat;-webkit-mask:var(--sm-profile-icon) center/contain no-repeat;}
+ .somot-user-profile-menu .dropdown-divider{border-color:#ECECEB;margin:7px 4px;}
+ .somot-user-profile-menu .dropdown-item:hover,.o-mail-ImStatusDropdown .dropdown-item:hover{background:rgba(55,53,47,.06);}
+ .somot-user-profile-menu .is-logout{color:#ad1f25;margin-top:6px;background:rgba(173,31,37,.04);border-radius:var(--sm-popover-inner-radius,12px) !important;}
  .somot-user-profile-menu .is-logout:hover{background:rgba(173,31,37,.08);}
  .somot-profile-logout-icon{width:18px;text-align:center;flex:0 0 18px;}
- .o-mail-ImStatusDropdown .dropdown-item{border-radius:10px;padding:8px 10px;white-space:normal;}
- .o-mail-ImStatusDropdown .dropdown-item.active{background:rgba(24,53,44,.08);color:#00543c;}
+ .o-mail-ImStatusDropdown .dropdown-item{border-radius:var(--sm-dropdown-inner-radius,10px) !important;padding:8px 10px;white-space:normal;}
+ .o-mail-ImStatusDropdown .dropdown-item.active{background:rgba(55,53,47,.085);color:#009b0f;}
 }

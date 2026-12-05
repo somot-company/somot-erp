@@ -1,13 +1,13 @@
 
 .o_web_client {
     font-family: "Nunito", sans-serif;
-    --somot-green: #034b30;
+    --somot-green: #007d0c;
     --somot-gold: #e9b949;
     .o_main_navbar {
         --NavBar-entry-color: #fff;
         --NavBar-entry-backgroundColor: transparent;
         --NavBar-entry-backgroundColor--hover: #236348;
-        background: #034b30;
+        background: #007d0c;
         border-bottom: 3px solid #e9b949;
         .o_menu_brand { color: #fff; font-weight: 800; }
         .o_menu_toggle, .o_menu_sections > .dropdown-toggle,
@@ -20,7 +20,7 @@
     .btn { border-radius: 8px; font-weight: 700; }
     .form-control, .form-select, .o_searchview { border-radius: 8px; }
     .form-control:focus, .form-select:focus {
-        border-color: #034b30;
+        border-color: #007d0c;
         box-shadow: 0 0 0 3px rgba(23, 77, 56, .15);
     }
     .o_control_panel { padding-top: 12px; padding-bottom: 12px; }
@@ -30,21 +30,23 @@
 // Keep the user's dark appearance usable; cream surfaces belong to light mode.
 @if $o-webclient-color-scheme == bright {
 .o_web_client {
-    color: #24382e;
+    color: #1F1F1D;
     .o_action_manager, .o_content, .o_form_view, .o_kanban_renderer {
-        background-color: #F5F7F6;
+        background-color: #F7F7F5;
     }
-    .o_control_panel { background-color: #F5F7F6; }
+    .o_control_panel { background-color: #F7F7F5; }
     .o_form_sheet {
         background: #fff;
         border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(23,77,56,.05);
+        border: 1px solid #ECECEB;
+        box-shadow: none;
     }
-    .o_list_table thead { --table-bg: #edf3ed; background: #edf3ed; }
-    .o_data_row.o_selected_row { --table-bg: #e8f1e9; }
+    .o_list_table thead { --table-bg: #F4F4F2; background: #F4F4F2; }
+    .o_data_row.o_selected_row { --table-bg: rgba(0, 155, 15, .08); }
     .o_kanban_record {
         background: #fff;
-        box-shadow: 0 2px 8px rgba(23,77,56,.04);
+        border: 1px solid #ECECEB;
+        box-shadow: none;
     }
 }
 
@@ -85,7 +87,7 @@
 // One neutral workspace across standard application views (light mode).
 @if $o-webclient-color-scheme == bright {
  .o_web_client {
-  --somot-workspace-bg:#F5F7F6;
+  --somot-workspace-bg:#F7F7F5;
   background-color:var(--somot-workspace-bg);
   .o_action_manager, .o_action, .o_content,
   .o_list_view, .o_list_renderer, .o_form_view, .o_form_renderer,
