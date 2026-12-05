@@ -475,3 +475,7 @@ Desktop-only Discuss conversation search reduced excess vertical padding/margin 
 
 ## 2026-12-03 — Sidebar logo relocated from browser layout edit
 Moved sole brand img from bottom wrapper to first child of desktop #somot-revenue-navigation before app identity header. Dimensions150x82px, centered, no gap before header. Browser measured x84.5/y10,150x82, header beginsy92, logo count1. Native nav scroll/footer preserved; mobile sidebar remains unmounted per existing ui.isSmall condition. UAT only.
+
+- 2026-12-05: Source-only UAT audit captured28addon files vs d4a9ec8 on codex/uat-review-20261205; source checks and selected JS tests pass,5Petty transaction views and rollback-only approval guards verified. No commit/promotion/deployment; version bumps and browser/staff-role acceptance still pending. See UAT_CHANGE_REVIEW_20261205.txt.
+
+- 2026-12-05: Owner approved grouped commits and promotion develop -> staging -> production, including prior3December fixes. PettyCash version19.0.2.1.0 and Theme19.0.4.5.5. Staging neutralization banner will be hidden through an inherited staging-only view while preserving neutralization/noindex/egress controls. Backups, CI and post-upgrade verification required before completion.
