@@ -8,6 +8,7 @@ FREQUENCIES = [('daily','Daily'),('weekly','Weekly'),('monthly','Monthly')]
 class Company(models.Model):
     _inherit = 'res.company'
     somot_inventory_enabled = fields.Boolean('Branch Inventory & Order')
+    somot_inventory_closing_only = fields.Boolean('Inventory Closing Only')
     somot_inventory_supplier_id = fields.Many2one('res.partner', string='Inventory order supplier')
 
 class Category(models.Model):
@@ -31,7 +32,7 @@ class Sheet(models.Model):
     date = fields.Date(required=True, default=fields.Date.context_today, index=True)
     scope = fields.Selection(FREQUENCIES, default='daily', required=True)
     state = fields.Selection([('draft','Draft'),('submitted','Submitted')],default='draft',readonly=True,copy=False)
-    supplier_id = fields.Many2one('res.partner', required=True, check_company=True)
+    supplier_id = fields.Many2one('res.partner', check_company=True)
     note = fields.Text()
     line_ids = fields.One2many('somot.inventory.line','sheet_id',copy=False)
     purchase_id = fields.Many2one('purchase.order',readonly=True,copy=False,check_company=True,ondelete='restrict')
@@ -46,12 +47,19 @@ class Sheet(models.Model):
                 raise AccessError(_('Submission fields cannot be set directly.'))
         records=super().create(vals_list)
         for record in records:
-            if not record.company_id.somot_inventory_enabled:
+            if record.company_id.somot_inventory_closing_only:
+                if record.scope != 'monthly' or record.supplier_id:
+                    raise ValidationError(_('This company only accepts supplier-free monthly counts.'))
+            elif not record.company_id.somot_inventory_enabled:
                 raise ValidationError(_('Enable Branch Inventory & Order for this branch first.'))
+            elif not record.supplier_id:
+                raise ValidationError(_('Configure the branch order supplier first.'))
             super(Sheet,record).write({'name':'INV-%s-%05d' % (record.date.strftime('%Y%m%d'),record.id)})
         return records
 
     def write(self, vals):
+        if 'scope' in vals and vals['scope'] != 'monthly' and any(not record.supplier_id for record in self):
+            raise UserError(_('A supplier-free count must remain monthly.'))
         if any(r.state!='draft' for r in self):
             raise UserError(_('Submitted inventory is locked. Retain it as the count history.'))
         if set(vals)&{'state','purchase_id','submitted_by','submitted_at','name'}:
@@ -82,9 +90,16 @@ class Sheet(models.Model):
         self.env['somot.inventory.line'].create([{'sheet_id':self.id,'product_id':p.id,'required_count':False} for p in goods if p.id not in existing])
 
     @api.model
+    def _workspace_companies(self):
+        return self.env['res.company'].search([
+            ('id', 'child_of', self.env.companies.ids),
+            '|', ('somot_inventory_enabled', '=', True), ('somot_inventory_closing_only', '=', True),
+        ])
+
+    @api.model
     def get_workspace(self, sheet_id=False):
-        branches=self.env['res.company'].search([('id','child_of',self.env.companies.ids),('somot_inventory_enabled','=',True)])
-        data={'default_company_id':self.env.company.id if self.env.company in branches else False,'branches':[{'id':c.id,'name':c.name,'warehouses':self.env['stock.warehouse'].search([('company_id','=',c.id)]).read(['name'])} for c in branches], 'sheet':False}
+        branches=self._workspace_companies()
+        data={'default_company_id':self.env.company.id if self.env.company in branches else False,'branches':[{'id':c.id,'name':c.name,'closing_only':c.somot_inventory_closing_only,'warehouses':self.env['stock.warehouse'].search([('company_id','=',c.id)]).read(['name'])} for c in branches], 'sheet':False}
         if sheet_id:
             sheet=self.browse(int(sheet_id)).exists()
             if not sheet:raise UserError(_('Worksheet not found.'))
@@ -109,8 +124,10 @@ class Sheet(models.Model):
     def open_workspace(self, company_id, warehouse_id, date, scope, mode='new'):
         date=fields.Date.to_date(date)
         company=self.env['res.company'].browse(int(company_id)).exists()
-        allowed=self.env['res.company'].search([('id','child_of',self.env.companies.ids),('somot_inventory_enabled','=',True)])
+        allowed=self._workspace_companies()
         if company not in allowed:raise AccessError(_('This branch is not in your active company scope.'))
+        if company.somot_inventory_closing_only and scope != 'monthly':
+            raise UserError(_('Choose Monthly Closing for this company.'))
         if not date or date>fields.Date.context_today(self):raise UserError(_('Choose today or a prior inventory date.'))
         warehouse=self.env['stock.warehouse'].browse(int(warehouse_id)).exists()
         warehouse.check_access('read')
@@ -118,11 +135,14 @@ class Sheet(models.Model):
         if scope not in dict(FREQUENCIES):raise ValidationError(_('Invalid count scope.'))
         if mode not in ('new','continue'):raise ValidationError(_('Choose New Worksheet or Continue Draft.'))
         if mode=='continue':
-            sheet=self.search([('company_id','=',company.id),('warehouse_id','=',warehouse.id),('date','=',date),('state','=','draft')],order='id desc',limit=1)
+            domain=[('company_id','=',company.id),('warehouse_id','=',warehouse.id),('date','=',date),('state','=','draft')]
+            if company.somot_inventory_closing_only:
+                domain.extend([('scope','=','monthly'),('supplier_id','=',False)])
+            sheet=self.search(domain,order='id desc',limit=1)
             if not sheet:raise UserError(_('No draft worksheet exists for this branch, warehouse and date. Use Create New Worksheet.'))
         else:
-            if not company.somot_inventory_supplier_id:raise UserError(_('Configure the branch order supplier first.'))
-            sheet=self.with_company(company).create({'company_id':company.id,'warehouse_id':warehouse.id,'date':date,'scope':scope,'supplier_id':company.somot_inventory_supplier_id.id})
+            supplier_id = False if company.somot_inventory_closing_only else company.somot_inventory_supplier_id.id
+            sheet=self.with_company(company).create({'company_id':company.id,'warehouse_id':warehouse.id,'date':date,'scope':scope,'supplier_id':supplier_id})
         return self.get_workspace(sheet.id)
 
     @api.model
@@ -130,7 +150,7 @@ class Sheet(models.Model):
         import unicodedata
         self.check_access('read')
         company=self.env['res.company'].browse(int(company_id))
-        allowed=self.env['res.company'].search([('id','child_of',self.env.companies.ids),('somot_inventory_enabled','=',True)])
+        allowed=self._workspace_companies()
         if company not in allowed:raise AccessError(_('This branch is not in your active company scope.'))
         def normalize(value):
             return ''.join(c for c in unicodedata.normalize('NFKD',value or '').casefold().replace('đ','d') if not unicodedata.combining(c))
@@ -197,6 +217,8 @@ class Sheet(models.Model):
         if not self.line_ids.filtered(lambda l:l.counted or l.order_qty>0):
             raise UserError(_('Enter at least one count or an order quantity before submitting.'))
         order_lines=self.line_ids.filtered(lambda l:l.order_qty>0)
+        if order_lines and (not self.supplier_id or self.company_id.somot_inventory_closing_only):
+            raise UserError(_('Inventory Closing Only worksheets cannot create purchase orders.'))
         orders=self.env['purchase.order']
         grouped={}
         for line in order_lines:

@@ -12,6 +12,7 @@ Updated: 2026-11-17. Status: TODO unless stated otherwise. P0 blocks launch; P1 
 | DA-01 | P0 | Pantry master data | Lorie/Louis approve products, units, packaging, prices, suppliers and priority BOMs | Lorie/Louis/Ronalyn + Jimmy |
 | DA-02 | P0 | Accounting mappings and P&L | Accountant validates revenue, deductions, COGS, labor, expenses and internal elimination | Accounting + Jimmy / chief accountant |
 | DA-03 | P0 | Opening balances and cutover | Inventory quantity/value, AP, internal balances, bank/cash, outstanding receipts and actual petty cash signed | Accounting + unit leads / chief accountant |
+| DA-06 | P0 | CWH inventory opening and monthly closing | In UAT, open a supplier-free CWH worksheet, post the reviewed opening value, verify the next month's beginning inventory in P&L, and verify same-day and historical stock behavior | CWH + accounting |
 | DA-04 | P0 | Payroll phase-one method | Preview reconciles HR; agreed posting procedure includes employer contributions and 13th month | HR + accounting |
 | DA-05 | P1 | Asset register | Owners/location/cost/date recorded; useful lives approved or limitation documented | Unit leads + accounting |
 | UAT-01 | P0 | Pantry + pilot branch + Ayala tests | Purchase/receipt/bill/payment, sales/bank, petty, production, counts and P&L pass | Jimmy + department leads |

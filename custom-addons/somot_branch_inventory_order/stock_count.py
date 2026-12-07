@@ -37,9 +37,12 @@ class CountSheet(models.Model):
         # Submission and quantity application share one transaction: any failure
         # rolls back the count, purchase requests and stock changes together.
         result = super().action_submit()
-        if self.company_id.somot_count_stock_enabled and self.line_ids.filtered('counted'):
+        if self.company_id.somot_count_stock_enabled and self.line_ids.filtered('counted') and self._auto_apply_submitted_count():
             self.action_apply_submitted_count()
         return result
+
+    def _auto_apply_submitted_count(self):
+        return True
 
     def action_apply_submitted_count(self):
         """Compatibility for counts submitted before automatic application."""

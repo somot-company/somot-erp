@@ -22,7 +22,7 @@ export class InventoryWorkspace extends Component {
  apply(data) {
   this.state.branches=data.branches;this.state.catalogGroups=data.categories || [...new Set((data.sheet?.lines || []).map(l=>l.category))].map(name=>({id:name,name,full_name:name}));
   if(data.sheet){this.state.sheet=data.sheet;this.state.company=`${data.sheet.company_id}`;this.state.warehouse=`${data.sheet.warehouse_id}`;this.state.date=data.sheet.date;this.state.scope=data.sheet.scope;if(data.sheet.closing)this.state.closingKind=data.sheet.closing.kind;}
-  else if(!this.state.company && data.branches.length){const branch=data.branches.find(b=>b.id===data.default_company_id);this.state.company=branch?`${branch.id}`:"";this.state.warehouse=branch?`${branch.warehouses[0]?.id || ""}`:"";}
+  else if(!this.state.company && data.branches.length){const branch=data.branches.find(b=>b.id===data.default_company_id);this.state.company=branch?`${branch.id}`:"";this.state.warehouse=branch?`${branch.warehouses[0]?.id || ""}`:"";if(branch?.closing_only)this.state.scope="monthly";}
   this.state.dirty=false;this.state.showSuggestions=false;this.state.removedIds=[];this.state.editingIds=[];
  }
  get tableColumns(){const columns=[{key:'remove',width:36},{key:'product',width:260},{key:'previous',width:130},{key:'received',width:115},{key:'onhand',width:125},{key:'unit',width:80},{key:'closing',width:125}];if(!this.isMonthly)columns.push({key:'order',width:115});if(this.costPreview&&!this.isMonthly)columns.push({key:'average',width:125},{key:'cogs',width:165});if(this.isMonthly&&this.state.sheet?.closing.can_review)columns.push({key:'unitcost',width:125},{key:'value',width:125});return columns;}
@@ -30,7 +30,8 @@ export class InventoryWorkspace extends Component {
  get columnTableStyle(){return 'width:'+this.tableColumns.reduce((sum,c)=>sum+this.columnWidth(c.key),0)+'px';}
  startColumnResize(ev,key){if(ev.button!==0)return;ev.preventDefault();ev.stopPropagation();this.stopColumnResize?.();const start=ev.clientX,width=this.columnWidth(key);const move=e=>{this.state.columnWidths[key]=Math.max(64,Math.min(1200,width+e.clientX-start));};const stop=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);window.removeEventListener('pointercancel',stop);this.stopColumnResize=null;};this.stopColumnResize=stop;window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);}
  resizeColumnKey(ev,key){if(!['ArrowLeft','ArrowRight'].includes(ev.key))return;ev.preventDefault();this.state.columnWidths[key]=Math.max(64,Math.min(1200,this.columnWidth(key)+(ev.key==='ArrowRight'?16:-16)));}
- get warehouses(){return this.state.branches.find(b=>`${b.id}`===this.state.company)?.warehouses || [];}
+ get selectedBranch(){return this.state.branches.find(b=>`${b.id}`===this.state.company);}
+ get warehouses(){return this.selectedBranch?.warehouses || [];}
  get costPreview(){return Boolean(this.state.sheet?.cost_preview);}
  get isMonthly(){return Boolean(this.state.sheet?.closing);}
  get canReview(){return Boolean(this.isMonthly && this.state.sheet.closing.can_review && this.state.sheet.closing.state==="draft");}
@@ -67,7 +68,11 @@ export class InventoryWorkspace extends Component {
  number(n){return new Intl.NumberFormat(undefined,{maximumFractionDigits:3}).format(n);}
  async confirm(body){return new Promise(resolve=>this.dialog.add(ConfirmationDialog,{body,confirm:()=>resolve(true),cancel:()=>resolve(false)}));}
  async discardOkay(){return !this.state.dirty || await this.confirm("Discard unsaved worksheet changes?");}
- changeBranch(ev){this.state.company=ev.target.value;this.state.warehouse=`${this.warehouses[0]?.id || ""}`;}
+ changeBranch(ev){
+  this.state.company=ev.target.value;
+  this.state.warehouse=`${this.warehouses[0]?.id || ""}`;
+  if(this.selectedBranch?.closing_only)this.state.scope="monthly";
+ }
  async openSheet(mode="new"){
   if(!await this.discardOkay())return;
   if(!this.state.company || !this.state.warehouse){this.notify.add("Select a branch and warehouse.",{type:"warning"});return;}
