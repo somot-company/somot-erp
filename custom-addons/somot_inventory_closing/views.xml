@@ -1,4 +1,14 @@
 <odoo>
+<record id="company_inventory_closing_config" model="ir.ui.view">
+    <field name="name">res.company.inventory.closing.config</field>
+    <field name="model">res.company</field>
+    <field name="inherit_id" ref="somot_branch_inventory_order.company_inventory_config"/>
+    <field name="arch" type="xml">
+        <field name="somot_inventory_enabled" position="after">
+            <field name="somot_inventory_closing_only"/>
+        </field>
+    </field>
+</record>
 <record id="closing_list" model="ir.ui.view"><field name="name">somot.inventory.closing.list</field><field name="model">somot.inventory.closing</field><field name="arch" type="xml"><list><field name="date"/><field name="company_id"/><field name="warehouse_id"/><field name="kind"/><field name="value" sum="Total"/><field name="currency_id" column_invisible="True"/><field name="state" widget="badge"/></list></field></record>
 <record id="closing_form" model="ir.ui.view"><field name="name">somot.inventory.closing.form</field><field name="model">somot.inventory.closing</field><field name="arch" type="xml"><form><header>
 <button name="action_load_products" type="object" string="Load COGS Products" invisible="state != 'draft'"/>
