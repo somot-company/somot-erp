@@ -38,6 +38,11 @@ class Sheet(models.Model):
         self.ensure_one()
         return self.monthly_closing_ids[:1]
 
+    def _auto_apply_submitted_count(self):
+        if self._workspace_closing() and self.date < fields.Date.context_today(self):
+            return False
+        return super()._auto_apply_submitted_count()
+
     @api.model
     def open_workspace(self,company_id,warehouse_id,date,scope,mode='new',closing_kind='monthly'):
         if scope=='monthly' and mode=='new':
@@ -46,6 +51,8 @@ class Sheet(models.Model):
             if closing_kind not in ('monthly','opening'):raise UserError('Choose Initial Opening or Monthly Closing.')
         data=super().open_workspace(company_id,warehouse_id,date,scope,mode)
         sheet=self.browse(data['sheet']['id'])
+        if sheet.company_id.somot_inventory_closing_only and mode == 'continue' and not sheet._workspace_closing():
+            raise UserError('No closing is linked to this draft. Create a new Monthly Closing worksheet.')
         if scope=='monthly' and mode=='new':
             closing=self.env['somot.inventory.closing'].with_context(inventory_workspace_token=_LINK).create({'company_id':sheet.company_id.id,'warehouse_id':sheet.warehouse_id.id,'date':sheet.date,'kind':closing_kind,'inventory_sheet_id':sheet.id})
             closing.action_load_products()
@@ -62,6 +69,9 @@ class Sheet(models.Model):
         finance=self.env.su or self.env.user.has_group('account.group_account_user')
         costs={l.product_id.id:l.unit_cost for l in closing.line_ids}
         data['sheet']['closing']={'id':closing.id,'kind':closing.kind,'state':closing.state,'can_review':finance,'reviewed':closing.reviewed,'note':closing.note or '', 'value':closing.value if finance else False,'move_id':closing.move_id.id if finance else False}
+        if sheet.date < fields.Date.context_today(sheet):
+            data['sheet']['can_apply_stock'] = False
+            data['sheet']['unapplied_count'] = False
         allowed=set(closing.line_ids.product_id.ids)
         data['categories']=[g for g in data.get('categories',[]) if any(l.product_id.categ_id.id==g['id'] for l in closing.line_ids)]
         for row in data['sheet']['lines']:
@@ -81,6 +91,8 @@ class Sheet(models.Model):
     def action_submit(self):
         for sheet in self:
             closing=sheet._workspace_closing()
+            if not closing and not sheet.supplier_id:
+                raise UserError('Create this count using the Monthly Closing workspace.')
             if closing:
                 sheet._lock_draft()
                 if sheet.line_ids.filtered(lambda l:not l.counted):raise UserError('Count every COGS product before submitting a monthly closing. Enter 0 for no stock.')
