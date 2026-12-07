@@ -1,6 +1,12 @@
 # Current state
 Updated: 2026-11-17.
 
+## CWH inventory closing, 2026-12-07
+
+- Implemented in the working tree. Enable **Inventory Closing Only** on the CWH company and use **Purchase → Inventory & Order → Monthly Closing**. Initial opening and normal monthly closing share the existing reviewed valuation workflow. Supplier-free worksheets cannot create RFQs.
+- If **Submitted counts update physical stock** is enabled, same-day counts can update On Hand subject to the existing warehouse and product validation. Historical closing counts submit for valuation without applying current stock.
+- Python, XML, JavaScript syntax and diff checks passed. Local UAT port 8070 was unavailable. Module upgrade, posted opening/next-month P&L and physical stock behavior remain to be verified in Odoo. No environment or company data was changed.
+
 ## Verified during this documentation task
 - ERP path: /home/jimmy/projects/somot-erp, WSL Ubuntu.
 - Local somot-odoo.service is active; project root has no Git repository.
