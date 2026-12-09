@@ -1,6 +1,10 @@
 # Current state
 Updated: 2026-11-17.
 
+## Supplier line rounding, 2026-12-09
+
+- Draft CWH vendor bills and credit notes show **Supplier Line Total** for rounding individual amounts without VAT. The original quantity, discount and unit price remain visible. The adjusted amount posts on the product or expense line and updates the native payable.
+
 ## CWH intercompany pricing, 2026-12-09
 
 - The CWH order request previews the current CWH sales pricelist. Approval recalculates with approved quantities and the request unit, asks for review when the preview has changed, and uses one pre-tax price for both linked documents.
