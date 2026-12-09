@@ -15,6 +15,7 @@ Updated: 2026-11-17. Status: TODO unless stated otherwise. P0 blocks launch; P1 
 | DA-06 | P0 | CWH inventory opening and monthly closing | In UAT, open a supplier-free CWH worksheet, post the reviewed opening value, verify the next month's beginning inventory in P&L, and verify same-day and historical stock behavior | CWH + accounting |
 | DA-07 | P1 | Periodic operating supplies | Review eligible products and company accounts. Verify opening reclassification and month-end expense under Operating Supplies before release. | CWH + accounting |
 | DA-08 | P1 | Refresh product units on monthly counts | Refresh draft COGS and supplies worksheets after a base unit change. Convert compatible counts without loss, request a recount where necessary, and re-review affected costs. | CWH + accounting |
+| UAT-03 | P1 | CWH approval of branch requests | Verify branch submission, CWH quantity review, native intercompany order creation, and the direct supplier workflow on staging before release. | CWH + branch leads |
 | DA-04 | P0 | Payroll phase-one method | Preview reconciles HR; agreed posting procedure includes employer contributions and 13th month | HR + accounting |
 | DA-05 | P1 | Asset register | Owners/location/cost/date recorded; useful lives approved or limitation documented | Unit leads + accounting |
 | UAT-01 | P0 | Pantry + pilot branch + Ayala tests | Purchase/receipt/bill/payment, sales/bank, petty, production, counts and P&L pass | Jimmy + department leads |

@@ -1,0 +1,94 @@
+<odoo>
+    <record id="rule_cwh_order_request_company" model="ir.rule">
+        <field name="name">CWH order requests in active warehouse companies</field>
+        <field name="model_id" ref="model_somot_cwh_order_request"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_cwh_order_request_line_company" model="ir.rule">
+        <field name="name">CWH order request lines in active warehouse companies</field>
+        <field name="model_id" ref="model_somot_cwh_order_request_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="cwh_order_request_list" model="ir.ui.view">
+        <field name="name">somot.cwh.order.request.list</field>
+        <field name="model">somot.cwh.order.request</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="name"/>
+                <field name="branch_id"/>
+                <field name="create_date" string="Requested On"/>
+                <field name="state" widget="badge" decoration-warning="state == 'pending'" decoration-success="state == 'approved'"/>
+                <field name="sale_reference" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="cwh_order_request_form" model="ir.ui.view">
+        <field name="name">somot.cwh.order.request.form</field>
+        <field name="model">somot.cwh.order.request</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_approve" type="object" string="Approve Order" class="btn-primary"
+                            invisible="state != 'pending'" confirm="Confirm the purchase and send the approved quantities to CWH Sales?"/>
+                    <button name="action_decline" type="object" string="Decline" invisible="state != 'pending'"
+                            confirm="Decline and cancel this branch request?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group><field name="branch_id"/><field name="company_id"/><field name="create_date" string="Requested On"/></group>
+                        <group><field name="reviewed_by"/><field name="reviewed_at"/><field name="sale_reference"/></group>
+                    </group>
+                    <field name="line_ids" readonly="state != 'pending'">
+                        <list editable="bottom" create="0" delete="0" open_form_view="0">
+                            <field name="product_name" string="Product"/>
+                            <field name="uom_id"/>
+                            <field name="requested_qty" string="Requested"/>
+                            <field name="approved_qty" string="Approved"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="cwh_order_request_action" model="ir.actions.act_window">
+        <field name="name">CWH Order Requests</field>
+        <field name="res_model">somot.cwh.order.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+    <record id="cwh_order_request_search" model="ir.ui.view">
+        <field name="name">somot.cwh.order.request.search</field>
+        <field name="model">somot.cwh.order.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <filter name="pending" string="Awaiting Approval" domain="[('state','=','pending')]"/>
+            </search>
+        </field>
+    </record>
+    <menuitem id="cwh_order_request_menu" name="CWH Order Requests" parent="purchase.menu_purchase_root"
+              action="cwh_order_request_action" sequence="6" groups="purchase.group_purchase_manager"/>
+    <record id="purchase_order_cwh_request_status" model="ir.ui.view">
+        <field name="name">purchase.order.cwh.request.status</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="somot_cwh_request_state" invisible="1"/>
+                <widget name="web_ribbon" title="Awaiting CWH Approval" bg_color="text-bg-warning" invisible="somot_cwh_request_state != 'pending'"/>
+            </xpath>
+            <xpath expr="//button[@id='draft_confirm']" position="attributes">
+                <attribute name="invisible" add="somot_cwh_request_state" separator=" or "/>
+            </xpath>
+            <xpath expr="//button[@id='bid_confirm']" position="attributes">
+                <attribute name="invisible" add="somot_cwh_request_state" separator=" or "/>
+            </xpath>
+            <xpath expr="//button[@name='action_rfq_send'][@class='oe_highlight']" position="attributes">
+                <attribute name="invisible" add="somot_cwh_request_state" separator=" or "/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

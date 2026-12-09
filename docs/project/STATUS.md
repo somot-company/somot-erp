@@ -1,6 +1,11 @@
 # Current state
 Updated: 2026-11-17.
 
+## CWH order approval, 2026-12-09
+
+- New branch requests route to a CWH purchase manager. Approval may reduce quantities and confirms the native intercompany order. Before approval, the branch can withdraw its request but cannot confirm the purchase directly.
+- On an isolated restored staging database, verified branch and CWH roles, direct request submission, reduced approval, single linked sale, decline, and withdrawal with no retained fixture transactions. Live staging and production have yet to receive this change.
+
 ## Refresh unit of measure on monthly counts, 2026-12-09
 
 - Draft COGS and Operating Supplies refresh now synchronizes base units. It preserves zero, blank and exactly convertible counts, flags incompatible counts for re-entry, and clears affected unit costs for accounting review.

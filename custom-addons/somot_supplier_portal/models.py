@@ -138,7 +138,8 @@ class Inventory(models.Model):
 
     def _after_purchase_created(self,orders):
         result=super()._after_purchase_created(orders)
-        for order in orders.filtered(lambda o:o.partner_id.commercial_partner_id.somot_supply_portal_enabled):
+        warehouse_orders = self._create_cwh_order_requests(orders)
+        for order in (orders - warehouse_orders).filtered(lambda o:o.partner_id.commercial_partner_id.somot_supply_portal_enabled):
             order._publish_supplier_request()
         return result
 
@@ -150,7 +151,11 @@ class Inventory(models.Model):
             lookup={o.id:o for o in sheet.purchase_ids}
             for item in result['sheet']['purchases']:
                 order=lookup[item['id']]
-                if order.somot_supplier_request:
+                request = order.sudo().somot_cwh_request_ids
+                if request:
+                    state_labels = dict(request._fields['state']._description_selection(request.env))
+                    item['state'] = state_labels[request.state]
+                elif order.somot_supplier_request:
                     item['state']=dict(order._fields['somot_supplier_response'].selection).get(order.somot_supplier_response,'')
                     item['response_note']=order.somot_supplier_response_note or ''
         return result
