@@ -30,15 +30,19 @@
                 <header>
                     <button name="action_approve" type="object" string="Approve Order" class="btn-primary"
                             invisible="state != 'pending'" confirm="Confirm the purchase and send the approved quantities to CWH Sales?"/>
+                    <button name="action_refresh_prices" type="object" string="Refresh Prices" invisible="state != 'pending'"/>
                     <button name="action_decline" type="object" string="Decline" invisible="state != 'pending'"
                             confirm="Decline and cancel this branch request?"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <h1><field name="name"/></h1>
+                    <div class="alert alert-info" role="status" invisible="state != 'pending' or priced_pricelist_id">
+                        Refresh prices before reviewing this request.
+                    </div>
                     <group>
                         <group><field name="branch_id"/><field name="company_id"/><field name="create_date" string="Requested On"/></group>
-                        <group><field name="reviewed_by"/><field name="reviewed_at"/><field name="sale_reference"/></group>
+                        <group><field name="priced_pricelist_id" options="{'no_open': True}"/><field name="reviewed_by"/><field name="reviewed_at"/><field name="sale_reference"/></group>
                     </group>
                     <field name="line_ids" readonly="state != 'pending'">
                         <list editable="bottom" create="0" delete="0" open_form_view="0">
@@ -46,6 +50,8 @@
                             <field name="uom_id"/>
                             <field name="requested_qty" string="Requested"/>
                             <field name="approved_qty" string="Approved"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="preview_price_unit" widget="monetary" options="{'currency_field': 'currency_id'}"/>
                         </list>
                     </field>
                 </sheet>
