@@ -164,6 +164,8 @@ class Sheet(models.Model):
         if not closing:raise UserError('Historical cost suggestions apply to a monthly valuation. Daily estimates refresh when the worksheet reloads.')
         if closing.valuation_type == 'supplies':
             raise UserError('Enter reviewed operating supplies costs. Historical COGS suggestions apply only to COGS.')
+        if self._lines_with_changed_units():
+            raise UserError('Refresh the COGS list and resolve changed units before refreshing costs.')
         closing._finance();closing._lock()
         costs=self.warehouse_id._historical_cogs(self.date,closing.line_ids.product_id,{l.product_id.id:l.count_qty for l in self.line_ids if l.counted})
         for line in closing.line_ids:
