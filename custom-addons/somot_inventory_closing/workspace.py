@@ -83,10 +83,6 @@ class Sheet(models.Model):
                 'company_id':sheet.company_id.id,'warehouse_id':sheet.warehouse_id.id,'date':sheet.date,
                 'kind':kind,'valuation_type':valuation_type,'opening_from_expense':from_expense,'inventory_sheet_id':sheet.id,
             })
-            if valuation_type == 'supplies':
-                company = sheet.company_id
-                if not company.somot_supplies_asset_account_id or not company.somot_supplies_expense_account_id:
-                    raise UserError('Configure the Operating Supplies inventory and expense accounts for this company.')
             closing.action_load_products()
             products=closing.line_ids.product_id
             if not products and valuation_type == 'supplies':
