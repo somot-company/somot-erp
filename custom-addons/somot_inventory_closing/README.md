@@ -14,7 +14,18 @@ Initial opening posts inventory against reviewed migration clearing; month-end p
 One warehouse/date valuation is allowed. Corrections after posting require accountant-led journal review; self-service reversal is outside this version. Native accounting locks apply. Daily consumption/COGS is not automatically calculated.
 
 
+## Operating supplies
+
+Mark eligible storable consumables with **Include in Operating Supplies Closing**. The supplies worksheet excludes products mapped to COGS. Equipment under fixed asset accounting and immediately expensed items stay outside this worksheet.
+
+On each participating company, select a dedicated current asset account and an expense account mapped to **Operating Supplies** in the management P&L. Use periodic valuation. Map the products to the same expense account and verify that vendor bills actually post there, including any fiscal-position mappings.
+
+For the first count, choose **Operating Supplies — Opening Expense Reclassification** when the goods remaining at cutover were already charged to that expense account and accounting has approved the reclassification. This debits the asset and credits the expense on the date of the count. Use **Operating Supplies — Opening Balance Migration** when importing a reviewed opening balance via migration clearing, after reconciling any existing asset balance.
+
+Then use **Operating Supplies — Month-end**, review costs, and post the closing. The journal debits the asset and credits expense when inventory value increases and does the reverse when it decreases. With purchases posted to the same expense account, the P&L shows beginning value plus purchases less ending value under **Operating Supplies**. Missing month boundaries make the operating expense provisional. A supplies count posts no RFQ and does not apply physical stock. Use **Physical Inventory** for quantity adjustments.
+
 ## Historical daily COGS estimates
+
 
 Accounting users see Avg. Cost and Est. COGS on the existing Inventory & Order grid. Save/Refresh recalculates the draft observation; estimates never post accounting or change stock.quant. Each estimate displays the actual interval between count dates. Missing opening valuation/cost/counts are explicit, never substituted with selling price or current standard cost.
 

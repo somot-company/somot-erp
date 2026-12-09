@@ -66,7 +66,7 @@ class Warehouse(models.Model):
         Returns and transfers are explicitly flagged for review.
         """
         self.ensure_one();self.check_access('read');as_of=fields.Date.to_date(as_of);overrides=overrides or {}
-        baseline=self.env['somot.inventory.closing'].search([('warehouse_id','=',self.id),('state','=','posted'),('date','<',as_of)],order='date desc,id desc',limit=1)
+        baseline=self.env['somot.inventory.closing'].search([('warehouse_id','=',self.id),('valuation_type','=','cogs'),('state','=','posted'),('date','<',as_of)],order='date desc,id desc',limit=1)
         if baseline.move_id and baseline.move_id.state!='posted':baseline=self.env['somot.inventory.closing']
         start=baseline.date if baseline else None
         utc_end=datetime.combine(as_of+timedelta(days=1),time.min,tzinfo=ZoneInfo('Asia/Manila')).astimezone(ZoneInfo('UTC')).replace(tzinfo=None)
@@ -162,6 +162,8 @@ class Sheet(models.Model):
         self.ensure_one();self.check_access('write')
         closing=self._workspace_closing()
         if not closing:raise UserError('Historical cost suggestions apply to a monthly valuation. Daily estimates refresh when the worksheet reloads.')
+        if closing.valuation_type == 'supplies':
+            raise UserError('Enter reviewed operating supplies costs. Historical COGS suggestions apply only to COGS.')
         closing._finance();closing._lock()
         costs=self.warehouse_id._historical_cogs(self.date,closing.line_ids.product_id,{l.product_id.id:l.count_qty for l in self.line_ids if l.counted})
         for line in closing.line_ids:

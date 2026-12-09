@@ -21,7 +21,7 @@ export class InventoryWorkspace extends Component {
  }
  apply(data) {
   this.state.branches=data.branches;this.state.catalogGroups=data.categories || [...new Set((data.sheet?.lines || []).map(l=>l.category))].map(name=>({id:name,name,full_name:name}));
-  if(data.sheet){this.state.sheet=data.sheet;this.state.company=`${data.sheet.company_id}`;this.state.warehouse=`${data.sheet.warehouse_id}`;this.state.date=data.sheet.date;this.state.scope=data.sheet.scope;if(data.sheet.closing)this.state.closingKind=data.sheet.closing.kind;}
+  if(data.sheet){this.state.sheet=data.sheet;this.state.company=`${data.sheet.company_id}`;this.state.warehouse=`${data.sheet.warehouse_id}`;this.state.date=data.sheet.date;this.state.scope=data.sheet.scope;if(data.sheet.closing)this.state.closingKind=data.sheet.closing.request_kind || data.sheet.closing.kind;}
   else if(!this.state.company && data.branches.length){const branch=data.branches.find(b=>b.id===data.default_company_id);this.state.company=branch?`${branch.id}`:"";this.state.warehouse=branch?`${branch.warehouses[0]?.id || ""}`:"";if(branch?.closing_only)this.state.scope="monthly";}
   this.state.dirty=false;this.state.showSuggestions=false;this.state.removedIds=[];this.state.editingIds=[];
  }
@@ -33,6 +33,7 @@ export class InventoryWorkspace extends Component {
  get selectedBranch(){return this.state.branches.find(b=>`${b.id}`===this.state.company);}
  get warehouses(){return this.selectedBranch?.warehouses || [];}
  get costPreview(){return Boolean(this.state.sheet?.cost_preview);}
+ get isSupplies(){return this.state.sheet?.closing?.valuation_type === "supplies";}
  get isMonthly(){return Boolean(this.state.sheet?.closing);}
  get canReview(){return Boolean(this.isMonthly && this.state.sheet.closing.can_review && this.state.sheet.closing.state==="draft");}
  get closingValue(){return this.lines.reduce((sum,l)=>sum+(l.counted?l.count_qty*(l.unit_cost || 0):0),0);}
@@ -104,8 +105,8 @@ export class InventoryWorkspace extends Component {
  }
  async submit(){
   if(!this.counted && !this.ordered){this.notify.add("Enter a count or an order quantity before submitting.",{type:"warning"});return;}
-  if(this.isMonthly && this.counted!==this.lines.length){this.notify.add("Count every COGS product. Enter 0 when none is on hand.",{type:"warning"});return;}
-  const text=this.isMonthly?"Submit this complete monthly COGS count for accountant review? No order or accounting entry is created at submission.":this.ordered?`Submit inventory and send ${this.ordered} ordered products grouped by supplier? CWH keeps its RFQ workflow; enabled direct suppliers receive their own portal request.`:"Submit inventory only? No purchase order will be created.";
+  if(this.isMonthly && this.counted!==this.lines.length){this.notify.add("Count every product. Enter 0 when none is on hand.",{type:"warning"});return;}
+  const text=this.isMonthly?"Submit this complete monthly count for accountant review? No order or accounting entry is created at submission.":this.ordered?`Submit inventory and send ${this.ordered} ordered products grouped by supplier? CWH keeps its RFQ workflow; enabled direct suppliers receive their own portal request.`:"Submit inventory only? No purchase order will be created.";
   if(!await this.confirm(text+(this.counted && this.state.sheet?.stock_count_enabled?" Counted quantities will update On Hand immediately.":"")))return;
   this.state.busy=true;try{await this.persist();await this.orm.call("somot.inventory.sheet","action_submit",[[this.state.sheet.id]]);this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));this.notify.add("Inventory submitted.",{type:"success"});}finally{this.state.busy=false;}
  }
