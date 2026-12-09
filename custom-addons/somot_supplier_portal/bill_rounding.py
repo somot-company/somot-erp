@@ -75,19 +75,23 @@ class AccountMoveLine(models.Model):
             with super()._sync_invoice(container):
                 yield
             return
-        before = {line: line.somot_supplier_line_rounding for line in container['records'] if line.somot_supplier_line_rounding}
+        before = {line: line.somot_supplier_line_rounding for line in container['records']}
         with super()._sync_invoice(container):
             yield
             for line in container['records'].filtered(
                 lambda row: row.display_type == 'product' and row.parent_state == 'draft'
                 and row.move_id.somot_show_supplier_line_total
-                and before.get(row, 0) != row.somot_supplier_line_rounding
+                and row in before and before[row] != row.somot_supplier_line_rounding
             ):
                 # Native tax sync tracks unit price and quantity. A rounding-only edit
-                # leaves those unchanged, so update the invoice amount before term sync.
+                # leaves those unchanged. Existing amounts must stay sign-consistent.
+                amount = line.move_id.direction_sign * line.price_subtotal
                 line.with_context(
                     skip_invoice_sync=True, skip_invoice_line_sync=True, check_move_validity=False,
-                ).amount_currency = line.move_id.direction_sign * line.price_subtotal
+                ).write({
+                    'amount_currency': amount,
+                    'balance': line.company_currency_id.round(amount / line.currency_rate),
+                })
 
     @api.constrains('somot_supplier_line_rounding', 'tax_ids', 'quantity', 'price_unit', 'discount', 'display_type')
     def _check_supplier_line_rounding(self):
