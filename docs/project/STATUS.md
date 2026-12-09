@@ -1,6 +1,11 @@
 # Current state
 Updated: 2026-11-17.
 
+## Refresh unit of measure on monthly counts, 2026-12-09
+
+- Draft COGS and Operating Supplies refresh now synchronizes base units. It preserves zero, blank and exactly convertible counts, flags incompatible counts for re-entry, and clears affected unit costs for accounting review.
+- Source and JavaScript syntax checks passed. An Odoo staging shell test ran with the updated source and rolled back its worksheet, count and product fixtures. Live staging and production have yet to receive this change.
+
 ## Periodic operating supplies, 2026-12-09
 
 - Added a separate opening and month-end valuation for opted-in operating supplies. Reviewed adjustments post to a dedicated current asset and the Operating Supplies P&L expense category. The opening workflow supports migration clearing or reclassification from previously posted supplies expense.

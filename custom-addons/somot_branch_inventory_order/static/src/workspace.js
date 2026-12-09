@@ -97,7 +97,20 @@ export class InventoryWorkspace extends Component {
   this.state.busy=true;try{await this.persist();if(this.isMonthly)await this.orm.call("somot.inventory.sheet","action_refresh_historical_costs",[[this.state.sheet.id]]);this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));this.notify.add("Historical costs refreshed. Review missing data and pending bills.",{type:"info"});}finally{this.state.busy=false;}
  }
  async refreshMonthly(){
-  this.state.busy=true;try{await this.persist();await this.orm.call("somot.inventory.sheet","action_refresh_monthly_products",[[this.state.sheet.id]]);this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));this.state.filter="all";}finally{this.state.busy=false;}
+  this.state.busy=true;
+  try {
+   await this.persist();
+   const result=await this.orm.call("somot.inventory.sheet","action_refresh_monthly_products",[[this.state.sheet.id]]);
+   this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));
+   this.state.filter="all";
+   if(result.pending_units){
+    this.notify.add("Some counts need re-entry. Clear the marked counts, refresh the list, then recount in the new units.",{type:"warning",sticky:true});
+   }else if(result.updated_units){
+    this.notify.add("Product units updated. Review the unit costs for the changed products before closing.",{type:"success"});
+   }
+  } finally {
+   this.state.busy=false;
+  }
  }
  async returnMonthly(){
   if(!await this.confirm("Return this monthly count to Draft for correction?"))return;
