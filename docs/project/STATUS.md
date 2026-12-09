@@ -1,6 +1,11 @@
 # Current state
 Updated: 2026-11-17.
 
+## CWH intercompany pricing, 2026-12-09
+
+- The CWH order request previews the current CWH sales pricelist. Approval recalculates with approved quantities and the request unit, asks for review when the preview has changed, and uses one pre-tax price for both linked documents.
+- The supplier portal and previously confirmed orders retain their existing pricing. Release requires an end-to-end staging approval and verification of the per-branch CWH pricelist configuration.
+
 ## CWH order approval, 2026-12-09
 
 - New branch requests route to a CWH purchase manager. Approval may reduce quantities and confirms the native intercompany order. Before approval, the branch can withdraw its request but cannot confirm the purchase directly.
