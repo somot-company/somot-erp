@@ -1,6 +1,8 @@
 import calendar
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import float_compare
+from odoo.addons.somot_branch_inventory_order.models import Line as BaseLine
 from odoo.addons.somot_branch_inventory_order.models import Sheet as BaseSheet
 
 _LINK = object()
@@ -27,6 +29,8 @@ class Closing(models.Model):
     def action_close(self):
         if self.filtered(lambda c:c.inventory_sheet_id and c.inventory_sheet_id.state!='submitted'):
             raise UserError('Submit the inventory worksheet before closing its accounting valuation.')
+        if self.filtered(lambda c: c.state == 'draft' and c.inventory_sheet_id._lines_with_changed_units()):
+            raise UserError('Product units changed after submission. Return the worksheet for correction, refresh the list, and review costs again.')
         return super().action_close()
     def action_open_workspace(self):
         self.ensure_one()
@@ -44,6 +48,9 @@ class Sheet(models.Model):
     def _workspace_closing(self):
         self.ensure_one()
         return self.monthly_closing_ids[:1]
+
+    def _lines_with_changed_units(self):
+        return self.line_ids.filtered(lambda row: row.uom_id != row.product_id.uom_id)
 
     def _auto_apply_submitted_count(self):
         closing = self._workspace_closing()
@@ -107,11 +114,14 @@ class Sheet(models.Model):
         if not sheet._auto_apply_submitted_count():
             data['sheet']['can_apply_stock'] = False
             data['sheet']['unapplied_count'] = False
-        allowed=set(closing.line_ids.product_id.ids)
+        changed_units = {
+            row.id: row.product_id.uom_id.display_name for row in sheet._lines_with_changed_units()
+        } if sheet.state == 'draft' else {}
         data['categories']=[g for g in data.get('categories',[]) if any(l.product_id.categ_id.id==g['id'] for l in closing.line_ids)]
         for row in data['sheet']['lines']:
             row['required_count']=True
             row['unit_cost']=costs.get(row['product_id'],0) if finance else None
+            row['new_product_uom'] = changed_units.get(row['id'])
         return data
 
     def action_refresh_monthly_products(self):
@@ -121,7 +131,23 @@ class Sheet(models.Model):
         closing.action_load_products();closing.write({'reviewed':False})
         products=closing.line_ids.product_id-self.line_ids.product_id
         for offset in range(0,len(products),100):self.add_products(products[offset:offset+100].ids)
-        return True
+        precision = self.env['decimal.precision'].precision_get('Product Unit')
+        refreshed = self.env['product.product']
+        for row in self._lines_with_changed_units():
+            old_unit = row.uom_id
+            new_unit = row.product_id.uom_id
+            quantity = row.count_qty if row.counted else 0
+            if quantity and not old_unit._has_common_reference(new_unit):
+                continue
+            new_quantity = old_unit._compute_quantity(quantity, new_unit, round=False)
+            persisted_quantity = round(new_quantity, precision)
+            original_quantity = new_unit._compute_quantity(persisted_quantity, old_unit, round=False)
+            if float_compare(original_quantity, quantity, precision_digits=precision):
+                continue
+            super(BaseLine, row).write({'uom_id': new_unit.id, 'count_qty': persisted_quantity})
+            refreshed |= row.product_id
+        closing.line_ids.filtered(lambda line: line.product_id in refreshed).write({'unit_cost': 0, 'counted': False})
+        return {'updated_units': len(refreshed), 'pending_units': len(self._lines_with_changed_units())}
 
     def action_submit(self):
         for sheet in self:
@@ -130,6 +156,8 @@ class Sheet(models.Model):
                 raise UserError('Create this count using the Monthly Closing workspace.')
             if closing:
                 sheet._lock_draft()
+                if sheet._lines_with_changed_units():
+                    raise UserError('Refresh the list to update product units. Clear incompatible counts or counts that cannot be converted exactly, then refresh and recount.')
                 if sheet.line_ids.filtered(lambda l:not l.counted):raise UserError('Count every product before submitting a monthly closing. Enter 0 for no stock.')
                 if sheet.line_ids.filtered(lambda l:l.order_qty):raise UserError('Monthly Closing is count-only. Use Daily Count & Order for purchases.')
                 if set(sheet.line_ids.product_id.ids)!=set(closing._goods().ids):raise UserError('The closing catalogue changed. Refresh the product list before submitting.')
