@@ -295,7 +295,7 @@ class RevenueOverviewCompany(models.Model):
         rental_amt=max(0.0,-(matrix.get('rental',{}).get('total') or 0.0))
         mkt_sales_amt=max(0.0,-((matrix.get('marketing',{}).get('total') or 0.0)+(matrix.get('sales_expense',{}).get('total') or 0.0)))
         util_amt=max(0.0,-(matrix.get('utilities',{}).get('total') or 0.0))
-        other_base=sum(max(0.0,-(matrix.get(code,{}).get('total') or 0.0)) for code in ('management_fee','depreciation','other_expense'))
+        other_base=sum(max(0.0,-(matrix.get(code,{}).get('total') or 0.0)) for code in ('management_fee','depreciation','operating_supplies','other_expense'))
         if mkt_sales_amt>0:
             raw_groups=[
                 ('total_cogs','Cost of Goods Sold',cogs_amt,'#009b0f'),

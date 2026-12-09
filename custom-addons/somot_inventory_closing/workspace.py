@@ -4,6 +4,13 @@ from odoo.exceptions import AccessError, UserError
 from odoo.addons.somot_branch_inventory_order.models import Sheet as BaseSheet
 
 _LINK = object()
+_CLOSING_TYPES = {
+    'monthly': ('cogs', 'monthly', False),
+    'opening': ('cogs', 'opening', False),
+    'supplies_monthly': ('supplies', 'monthly', False),
+    'supplies_opening': ('supplies', 'opening', False),
+    'supplies_opening_expense': ('supplies', 'opening', True),
+}
 
 class Closing(models.Model):
     _inherit='somot.inventory.closing'
@@ -39,24 +46,47 @@ class Sheet(models.Model):
         return self.monthly_closing_ids[:1]
 
     def _auto_apply_submitted_count(self):
-        if self._workspace_closing() and self.date < fields.Date.context_today(self):
+        closing = self._workspace_closing()
+        if closing and (closing.valuation_type == 'supplies' or self.date < fields.Date.context_today(self)):
             return False
         return super()._auto_apply_submitted_count()
 
+    def _count_stock_access(self):
+        super()._count_stock_access()
+        if self._workspace_closing().valuation_type == 'supplies':
+            raise UserError('Apply physical quantities for operating supplies in Physical Inventory.')
+
+    @api.model
+    def _workspace_draft_filter(self, scope):
+        domain = super()._workspace_draft_filter(scope)
+        if scope != 'monthly':
+            return domain + [('monthly_closing_ids', 'not any', [('valuation_type', '=', 'supplies')])]
+        closing_type = _CLOSING_TYPES[self.env.context.get('somot_closing_type', 'monthly')]
+        valuation_type, kind, from_expense = closing_type
+        closing_domain = [('valuation_type', '=', valuation_type), ('kind', '=', kind), ('opening_from_expense', '=', from_expense)]
+        return domain + [('monthly_closing_ids', 'any', closing_domain)]
+
     @api.model
     def open_workspace(self,company_id,warehouse_id,date,scope,mode='new',closing_kind='monthly'):
-        if scope=='monthly' and mode=='new':
+        if scope=='monthly':
+            if closing_kind not in _CLOSING_TYPES:
+                raise UserError('Choose a valid inventory closing type.')
             day=fields.Date.to_date(date)
             if not day or day.day!=calendar.monthrange(day.year,day.month)[1]:raise UserError('Monthly Closing requires a month-end date.')
-            if closing_kind not in ('monthly','opening'):raise UserError('Choose Initial Opening or Monthly Closing.')
-        data=super().open_workspace(company_id,warehouse_id,date,scope,mode)
+        data=super(Sheet, self.with_context(somot_closing_type=closing_kind)).open_workspace(company_id,warehouse_id,date,scope,mode)
         sheet=self.browse(data['sheet']['id'])
         if sheet.company_id.somot_inventory_closing_only and mode == 'continue' and not sheet._workspace_closing():
             raise UserError('No closing is linked to this draft. Create a new Monthly Closing worksheet.')
         if scope=='monthly' and mode=='new':
-            closing=self.env['somot.inventory.closing'].with_context(inventory_workspace_token=_LINK).create({'company_id':sheet.company_id.id,'warehouse_id':sheet.warehouse_id.id,'date':sheet.date,'kind':closing_kind,'inventory_sheet_id':sheet.id})
+            valuation_type, kind, from_expense = _CLOSING_TYPES[closing_kind]
+            closing=self.env['somot.inventory.closing'].with_context(inventory_workspace_token=_LINK).create({
+                'company_id':sheet.company_id.id,'warehouse_id':sheet.warehouse_id.id,'date':sheet.date,
+                'kind':kind,'valuation_type':valuation_type,'opening_from_expense':from_expense,'inventory_sheet_id':sheet.id,
+            })
             closing.action_load_products()
             products=closing.line_ids.product_id
+            if not products and valuation_type == 'supplies':
+                raise UserError('Mark the storable products to include in Operating Supplies Closing first.')
             for offset in range(0,len(products),100):sheet.add_products(products[offset:offset+100].ids)
         return self.get_workspace(sheet.id)
 
@@ -69,7 +99,12 @@ class Sheet(models.Model):
         finance=self.env.su or self.env.user.has_group('account.group_account_user')
         costs={l.product_id.id:l.unit_cost for l in closing.line_ids}
         data['sheet']['closing']={'id':closing.id,'kind':closing.kind,'state':closing.state,'can_review':finance,'reviewed':closing.reviewed,'note':closing.note or '', 'value':closing.value if finance else False,'move_id':closing.move_id.id if finance else False}
-        if sheet.date < fields.Date.context_today(sheet):
+        data['sheet']['closing']['valuation_type'] = closing.valuation_type
+        data['sheet']['closing']['request_kind'] = next(
+            key for key, values in _CLOSING_TYPES.items()
+            if values == (closing.valuation_type, closing.kind, closing.opening_from_expense)
+        )
+        if not sheet._auto_apply_submitted_count():
             data['sheet']['can_apply_stock'] = False
             data['sheet']['unapplied_count'] = False
         allowed=set(closing.line_ids.product_id.ids)
@@ -95,9 +130,9 @@ class Sheet(models.Model):
                 raise UserError('Create this count using the Monthly Closing workspace.')
             if closing:
                 sheet._lock_draft()
-                if sheet.line_ids.filtered(lambda l:not l.counted):raise UserError('Count every COGS product before submitting a monthly closing. Enter 0 for no stock.')
+                if sheet.line_ids.filtered(lambda l:not l.counted):raise UserError('Count every product before submitting a monthly closing. Enter 0 for no stock.')
                 if sheet.line_ids.filtered(lambda l:l.order_qty):raise UserError('Monthly Closing is count-only. Use Daily Count & Order for purchases.')
-                if set(sheet.line_ids.product_id.ids)!=set(closing._goods().ids):raise UserError('The COGS catalogue changed. Load the missing products before submitting.')
+                if set(sheet.line_ids.product_id.ids)!=set(closing._goods().ids):raise UserError('The closing catalogue changed. Refresh the product list before submitting.')
                 closing.write({'reviewed':False})
                 for row in sheet.line_ids:
                     line=closing.line_ids.filtered(lambda l:l.product_id==row.product_id)
@@ -110,7 +145,7 @@ class Sheet(models.Model):
             closing=sheet._workspace_closing()
             if closing:
                 products=self.env['product.product'].browse(product_ids)
-                if products-closing._goods():raise UserError('Monthly Closing includes COGS products only.')
+                if products-closing._goods():raise UserError('Select only products eligible for this closing.')
                 closing.action_load_products()
         return super().add_products(product_ids)
 
@@ -121,7 +156,7 @@ class Sheet(models.Model):
 
     def save_workspace(self,lines,note=False,removed_ids=None):
         self.ensure_one()
-        if self._workspace_closing() and removed_ids:raise UserError('Keep the complete COGS list for month-end. Count 0 for products not stocked.')
+        if self._workspace_closing() and removed_ids:raise UserError('Keep the complete list for month-end. Count 0 for products not stocked.')
         return super().save_workspace(lines,note,removed_ids)
 
     def save_monthly_review(self,costs,note,reviewed=False):
@@ -135,7 +170,7 @@ class Sheet(models.Model):
             product_id=int(row['product_id'])
             if product_id in seen or product_id not in lookup:raise UserError('Invalid closing cost row.')
             seen.add(product_id);lookup[product_id].write({'unit_cost':float(row['unit_cost'])})
-        if set(lookup)!=seen:raise UserError('Review the complete COGS cost list.')
+        if set(lookup)!=seen:raise UserError('Review the complete cost list.')
         closing.write({'note':str(note or ''),'reviewed':bool(reviewed)})
         return True
 
