@@ -119,7 +119,7 @@ export class InventoryWorkspace extends Component {
  async submit(){
   if(!this.counted && !this.ordered){this.notify.add("Enter a count or an order quantity before submitting.",{type:"warning"});return;}
   if(this.isMonthly && this.counted!==this.lines.length){this.notify.add("Count every product. Enter 0 when none is on hand.",{type:"warning"});return;}
-  const text=this.isMonthly?"Submit this complete monthly count for accountant review? No order or accounting entry is created at submission.":this.ordered?`Submit inventory and send ${this.ordered} ordered products grouped by supplier? CWH keeps its RFQ workflow; enabled direct suppliers receive their own portal request.`:"Submit inventory only? No purchase order will be created.";
+  const text=this.isMonthly?"Submit this complete monthly count for accountant review? No order or accounting entry is created at submission.":this.ordered?`Submit inventory and send ${this.ordered} ordered products grouped by supplier? CWH reviews its order requests before confirmation.`:"Submit inventory only? No purchase order will be created.";
   if(!await this.confirm(text+(this.counted && this.state.sheet?.stock_count_enabled?" Counted quantities will update On Hand immediately.":"")))return;
   this.state.busy=true;try{await this.persist();await this.orm.call("somot.inventory.sheet","action_submit",[[this.state.sheet.id]]);this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));this.notify.add("Inventory submitted.",{type:"success"});}finally{this.state.busy=false;}
  }
