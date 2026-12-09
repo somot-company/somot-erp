@@ -136,6 +136,7 @@ class Sheet(models.Model):
         if mode not in ('new','continue'):raise ValidationError(_('Choose New Worksheet or Continue Draft.'))
         if mode=='continue':
             domain=[('company_id','=',company.id),('warehouse_id','=',warehouse.id),('date','=',date),('state','=','draft')]
+            domain.extend(self._workspace_draft_filter(scope))
             if company.somot_inventory_closing_only:
                 domain.extend([('scope','=','monthly'),('supplier_id','=',False)])
             sheet=self.search(domain,order='id desc',limit=1)
@@ -144,6 +145,10 @@ class Sheet(models.Model):
             supplier_id = False if company.somot_inventory_closing_only else company.somot_inventory_supplier_id.id
             sheet=self.with_company(company).create({'company_id':company.id,'warehouse_id':warehouse.id,'date':date,'scope':scope,'supplier_id':supplier_id})
         return self.get_workspace(sheet.id)
+
+    @api.model
+    def _workspace_draft_filter(self, scope):
+        return []
 
     @api.model
     def search_products(self, company_id, query):

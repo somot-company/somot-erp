@@ -7,6 +7,23 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.addons.somot_revenue_control.models.pnl_config import COGS, PNL_CATEGORIES
 
 _TOKEN = object()
+_SUPPLIES = 'operating_supplies'
+
+
+class Company(models.Model):
+    _inherit = 'res.company'
+
+    somot_supplies_asset_account_id = fields.Many2one('account.account', string='Operating Supplies Inventory Account')
+    somot_supplies_expense_account_id = fields.Many2one('account.account', string='Operating Supplies Expense Account')
+
+
+class ProductTemplate(models.Model):
+    _inherit = 'product.template'
+
+    somot_periodic_supplies = fields.Boolean(
+        string='Include in Operating Supplies Closing',
+        help='Use for storable operating supplies valued through periodic counts. Exclude fixed assets and immediately expensed items.',
+    )
 
 class Closing(models.Model):
     _name = 'somot.inventory.closing'
@@ -19,6 +36,8 @@ class Closing(models.Model):
     warehouse_id = fields.Many2one('stock.warehouse', required=True, check_company=True)
     date = fields.Date(required=True, default=fields.Date.context_today, index=True)
     kind = fields.Selection([('opening','Initial Opening Inventory'),('monthly','Month-end Closing')], default='monthly', required=True)
+    valuation_type = fields.Selection([('cogs', 'COGS'), ('supplies', 'Operating Supplies')], default='cogs', required=True)
+    opening_from_expense = fields.Boolean(string='Reclassify Previously Expensed Supplies', readonly=True, copy=False)
     state = fields.Selection([('draft','Draft'),('posted','Closed')],default='draft',readonly=True,tracking=True,copy=False)
     currency_id = fields.Many2one(related='company_id.currency_id')
     line_ids = fields.One2many('somot.inventory.closing.line','closing_id',copy=False)
@@ -28,11 +47,14 @@ class Closing(models.Model):
     move_id = fields.Many2one('account.move',readonly=True,copy=False,ondelete='restrict',check_company=True)
     closed_by = fields.Many2one('res.users',readonly=True,copy=False)
     closed_at = fields.Datetime(readonly=True,copy=False)
-    _unique_period = models.Constraint('unique(company_id, warehouse_id, date)', 'A warehouse already has an inventory valuation on this date.')
+    _unique_period = models.Constraint('unique(company_id, warehouse_id, date, valuation_type)', 'A warehouse already has this type of inventory valuation on this date.')
 
-    @api.depends('company_id','date','kind')
+    @api.depends('company_id','date','kind','valuation_type')
     def _name_value(self):
-        for c in self:c.name='%s / %s / %s' % (c.company_id.name,c.date,c.kind)
+        for c in self:
+            c.name = '%s / %s / %s%s' % (
+                c.company_id.name, c.date, c.kind, ' / Operating Supplies' if c.valuation_type == 'supplies' else '',
+            )
     @api.depends('line_ids.value')
     def _total(self):
         for c in self:c.value=sum(c.line_ids.mapped('value'))
@@ -48,18 +70,35 @@ class Closing(models.Model):
     def create(self,values):
         if any(set(v)&{'state','move_id','closed_by','closed_at'} for v in values):raise AccessError('Closing audit is assigned automatically.')
         return super().create(values)
+
+    @api.constrains('valuation_type', 'kind', 'opening_from_expense')
+    def _check_opening_from_expense(self):
+        if self.filtered(lambda c: c.opening_from_expense and (c.valuation_type != 'supplies' or c.kind != 'opening')):
+            raise ValidationError('An expense reclassification is only available for an opening supplies valuation.')
     def write(self,values):
         if self.env.context.get('closing_token') is not _TOKEN:
             if any(c.state!='draft' for c in self):raise UserError('Closed inventory is locked.')
             if set(values)&{'state','move_id','closed_by','closed_at'}:raise AccessError('Use Close Inventory.')
-            if set(values)&{'company_id','warehouse_id','date','kind'} and any(c.line_ids for c in self):raise UserError('Create a new closing to change branch, date or warehouse after loading products.')
+            if set(values)&{'company_id','warehouse_id','date','kind','valuation_type','opening_from_expense'} and any(c.line_ids for c in self):raise UserError('Create a new closing to change branch, date, warehouse or valuation type after loading products.')
         return super().write(values)
     def unlink(self):
         if any(c.state!='draft' for c in self):raise UserError('Closed inventory cannot be deleted.')
         return super().unlink()
     def _goods(self):
         self.ensure_one()
-        return self.env['product.product'].with_context(active_test=False).search([('type','=','consu'),('company_id','in',[False,self.company_id.id]),('categ_id.somot_pnl_cost_category','in',COGS),'|',('active','=',True),('id','in',self.line_ids.product_id.ids)])
+        domain = [('type', '=', 'consu'), ('company_id', 'in', [False, self.company_id.id])]
+        if self.valuation_type == 'supplies':
+            domain += [
+                ('categ_id.somot_pnl_cost_category', '=', False), ('is_storable', '=', True),
+                ('somot_periodic_supplies', '=', True),
+            ]
+            previous_stock = self._previous().line_ids.filtered(lambda line: line.quantity > 0).product_id
+            if previous_stock - self.env['product.product'].search(domain + [('active', '=', True), ('id', 'in', previous_stock.ids)]):
+                raise UserError('Keep supplies with prior closing stock active and eligible until their stock reaches zero.')
+        else:
+            domain.append(('categ_id.somot_pnl_cost_category', 'in', COGS))
+        domain += ['|', ('active', '=', True), ('id', 'in', self.line_ids.product_id.ids)]
+        return self.env['product.product'].with_context(active_test=False).search(domain)
     def action_load_products(self):
         for closing in self:
             closing._lock()
@@ -70,7 +109,10 @@ class Closing(models.Model):
     def action_import_counts(self):
         for closing in self:
             closing._lock();closing.action_load_products()
-            rows=self.env['somot.inventory.line'].search([('sheet_id.company_id','=',closing.company_id.id),('sheet_id.warehouse_id','=',closing.warehouse_id.id),('sheet_id.date','=',closing.date),('sheet_id.scope','=','monthly'),('sheet_id.state','=','submitted'),('counted','=',True)],order='id desc')
+            domain=[('sheet_id.company_id','=',closing.company_id.id),('sheet_id.warehouse_id','=',closing.warehouse_id.id),('sheet_id.date','=',closing.date),('sheet_id.scope','=','monthly'),('sheet_id.state','=','submitted'),('counted','=',True)]
+            if closing.valuation_type == 'supplies':
+                domain.append(('sheet_id', '=', closing.inventory_sheet_id.id))
+            rows=self.env['somot.inventory.line'].search(domain,order='id desc')
             latest={}
             for row in rows:latest.setdefault(row.product_id.id,row)
             for line in closing.line_ids.filtered(lambda l:not l.counted):
@@ -79,15 +121,30 @@ class Closing(models.Model):
         return True
     def _previous(self):
         self.ensure_one()
-        return self.search([('company_id','=',self.company_id.id),('warehouse_id','=',self.warehouse_id.id),('state','=','posted'),('date','=',self.date.replace(day=1)-relativedelta(days=1))],limit=1)
+        return self.search([('company_id','=',self.company_id.id),('warehouse_id','=',self.warehouse_id.id),('state','=','posted'),('valuation_type','=',self.valuation_type),('date','=',self.date.replace(day=1)-relativedelta(days=1))],limit=1)
     def _accounts(self):
         self.ensure_one()
         Account=self.env['account.account'].with_company(self.company_id)
-        stock=Account.search([('company_ids','in',[self.company_id.root_id.id]),('code','=','110180')],limit=1)
+        if self.valuation_type == 'supplies':
+            stock = self._supplies_accounts()[0]
+        else:
+            stock=Account.search([('company_ids','in',[self.company_id.root_id.id]),('code','=','110180')],limit=1)
         opening=Account.search([('company_ids','in',[self.company_id.root_id.id]),('code','=','399920')],limit=1)
         journal=self.env['account.journal'].search([('company_id','=',self.company_id.id),('code','=','ICOG')],limit=1)
         if not stock or not opening or not journal:raise UserError('Configure inventory valuation account, opening clearing and ICOG journal first.')
         return stock,opening,journal
+
+    def _supplies_accounts(self):
+        self.ensure_one()
+        company = self.company_id
+        stock = company.somot_supplies_asset_account_id.with_company(company)
+        expense = company.somot_supplies_expense_account_id.with_company(company)
+        if (not stock or not expense or stock.account_type != 'asset_current'
+                or expense.account_type != 'expense' or expense.somot_pnl_category != _SUPPLIES
+                or stock.code in ('110180', '399920') or not stock.active or not expense.active
+                or any(company.root_id not in account.company_ids for account in stock | expense)):
+            raise UserError('Configure a separate current asset account and an expense account mapped to Operating Supplies for this company.')
+        return stock, expense
     def action_close(self):
         self._finance()
         for closing in self:
@@ -96,13 +153,20 @@ class Closing(models.Model):
             if not closing.date or closing.date>fields.Date.context_today(closing) or closing.date.day!=calendar.monthrange(closing.date.year,closing.date.month)[1]:raise UserError('Choose a completed month-end date.')
             if not closing.reviewed or not (closing.note or '').strip():raise UserError('Review quantities and unit costs, and enter the valuation basis in Review Notes.')
             goods=closing._goods()
-            if not closing.line_ids or set(goods.ids)!=set(closing.line_ids.product_id.ids):raise UserError('Load all COGS products before closing. Non-COGS items are excluded.')
-            if closing.line_ids.filtered(lambda l:not l.counted):raise UserError('Count every COGS item. Blank means uncounted; explicitly enter 0 for no stock.')
+            if not closing.line_ids or set(goods.ids)!=set(closing.line_ids.product_id.ids):raise UserError('Load all eligible products before closing.')
+            if closing.line_ids.filtered(lambda l:not l.counted):raise UserError('Count every item. Blank means uncounted; explicitly enter 0 for no stock.')
             if closing.line_ids.filtered(lambda l:l.quantity>0 and l.unit_cost<=0):raise UserError('A positive quantity requires a reviewed positive unit cost, excluding recoverable VAT.')
             previous=closing._previous()
             if closing.kind=='monthly' and not previous:raise UserError('Close the prior month or record Initial Opening Inventory at the preceding month-end first.')
-            if closing.kind=='opening' and closing.search_count([('company_id','=',closing.company_id.id),('warehouse_id','=',closing.warehouse_id.id),('state','=','posted')]):raise UserError('Opening inventory can only be recorded before the first closing.')
+            if closing.valuation_type == 'supplies' and previous.move_id and previous.move_id.state != 'posted':
+                raise UserError('The previous supplies valuation entry is no longer posted.')
+            if closing.kind=='opening' and closing.search_count([('company_id','=',closing.company_id.id),('warehouse_id','=',closing.warehouse_id.id),('state','=','posted'),('valuation_type','=',closing.valuation_type)]):raise UserError('Opening inventory can only be recorded before the first closing of this type.')
             stock,opening,journal=closing._accounts()
+            if closing.valuation_type == 'supplies':
+                expense = closing.company_id.somot_supplies_expense_account_id
+                for product in goods.with_company(closing.company_id):
+                    if product.valuation != 'periodic' or product.product_tmpl_id._get_product_accounts().get('expense') != expense:
+                        raise UserError('Use Periodic valuation and the configured Operating Supplies Expense Account for %s.' % product.display_name)
             current=defaultdict(float);old=defaultdict(float)
             for line in closing.line_ids:current[line.category]+=line.value
             for line in previous.line_ids:old[line.category]+=line.value
@@ -110,7 +174,15 @@ class Closing(models.Model):
             for category in sorted(set(current)|set(old)):
                 change=closing.currency_id.round(current[category]-old[category])
                 if closing.currency_id.is_zero(change):continue
-                counterpart=opening if closing.kind=='opening' else self.env['account.account'].with_company(closing.company_id).search([('company_ids','in',[closing.company_id.root_id.id]),('somot_pnl_category','=',category),('account_type','in',['expense','expense_direct_cost'])],limit=1)
+                if closing.kind == 'opening':
+                    counterpart = (
+                        closing.company_id.somot_supplies_expense_account_id
+                        if closing.valuation_type == 'supplies' and closing.opening_from_expense else opening
+                    )
+                elif closing.valuation_type == 'supplies':
+                    counterpart = closing.company_id.somot_supplies_expense_account_id
+                else:
+                    counterpart=self.env['account.account'].with_company(closing.company_id).search([('company_ids','in',[closing.company_id.root_id.id]),('somot_pnl_category','=',category),('account_type','in',['expense','expense_direct_cost'])],limit=1)
                 if not counterpart:raise UserError('No COGS expense account is mapped for %s.' % category)
                 distribution={str(closing.company_id.somot_pnl_analytic_id.id):100} if closing.company_id.somot_pnl_analytic_id else False
                 for account,balance in [(stock,change),(counterpart,-change)]:
@@ -120,7 +192,7 @@ class Closing(models.Model):
                 move.action_post()
             else:move=self.env['account.move']
             closing.with_context(closing_token=_TOKEN).write({'move_id':move.id,'state':'posted','closed_by':self.env.user.id,'closed_at':fields.Datetime.now()})
-            closing.message_post(body='Reviewed inventory valuation closed. Only the change in inventory value adjusts COGS; purchases are not booked again. Physical stock quantities were not adjusted.')
+            closing.message_post(body='Reviewed inventory valuation posted. The journal entry records the valuation adjustment.')
         return True
     def action_open_move(self):
         self.ensure_one()
@@ -135,7 +207,7 @@ class ClosingLine(models.Model):
     currency_id=fields.Many2one(related='closing_id.currency_id')
     product_id=fields.Many2one('product.product',required=True,ondelete='restrict',check_company=True)
     uom_id=fields.Many2one(related='product_id.uom_id')
-    category=fields.Selection([(k,v) for k,v in PNL_CATEGORIES if k in COGS],required=True,readonly=True)
+    category=fields.Selection([(k,v) for k,v in PNL_CATEGORIES if k in COGS or k == _SUPPLIES],required=True,readonly=True)
     counted=fields.Boolean()
     quantity=fields.Float(digits='Product Unit',string='Actual Quantity')
     unit_cost=fields.Monetary(string='Reviewed Unit Cost',digits=(16,6))
@@ -152,7 +224,8 @@ class ClosingLine(models.Model):
         for v in values:
             p=self.env['product.product'].browse(v['product_id'])
             if p.id not in allowed[v['closing_id']]:raise ValidationError('Choose a COGS product available to this branch.')
-            v['category']=p.categ_id.somot_pnl_cost_category
+            closing = self.env['somot.inventory.closing'].browse(v['closing_id'])
+            v['category']=_SUPPLIES if closing.valuation_type == 'supplies' else p.categ_id.somot_pnl_cost_category
         return super().create(values)
     def write(self,values):
         if set(values)&{'closing_id','company_id','product_id','category'}:raise UserError('Remove and reload the line to change its product.')
@@ -174,7 +247,7 @@ class Report(models.TransientModel):
         if partial:
             issues.add('Inventory COGS closing is monthly. This partial-month report may contain purchases without a matching closing adjustment.')
         opening_date=self.date_from-relativedelta(days=1)
-        closings=self.env['somot.inventory.closing'].search([('company_id','in',scope.ids),('state','=','posted'),('date','in',[opening_date,self.date_to])])
+        closings=self.env['somot.inventory.closing'].search([('company_id','in',scope.ids),('valuation_type','=','cogs'),('state','=','posted'),('date','in',[opening_date,self.date_to])])
         beginning={};ending={}
         for unit in scope:
             warehouses=self.env['stock.warehouse'].search([('company_id','=',unit.id)])
@@ -195,4 +268,20 @@ class Report(models.TransientModel):
         notes.add('Beginning and ending inventory are always shown. Not closed means missing or unposted valuation, not zero inventory. COGS remains provisional until closing is complete.')
         notes.add('COGS = beginning inventory + posted purchases/other COGS movements - ending inventory. Inventory adjustments are already in the ledger and are not added twice.')
         if closings and self.consolidate and len(scope.root_id)>1:issues.add('Consolidated inventory may contain Pantry internal margin. Review unrealized profit in ending stock before treating group COGS as final.')
+        supplies_units = scope.filtered(lambda unit: unit.somot_supplies_asset_account_id and unit.somot_supplies_expense_account_id)
+        if supplies_units and not partial:
+            supplies_closings = self.env['somot.inventory.closing'].search([
+                ('company_id', 'in', supplies_units.ids), ('valuation_type', '=', 'supplies'),
+                ('date', 'in', [opening_date, self.date_to]), ('state', '=', 'posted'),
+            ]).filtered(lambda c: not c.move_id or c.move_id.state == 'posted')
+            for unit in supplies_units:
+                for warehouse in self.env['stock.warehouse'].search([('company_id', '=', unit.id)]):
+                    boundaries = supplies_closings.filtered(lambda c: c.warehouse_id == warehouse)
+                    if not boundaries.filtered(lambda c: c.date == opening_date) or not boundaries.filtered(
+                        lambda c: c.date == self.date_to and (c.kind == 'monthly' or c.opening_from_expense)
+                    ):
+                        issues.add('Operating Supplies expense is provisional for %s / %s until opening and closing valuations are posted.' % (unit.name, warehouse.name))
+            notes.add('Operating Supplies uses posted purchases and periodic valuation adjustments in operating expenses.')
+            if self.consolidate and len(scope.root_id) > 1 and supplies_closings.filtered(lambda c: c.value):
+                issues.add('Review any intercompany margin included in operating supplies valuation before treating consolidated profit as final.')
         return {'inventory_beginning':beginning,'inventory_ending':ending}
