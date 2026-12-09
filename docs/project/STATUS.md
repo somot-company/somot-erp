@@ -1,6 +1,11 @@
 # Current state
 Updated: 2026-11-17.
 
+## Periodic operating supplies, 2026-12-09
+
+- Added a separate opening and month-end valuation for opted-in operating supplies. Reviewed adjustments post to a dedicated current asset and the Operating Supplies P&L expense category. The opening workflow supports migration clearing or reclassification from previously posted supplies expense.
+- An isolated staging database restore verified module upgrade, supplier-free CWH counts, opening expense reclassification, subsequent monthly expense, and separation from COGS and physical stock. Company accounts and active product scope require accounting approval before rollout.
+
 ## CWH inventory closing, 2026-12-07
 
 - Implemented in the working tree. Enable **Inventory Closing Only** on the CWH company and use **Purchase → Inventory & Order → Monthly Closing**. Initial opening and normal monthly closing share the existing reviewed valuation workflow. Supplier-free worksheets cannot create RFQs.

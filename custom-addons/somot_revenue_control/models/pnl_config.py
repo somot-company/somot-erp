@@ -6,10 +6,10 @@ PNL_CATEGORIES=[('sales','Sales'),('deductions','Sales Deductions'),
  ('cogs_beverages','COGS — Beverages'),('cogs_groceries','COGS — Groceries'),('cogs_condiments','COGS — Condiments'),
  ('cogs_packaging','COGS — Take-out Materials'),('cogs_other','COGS — Other'),
  ('labor','Labor Costs'),('marketing','Marketing'),('sales_expense','Sales Expenses'),('rental','Rental'),('utilities','Utilities'),
- ('management_fee','Management Fees'),('depreciation','Depreciation'),('other_expense','Other Expenses'),
+ ('management_fee','Management Fees'),('depreciation','Depreciation'),('operating_supplies','Operating Supplies'),('other_expense','Other Expenses'),
  ('other_income','Other Income'),('interest','Interest Expense'),('income_tax','Corporate Income Tax')]
 COGS=[code for code,name in PNL_CATEGORIES if code.startswith('cogs_')]
-OPEX=['labor','marketing','sales_expense','rental','utilities','management_fee','depreciation','other_expense']
+OPEX=['labor','marketing','sales_expense','rental','utilities','management_fee','depreciation','operating_supplies','other_expense']
 
 class PnlCompany(models.Model):
  _inherit='res.company'
