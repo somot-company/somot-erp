@@ -5,6 +5,7 @@ from . import autobill
 from . import controllers
 
 from . import bill_dossier
+from . import bill_rounding
 
 from . import sale_invoice_navigation
 
