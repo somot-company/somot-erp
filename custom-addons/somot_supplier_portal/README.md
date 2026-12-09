@@ -1,6 +1,8 @@
 # So Mot direct supplier portal
 
-Purchase workspace groups positive order quantities by product supplier override, falling back to the branch CWH supplier. Counts do not generate supplier orders. Native purchase_ids link count sheet and multiple orders. CWH stays draft RFQ with existing intercompany workflow.
+Purchase workspace groups positive order quantities by product supplier override, falling back to the branch CWH supplier. Counts alone do not generate purchase orders. Native purchase_ids link the count sheet and its orders.
+
+For a new CWH order, **Request Order** sends the request to **Purchase → CWH Order Requests**. The branch sees **Awaiting CWH Approval**. A purchase manager with CWH selected can lower quantities or set individual lines to zero, then approve or decline. Approval keeps native purchase pricing and runs the OCA intercompany sale workflow in the same transaction. Withdrawal cancels the pending request. Existing RFQs and direct supplier portal requests retain their original workflow.
 
 Configured supplier: Bánh Mì Sài Gòn (partner 48), shared across companies, supplier rank 1, direct supplier portal enabled. Existing product Bánh Mì Sài Gòn (template 1078, Bread category) routed to it. Packaging bags, pickled vegetables, chicken and other products are not rerouted by name. Vendor price row shared across companies, PHP, price not configured (0 / displayed as To be agreed); do not reuse product sale price as purchase cost. Fill correct supplier purchase price before acceptance.
 
