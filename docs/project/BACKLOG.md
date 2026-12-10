@@ -18,6 +18,7 @@ Updated: 2026-11-17. Status: TODO unless stated otherwise. P0 blocks launch; P1 
 | UAT-03 | P1 | CWH approval of branch requests | Verify branch submission, CWH quantity review, native intercompany order creation, and the direct supplier workflow on staging before release. | CWH + branch leads |
 | UAT-04 | P1 | Shared CWH intercompany price | Verify the approved quantity uses the warehouse pricelist on both linked orders, including tax-included prices and approval after a price change. | CWH + accounting |
 | UAT-05 | P1 | Supplier line rounding on CWH bills | Verify positive and negative differences against the supplier invoice, unchanged source quantity and unit price, and the posted payable balance. | CWH + accounting |
+| UAT-06 | P1 | Supplier line rounding on CWH purchases | Verify purchase totals before approval and that multiple receipts and bills allocate the same total without changing quantities or the original unit price. | CWH + accounting |
 | DA-04 | P0 | Payroll phase-one method | Preview reconciles HR; agreed posting procedure includes employer contributions and 13th month | HR + accounting |
 | DA-05 | P1 | Asset register | Owners/location/cost/date recorded; useful lives approved or limitation documented | Unit leads + accounting |
 | UAT-01 | P0 | Pantry + pilot branch + Ayala tests | Purchase/receipt/bill/payment, sales/bank, petty, production, counts and P&L pass | Jimmy + department leads |
