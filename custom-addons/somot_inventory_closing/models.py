@@ -103,8 +103,42 @@ class Closing(models.Model):
         for closing in self:
             closing._lock()
             existing=closing.line_ids.product_id
-            # Cost starts empty; historical bill-based suggestions require explicit accountant refresh.
-            self.env['somot.inventory.closing.line'].create([{'closing_id':closing.id,'product_id':p.id,'unit_cost':0} for p in closing._goods()-existing])
+            self.env['somot.inventory.closing.line'].create([
+                {'closing_id': closing.id, 'product_id': product.id}
+                for product in closing._goods() - existing
+            ])
+            closing._fill_missing_costs()
+        return True
+
+    def _fill_missing_costs(self):
+        self.ensure_one()
+        self._lock()
+        if self.reviewed:
+            return
+        stale_products = self.inventory_sheet_id._lines_with_changed_units().product_id
+        lines = self.line_ids.filtered(lambda line:
+            not line.unit_cost and not line.cost_source and line.product_id not in stale_products
+        )
+        if not lines:
+            return
+        # The worksheet author may lack bill access. Derive costs for this warehouse/company only.
+        company = self.company_id
+        warehouse = self.warehouse_id.sudo().with_company(company)
+        costs = warehouse._latest_billed_receipt_costs(self.date, lines.product_id)
+        defaults = {
+            product.id: product.standard_price
+            for product in lines.product_id.sudo().with_company(company)
+        }
+        for line in lines:
+            receipt_cost = costs.get(line.product_id.id)
+            cost = receipt_cost or defaults[line.product_id.id]
+            if cost > 0 and math.isfinite(cost) and round(cost, 6):
+                line._set_suggested_cost(cost, 'purchase' if receipt_cost else 'default')
+
+    def action_fill_missing_costs(self):
+        self._finance()
+        for closing in self:
+            closing._fill_missing_costs()
         return True
     def action_import_counts(self):
         for closing in self:
@@ -210,7 +244,13 @@ class ClosingLine(models.Model):
     category=fields.Selection([(k,v) for k,v in PNL_CATEGORIES if k in COGS or k == _SUPPLIES],required=True,readonly=True)
     counted=fields.Boolean()
     quantity=fields.Float(digits='Product Unit',string='Actual Quantity')
-    unit_cost=fields.Monetary(string='Reviewed Unit Cost',digits=(16,6))
+    unit_cost = fields.Float(string='Reviewed Unit Cost', digits=(16, 6))
+    cost_source = fields.Selection([
+        ('purchase', 'Last billed receipt'),
+        ('default', 'Product Cost'),
+        ('manual', 'Manual entry'),
+        ('historical', 'Historical weighted average'),
+    ], readonly=True, copy=False)
     value=fields.Monetary(compute='_value',store=True)
     _one_product=models.Constraint('unique(closing_id,product_id)','One line per product is allowed.')
     @api.depends('quantity','unit_cost')
@@ -218,6 +258,8 @@ class ClosingLine(models.Model):
         for l in self:l.value=l.currency_id.round(l.quantity*l.unit_cost)
     @api.model_create_multi
     def create(self,values):
+        if any('cost_source' in value for value in values):
+            raise AccessError('Cost source is assigned automatically.')
         allowed={}
         for closing in self.env['somot.inventory.closing'].browse(list({v['closing_id'] for v in values})).sorted('id'):
             closing._lock();allowed[closing.id]=set(closing._goods().ids)
@@ -226,12 +268,25 @@ class ClosingLine(models.Model):
             if p.id not in allowed[v['closing_id']]:raise ValidationError('Choose a COGS product available to this branch.')
             closing = self.env['somot.inventory.closing'].browse(v['closing_id'])
             v['category']=_SUPPLIES if closing.valuation_type == 'supplies' else p.categ_id.somot_pnl_cost_category
+            v['cost_source'] = 'manual' if v.get('unit_cost') else False
         return super().create(values)
     def write(self,values):
+        if 'cost_source' in values:
+            raise AccessError('Cost source is assigned automatically.')
         if set(values)&{'closing_id','company_id','product_id','category'}:raise UserError('Remove and reload the line to change its product.')
         for c in self.closing_id:c._lock()
         if 'quantity' in values:values=dict(values,counted=True)
+        if 'unit_cost' in values:
+            changed = self.filtered(lambda line: line.unit_cost != values['unit_cost'])
+            if changed:
+                super(ClosingLine, changed).write(dict(values, cost_source='manual'))
+                self = self - changed
         return super().write(values)
+
+    def _set_suggested_cost(self, cost, source, **values):
+        for closing in self.closing_id:
+            closing._lock()
+        return super().write(dict(values, unit_cost=cost, cost_source=source))
     def unlink(self):
         for c in self.closing_id:c._lock()
         return super().unlink()
