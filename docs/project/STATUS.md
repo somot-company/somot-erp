@@ -1,6 +1,11 @@
 # Current state
 Updated: 2026-11-17.
 
+## Unit costs on monthly inventory counts, 2026-12-10
+
+- Draft COGS and Operating Supplies valuations suggest the latest eligible billed receipt cost for the warehouse and product variant, or the company's current Product Cost. Accounting sees the source, can fill missing values, and reviews the valuation before posting.
+- Upgraded the modules on a disposable Odoo database and verified the receipt and bill date cutoff, adjusted bill subtotal and unit cost precision, default and missing costs, and retention of a manual cost after reload. Live environments have yet to receive the change.
+
 ## Supplier line rounding on purchase orders, 2026-12-10
 
 - Draft CWH purchase orders show **Supplier Line Total** on no-VAT items. Purchase totals reflect the adjustment while the original unit price and receipt quantity are retained. Linked bills allocate the adjusted amount across received quantities.

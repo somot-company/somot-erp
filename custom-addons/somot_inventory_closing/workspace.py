@@ -95,6 +95,10 @@ class Sheet(models.Model):
             if not products and valuation_type == 'supplies':
                 raise UserError('Mark the storable products to include in Operating Supplies Closing first.')
             for offset in range(0,len(products),100):sheet.add_products(products[offset:offset+100].ids)
+        if scope == 'monthly' and mode == 'continue':
+            closing = sheet._workspace_closing()
+            if closing.state == 'draft':
+                closing._fill_missing_costs()
         return self.get_workspace(sheet.id)
 
     @api.model
@@ -104,7 +108,8 @@ class Sheet(models.Model):
         sheet=self.browse(data['sheet']['id']);closing=sheet._workspace_closing()
         if not closing:return data
         finance=self.env.su or self.env.user.has_group('account.group_account_user')
-        costs={l.product_id.id:l.unit_cost for l in closing.line_ids}
+        cost_lines = {line.product_id.id: line for line in closing.line_ids} if finance else {}
+        source_labels = dict(closing.line_ids._fields['cost_source']._description_selection(self.env))
         data['sheet']['closing']={'id':closing.id,'kind':closing.kind,'state':closing.state,'can_review':finance,'reviewed':closing.reviewed,'note':closing.note or '', 'value':closing.value if finance else False,'move_id':closing.move_id.id if finance else False}
         data['sheet']['closing']['valuation_type'] = closing.valuation_type
         data['sheet']['closing']['request_kind'] = next(
@@ -120,7 +125,11 @@ class Sheet(models.Model):
         data['categories']=[g for g in data.get('categories',[]) if any(l.product_id.categ_id.id==g['id'] for l in closing.line_ids)]
         for row in data['sheet']['lines']:
             row['required_count']=True
-            row['unit_cost']=costs.get(row['product_id'],0) if finance else None
+            cost_line = cost_lines.get(row['product_id'])
+            row['unit_cost'] = (cost_line.unit_cost if cost_line else 0) if finance else None
+            row['cost_source'] = (
+                source_labels.get(cost_line.cost_source) or ('Manual entry' if cost_line.unit_cost else 'Missing cost')
+            ) if cost_line else None
             row['new_product_uom'] = changed_units.get(row['id'])
         return data
 
@@ -146,8 +155,19 @@ class Sheet(models.Model):
                 continue
             super(BaseLine, row).write({'uom_id': new_unit.id, 'count_qty': persisted_quantity})
             refreshed |= row.product_id
-        closing.line_ids.filtered(lambda line: line.product_id in refreshed).write({'unit_cost': 0, 'counted': False})
+        closing.line_ids.filtered(lambda line: line.product_id in refreshed)._set_suggested_cost(
+            0, False, counted=False,
+        )
+        closing._fill_missing_costs()
         return {'updated_units': len(refreshed), 'pending_units': len(self._lines_with_changed_units())}
+
+    def action_fill_monthly_costs(self):
+        self.ensure_one()
+        self.check_access('write')
+        closing = self._workspace_closing()
+        if not closing:
+            raise UserError('No monthly closing is linked.')
+        return closing.action_fill_missing_costs()
 
     def action_submit(self):
         for sheet in self:
@@ -197,7 +217,9 @@ class Sheet(models.Model):
         for row in costs:
             product_id=int(row['product_id'])
             if product_id in seen or product_id not in lookup:raise UserError('Invalid closing cost row.')
-            seen.add(product_id);lookup[product_id].write({'unit_cost':float(row['unit_cost'])})
+            seen.add(product_id)
+            if row.get('edited', True):
+                lookup[product_id].write({'unit_cost': float(row['unit_cost'])})
         if set(lookup)!=seen:raise UserError('Review the complete cost list.')
         closing.write({'note':str(note or ''),'reviewed':bool(reviewed)})
         return True
