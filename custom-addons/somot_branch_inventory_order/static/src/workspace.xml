@@ -11,12 +11,12 @@
     </div>
    </div>
    <t t-if="isMonthly">
-    <button t-if="!isSupplies and costPreview and canReview" class="btn btn-light somot-entry-icon-action" t-on-click="refreshHistoricalCosts" t-att-disabled="state.busy" title="Refresh Historical Costs" aria-label="Refresh Historical Costs"><i class="fa fa-line-chart" aria-hidden="true"/></button>
-    <button t-if="canReview and !state.sheet.closing.reviewed" class="btn btn-light somot-entry-icon-action" t-on-click="fillMonthlyCosts" t-att-disabled="state.busy" title="Fill Missing Unit Costs" aria-label="Fill Missing Unit Costs"><i class="fa fa-calculator" aria-hidden="true"/></button>
-    <button t-if="!locked" class="btn btn-light somot-entry-icon-action" t-on-click="refreshMonthly" t-att-disabled="state.busy" t-att-title="isSupplies ? 'Refresh Supplies List' : 'Refresh COGS List'" t-att-aria-label="isSupplies ? 'Refresh Supplies List' : 'Refresh COGS List'"><i class="fa fa-refresh" aria-hidden="true"/></button>
-    <button t-if="locked and state.sheet.can_reset" class="btn btn-outline-primary somot-entry-icon-action" t-on-click="resetDraft" t-att-disabled="state.busy" title="Reset to Draft" aria-label="Reset to Draft"><i class="fa fa-undo" aria-hidden="true"/></button>
-    <button class="btn btn-light somot-entry-icon-action" t-on-click="history" t-att-disabled="state.busy" title="History" aria-label="History"><i class="fa fa-history" aria-hidden="true"/></button>
-    <button class="btn btn-light somot-entry-icon-action" t-on-click="newSheet" t-att-disabled="state.busy" title="New Worksheet" aria-label="New Worksheet"><i class="fa fa-file-o" aria-hidden="true"/></button>
+    <button t-if="!isSupplies and costPreview and canReview" class="btn btn-light somot-entry-icon-action" t-on-click="refreshHistoricalCosts" t-att-disabled="state.busy" aria-label="Refresh Historical Costs"><img src="/somot_branch_inventory_order/static/src/img/combo-chart.png" alt=""/></button>
+    <button t-if="canReview and !state.sheet.closing.reviewed" class="btn btn-light somot-entry-icon-action" t-on-click="fillMonthlyCosts" t-att-disabled="state.busy" aria-label="Fill Missing Unit Costs"><img src="/somot_branch_inventory_order/static/src/img/calculator.png" alt=""/></button>
+    <button t-if="!locked" class="btn btn-light somot-entry-icon-action" t-on-click="refreshMonthly" t-att-disabled="state.busy" t-att-aria-label="isSupplies ? 'Refresh Supplies List' : 'Refresh COGS List'"><img src="/somot_branch_inventory_order/static/src/img/refresh.png" alt=""/></button>
+    <button t-if="locked and state.sheet.can_reset" class="btn btn-outline-primary somot-entry-icon-action" t-on-click="resetDraft" t-att-disabled="state.busy" aria-label="Reset to Draft"><img src="/somot_branch_inventory_order/static/src/img/undo.png" alt=""/></button>
+    <button class="btn btn-light somot-entry-icon-action" t-on-click="history" t-att-disabled="state.busy" aria-label="History"><img src="/somot_branch_inventory_order/static/src/img/activity-history.png" alt=""/></button>
+    <button class="btn btn-light somot-entry-icon-action" t-on-click="newSheet" t-att-disabled="state.busy" aria-label="New Worksheet"><img src="/somot_branch_inventory_order/static/src/img/add-file.png" alt=""/></button>
    </t>
    <t t-else="">
     <button t-if="costPreview" class="btn btn-light" t-on-click="refreshHistoricalCosts" t-att-disabled="state.busy">Refresh Historical Costs</button>
@@ -24,7 +24,7 @@
     <button class="btn btn-light" t-on-click="history" t-att-disabled="state.busy"><i class="fa fa-history me-1"/>History</button>
     <button class="btn btn-light" t-on-click="newSheet" t-att-disabled="state.busy">New Worksheet</button>
    </t>
-   <button class="btn btn-light" t-att-class="{'somot-entry-icon-action':isMonthly}" t-on-click="()=&gt;state.collapsed=!state.collapsed" t-att-aria-expanded="!state.collapsed" title="Toggle transaction panel" aria-label="Toggle transaction panel"><i class="fa fa-sliders" aria-hidden="true"/></button>
+   <button class="btn btn-light" t-att-class="{'somot-entry-icon-action':isMonthly}" t-on-click="()=&gt;state.collapsed=!state.collapsed" t-att-aria-expanded="!state.collapsed" t-att-title="isMonthly ? undefined : 'Toggle transaction panel'" aria-label="Toggle transaction panel"><img t-if="isMonthly" src="/somot_branch_inventory_order/static/src/img/panel.png" alt=""/><i t-else="" class="fa fa-sliders" aria-hidden="true"/></button>
   </header>
   <div class="somot-entry-body">
    <main class="somot-entry-grid">
@@ -44,7 +44,7 @@
         <td class="somot-entry-remove-cell"><button t-if="!locked and !isMonthly" class="btn btn-link somot-entry-remove" t-on-click="()=&gt;this.removeLine(line)" t-att-disabled="state.busy" t-att-title="'Remove '+line.name" t-att-aria-label="'Remove '+line.name"><i class="fa fa-trash-o"/></button></td>
         <td><strong t-out="line.name"/></td>
         <td class="text-end"><t t-if="line.previous_qty!==false"><span t-out="number(line.previous_qty)"/> <span class="text-muted" t-out="line.previous_uom"/></t><span t-else="">—</span></td><td class="text-end" t-out="number(line.received_qty)"/><td class="text-end" t-out="number(line.on_hand_qty)"/>
-        <td><span t-out="line.uom"/><small t-if="line.new_product_uom" class="d-block text-warning">Product unit: <t t-out="line.new_product_uom"/>. Refresh list.</small></td>
+        <td><span t-out="line.uom" t-att-class="{'somot-entry-unit-changed':line.previous_count_unit || line.new_product_uom}" t-att-title="line.new_product_uom ? 'Refresh list to update to ' + line.new_product_uom : (line.previous_count_unit ? 'Previous unit: ' + line.previous_count_unit : undefined)"/></td>
         <td><input class="somot-entry-qty" type="number" min="0" step="any" inputmode="decimal" placeholder="Not counted" t-att-value="line.counted?line.count_qty:''" t-att-disabled="locked || state.busy" t-on-change="ev=&gt;this.setCount(line,ev)" t-on-keydown="focusNext" t-att-aria-label="'Closing count: '+line.name"/></td>
         <td t-if="!isMonthly"><input class="somot-entry-qty" type="number" min="0" step="any" inputmode="decimal" t-att-value="line.order_qty || ''" placeholder="0" t-att-disabled="locked || state.busy || line.count_only" t-on-change="ev=&gt;this.setOrder(line,ev)" t-on-keydown="focusNext" t-att-aria-label="'Order quantity: '+line.name"/></td>
         <t t-if="costPreview and !isMonthly"><td class="text-end"><span t-out="line.historical_cost?.unit_cost != null?number(line.historical_cost.unit_cost):'Missing'"/></td><td class="text-end"><span t-out="line.historical_cost?.estimated_cogs != null?number(line.historical_cost.estimated_cogs):'Insufficient data'"/></td></t>
@@ -55,7 +55,7 @@
      </table>
      <div t-else="" class="somot-entry-empty"><i class="fa fa-clipboard"/><h2>Count stock. Order what you need.</h2><p>Select your branch and date, then open a blank worksheet. Add only the products you want to count or order.</p></div>
     </div>
-    <footer class="somot-entry-grid-footer"><t t-if="isMonthly">Monthly Closing · Count every item · Blank = not counted · 0 = no stock · Accountant reviews costs before posting</t><t t-else="">Choose a group to add its products · Blank = not counted · 0 = counted and empty · Only positive order quantities are sent.</t></footer>
+    <footer class="somot-entry-grid-footer"><t t-if="isMonthly">Monthly Closing · Count every item · Blank = not counted · 0 = no stock · Accountant reviews costs before posting <a class="somot-entry-icon-credit" href="https://icons8.com" target="_blank" rel="noopener noreferrer">Icons by Icons8</a></t><t t-else="">Choose a group to add its products · Blank = not counted · 0 = counted and empty · Only positive order quantities are sent.</t></footer>
    </main>
    <aside class="somot-entry-panel" aria-label="Inventory transaction">
     <div class="somot-entry-panel-content">
