@@ -1,6 +1,11 @@
 # Current state
 Updated: 2026-11-17.
 
+## Monthly count grid controls
+
+- Removed inline cost-source text from the grid. Monthly toolbar actions use labeled icon buttons with tooltips. Missing Cost combines with count and group filters. Product name and numeric headers toggle sorting.
+- Source checks and JavaScript interaction checks passed. Local UAT port 8070 was unavailable, so live visual verification is pending.
+
 ## Unit costs on monthly inventory counts, 2026-12-10
 
 - Draft COGS and Operating Supplies valuations suggest the latest eligible billed receipt cost for the warehouse and product variant, or the company's current Product Cost. Accounting sees the source, can fill missing values, and reviews the valuation before posting.
