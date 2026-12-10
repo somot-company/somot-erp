@@ -171,9 +171,10 @@ export class InventoryWorkspace extends Component {
    await this.persist();
    const result=await this.orm.call("somot.inventory.sheet","action_refresh_monthly_products",[[this.state.sheet.id]]);
    this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));
-   if(result.updated_units){
-    this.notify.add("Product units updated. Changed units are shown in red.",{type:"success"});
-   }
+   const message = result.updated_units
+    ? "Units and suggested costs refreshed. Changed units are shown in red."
+    : "Product list and suggested costs refreshed.";
+   this.notify.add(message,{type:"success"});
   } finally {
    this.state.busy=false;
   }
