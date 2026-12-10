@@ -1,6 +1,10 @@
 # Current state
 Updated: 2026-11-17.
 
+## Combined monthly unit and cost refresh
+
+- The draft monthly list refresh updates units and recomputes suggested costs for existing and newly added rows. Manual costs are preserved and converted when the base unit changes to a compatible unit.
+
 ## Unit refresh and monthly toolbar
 
 - Draft monthly counts update changed base units in place. Compatible quantities are converted. Entered numbers carry over if no conversion exists. Changed unit names appear in red with the previous unit available on hover.

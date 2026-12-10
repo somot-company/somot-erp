@@ -149,6 +149,7 @@ class Sheet(models.Model):
         products=closing.line_ids.product_id-self.line_ids.product_id
         for offset in range(0,len(products),100):self.add_products(products[offset:offset+100].ids)
         refreshed = self.env['product.product']
+        valuation_lines = {line.product_id.id: line for line in closing.line_ids}
         for row in self._lines_with_changed_units():
             old_unit = row.uom_id
             new_unit = row.product_id.uom_id
@@ -156,14 +157,18 @@ class Sheet(models.Model):
                 'uom_id': new_unit.id,
                 'previous_count_unit_name': old_unit.display_name,
             }
-            if row.counted and old_unit._has_common_reference(new_unit):
+            convertible = old_unit._has_common_reference(new_unit)
+            if row.counted and convertible:
                 values['count_qty'] = old_unit._compute_quantity(row.count_qty, new_unit, round=False)
             super(BaseLine, row).write(values)
             refreshed |= row.product_id
-        closing.line_ids.filtered(lambda line: line.product_id in refreshed)._set_suggested_cost(
-            0, False, counted=False,
-        )
-        closing._fill_missing_costs()
+            line = valuation_lines[row.product_id.id]
+            if line.cost_source == 'manual' or (line.unit_cost and not line.cost_source):
+                cost = old_unit._compute_price(line.unit_cost, new_unit) if convertible else line.unit_cost
+                line._set_suggested_cost(cost, 'manual', counted=False)
+            else:
+                line._set_suggested_cost(0, False, counted=False)
+        closing._fill_missing_costs(refresh_suggestions=True)
         return {'updated_units': len(refreshed)}
 
     def action_fill_monthly_costs(self):
