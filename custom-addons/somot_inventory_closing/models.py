@@ -110,14 +110,16 @@ class Closing(models.Model):
             closing._fill_missing_costs()
         return True
 
-    def _fill_missing_costs(self):
+    def _fill_missing_costs(self, refresh_suggestions=False):
         self.ensure_one()
         self._lock()
         if self.reviewed:
             return
         stale_products = self.inventory_sheet_id._lines_with_changed_units().product_id
         lines = self.line_ids.filtered(lambda line:
-            not line.unit_cost and not line.cost_source and line.product_id not in stale_products
+            line.product_id not in stale_products
+            and ((not line.unit_cost and not line.cost_source)
+                 or (refresh_suggestions and line.cost_source in ('purchase', 'default', 'historical')))
         )
         if not lines:
             return
@@ -133,7 +135,11 @@ class Closing(models.Model):
             receipt_cost = costs.get(line.product_id.id)
             cost = receipt_cost or defaults[line.product_id.id]
             if cost > 0 and math.isfinite(cost) and round(cost, 6):
-                line._set_suggested_cost(cost, 'purchase' if receipt_cost else 'default')
+                source = 'purchase' if receipt_cost else 'default'
+            else:
+                cost, source = 0, False
+            if round(cost, 6) != line.unit_cost or source != line.cost_source:
+                line._set_suggested_cost(cost, source)
 
     def action_fill_missing_costs(self):
         self._finance()
