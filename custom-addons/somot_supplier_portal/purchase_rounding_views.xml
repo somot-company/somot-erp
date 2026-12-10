@@ -1,0 +1,23 @@
+<odoo>
+    <record id="purchase_order_supplier_line_total" model="ir.ui.view">
+        <field name="name">purchase.order.supplier.line.total</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']" position="before">
+                <field name="somot_show_supplier_line_total" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+                <field name="somot_supplier_line_total" widget="monetary" optional="show"
+                       column_invisible="not parent.somot_show_supplier_line_total"
+                       invisible="display_type or is_downpayment"
+                       readonly="parent.state not in ('draft', 'sent') or qty_invoiced"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="after">
+                <field name="somot_supplier_line_total" widget="monetary"
+                       invisible="not parent.somot_show_supplier_line_total or display_type or is_downpayment"
+                       readonly="parent.state not in ('draft', 'sent') or qty_invoiced"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

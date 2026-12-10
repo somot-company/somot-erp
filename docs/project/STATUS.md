@@ -1,6 +1,11 @@
 # Current state
 Updated: 2026-11-17.
 
+## Supplier line rounding on purchase orders, 2026-12-10
+
+- Draft CWH purchase orders show **Supplier Line Total** on no-VAT items. Purchase totals reflect the adjustment while the original unit price and receipt quantity are retained. Linked bills allocate the adjusted amount across received quantities.
+- Isolated Odoo verification passed for purchase approval, partial receipts and two draft bills whose amounts reconcile to the original purchase total. The fixture was rolled back. Live environments have yet to receive this change.
+
 ## Supplier line rounding, 2026-12-09
 
 - Draft CWH vendor bills and credit notes show **Supplier Line Total** for rounding individual amounts without VAT. The original quantity, discount and unit price remain visible. The adjusted amount posts on the product or expense line and updates the native payable.
