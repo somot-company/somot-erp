@@ -5,6 +5,17 @@ import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
+const productNameOrder = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+const monthlySortValues = {
+ product: line => line.name,
+ previous: line => line.previous_qty === false ? null : line.previous_qty,
+ received: line => line.received_qty,
+ onhand: line => line.on_hand_qty,
+ closing: line => line.counted ? line.count_qty : null,
+ unitcost: line => line.unit_cost,
+ value: line => line.counted ? line.count_qty * (line.unit_cost || 0) : null,
+};
+
 export class InventoryWorkspace extends Component {
  static template="somot_branch_inventory_order.Workspace";
  static props=["*"];
@@ -13,6 +24,9 @@ export class InventoryWorkspace extends Component {
   this.orm=useService("orm");this.action=useService("action");this.notify=useService("notification");this.dialog=useService("dialog");
   const d=new Date();const day=[d.getFullYear(),`${d.getMonth()+1}`.padStart(2,"0"),`${d.getDate()}`.padStart(2,"0")].join("-");
   this.state=useState({branches:[],catalogGroups:[],sheet:null,company:"",warehouse:"",date:day,scope:"daily",closingKind:"monthly",search:"",category:"",filter:"counted",dirty:false,busy:false,collapsed:false,suggestions:[],searching:false,showSuggestions:false,removedIds:[],editingIds:[],columnWidths:{}});
+  this.state.missingCostOnly = false;
+  this.state.sortKey = null;
+  this.state.sortDescending = false;
   useSetupAction({getLocalState:()=>({sheet_id:this.state.sheet?.id || false}),beforeLeave:async()=>{if(this.state.busy)return false;const okay=await this.discardOkay();if(okay)this.state.dirty=false;return okay;}});
   this.unload=(ev)=>{if(this.state.dirty){ev.preventDefault();ev.returnValue="";}};
   window.addEventListener("beforeunload",this.unload);
@@ -20,6 +34,12 @@ export class InventoryWorkspace extends Component {
   onWillStart(async()=>{this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[(this.props.state?.sheet_id ?? this.props.action.params?.sheet_id) || false]));});
  }
  apply(data) {
+  if (data.sheet?.id !== this.state.sheet?.id) {
+   this.state.missingCostOnly = false;
+   this.state.sortKey = null;
+   this.state.sortDescending = false;
+   this.state.filter = data.sheet?.closing ? "all" : "counted";
+  }
   this.state.branches=data.branches;this.state.catalogGroups=data.categories || [...new Set((data.sheet?.lines || []).map(l=>l.category))].map(name=>({id:name,name,full_name:name}));
   if(data.sheet){this.state.sheet=data.sheet;this.state.company=`${data.sheet.company_id}`;this.state.warehouse=`${data.sheet.warehouse_id}`;this.state.date=data.sheet.date;this.state.scope=data.sheet.scope;if(data.sheet.closing)this.state.closingKind=data.sheet.closing.request_kind || data.sheet.closing.kind;}
   else if(!this.state.company && data.branches.length){const branch=data.branches.find(b=>b.id===data.default_company_id);this.state.company=branch?`${branch.id}`:"";this.state.warehouse=branch?`${branch.warehouses[0]?.id || ""}`:"";if(branch?.closing_only)this.state.scope="monthly";}
@@ -44,7 +64,43 @@ export class InventoryWorkspace extends Component {
  get required(){return this.lines.filter(l=>l.required_count).length;}
  get requiredCounted(){return this.lines.filter(l=>l.required_count && l.counted).length;}
  get ordered(){return this.lines.filter(l=>l.order_qty>0).length;}
- get visibleLines(){const q=this.normalize(this.state.search).trim();return this.lines.filter(l=>(!q || q.split(/\s+/).every(word=>this.normalize(`${l.code} ${l.name}`).includes(word))) && (!this.state.category || l.category===this.state.category) && (this.state.filter==="all" || (this.state.filter==="counted" && (l.counted || this.state.editingIds.includes(l.id))) || (this.state.filter==="uncounted" && !l.counted) || (this.state.filter==="order" && l.order_qty>0)));}
+ get showsMonthlyCosts() { return Boolean(this.isMonthly && this.state.sheet.closing.can_review); }
+ get missingCostCount() { return this.lines.filter(line => !(line.unit_cost > 0)).length; }
+ get visibleLines() {
+  const words = this.normalize(this.state.search).trim().split(/\s+/).filter(Boolean);
+  const rows = this.lines.filter(line =>
+   words.every(word => this.normalize(`${line.code} ${line.name}`).includes(word)) &&
+   (!this.state.category || line.category === this.state.category) &&
+   (!this.showsMonthlyCosts || !this.state.missingCostOnly || !(line.unit_cost > 0)) &&
+   (this.state.filter === "all" ||
+    (this.state.filter === "counted" && (line.counted || this.state.editingIds.includes(line.id))) ||
+    (this.state.filter === "uncounted" && !line.counted) ||
+    (this.state.filter === "order" && line.order_qty > 0))
+  );
+  const getValue = this.isMonthly && monthlySortValues[this.state.sortKey];
+  if (!getValue) return rows;
+  const direction = this.state.sortDescending ? -1 : 1;
+  return rows.sort((a, b) => {
+   const left = getValue(a), right = getValue(b);
+   if (left == null) return right == null ? 0 : 1;
+   if (right == null) return -1;
+   return direction * (typeof left === "string" ? productNameOrder.compare(left, right) : left - right);
+  });
+ }
+ sortBy(key) {
+  this.state.sortDescending = this.state.sortKey === key && !this.state.sortDescending;
+  this.state.sortKey = key;
+ }
+ sortDirection(key) {
+  if (!this.isMonthly || !monthlySortValues[key]) return undefined;
+  if (this.state.sortKey !== key) return "none";
+  return this.state.sortDescending ? "descending" : "ascending";
+ }
+ sortIcon(key) {
+  const direction = this.sortDirection(key);
+  if (direction === "none") return "fa-sort";
+  return direction === "ascending" ? "fa-sort-asc" : "fa-sort-desc";
+ }
  normalize(text){return (text || "").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/đ/g,"d");}
  searchKeydown(ev){if(ev.key==="Escape")this.state.showSuggestions=false;}
  searchInput(ev){
@@ -115,7 +171,6 @@ export class InventoryWorkspace extends Component {
    await this.persist();
    const result=await this.orm.call("somot.inventory.sheet","action_refresh_monthly_products",[[this.state.sheet.id]]);
    this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));
-   this.state.filter="all";
    if(result.pending_units){
     this.notify.add("Some counts need re-entry. Clear the marked counts, refresh the list, then recount in the new units.",{type:"warning",sticky:true});
    }else if(result.updated_units){
@@ -156,7 +211,8 @@ export class InventoryWorkspace extends Component {
  async changeGroup(ev){
   const name=ev.target.value;
   clearTimeout(this.searchTimer);this.searchSerial++;this.state.showSuggestions=false;this.state.search="";
-  if(!name || this.locked || this.isMonthly){this.state.category=name;this.state.filter="all";return;}
+  if(this.isMonthly){this.state.category=name;return;}
+  if(!name || this.locked){this.state.category=name;this.state.filter="all";return;}
   const group=this.state.catalogGroups.find(g=>g.full_name===name);
   if(!group)return;
   this.state.busy=true;
