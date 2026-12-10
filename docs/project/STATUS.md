@@ -1,6 +1,11 @@
 # Current state
 Updated: 2026-11-17.
 
+## Unit refresh and monthly toolbar
+
+- Draft monthly counts update changed base units in place. Compatible quantities are converted. Entered numbers carry over if no conversion exists. Changed unit names appear in red with the previous unit available on hover.
+- Toolbar controls use Icons8 Windows 11 Outline PNGs and black tooltips. Source and Sass checks passed. An isolated Odoo upgrade verified compatible conversion, retained incompatible quantity, counted zero, blank counts, and the old-unit marker on reload. Live visual verification and release are pending.
+
 ## Monthly count grid controls
 
 - Removed inline cost-source text from the grid. Monthly toolbar actions use labeled icon buttons with tooltips. Missing Cost combines with count and group filters. Product name and numeric headers toggle sorting.

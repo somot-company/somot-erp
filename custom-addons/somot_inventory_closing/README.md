@@ -7,7 +7,7 @@ Monthly Closing: choose a completed month-end date and either Initial Opening In
 
 Enter counts on the same spreadsheet. Blank means uncounted, explicit 0 means empty. Submit Monthly Count requires the complete COGS list. Refresh COGS List adds newly eligible products without clearing existing counts. Non-COGS cleaning/stationery/tools are excluded by the P&L category mapping.
 
-Refresh COGS List and Refresh Supplies List also sync changed product base units on draft worksheets. Counts convert only when the units share a common reference and the available precision preserves the quantity. Clear a flagged count, refresh the list, then enter the quantity in the new unit. Re-enter reviewed unit costs for changed products before posting.
+Refresh COGS List and Refresh Supplies List sync changed base units on draft worksheets without clearing counts. The worksheet converts quantities for units that share a common reference. When no conversion exists, it carries the entered number into the new unit for review. Changed unit names appear in red and show the previous unit on hover. Blank counts and counted zeros retain their status. Affected costs receive new suggestions for review.
 
 Accountant opens the same worksheet from History. Unit Cost and inventory value appear on the same grid for accounting users. Review company-currency costs per product base unit, excluding recoverable VAT; initial standard costs are references only. Enter valuation/coverage notes and check review, then Close Inventory. Save Review supports unfinished work. Return for Correction restores only unposted count-only monthly worksheets to Draft; no extra orders are generated. Posted closings are immutable.
 
