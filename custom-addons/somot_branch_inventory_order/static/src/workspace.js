@@ -82,10 +82,13 @@ export class InventoryWorkspace extends Component {
  }
  setCount(line,ev){const value=ev.target.value.trim();const n=value===""?null:Number(value);if(n!==null && (!Number.isFinite(n)||n<0)){ev.target.value=line.counted?line.count_qty:"";this.notify.add("Enter a non-negative quantity.",{type:"warning"});return;}line.counted=n!==null;line.count_qty=n ?? 0;if(this.isMonthly)this.state.sheet.closing.reviewed=false;if(line.historical_cost){line.historical_cost.estimated_cogs=null;line.historical_cost.issues=["Count changed: save or refresh to recalculate"];}this.state.dirty=true;}
  setOrder(line,ev){const n=Number(ev.target.value);if(!Number.isFinite(n)||n<0){ev.target.value=line.order_qty;return;}line.order_qty=n;this.state.dirty=true;}
- setCost(line,ev){const n=Number(ev.target.value);if(!Number.isFinite(n)||n<0){ev.target.value=line.unit_cost;return;}line.unit_cost=n;this.state.sheet.closing.reviewed=false;this.state.dirty=true;}
+ setCost(line,ev){const n=Number(ev.target.value);if(!Number.isFinite(n)||n<0){ev.target.value=line.unit_cost;return;}if(n===line.unit_cost)return;line.unit_cost=n;line.cost_edited=true;this.state.sheet.closing.reviewed=false;this.state.dirty=true;}
  async persist(){
   if(!this.locked)await this.orm.call("somot.inventory.sheet","save_workspace",[[this.state.sheet.id],this.lines.map(l=>({id:l.id,count_qty:l.counted?l.count_qty:null,order_qty:l.order_qty})),this.state.sheet.note,this.state.removedIds]);
-  if(this.canReview)await this.orm.call("somot.inventory.sheet","save_monthly_review",[[this.state.sheet.id],this.lines.map(l=>({product_id:l.product_id,unit_cost:l.unit_cost})),this.state.sheet.closing.note,this.state.sheet.closing.reviewed]);
+  if(this.canReview){
+   await this.orm.call("somot.inventory.sheet","save_monthly_review",[[this.state.sheet.id],this.lines.map(l=>({product_id:l.product_id,unit_cost:l.unit_cost,edited:Boolean(l.cost_edited)})),this.state.sheet.closing.note,this.state.sheet.closing.reviewed]);
+   for(const line of this.lines)line.cost_edited=false;
+  }
   this.state.removedIds=[];this.state.dirty=false;
  }
  async save(){this.state.busy=true;try{await this.persist();if(this.costPreview)this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));this.notify.add("Changes saved.",{type:"success"});}finally{this.state.busy=false;}}
@@ -95,6 +98,16 @@ export class InventoryWorkspace extends Component {
  }
  async refreshHistoricalCosts(){
   this.state.busy=true;try{await this.persist();if(this.isMonthly)await this.orm.call("somot.inventory.sheet","action_refresh_historical_costs",[[this.state.sheet.id]]);this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));this.notify.add("Historical costs refreshed. Review missing data and pending bills.",{type:"info"});}finally{this.state.busy=false;}
+ }
+ async fillMonthlyCosts(){
+  this.state.busy=true;
+  try {
+   await this.persist();
+   await this.orm.call("somot.inventory.sheet","action_fill_monthly_costs",[[this.state.sheet.id]]);
+   this.apply(await this.orm.call("somot.inventory.sheet","get_workspace",[this.state.sheet.id]));
+  } finally {
+   this.state.busy=false;
+  }
  }
  async refreshMonthly(){
   this.state.busy=true;

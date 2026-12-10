@@ -9,7 +9,7 @@ from odoo.addons.somot_revenue_control.models.pnl_config import COGS
 class Warehouse(models.Model):
     _inherit='stock.warehouse'
 
-    def _receipt_cost_values(self,moves,as_of):
+    def _receipt_cost_values(self,moves,as_of,posted_only=False):
         """Allocate posted bill quantities to received quantities, then provisional PO cost.
         Never use a selling pricelist or today's standard_price for historical costing.
         """
@@ -19,6 +19,20 @@ class Warehouse(models.Model):
             receipts=self.env['stock.move'].search([('purchase_line_id','=',pl.id),('state','=','done'),('origin_returned_move_id','=',False)],order='date,id')
             receipts=receipts.filtered(lambda x:x.location_dest_id.usage=='internal' and fields.Datetime.context_timestamp(x.with_context(tz='Asia/Manila'),x.picking_id.date_done or x.date).date()<=as_of)
             bills=pl.invoice_lines.filtered(lambda l:l.move_id.state=='posted' and l.display_type=='product')
+            if posted_only:
+                receipts = receipts.filtered(lambda move:
+                    move.company_id == company
+                    and move.product_id == pl.product_id
+                    and move.location_id.usage == 'supplier'
+                    and move.product_uom._has_common_reference(move.product_id.uom_id)
+                ).sorted(lambda move: (move.picking_id.date_done or move.date, move.id))
+                bills = bills.filtered(lambda line:
+                    line.company_id == company and line.move_id.date <= as_of
+                    and (line.move_id.invoice_date or line.move_id.date) <= as_of
+                    and line.product_id == pl.product_id
+                    and line.product_uom_id
+                    and line.product_uom_id._has_common_reference(line.product_id.uom_id)
+                )
             nonrecoverable=bills.move_id.line_ids.filtered(lambda l:l.tax_line_id and l.account_id.account_type in ('expense','expense_direct_cost'))
             if nonrecoverable:
                 for move in receipts:result[move.id]=(None,{'Nonrecoverable tax requires inventory cost allocation review'},[])
@@ -30,13 +44,14 @@ class Warehouse(models.Model):
             for bill in bills.filtered(lambda l:l.move_id.move_type=='in_invoice').sorted(lambda l:(l.move_id.date,l.id)):
                 qty=bill.product_uom_id._compute_quantity(bill.quantity,bill.product_id.uom_id,round=False)
                 if qty<=0:continue
-                amount=bill.currency_id._convert(bill.price_subtotal,company.currency_id,company,bill.move_id.date)
+                amount=bill.currency_id._convert(bill.price_subtotal,company.currency_id,company,bill.move_id.date,round=not posted_only)
                 chunks.append([qty,amount/qty,bill.move_id.id])
             if any(chunk[1]<0 for chunk in chunks) or len({round(chunk[1],6) for chunk in chunks})>1:
                 for move in receipts:result[move.id]=(None,{'Multiple bill prices on one PO line: receipt allocation requires review'},[])
                 continue
-            purchase_price=pl.price_unit*(1-(pl.discount if 'discount' in pl._fields else 0)/100)
-            purchase_price=pl.product_uom_id._compute_price(purchase_price,pl.product_id.uom_id)
+            if not posted_only:
+                purchase_price=pl.price_unit*(1-(pl.discount if 'discount' in pl._fields else 0)/100)
+                purchase_price=pl.product_uom_id._compute_price(purchase_price,pl.product_id.uom_id)
             index=0
             for move in receipts:
                 qty=move.product_uom._compute_quantity(move.quantity,move.product_id.uom_id,round=False)
@@ -45,11 +60,39 @@ class Warehouse(models.Model):
                     chunk=chunks[index];take=min(remaining,chunk[0]);value+=take*chunk[1];remaining-=take;chunk[0]-=take;sources.append(chunk[2])
                     if chunk[0]<0.000001:index+=1
                 if remaining>0.000001:
-                    provisional=pl.currency_id._convert(purchase_price,company.currency_id,company,fields.Datetime.context_timestamp(move.with_context(tz='Asia/Manila'),move.picking_id.date_done or move.date).date())
-                    if provisional<=0:issues.add('Missing purchase cost')
-                    else:value+=remaining*provisional;issues.add('Pending vendor bill: PO price used')
+                    if posted_only:
+                        issues.add('Missing purchase cost')
+                    else:
+                        provisional=pl.currency_id._convert(purchase_price,company.currency_id,company,fields.Datetime.context_timestamp(move.with_context(tz='Asia/Manila'),move.picking_id.date_done or move.date).date())
+                        if provisional<=0:issues.add('Missing purchase cost')
+                        else:value+=remaining*provisional;issues.add('Pending vendor bill: PO price used')
                 result[move.id]=(value/qty if qty>0 and 'Missing purchase cost' not in issues else None,issues,list(set(sources)))
         return result
+
+    def _latest_billed_receipt_costs(self, as_of, products):
+        self.ensure_one()
+        utc_end = datetime.combine(
+            as_of + timedelta(days=1), time.min, tzinfo=ZoneInfo('Asia/Manila'),
+        ).astimezone(ZoneInfo('UTC')).replace(tzinfo=None)
+        moves = self.env['stock.move'].search([
+            ('company_id', '=', self.company_id.id),
+            ('product_id', 'in', products.ids),
+            ('purchase_line_id', '!=', False),
+            ('origin_returned_move_id', '=', False),
+            ('state', '=', 'done'),
+            ('location_id.usage', '=', 'supplier'),
+            ('location_dest_id.usage', '=', 'internal'),
+            ('location_dest_id', 'child_of', self.view_location_id.id),
+            '|', ('picking_id.date_done', '<', utc_end),
+            '&', ('picking_id.date_done', '=', False), ('date', '<', utc_end),
+        ])
+        prices = self._receipt_cost_values(moves, as_of, posted_only=True)
+        latest = {}
+        for move in moves.sorted(lambda row: (row.picking_id.date_done or row.date, row.id), reverse=True):
+            cost, issues, bills = prices.get(move.id, (None, (), ()))
+            if cost and cost > 0 and not issues and bills:
+                latest.setdefault(move.product_id.id, cost)
+        return latest
 
     def _manufacturing_receipt_values(self,moves,as_of,stack):
         return {}
@@ -170,7 +213,8 @@ class Sheet(models.Model):
         costs=self.warehouse_id._historical_cogs(self.date,closing.line_ids.product_id,{l.product_id.id:l.count_qty for l in self.line_ids if l.counted})
         for line in closing.line_ids:
             info=costs.get(line.product_id.id,{})
-            if info.get('unit_cost') is not None and info.get('status')!='missing':line.write({'unit_cost':info['unit_cost']})
+            if info.get('unit_cost') is not None and info.get('status')!='missing':
+                line._set_suggested_cost(info['unit_cost'], 'historical')
         closing.write({'reviewed':False})
         closing.message_post(body='Historical weighted-average cost suggestions refreshed from posted bills / pending PO receipts. Review all costs and missing-data warnings before closing.')
         return True
