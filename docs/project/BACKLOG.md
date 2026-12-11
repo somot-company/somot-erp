@@ -925,3 +925,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH dates: copy PO dates to sale and delivery, preserve on confirmation, support opt-in December 2026 demo dispatch and narrowly correct S00025.
 
 - CWH December demo: align historical branch PO, deliveries, receipts and linked invoice pair. Correct S00025 without duplicating commercial documents.
+
+- 2026-12-11 | Excel Mode, all companies | Deferred numeric navigation and paste implemented. Follow up with branch acceptance on bills, receipts, standalone lists and Petty Cash, especially validation failures and slow networks.

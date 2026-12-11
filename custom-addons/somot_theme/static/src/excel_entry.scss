@@ -9,3 +9,25 @@
         scroll-margin-block: 52px;
     }
 }
+
+.o_web_client .o_list_table td {
+    &:has(> .somot_xl_editor), &[data-xl-value] { position: relative; }
+    &[data-xl-value]::after, > input.somot_xl_editor {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0 .5rem;
+        background: white;
+        text-align: right;
+        z-index: 1;
+    }
+    &[data-xl-value]::after {
+        content: attr(data-xl-value);
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        pointer-events: none;
+    }
+    > input.somot_xl_editor { z-index: 2; border: 2px solid #65952d; }
+}
