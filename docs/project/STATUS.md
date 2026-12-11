@@ -1079,3 +1079,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Petty Cash | Restored Finance gray table fills, framed the expense field and moved Fluent glyphs to individual column labels. Nunito 20px with 500 body and 700 headings and emphasis. Chrome fixture computed styles and source checks passed. Signed-in visual acceptance pending.
 
 - Petty Cash | Plus action, automatic empty entry, cancel, draft save, newest-first date ordering, receipt space and white worksheet. Isolated Odoo Chrome checks covered CWH and a branch, including backdated insertion. Both views passed in six fund companies.
+
+- Petty Cash | Soft green, gray and amber receipt states with Fluent icons and transparent row actions. Isolated Chrome tests covered CWH file attachment, removal, toggle, cancel, branch missing status and tooltip contrast.

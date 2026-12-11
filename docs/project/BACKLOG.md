@@ -909,3 +909,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Petty Cash | Review signed-in Petty Cash column sizing at 20px on branch devices.
 
 - Petty Cash | Confirm top-entry flow with branch users after rollout.
+
+- Petty Cash | Collect branch feedback on receipt status recognition and action visibility.

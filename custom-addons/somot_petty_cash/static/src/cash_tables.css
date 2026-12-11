@@ -219,12 +219,8 @@ body .somot-petty-entry :is(.sm-cash-lines .o_list_table, .somot-cwh-settlement-
     line-height: 28px !important;
     font-weight: inherit;
 }
-body .somot-petty-entry .sm-cash-lines .o_list_table :is(strong, b, .fw-bold, .somot-receipt-pill, .o_field_x2many_list_row_add a) {
+body .somot-petty-entry .sm-cash-lines .o_list_table :is(strong, b, .fw-bold, .o_field_x2many_list_row_add a) {
     font: 700 20px/28px Nunito, sans-serif !important;
-}
-body .somot-petty-entry .sm-cash-lines .o_list_table .somot-receipt-pill {
-    height: 34px;
-    padding-inline: 9px;
 }
 @media (max-width: 940px) {
     .somot-petty-entry .somot-cwh-settlement .somot-cwh-settlement-metrics { grid-template-columns: 1fr; }
@@ -284,6 +280,98 @@ body.somot-shell-active .o_action_manager .somot-petty-worksheet-view .sm-cash-h
     body .somot-petty-entry .sm-cash-lines .o_list_table th.o_list_actions_header { width: 88px !important; }
 }
 body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="petty_receipt_ids"] { min-width: 266px !important; }
-body .somot-petty-entry .sm-cash-lines .o_list_table td[name="petty_receipt_ids"] .somot-receipt-pill.is-choice {
-    padding-inline: 6px;
+
+/* Separate the evidence choice from the save/cancel actions. */
+.somot-compact-receipts,
+.somot-compact-receipts :is(.o_file_input, .o_file_input_trigger) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+body .somot-compact-receipts .somot-receipt-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 16px 16px 16px 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #e4f5e8 !important;
+    color: #176638 !important;
+}
+body .somot-compact-receipts .somot-receipt-pill.is-no-receipt {
+    background: #eeefef !important;
+    color: #52565b !important;
+}
+body .somot-compact-receipts .somot-receipt-pill.is-no-receipt[aria-pressed="true"] {
+    background: #dce0e3 !important;
+    color: #30383e !important;
+}
+body .somot-compact-receipts .somot-receipt-pill.is-missing {
+    background: #fff0d6 !important;
+    color: #914a07 !important;
+}
+body .somot-compact-receipts button.somot-receipt-pill:hover { filter: brightness(.96); }
+body .somot-compact-receipts .somot-receipt-pill,
+body .somot-compact-receipts .somot-receipt-pill > span,
+body .somot-petty-entry .sm-cash-lines .o_list_table .somot-compact-receipts .somot-receipt-pill > span {
+    font: 700 15px/20px Nunito, sans-serif !important;
+}
+body .somot-compact-receipts .somot-receipt-pill > span { color: inherit !important; }
+body .somot-petty-entry .somot-row-actions .somot-row-action-btn,
+body .somot-compact-receipts :is(.somot-receipt-add-more, .somot-receipt-remove) {
+    display: inline-flex !important;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #696e72 !important;
+    cursor: pointer;
+}
+body .somot-petty-entry .somot-row-actions .is-done,
+body .somot-petty-entry .somot-row-actions .is-edit:hover,
+body .somot-compact-receipts .somot-receipt-add-more:hover { color: #168238 !important; }
+body .somot-petty-entry .somot-row-actions .is-delete:is(:hover,:focus-visible),
+body .somot-compact-receipts .somot-receipt-remove:is(:hover,:focus-visible) { color: #c82d40 !important; }
+body :is(.somot-row-actions, .somot-compact-receipts) button:focus-visible {
+    outline: 2px solid #43825a !important;
+    outline-offset: 1px;
+}
+body :is(.somot-row-actions, .somot-compact-receipts) i.sm-cash-icon {
+    display: inline-block;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    color: inherit !important;
+    background: currentColor !important;
+    mask: var(--sm-action-icon) center / contain no-repeat;
+    pointer-events: none;
+}
+.sm-cash-icon.sm-attach { --sm-action-icon: url("/somot_petty_cash/static/src/fluent/attach.svg"); }
+.sm-cash-icon.sm-add { --sm-action-icon: url("/somot_petty_cash/static/src/fluent/add.svg"); }
+.sm-cash-icon.sm-checkmark { --sm-action-icon: url("/somot_petty_cash/static/src/fluent/checkmark.svg"); }
+.sm-cash-icon.sm-delete { --sm-action-icon: url("/somot_petty_cash/static/src/fluent/delete.svg"); }
+.sm-cash-icon.sm-dismiss { --sm-action-icon: url("/somot_petty_cash/static/src/fluent/dismiss.svg"); }
+.sm-cash-icon.sm-edit { --sm-action-icon: url("/somot_petty_cash/static/src/fluent/edit.svg"); }
+.sm-cash-icon.sm-prohibited { --sm-action-icon: url("/somot_petty_cash/static/src/fluent/prohibited.svg"); }
+.sm-cash-icon.sm-warning { --sm-action-icon: url("/somot_petty_cash/static/src/fluent/warning.svg"); }
+
+/* Odoo mounts tooltips in the overlay container outside the worksheet. */
+body:has(.somot-petty-entry) .o-tooltip.tooltip-inner {
+    background: #000 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+body:has(.somot-petty-entry) .o-tooltip.tooltip-inner,
+body:has(.somot-petty-entry) .o-tooltip.tooltip-inner > span {
+    color: #fff !important;
+    font-weight: 700 !important;
 }

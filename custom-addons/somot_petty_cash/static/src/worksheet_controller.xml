@@ -49,39 +49,42 @@
   <t t-name="somot_petty_cash.CompactReceipts">
     <div class="somot-compact-receipts" t-on-click.stop="">
       <t t-if="files.length">
-        <button type="button" class="somot-receipt-pill is-attached" t-on-click.stop="openPreview" title="View receipt beside the worksheet" aria-label="View receipt">
-          <i class="fa fa-check" aria-hidden="true"/>
+        <button type="button" class="somot-receipt-pill is-attached" t-on-click.stop="openPreview" data-tooltip="View receipt beside the worksheet" aria-label="View receipt">
+          <i class="sm-cash-icon sm-attach" aria-hidden="true"/>
           <span t-if="files.length === 1">Receipt</span>
           <span t-else=""><t t-esc="files.length"/> files</span>
-          <i class="fa fa-eye somot-receipt-pill-eye" aria-hidden="true"/>
+
         </button>
         <FileInput t-if="!props.readonly" multiUpload="true" onUpload.bind="onFileUploaded" resModel="props.record.resModel" resId="props.record.resId or 0">
-          <button type="button" class="btn btn-link somot-receipt-add-more" title="Add another receipt" aria-label="Add another receipt">
-            <i class="fa fa-plus" aria-hidden="true"/>
+          <button type="button" class="btn btn-link somot-receipt-add-more" data-tooltip="Add another receipt" aria-label="Add another receipt">
+            <i class="sm-cash-icon sm-add" aria-hidden="true"/>
           </button>
         </FileInput>
-        <button t-if="!props.readonly" type="button" class="btn btn-link somot-receipt-remove" title="Remove receipts" aria-label="Remove receipts" t-on-click.stop="clearReceipts">
-          <i class="fa fa-times" aria-hidden="true"/>
+        <button t-if="!props.readonly" type="button" class="btn btn-link somot-receipt-remove" data-tooltip="Remove receipts" aria-label="Remove receipts" t-on-click.stop="clearReceipts">
+          <i class="sm-cash-icon sm-dismiss" aria-hidden="true"/>
         </button>
       </t>
       <t t-elif="!props.readonly">
         <FileInput multiUpload="true" onUpload.bind="onFileUploaded" resModel="props.record.resModel" resId="props.record.resId or 0">
-          <button type="button" class="somot-receipt-pill is-missing is-choice" title="Attach receipt" aria-label="Attach receipt">
-            <i class="fa fa-paperclip" aria-hidden="true"/><span>Receipt</span>
+          <button type="button" class="somot-receipt-pill is-attach is-choice" data-tooltip="Attach receipt" aria-label="Attach receipt">
+            <i class="sm-cash-icon sm-attach" aria-hidden="true"/><span>Attach</span>
           </button>
         </FileInput>
         <button type="button" class="somot-receipt-pill is-choice is-no-receipt"
                 t-att-aria-pressed="props.record.data.petty_no_receipt ? 'true' : 'false'"
-                t-att-title="props.record.data.petty_no_receipt ? 'Undo No Receipt' : 'Mark as No Receipt'"
+                t-att-data-tooltip="props.record.data.petty_no_receipt ? 'Undo No Receipt' : 'Mark as No Receipt'"
                 t-on-click.stop="toggleNoReceipt">
-          <i t-if="props.record.data.petty_no_receipt" class="fa fa-check" aria-hidden="true"/>
-          <span>No Receipt</span>
+          <i t-if="props.record.data.petty_no_receipt" class="sm-cash-icon sm-checkmark" aria-hidden="true"/>
+          <i t-else="" class="sm-cash-icon sm-prohibited" aria-hidden="true"/>
+          <span>No receipt</span>
         </button>
       </t>
       <t t-else="">
-        <span class="somot-receipt-pill is-missing is-static">
-          <i class="fa fa-exclamation-circle" aria-hidden="true"/>
-          <span t-esc="props.record.data.petty_no_receipt ? 'No Receipt' : 'Missing'"/>
+        <span class="somot-receipt-pill is-static"
+              t-att-class="props.record.data.petty_no_receipt ? 'is-no-receipt' : 'is-missing'"
+              t-att-data-tooltip="props.record.data.petty_no_receipt ? 'No receipt confirmed' : 'Attach a receipt or select No receipt'">
+          <i class="sm-cash-icon" t-att-class="props.record.data.petty_no_receipt ? 'sm-prohibited' : 'sm-warning'" aria-hidden="true"/>
+          <span t-esc="props.record.data.petty_no_receipt ? 'No receipt' : 'Missing'"/>
         </span>
       </t>
     </div>
@@ -110,35 +113,35 @@
           <button t-if="canEditRow(record) and !record.isInEdition"
                   type="button"
                   class="somot-row-action-btn is-edit"
-                  title="Edit line (or double-click row)"
+                  data-tooltip="Edit line (or double-click row)"
                   aria-label="Edit row"
                   tabindex="-1"
                   t-on-click.stop="(ev) => this.onEditButtonClicked(record, ev)">
-            <i class="fa fa-pencil" aria-hidden="true"/>
+            <i class="sm-cash-icon sm-edit" aria-hidden="true"/>
           </button>
           <button t-elif="canEditRow(record) and record.isInEdition"
                   type="button"
                   class="somot-row-action-btn is-done"
-                  title="Save draft and sort"
+                  data-tooltip="Save draft and sort"
                   aria-label="Save draft and sort"
                   tabindex="-1"
                   t-on-click.stop="() => this.onDoneButtonClicked(record)">
-            <i class="fa fa-check" aria-hidden="true"/>
+            <i class="sm-cash-icon sm-checkmark" aria-hidden="true"/>
           </button>
           <button t-if="record.isNew and canEditRow(record)" type="button"
-                  class="somot-row-action-btn is-delete" title="Cancel new expense"
+                  class="somot-row-action-btn is-delete" data-tooltip="Cancel new expense"
                   aria-label="Cancel new expense" t-on-click.stop="() => this.cancelNewExpense(record)">
-            <i class="fa fa-times" aria-hidden="true"/>
+            <i class="sm-cash-icon sm-dismiss" aria-hidden="true"/>
           </button>
           <button t-elif="hasDeleteButton"
                   type="button"
                   class="somot-row-action-btn is-delete"
                   name="delete"
-                  title="Delete line"
+                  data-tooltip="Delete line"
                   aria-label="Delete row"
                   tabindex="-1"
                   t-on-click.stop="(ev) => this.onRemoveCellClicked(record, ev)">
-            <i class="fa fa-trash-o" aria-hidden="true"/>
+            <i class="sm-cash-icon sm-delete" aria-hidden="true"/>
           </button>
         </div>
       </td>
