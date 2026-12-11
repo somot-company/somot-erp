@@ -1081,3 +1081,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Petty Cash | Plus action, automatic empty entry, cancel, draft save, newest-first date ordering, receipt space and white worksheet. Isolated Odoo Chrome checks covered CWH and a branch, including backdated insertion. Both views passed in six fund companies.
 
 - Petty Cash | Soft green, gray and amber receipt states with Fluent icons and transparent row actions. Isolated Chrome tests covered CWH file attachment, removal, toggle, cancel, branch missing status and tooltip contrast.
+
+- CWH draft orders | PO to SO, SO to PO, request to either draft and consolidated purchasing. Isolated Odoo tests verified native pricing, source and company guards, repeat and stale submissions, mismatch rollback, matching SO adoption and standard approval. Chrome verified consolidated PO and request quotation. Business acceptance pending.

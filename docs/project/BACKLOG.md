@@ -911,3 +911,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Petty Cash | Confirm top-entry flow with branch users after rollout.
 
 - Petty Cash | Collect branch feedback on receipt status recognition and action visibility.
+
+- CWH draft orders | Collect business acceptance for source links, vendor tax defaults and request price matching. Stock netting remains outside this release.
