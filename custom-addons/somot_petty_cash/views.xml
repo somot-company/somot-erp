@@ -142,6 +142,7 @@
                     <field name="name" string="Description" readonly="parent.state not in ('draft','returned')" />
                     <field name="product_id" string="Category" domain="[('can_be_expensed','=',True),('petty_expense_category','=',True)]" options="{'no_create':True,'no_open':True}" readonly="parent.state not in ('draft','returned')" />
                     <field name="total_amount_currency" string="Amount" sum="Batch Total" readonly="parent.state not in ('draft','returned')" decoration-bf="1" />
+                    <field name="petty_no_receipt" column_invisible="1"/>
                     <field name="petty_receipt_ids" widget="somot_petty_receipts" readonly="parent.state not in ('draft','returned')" />
                     <field name="petty_decision" string="Review" groups="somot_petty_cash.group_treasurer" readonly="parent.state != 'submitted'" decoration-success="petty_decision == 'accept'" decoration-danger="petty_decision == 'refuse'" decoration-muted="petty_decision == 'pending'" />
                     <field name="petty_decision" string="Review" groups="!somot_petty_cash.group_treasurer" readonly="1" widget="badge" decoration-success="petty_decision == 'accept'" decoration-danger="petty_decision == 'refuse'" decoration-info="petty_decision == 'pending'" />
@@ -165,7 +166,8 @@
                         <field name="total_amount_currency" readonly="petty_batch_state not in ('draft','returned')" />
                         <field name="account_id" readonly="1" />
                         <field name="tax_ids" readonly="1" />
-                        <field name="petty_receipt_ids" readonly="petty_batch_state not in ('draft','returned')" widget="many2many_binary" context="{'default_res_model':'hr.expense'}" />
+                        <field name="petty_no_receipt" invisible="1"/>
+                        <field name="petty_receipt_ids" readonly="petty_batch_state not in ('draft','returned')" widget="somot_petty_receipts" context="{'default_res_model':'hr.expense'}" />
                         <field name="petty_decision" readonly="petty_batch_state != 'submitted'" groups="somot_petty_cash.group_treasurer" />
                         <field name="petty_review_note" readonly="petty_batch_state != 'submitted'" groups="somot_petty_cash.group_treasurer" />
                         <field name="petty_move_id" readonly="1" groups="somot_petty_cash.group_treasurer" />
@@ -306,6 +308,7 @@
               <field name="name" string="Description" readonly="parent.state not in ('draft','returned')" />
               <field name="product_id" string="Category" domain="[('can_be_expensed','=',True),('petty_expense_category','=',True)]" options="{'no_create':True,'no_open':True}" readonly="parent.state not in ('draft','returned')" />
               <field name="total_amount_currency" string="Amount" sum="Batch Total" readonly="parent.state not in ('draft','returned')" />
+              <field name="petty_no_receipt" column_invisible="1"/>
               <field name="petty_receipt_ids" widget="somot_petty_receipts" readonly="parent.state not in ('draft','returned')" />
             </list>
             <form>
@@ -323,6 +326,7 @@
                   <field name="total_amount_currency" readonly="petty_batch_state not in ('draft','returned')" />
                   <field name="account_id" readonly="1" />
                   <field name="tax_ids" readonly="1" />
+                  <field name="petty_no_receipt" invisible="1"/>
                   <field name="petty_receipt_ids" readonly="petty_batch_state not in ('draft','returned')" widget="somot_petty_receipts" context="{'default_res_model':'hr.expense'}" />
                   <field name="petty_decision" readonly="petty_batch_state != 'submitted'" groups="somot_petty_cash.group_treasurer" />
                   <field name="petty_review_note" readonly="petty_batch_state != 'submitted'" groups="somot_petty_cash.group_treasurer" />

@@ -899,3 +899,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH Petty Cash batch | Verify the first employee PO batch and real HO statement match with the treasurer. Confirm supporting documents and review differences before submission.
 
 - CWH bill rounding | Verify next live rounded receipt with accounting. Confirm supplier subtotal, payable and batch match before settlement.
+
+- Petty Cash | Verify compact No Receipt checkbox and red review label in browser UAT before rollout.

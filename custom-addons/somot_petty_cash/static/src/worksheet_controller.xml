@@ -64,16 +64,21 @@
           <i class="fa fa-times" aria-hidden="true"/>
         </button>
       </t>
-      <t t-else="">
-        <FileInput t-if="!props.readonly" multiUpload="true" onUpload.bind="onFileUploaded" resModel="props.record.resModel" resId="props.record.resId or 0">
+      <t t-elif="!props.readonly">
+        <FileInput t-if="!props.record.data.petty_no_receipt" multiUpload="true" onUpload.bind="onFileUploaded" resModel="props.record.resModel" resId="props.record.resId or 0">
           <button type="button" class="somot-receipt-pill is-missing" title="Attach receipt" aria-label="Attach receipt">
             <i class="fa fa-paperclip" aria-hidden="true"/>
-            <span>Receipt</span>
           </button>
         </FileInput>
-        <span t-else="" class="somot-receipt-pill is-missing is-static" title="No receipt">
+        <label class="somot-no-receipt" t-att-class="{'text-danger': props.record.data.petty_no_receipt}">
+          <input type="checkbox" t-att-checked="props.record.data.petty_no_receipt" t-on-change="toggleNoReceipt"/>
+          No Receipt
+        </label>
+      </t>
+      <t t-else="">
+        <span class="somot-receipt-pill is-missing is-static">
           <i class="fa fa-exclamation-circle" aria-hidden="true"/>
-          <span>Missing</span>
+          <span t-esc="props.record.data.petty_no_receipt ? 'No Receipt' : 'Missing'"/>
         </span>
       </t>
     </div>

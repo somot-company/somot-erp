@@ -1069,3 +1069,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH employee PO integration | Clone tested PO confirmation and cancellation, evidence, return and resubmission, independent approval, mixed expenses, HO transfer and matching, and historical settlement. See somot_cwh_employee_paid/README.md. Live business acceptance pending.
 
 - CWH bill rounding | Adjust rounded line balances after tax synchronization and before payment terms. Prevent posting inconsistent rounded bills. Rollback clone verified new PO bill, stale amounts, edits up/down, clearing the adjustment, credit note, and a single batch payout at the corrected amount.
+
+- Petty Cash | Manual entries accept a receipt or explicit No Receipt in the same cell, without a reason. Isolated Odoo mixed-batch submission, edit lock, approval and both form architectures passed. Browser UAT and deployment pending.
