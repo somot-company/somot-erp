@@ -65,15 +65,18 @@
         </button>
       </t>
       <t t-elif="!props.readonly">
-        <FileInput t-if="!props.record.data.petty_no_receipt" multiUpload="true" onUpload.bind="onFileUploaded" resModel="props.record.resModel" resId="props.record.resId or 0">
-          <button type="button" class="somot-receipt-pill is-missing" title="Attach receipt" aria-label="Attach receipt">
-            <i class="fa fa-paperclip" aria-hidden="true"/>
+        <FileInput multiUpload="true" onUpload.bind="onFileUploaded" resModel="props.record.resModel" resId="props.record.resId or 0">
+          <button type="button" class="somot-receipt-pill is-missing is-choice" title="Attach receipt" aria-label="Attach receipt">
+            <i class="fa fa-paperclip" aria-hidden="true"/><span>Receipt</span>
           </button>
         </FileInput>
-        <label class="somot-no-receipt" t-att-class="{'text-danger': props.record.data.petty_no_receipt}">
-          <input type="checkbox" t-att-checked="props.record.data.petty_no_receipt" t-on-change="toggleNoReceipt"/>
-          No Receipt
-        </label>
+        <button type="button" class="somot-receipt-pill is-choice is-no-receipt"
+                t-att-aria-pressed="props.record.data.petty_no_receipt ? 'true' : 'false'"
+                t-att-title="props.record.data.petty_no_receipt ? 'Undo No Receipt' : 'Mark as No Receipt'"
+                t-on-click.stop="toggleNoReceipt">
+          <i t-if="props.record.data.petty_no_receipt" class="fa fa-check" aria-hidden="true"/>
+          <span>No Receipt</span>
+        </button>
       </t>
       <t t-else="">
         <span class="somot-receipt-pill is-missing is-static">

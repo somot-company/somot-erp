@@ -900,4 +900,4 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 
 - CWH bill rounding | Verify next live rounded receipt with accounting. Confirm supplier subtotal, payable and batch match before settlement.
 
-- Petty Cash | Verify compact No Receipt checkbox and red review label in browser UAT before rollout.
+- Petty Cash | Confirm receipt pill layout in browser and review CWH Paid From column preference.

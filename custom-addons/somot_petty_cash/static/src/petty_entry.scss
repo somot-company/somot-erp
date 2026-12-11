@@ -53,11 +53,6 @@ body.somot-shell-active .somot-petty-worksheet-view:not(.somot-petty-audit-view)
  .somot-petty-cash {border-right:0 !important;}
  .somot-compact-receipts {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;min-height:30px;
   .o_file_input, .o_file_input_trigger {display:inline-flex;align-items:center;}
-  .somot-no-receipt {
-   display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;
-   font-size:12px;font-weight:600;line-height:1;
-   input {width:14px;height:14px;margin:0;accent-color:#bf2638;cursor:pointer;}
-  }
   .somot-receipt-pill {
    display:inline-flex;align-items:center;justify-content:center;gap:5px;
    height:26px;padding:0 11px;border:0 !important;
@@ -74,6 +69,12 @@ body.somot-shell-active .somot-petty-worksheet-view:not(.somot-petty-audit-view)
    &.is-missing {
     background:#D53544 !important;
     &:hover {background:#B92634 !important;transform:translateY(-1px);}
+   }
+   &.is-choice {padding:0 6px;gap:3px;font-size:11px;letter-spacing:0;}
+   &.is-no-receipt {
+    background:#70757a !important;
+    &:hover {background:#595e63 !important;transform:translateY(-1px);}
+    &[aria-pressed="true"] {background:#41464b !important;}
    }
    &.is-static {cursor:default;&:hover {transform:none;}}
   }

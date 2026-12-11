@@ -4,10 +4,16 @@ import { Many2ManyBinaryField, many2ManyBinaryField } from "@web/views/fields/ma
 
 class PettyReceiptField extends Many2ManyBinaryField {
     static template = "somot_petty_cash.CompactReceipts";
-    async toggleNoReceipt(event) {
+    async toggleNoReceipt() {
         if (!this.props.readonly && !this.files.length) {
-            await this.props.record.update({ petty_no_receipt: event.target.checked });
+            await this.props.record.update({ petty_no_receipt: !this.props.record.data.petty_no_receipt });
         }
+    }
+    async onFileUploaded(files) {
+        if (this.props.record.data.petty_no_receipt && files[0]?.id && !files[0].error) {
+            await this.props.record.update({ petty_no_receipt: false });
+        }
+        return super.onFileUploaded(files);
     }
     openPreview() {
         const record = this.props.record;
