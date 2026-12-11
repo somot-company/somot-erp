@@ -1,0 +1,48 @@
+<odoo>
+  <record id="bulk_form" model="ir.ui.view">
+    <field name="name">somot.bulk.history.form</field>
+    <field name="model">somot.bulk.history</field>
+    <field name="arch" type="xml">
+      <form string="Bulk Historical Payment">
+        <div class="alert alert-info" role="alert">CWH · December 2026. Select only bills paid in full on the same day. Draft bills will be posted. Each bill clears against 209998 without a bank transfer.</div>
+        <div class="alert alert-warning" role="alert" invisible="not warning"><field name="warning" nolabel="1"/></div>
+        <field name="bill_ids" nolabel="1" readonly="1">
+          <list create="0" edit="0" delete="0" default_order="invoice_date,id">
+            <field name="invoice_origin" string="PO"/>
+            <field name="partner_id" string="Supplier"/>
+            <field name="invoice_date"/>
+            <field name="ref" string="Bill Reference"/>
+            <field name="state" widget="badge"/>
+            <field name="currency_id" column_invisible="1"/>
+            <field name="amount_total" string="Amount"/>
+          </list>
+        </field>
+        <group>
+          <group>
+            <field name="payment_date" required="1"/>
+            <field name="reference" placeholder="Optional payment reference"/>
+          </group>
+          <group>
+            <field name="currency_id" invisible="1"/>
+            <field name="bill_count"/>
+            <field name="amount"/>
+          </group>
+        </group>
+        <field name="verified"/> <label for="verified"/>
+        <footer>
+          <button name="action_record" string="Confirm &amp; Record Payments" type="object" class="btn-primary" invisible="not verified"/>
+          <button string="Cancel" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <record id="bulk_action" model="ir.actions.server">
+    <field name="name">Mark as Historically Paid</field>
+    <field name="model_id" ref="account.model_account_move"/>
+    <field name="binding_model_id" ref="account.model_account_move"/>
+    <field name="binding_view_types">list</field>
+    <field name="group_ids" eval="[(4,ref('account.group_account_user'))]"/>
+    <field name="state">code</field>
+    <field name="code">action = records.action_somot_bulk_history()</field>
+  </record>
+</odoo>

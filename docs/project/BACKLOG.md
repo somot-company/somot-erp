@@ -893,3 +893,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH employee-paid PO | Treasurer acceptance pending. Review migrated receipts before use and reconcile demo clearing before cutover.
 
 - P&L inventory presentation | Check month-end supplies breakdown against the first live CWH closing. Business acceptance pending.
+
+- CWH bulk historical payment | Accounting acceptance pending. Review draft supplier transfers and unlinked PO references before recording historical bills. Reconcile 209998 at cutover.

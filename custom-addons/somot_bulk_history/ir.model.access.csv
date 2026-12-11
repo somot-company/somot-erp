@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+bulk_history_accountant,CWH historical batch,model_somot_bulk_history,account.group_account_user,1,1,1,1
