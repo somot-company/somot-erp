@@ -905,3 +905,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH | Verify the shared Petty Cash layout in a signed-in branch browser.
 
 - Petty Cash | Confirm saved optional column preferences in branch browsers after the Fluent layout release.
+
+- Petty Cash | Check empty list corners and column icons with live Odoo sorting and resizing.

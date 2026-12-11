@@ -1075,3 +1075,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Employee Paid Purchases | Purchases, cash entries and settlement metrics aligned to Finance Recent Transactions. Deduplicated warnings in Review tooltips only. Static Chrome preview at 1366px and source checks passed. Shared entry and audit views passed for all six fund companies on an isolated Odoo copy, including the shared CSS asset check. Signed-in browser verification pending.
 
 - Petty Cash | Shared insets, white canvas, Microsoft Fluent icons and hidden-by-default payer and employee amount columns. Chrome layout fixture and isolated worksheet/audit view checks across six companies passed. Signed-in visual check pending.
+
+- Petty Cash | Restored Finance gray table fills, framed the expense field and moved Fluent glyphs to individual column labels. Local Chrome empty-list fixture and source checks passed. Live deployment pending.

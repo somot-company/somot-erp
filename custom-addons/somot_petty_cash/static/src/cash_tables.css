@@ -53,12 +53,12 @@
 .sm-po-table thead th, .somot-petty-entry .sm-cash-lines .o_list_table thead tr th,
 .somot-petty-entry .somot-cwh-settlement-metric > span {
     height: 44px !important;
-    background: #eff7f2 !important;
-    color: #425e50 !important;
+    background: #f4f4f2 !important;
+    color: #6f6f6b !important;
     font-weight: 800 !important;
 }
 .sm-po-table tbody tr:nth-child(odd) td, .sm-cash-lines .o_list_table tbody tr.o_data_row:not(.o_selected_row):nth-child(odd) td { background: #fff !important; }
-.sm-po-table tbody tr:nth-child(even) td, .sm-cash-lines .o_list_table tbody tr.o_data_row:not(.o_selected_row):nth-child(even) td { background: #f8fcfa !important; }
+.sm-po-table tbody tr:nth-child(even) td, .sm-cash-lines .o_list_table tbody tr.o_data_row:not(.o_selected_row):nth-child(even) td { background: #f8f8f7 !important; }
 .sm-po-table tr > :is(:nth-child(5), :nth-child(6)) { text-align: right; }
 .sm-po-table td:nth-child(6), .sm-po-table td:first-child { font-weight: 700; }
 .sm-po-table td:is(:nth-child(2), :nth-child(3)) span { display: block; max-width: clamp(220px, 24vw, 480px); overflow: hidden; text-overflow: ellipsis; }
@@ -91,21 +91,102 @@ body .somot-petty-worksheet-view .o_content {
     width: calc(100% - 2 * var(--sm-cash-inset)) !important;
     margin-inline: var(--sm-cash-inset) !important;
 }
-.somot-petty-entry :is(.sm-po-scroll, .sm-cash-lines .o_list_renderer, .somot-cwh-settlement-metrics) {
-    outline: 1px solid #e4eee8;
-    outline-offset: -1px;
-}
-.somot-petty-entry :is(.sm-po-head, .sm-cash-heading, .somot-cwh-settlement-title)::before {
-    content: "";
-    width: 21px;
-    height: 21px;
-    flex: 0 0 21px;
-    background-color: #34754b;
-    mask: var(--sm-heading-icon) center / contain no-repeat;
-}
-.sm-po-head { --sm-heading-icon: url('/somot_petty_cash/static/src/fluent/receipt.svg'); }
-.sm-cash-heading { --sm-heading-icon: url('/somot_petty_cash/static/src/fluent/wallet.svg'); }
-.somot-cwh-settlement-title { --sm-heading-icon: url('/somot_petty_cash/static/src/fluent/building_bank.svg'); }
 @media (max-width: 767px) {
     .somot-petty-entry { --sm-cash-inset: 10px; }
+}
+
+/* Frame the field itself. The editable renderer resets its own border on empty lists. */
+.somot-petty-entry :is(.sm-po-scroll, .somot-cwh-settlement-metrics),
+.somot-petty-entry .o_field_widget.sm-cash-lines {
+    box-sizing: border-box;
+    border: 1px solid #e5e5e2 !important;
+    border-radius: 16px !important;
+    background: #fff !important;
+    overflow: hidden;
+}
+.somot-petty-entry .sm-po-scroll { overflow-x: auto; }
+.somot-petty-entry .sm-cash-lines .o_list_renderer {
+    border-radius: 15px !important;
+    margin: 0 !important;
+    overflow-x: auto !important;
+}
+.somot-petty-entry .sm-cash-lines .o_list_table { margin-bottom: 0 !important; }
+.somot-petty-entry .sm-cash-lines .o_list_table thead tr th {
+    background: #f4f4f2 !important;
+    color: #6f6f6b !important;
+}
+
+/* Put the glyph on the text, leaving sort, resize and column controls intact. */
+.sm-po-table thead th::before,
+.sm-cash-lines th[data-name] > .d-flex > span.text-truncate::before,
+.somot-cwh-settlement-metric > span::before {
+    content: var(--sm-icon-content, none);
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+    margin-inline-end: 6px;
+    background: #787774;
+    mask: var(--sm-column-icon) center / contain no-repeat;
+    pointer-events: none;
+}
+.sm-po-table thead th:nth-child(1) {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/document_text.svg");
+}
+.sm-po-table thead th:nth-child(2) {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/building_shop.svg");
+}
+.sm-po-table thead th:nth-child(3),
+.sm-cash-lines th[data-name="cwh_payer_id"] {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/person.svg");
+}
+.sm-po-table thead th:nth-child(4),
+.sm-cash-lines th[data-name="date"] {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/calendar_month.svg");
+}
+.sm-po-table thead th:nth-child(5),
+.sm-cash-lines th[data-name="total_amount_currency"],
+.sm-cash-lines th[data-name="cwh_split_amount"] {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/money.svg");
+}
+.sm-po-table thead th:nth-child(6) {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/receipt.svg");
+}
+.sm-po-table thead th:nth-child(7),
+.sm-cash-lines th[data-name="petty_decision"] {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/clipboard_checkmark.svg");
+}
+.sm-cash-lines th[data-name="name"],
+.sm-cash-lines th[data-name="petty_review_note"] {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/text_description.svg");
+}
+.sm-cash-lines th[data-name="product_id"] {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/tag.svg");
+}
+.sm-cash-lines th[data-name="petty_receipt_ids"] {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/attach.svg");
+}
+.sm-cash-lines th[data-name="cwh_source"],
+.sm-cash-lines th[data-name="cwh_cash_amount"],
+.somot-cwh-settlement-metric:nth-child(3) > span {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/wallet.svg");
+}
+.somot-cwh-settlement-metric:nth-child(1) > span {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/status.svg");
+}
+.somot-cwh-settlement-metric:nth-child(2) > span {
+    --sm-icon-content: "";
+    --sm-column-icon: url("/somot_petty_cash/static/src/fluent/building_bank.svg");
 }
