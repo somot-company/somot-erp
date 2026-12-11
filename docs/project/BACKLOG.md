@@ -917,3 +917,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH Cost Management: branch quotes and PO copies use the higher of purchase reference and remaining weighted cost plus 20%. Keep accounting separate. Owner acceptance pending.
 
 - Place CWH Cost Management immediately after Vendor Pricelists in Purchase / Configuration.
+
+- CWH dispatch to all five restaurant branches with idempotent POs, inbound receipts and branch tasks. Recover PC receipt for S00025 only.

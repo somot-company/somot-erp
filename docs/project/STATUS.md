@@ -1087,3 +1087,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH pricing: isolated clone checked five internal lists, purchase copies, request approval, menu and Missing Cost. Replays posted opening/counts and completed moves, allocating posted vendor bills then net PO amounts. Dec 1-11 2026 backfill uses local PO dates. Unlinked receipts carry average or fallback cost. Credit notes and extra landed costs are not allocated. No valuation writes. Review missing prices and count differences with CWH.
 
 - CWH Cost Management navigation moved locally to Purchase / Configuration, sequence 2 after Vendor Pricelists (1). Same manager access. Pending UAT and rollout.
+
+- CWH distribution tested on an isolated production clone: all five branches, repeat calls, request PO reuse, cancellation, dispatch tasks and receipt-triggered billing. Confirmed shared tax-free goods only. Branch users need company and stock access. Acceptance pending.
