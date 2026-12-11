@@ -1083,3 +1083,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Petty Cash | Soft green, gray and amber receipt states with Fluent icons and transparent row actions. Isolated Chrome tests covered CWH file attachment, removal, toggle, cancel, branch missing status and tooltip contrast.
 
 - CWH draft orders | PO to SO, SO to PO, request to either draft and consolidated purchasing. Isolated Odoo tests verified native pricing, source and company guards, repeat and stale submissions, mismatch rollback, matching SO adoption and standard approval. Chrome verified consolidated PO and request quotation. Business acceptance pending.
+
+- CWH pricing: isolated clone checked five internal lists, purchase copies, request approval, menu and Missing Cost. Replays posted opening/counts and completed moves, allocating posted vendor bills then net PO amounts. Dec 1-11 2026 backfill uses local PO dates. Unlinked receipts carry average or fallback cost. Credit notes and extra landed costs are not allocated. No valuation writes. Review missing prices and count differences with CWH.

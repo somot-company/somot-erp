@@ -120,6 +120,9 @@ class DraftWizard(models.TransientModel):
                 "view_mode": "form", "target": "new",
                 "name": _("Create Consolidated PO") if len(docs) > 1 else _("Create Draft")}
 
+    def _prepare_copy_line(self, line, values):
+        return values
+
     def action_create(self):
         self.ensure_one()
         self.check_access("write")
@@ -155,7 +158,8 @@ class DraftWizard(models.TransientModel):
             available.remove(key)
             if not product.active or not unit.active or not (product.purchase_ok if purchase else product.sale_ok):
                 raise UserError(_("Deselect %s or enable it for this order type.", product.display_name))
-            commands.append(Command.create({"product_id": product.id, "product_uom_id": unit.id, qty_field: qty}))
+            values = {"product_id": product.id, "product_uom_id": unit.id, qty_field: qty}
+            commands.append(Command.create(self._prepare_copy_line(line, values)))
         if not commands:
             raise UserError(_("Select at least one item."))
         # Recompute partner terms, pricelist/vendor cost, fiscal position and taxes in CWH.
