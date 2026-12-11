@@ -131,7 +131,8 @@
               <page string="Expenses" invisible="kind == 'opening'">
                 <p class="somot-audit-hint" invisible="state != 'submitted'">Click any row to inspect its receipt on the right. Set each line to Accept or Refuse before approving settlement.</p>
                 <p class="somot-audit-hint" invisible="state not in ('draft','returned')">Click + Add a line to record expenses. Purchases requiring VAT treatment must use Vendor Bills.</p>
-                <field name="expense_ids" widget="somot_petty_lines" context="{'default_petty_batch_id':id,'default_company_id':company_id,'default_employee_id':employee_id,'default_payment_mode':'company_account'}">
+                <div class="sm-cash-heading">Petty Cash</div>
+                <field name="expense_ids" class="sm-cash-lines" widget="somot_petty_lines" context="{'default_petty_batch_id':id,'default_company_id':company_id,'default_employee_id':employee_id,'default_payment_mode':'company_account'}">
                   <list editable="bottom" class="somot-petty-grid">
                     <field name="petty_batch_state" column_invisible="True" />
                     <field name="company_id" column_invisible="True" />
@@ -297,7 +298,8 @@
               <span>Waiting Replenishment</span>
             </div>
           </div>
-          <field name="expense_ids" widget="somot_petty_lines" context="{'default_petty_batch_id':id,'default_company_id':company_id,'default_employee_id':employee_id,'default_payment_mode':'company_account'}">
+          <div class="sm-cash-heading">Petty Cash</div>
+          <field name="expense_ids" class="sm-cash-lines" widget="somot_petty_lines" context="{'default_petty_batch_id':id,'default_company_id':company_id,'default_employee_id':employee_id,'default_payment_mode':'company_account'}">
             <list editable="bottom" class="somot-petty-grid">
               <field name="petty_batch_state" column_invisible="True" />
               <field name="company_id" column_invisible="True" />

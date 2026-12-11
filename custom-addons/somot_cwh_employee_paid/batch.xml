@@ -4,17 +4,13 @@
     <field name="model">somot.petty.batch</field>
     <field name="inherit_id" ref="somot_petty_cash.worksheet_bank"/>
     <field name="arch" type="xml">
-      <xpath expr="//field[@name='expense_ids']" position="attributes">
-        <attribute name="class" add="sm-cash-lines" separator=" "/>
-      </xpath>
-      <xpath expr="//field[@name='expense_ids']" position="before">
+      <xpath expr="//div[hasclass('sm-cash-heading')]" position="before">
         <div invisible="not cwh_purchase_panel" class="sm-po-panel">
           <div class="sm-po-head"><strong>Employee Paid Purchases</strong>
             <i class="fa fa-info-circle" role="img" title="Claims use linked bill totals. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills and accepts pending manual expenses."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
           <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/></div>
           <field name="cwh_purchase_panel" readonly="1" nolabel="1" widget="html"/>
         </div>
-        <div class="sm-cash-heading" invisible="not cwh_bank_mode">Petty Cash</div>
       </xpath>
       <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_record_payment']" position="after">
         <field name="cwh_history_allowed" column_invisible="True"/>
@@ -34,17 +30,13 @@
     <field name="model">somot.petty.batch</field>
     <field name="inherit_id" ref="somot_petty_cash.audit_bank"/>
     <field name="arch" type="xml">
-      <xpath expr="//field[@name='expense_ids']" position="attributes">
-        <attribute name="class" add="sm-cash-lines" separator=" "/>
-      </xpath>
-      <xpath expr="//field[@name='expense_ids']" position="before">
+      <xpath expr="//div[hasclass('sm-cash-heading')]" position="before">
         <div invisible="not cwh_purchase_panel" class="sm-po-panel">
           <div class="sm-po-head"><strong>Employee Paid Purchases</strong>
             <i class="fa fa-info-circle" role="img" title="Claims use linked bill totals. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills and accepts pending manual expenses."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
           <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/></div>
           <field name="cwh_purchase_panel" readonly="1" nolabel="1" widget="html"/>
         </div>
-        <div class="sm-cash-heading" invisible="not cwh_bank_mode">Petty Cash</div>
       </xpath>
       <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_record_payment']" position="after">
         <field name="cwh_history_allowed" column_invisible="True"/>
