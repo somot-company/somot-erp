@@ -1067,3 +1067,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH December 2026 | Actions > Mark as Historically Paid on vendor bills uses the existing individual settlement in a single transaction. Tested on an isolated copy with mixed Draft and Posted bills, duplicate submission, Employee Paid exclusion, company scope, stale selection, date checks and failure on the second item. No production bills used for posting tests.
 
 - CWH employee PO integration | Clone tested PO confirmation and cancellation, evidence, return and resubmission, independent approval, mixed expenses, HO transfer and matching, and historical settlement. See somot_cwh_employee_paid/README.md. Live business acceptance pending.
+
+- CWH bill rounding | Adjust rounded line balances after tax synchronization and before payment terms. Prevent posting inconsistent rounded bills. Rollback clone verified new PO bill, stale amounts, edits up/down, clearing the adjustment, credit note, and a single batch payout at the corrected amount.
