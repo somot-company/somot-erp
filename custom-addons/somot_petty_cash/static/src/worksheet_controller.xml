@@ -86,6 +86,18 @@
       </t>
     </div>
   </t>
+  <t t-name="somot_petty_cash.ExpenseLines" t-inherit="web.X2ManyField" t-inherit-mode="primary">
+    <xpath expr="//div[hasclass('o_x2m_control_panel')]" position="before">
+      <div class="sm-cash-heading">
+        Petty Cash
+        <button t-if="canAddExpense" class="sm-add-expense d-print-none" type="button"
+                title="Add expense" aria-label="Add expense" data-tooltip="Add expense"
+                t-on-click.stop.prevent="addExpense" t-att-disabled="entry.busy">
+          <i class="fa fa-plus" aria-hidden="true"/>
+        </button>
+      </div>
+    </xpath>
+  </t>
   <t t-name="somot_petty_cash.ListRenderer.RecordRow" t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="primary">
     <xpath expr="//tr" position="attributes">
       <attribute name="t-on-dblclick">(ev) => this.onRowDblClick(record, ev)</attribute>
@@ -107,13 +119,18 @@
           <button t-elif="canEditRow(record) and record.isInEdition"
                   type="button"
                   class="somot-row-action-btn is-done"
-                  title="Done editing"
-                  aria-label="Done editing"
+                  title="Save draft and sort"
+                  aria-label="Save draft and sort"
                   tabindex="-1"
-                  t-on-click.stop="() => this.onDoneButtonClicked()">
+                  t-on-click.stop="() => this.onDoneButtonClicked(record)">
             <i class="fa fa-check" aria-hidden="true"/>
           </button>
-          <button t-if="hasDeleteButton"
+          <button t-if="record.isNew and canEditRow(record)" type="button"
+                  class="somot-row-action-btn is-delete" title="Cancel new expense"
+                  aria-label="Cancel new expense" t-on-click.stop="() => this.cancelNewExpense(record)">
+            <i class="fa fa-times" aria-hidden="true"/>
+          </button>
+          <button t-elif="hasDeleteButton"
                   type="button"
                   class="somot-row-action-btn is-delete"
                   name="delete"

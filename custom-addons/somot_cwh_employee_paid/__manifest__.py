@@ -1,6 +1,6 @@
 {
     "name": "SO MOT CWH Employee Paid Purchases",
-    "version": "19.0.1.1.1",
+    "version": "19.0.1.1.2",
     "license": "AGPL-3",
     "depends": ["purchase_stock", "somot_petty_cash", "somot_demo_payment"],
     "data": ["ir.model.access.csv", "views.xml", "batch.xml"],

@@ -907,3 +907,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Petty Cash | Confirm saved optional column preferences in branch browsers after the Fluent layout release.
 
 - Petty Cash | Review signed-in Petty Cash column sizing at 20px on branch devices.
+
+- Petty Cash | Confirm top-entry flow with branch users after rollout.

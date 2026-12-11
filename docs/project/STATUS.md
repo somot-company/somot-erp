@@ -1077,3 +1077,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Petty Cash | Shared insets, white canvas, Microsoft Fluent icons and hidden-by-default payer and employee amount columns. Chrome layout fixture and isolated worksheet/audit view checks across six companies passed. Signed-in visual check pending.
 
 - Petty Cash | Restored Finance gray table fills, framed the expense field and moved Fluent glyphs to individual column labels. Nunito 20px with 500 body and 700 headings and emphasis. Chrome fixture computed styles and source checks passed. Signed-in visual acceptance pending.
+
+- Petty Cash | Plus action, automatic empty entry, cancel, draft save, newest-first date ordering, receipt space and white worksheet. Isolated Odoo Chrome checks covered CWH and a branch, including backdated insertion. Both views passed in six fund companies.

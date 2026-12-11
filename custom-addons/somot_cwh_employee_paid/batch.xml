@@ -4,7 +4,7 @@
     <field name="model">somot.petty.batch</field>
     <field name="inherit_id" ref="somot_petty_cash.worksheet_bank"/>
     <field name="arch" type="xml">
-      <xpath expr="//div[hasclass('sm-cash-heading')]" position="before">
+      <xpath expr="//field[@name='expense_ids']" position="before">
         <div invisible="not cwh_purchase_panel" class="sm-po-panel">
           <div class="sm-po-head"><strong>Employee Paid Purchases</strong>
             <i class="fa fa-info-circle" role="img" title="Claims use linked bill totals. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills and accepts pending manual expenses."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
@@ -30,7 +30,7 @@
     <field name="model">somot.petty.batch</field>
     <field name="inherit_id" ref="somot_petty_cash.audit_bank"/>
     <field name="arch" type="xml">
-      <xpath expr="//div[hasclass('sm-cash-heading')]" position="before">
+      <xpath expr="//field[@name='expense_ids']" position="before">
         <div invisible="not cwh_purchase_panel" class="sm-po-panel">
           <div class="sm-po-head"><strong>Employee Paid Purchases</strong>
             <i class="fa fa-info-circle" role="img" title="Claims use linked bill totals. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills and accepts pending manual expenses."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>

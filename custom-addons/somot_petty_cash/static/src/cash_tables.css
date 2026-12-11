@@ -86,7 +86,7 @@ body .somot-petty-worksheet-view .o_content {
 .somot-petty-entry {
     --sm-cash-inset: clamp(16px, 2vw, 32px);
 }
-.somot-petty-entry :is(.sm-po-panel, .sm-cash-heading, .sm-cash-lines, .somot-cwh-settlement) {
+.somot-petty-entry :is(.sm-po-panel, .sm-cash-lines, .somot-cwh-settlement) {
     box-sizing: border-box;
     width: calc(100% - 2 * var(--sm-cash-inset)) !important;
     margin-inline: var(--sm-cash-inset) !important;
@@ -95,9 +95,9 @@ body .somot-petty-worksheet-view .o_content {
     .somot-petty-entry { --sm-cash-inset: 10px; }
 }
 
-/* Frame the field itself. The editable renderer resets its own border on empty lists. */
+/* Keep the title outside the rounded, scrolling table. */
 .somot-petty-entry :is(.sm-po-scroll, .somot-cwh-settlement-metrics),
-.somot-petty-entry .o_field_widget.sm-cash-lines {
+.somot-petty-entry .o_field_widget.sm-cash-lines .o_list_renderer {
     box-sizing: border-box;
     border: 1px solid #e5e5e2 !important;
     border-radius: 16px !important;
@@ -226,15 +226,64 @@ body .somot-petty-entry .sm-cash-lines .o_list_table .somot-receipt-pill {
     height: 34px;
     padding-inline: 9px;
 }
-body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="petty_receipt_ids"] {
-    width: 270px !important;
-    min-width: 270px !important;
-}
-body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="date"] { width: 135px !important; }
-body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="total_amount_currency"] { width: 185px !important; }
-body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="name"] { min-width: 200px !important; }
 @media (max-width: 940px) {
     .somot-petty-entry .somot-cwh-settlement .somot-cwh-settlement-metrics { grid-template-columns: 1fr; }
     .somot-cwh-settlement-metric:not(:first-child) > span { text-align: left; }
     .somot-cwh-settlement-metric:not(:first-child) > strong { justify-content: flex-start; }
+}
+
+
+/* One entry point for empty and populated batches. */
+.somot-petty-entry .sm-cash-lines .sm-cash-heading { width: auto; margin: 0 0 10px; }
+.somot-petty-entry .sm-cash-heading button.sm-add-expense {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
+    background: #529721 !important; color: white !important; font-size: 15px;
+}
+.somot-petty-entry .sm-add-expense i { color: white !important; }
+.somot-petty-entry .sm-add-expense:hover { filter: brightness(.9); }
+.somot-petty-entry .sm-add-expense:focus-visible { outline: 2px solid #367712; outline-offset: 3px; }
+.somot-petty-entry .sm-cash-lines .o_list_renderer { overflow-x: auto !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table { table-layout: fixed !important; min-width: 1120px !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="date"] { width: 11% !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="name"] { width: auto !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="product_id"] { width: 22% !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="total_amount_currency"] { width: 15% !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="petty_receipt_ids"] { width: 19% !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table th.o_list_actions_header { width: 6% !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table:has(th[data-name^="cwh_"], th[data-name^="petty_review"], th[data-name="petty_decision"]) {
+    table-layout: auto !important;
+}
+body .somot-petty-entry .sm-cash-lines .o_list_table tr.o_selected_row > td {
+    background: #f0faee !important;
+}
+body.somot-shell-active .somot-petty-worksheet-view,
+body.somot-shell-active .somot-petty-worksheet-view :is(.o_content,.o_form_view_container,.o_form_renderer,.o_form_sheet_bg,.o_form_sheet,.somot-cwh-settlement),
+body.somot-shell-active .o_form_view:has(.somot-petty-worksheet) :is(.o_form_sheet_bg,.o_form_sheet,.o_form_renderer) {
+    --sm-bg: #fff;
+    --View-background-color: #fff;
+    --o-view-background-color: #fff;
+    background: #fff !important;
+}
+
+/* The shell also paints the scroll area below short sheets. */
+body.somot-shell-active .o_action_manager .o_form_view.somot-petty-worksheet-view,
+body.somot-shell-active .o_action_manager .o_form_view.somot-petty-worksheet-view :is(.o_form_view_container, .o_content, .o_form_renderer, .o_form_sheet_bg, .o_form_sheet, .sm-cash-lines, .somot-cwh-settlement) {
+    --sm-bg: #fff !important;
+    --somot-workspace-bg: #fff !important;
+    background: #fff !important;
+}
+body.somot-shell-active .o_action_manager .somot-petty-worksheet-view .sm-cash-lines .somot-petty-grid,
+body.somot-shell-active .o_action_manager .somot-petty-worksheet-view .sm-cash-heading {
+    background: #fff !important;
+}
+.somot-petty-entry .sm-cash-lines { container-type: inline-size; }
+@container (max-width: 1440px) {
+    body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="date"] { width: 145px !important; }
+    body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="petty_receipt_ids"] { width: 270px !important; }
+    body .somot-petty-entry .sm-cash-lines .o_list_table th.o_list_actions_header { width: 88px !important; }
+}
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="petty_receipt_ids"] { min-width: 266px !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table td[name="petty_receipt_ids"] .somot-receipt-pill.is-choice {
+    padding-inline: 6px;
 }
