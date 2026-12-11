@@ -1,0 +1,32 @@
+<odoo>
+    <record id="sale_dates" model="ir.ui.view">
+        <field name="name">CWH sales dates</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='order_details']/field[@name='date_order'][1]" position="attributes">
+                <attribute name="invisible" add="somot_cwh_dates" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/div[label[@for='date_order']][1]" position="attributes">
+                <attribute name="invisible" add="somot_cwh_dates" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/field[@name='date_order'][2]" position="attributes">
+                <attribute name="invisible" add="somot_cwh_dates" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/div[label[@for='date_order']][2]" position="attributes">
+                <attribute name="invisible" add="somot_cwh_dates" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/field[1]" position="before">
+                <field name="somot_cwh_dates" invisible="1"/>
+                <field name="somot_demo_dates" invisible="1"/>
+                <field name="date_order" id="cwh_order_date" string="Order Date"
+                       invisible="not somot_cwh_dates" readonly="state not in ('draft','sent') or locked"/>
+                <field name="commitment_date" id="cwh_delivery_date" string="Delivery Date"
+                       invisible="not somot_cwh_dates" readonly="state == 'cancel' or locked or delivery_status == 'full'"/>
+                <field name="somot_demo_dispatch" invisible="not somot_demo_dates"
+                       readonly="state == 'cancel' or locked or delivery_status == 'full'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

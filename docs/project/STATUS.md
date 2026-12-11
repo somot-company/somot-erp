@@ -1091,3 +1091,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH distribution tested on an isolated production clone: all five branches, repeat calls, request PO reuse, cancellation, dispatch tasks and receipt-triggered billing. Confirmed shared tax-free goods only. Branch users need company and stock access. Acceptance pending.
 
 - Keyboard entry: isolated UAT on localhost:8070 checked PO rapid vertical entry, Ctrl+D, Escape, horizontal arrows, quantity/price paste and recomputed totals. Monthly inventory checked vertical entry and count/cost paste. Existing rows only. Blank paste cells skipped. Normal onchange/save rules apply per row, so a server rejection can leave earlier edits. Other forms use the shared renderer and need business acceptance.
+
+- Isolated UAT verified CWH SO header, PO dates through confirmation, optional Manila demo dispatch, normal dispatch and future-date rejection. S00025 correction preview preserved all quants, amounts, PC receipt and posted documents. Demo excludes returns and backorders. Business acceptance pending.

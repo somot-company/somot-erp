@@ -921,3 +921,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH dispatch to all five restaurant branches with idempotent POs, inbound receipts and branch tasks. Recover PC receipt for S00025 only.
 
 - Enable spreadsheet navigation and rectangular paste by default on editable Odoo backend tables, inventory counts and draft Petty Cash across branches.
+
+- CWH dates: copy PO dates to sale and delivery, preserve on confirmation, support opt-in December 2026 demo dispatch and narrowly correct S00025.
