@@ -5,11 +5,13 @@
     <field name="inherit_id" ref="somot_petty_cash.worksheet_bank"/>
     <field name="arch" type="xml">
       <xpath expr="//field[@name='expense_ids']" position="before">
-        <div invisible="not cwh_purchase_panel" class="mb-3">
-          <strong>Employee Paid Purchases · </strong><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
-          <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/>
+        <div invisible="not cwh_purchase_panel" class="sm-po-panel">
+          <div class="sm-po-head"><strong>Employee Paid Purchases</strong><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
+          <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/></div>
           <field name="cwh_purchase_panel" readonly="1" nolabel="1" widget="html"/>
-          <p class="text-muted">Review any differences before submitting. The claim uses the linked bill total. Approval posts the linked bills and accepts pending manual expenses. Mark refusals before approval. Do not add them again as expenses.</p>
+          <div class="sm-po-help">Claims use linked bill totals. Do not enter these purchases again below.
+            <i class="fa fa-info-circle" role="img" title="Review differences before submission. Mark refusals before approval. Approval posts linked bills and accepts pending manual expenses."/>
+          </div>
         </div>
       </xpath>
       <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_record_payment']" position="after">
@@ -31,11 +33,13 @@
     <field name="inherit_id" ref="somot_petty_cash.audit_bank"/>
     <field name="arch" type="xml">
       <xpath expr="//field[@name='expense_ids']" position="before">
-        <div invisible="not cwh_purchase_panel" class="mb-3">
-          <strong>Employee Paid Purchases · </strong><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
-          <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/>
+        <div invisible="not cwh_purchase_panel" class="sm-po-panel">
+          <div class="sm-po-head"><strong>Employee Paid Purchases</strong><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
+          <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/></div>
           <field name="cwh_purchase_panel" readonly="1" nolabel="1" widget="html"/>
-          <p class="text-muted">Review any differences before submitting. The claim uses the linked bill total. Approval posts the linked bills and accepts pending manual expenses. Mark refusals before approval. Do not add them again as expenses.</p>
+          <div class="sm-po-help">Claims use linked bill totals. Do not enter these purchases again below.
+            <i class="fa fa-info-circle" role="img" title="Review differences before submission. Mark refusals before approval. Approval posts linked bills and accepts pending manual expenses."/>
+          </div>
         </div>
       </xpath>
       <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_record_payment']" position="after">

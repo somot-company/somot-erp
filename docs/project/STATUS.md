@@ -1071,3 +1071,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH bill rounding | Adjust rounded line balances after tax synchronization and before payment terms. Prevent posting inconsistent rounded bills. Rollback clone verified new PO bill, stale amounts, edits up/down, clearing the adjustment, credit note, and a single batch payout at the corrected amount.
 
 - Petty Cash | Manual entries accept a receipt or explicit No Receipt in the same cell, without a reason. Isolated Odoo mixed-batch submission, edit lock, approval and both form architectures passed. Receipt and No Receipt use adjacent pills. Paid From defaults to hidden with the CWH funding selector available in optional columns. Both views and submission through approval passed on an isolated database. Browser verification pending.
+
+- Employee Paid Purchases | Compact purchase table, deduplicated display notes and section colors implemented. Static Chrome preview at 1366px and source checks passed. Live Odoo UAT and deployment pending.

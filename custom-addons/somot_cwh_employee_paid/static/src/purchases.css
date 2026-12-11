@@ -1,0 +1,39 @@
+.sm-po-panel {
+    margin: 12px 0 18px;
+    background: white;
+    border: 1px solid #d7e6dc;
+    border-radius: 14px;
+    overflow: hidden;
+    min-width: 0;
+    width: 100%;
+    color: #213f35;
+}
+.sm-po-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    background: #e5f5e9;
+    padding: 10px 16px;
+    font-size: 16px;
+}
+.sm-po-head .o_field_widget { width: auto; margin: 0; font-weight: 750; color: #17633e; }
+.sm-po-head button.btn-link { margin-left: auto; background: white !important; border-radius: 24px; padding: 5px 13px; color: #17633e !important; font-size: 14px; }
+.sm-po-panel .o_field_html { display: block; width: 100%; margin: 0; min-width: 0; }
+.sm-po-scroll { overflow-x: auto; }
+.sm-po-panel .sm-po-table { margin: 0; width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sm-po-table tr > :is(th, td) { white-space: nowrap !important; padding: 10px 14px; border-bottom: 1px solid #e6eee9; vertical-align: middle; text-align: left; background: white; }
+.sm-po-table tr > th { color: #46675a; background: #f6fbf7; font-size: 13px; font-weight: 700; }
+.sm-po-table tr > :is(:nth-child(5), :nth-child(6)) { text-align: right; }
+.sm-po-table td:nth-child(6), .sm-po-table td:first-child { font-weight: 700; }
+.sm-po-table td:is(:nth-child(2), :nth-child(3)) span { display: block; max-width: clamp(220px, 24vw, 480px); overflow: hidden; text-overflow: ellipsis; }
+.sm-po-table td:nth-child(3) span { max-width: clamp(140px, 15vw, 300px); }
+.sm-po-table tbody tr:hover td { background: #f6fcf9; }
+.sm-po-ok, .sm-po-check { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; line-height: 18px; background: #def5e6; color: #17633e; }
+.sm-po-check { color: #874905; background: #ffedc0; }
+.sm-po-note { padding: 7px 16px; color: #754309; background: #fff7e4; font-size: 13px; overflow-wrap: anywhere; }
+.sm-po-help { padding: 8px 16px; color: #49665c; font-size: 13px; }
+.sm-po-help i { margin-left: 4px; cursor: help; }
+.somot-petty-entry:has(.sm-po-panel) .somot-petty-stages { background: white !important; border-radius: 14px; }
+.somot-petty-entry:has(.sm-po-panel) .somot-petty-grid .o_list_table thead th { background: #edf5ff !important; color: #264d72; }
+.somot-petty-entry:has(.sm-po-panel) .somot-cwh-settlement { background: #edf8f7 !important; border-radius: 14px; margin-top: 14px; padding: 16px 20px; }

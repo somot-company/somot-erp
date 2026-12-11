@@ -121,15 +121,27 @@ class Batch(models.Model):
             if not rows:
                 batch.cwh_purchase_panel = False
                 continue
-            html = Markup('<div class="table-responsive"><table class="table table-sm"><thead><tr><th>PO</th><th>Supplier</th><th>Paid by</th><th>Date</th><th>PO amount</th><th>Claim (PHP)</th><th>Review</th></tr></thead><tbody>')
+            html = Markup('<div class="sm-po-scroll"><table class="sm-po-table"><thead><tr><th>PO</th><th>Supplier</th><th>Paid by</th><th>Date</th><th>PO amount</th><th>Claim (PHP)</th><th>Review</th></tr></thead><tbody>')
+            notes = {}
             for row in rows:
-                message = "; ".join(row["problems"])
+                issues = list(dict.fromkeys(row["problems"]))
                 if batch.currency_id.compare_amounts(row["amount"],row["ordered"]):
-                    message += " • Bill differs from PO. Verify the amount."
-                html += Markup('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>') % (
-                    row["name"],row["vendor"],row["person"],row["date"],format(row["ordered"],",.2f"),
-                    format(row["amount"],",.2f"),message or "Linked")
-            batch.cwh_purchase_panel = html + Markup('</tbody></table></div>')
+                    issues.append("Bill differs from PO. Verify the amount.")
+                for issue in issues:
+                    notes.setdefault(issue, []).append(row["name"])
+                status = (Markup('<span class="sm-po-check" title="%s">Needs review</span>')
+                          % "; ".join(issues) if issues else Markup('<span class="sm-po-ok">Linked</span>'))
+                html += Markup(
+                    '<tr><td>%s</td><td><span title="%s">%s</span></td>'
+                    '<td><span title="%s">%s</span></td><td>%s</td>'
+                    '<td>%s</td><td>%s</td><td>%s</td></tr>'
+                ) % (row["name"], row["vendor"], row["vendor"], row["person"], row["person"],
+                     row["date"], format(row["ordered"], ",.2f"), format(row["amount"], ",.2f"), status)
+            html += Markup('</tbody></table></div>')
+            for issue, orders in notes.items():
+                html += Markup('<div class="sm-po-note"><strong>%s</strong> &middot; %s</div>') % (
+                    ", ".join(orders), issue)
+            batch.cwh_purchase_panel = html
 
     def action_purchase_bills(self):
         self.ensure_one()
