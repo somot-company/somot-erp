@@ -53,12 +53,12 @@
 .sm-po-table thead th, .somot-petty-entry .sm-cash-lines .o_list_table thead tr th,
 .somot-petty-entry .somot-cwh-settlement-metric > span {
     height: 44px !important;
-    background: #f4f4f2 !important;
-    color: #6f6f6b !important;
+    background: #eff7f2 !important;
+    color: #425e50 !important;
     font-weight: 800 !important;
 }
 .sm-po-table tbody tr:nth-child(odd) td, .sm-cash-lines .o_list_table tbody tr.o_data_row:not(.o_selected_row):nth-child(odd) td { background: #fff !important; }
-.sm-po-table tbody tr:nth-child(even) td, .sm-cash-lines .o_list_table tbody tr.o_data_row:not(.o_selected_row):nth-child(even) td { background: #f8f8f7 !important; }
+.sm-po-table tbody tr:nth-child(even) td, .sm-cash-lines .o_list_table tbody tr.o_data_row:not(.o_selected_row):nth-child(even) td { background: #f8fcfa !important; }
 .sm-po-table tr > :is(:nth-child(5), :nth-child(6)) { text-align: right; }
 .sm-po-table td:nth-child(6), .sm-po-table td:first-child { font-weight: 700; }
 .sm-po-table td:is(:nth-child(2), :nth-child(3)) span { display: block; max-width: clamp(220px, 24vw, 480px); overflow: hidden; text-overflow: ellipsis; }
@@ -74,4 +74,38 @@
     .somot-petty-entry .somot-cwh-settlement .somot-cwh-settlement-metrics { grid-template-columns: 1fr; }
     .somot-cwh-settlement-metric:not(:first-child) > span { text-align: left; }
     .somot-cwh-settlement-metric:not(:first-child) > strong { justify-content: flex-start; }
+}
+
+/* Keep the toolbar and stage strip full width. Inset the three data sections equally. */
+body .somot-petty-worksheet-view .somot-petty-entry,
+body .somot-petty-worksheet-view .somot-petty-entry :is(.o_form_sheet_bg, .o_form_sheet),
+body.somot-shell-active .somot-petty-worksheet-view:not(.somot-petty-audit-view) :is(.o_form_sheet_bg, .o_form_sheet),
+body .somot-petty-worksheet-view .o_content {
+    background: #fff !important;
+}
+.somot-petty-entry {
+    --sm-cash-inset: clamp(16px, 2vw, 32px);
+}
+.somot-petty-entry :is(.sm-po-panel, .sm-cash-heading, .sm-cash-lines, .somot-cwh-settlement) {
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--sm-cash-inset)) !important;
+    margin-inline: var(--sm-cash-inset) !important;
+}
+.somot-petty-entry :is(.sm-po-scroll, .sm-cash-lines .o_list_renderer, .somot-cwh-settlement-metrics) {
+    outline: 1px solid #e4eee8;
+    outline-offset: -1px;
+}
+.somot-petty-entry :is(.sm-po-head, .sm-cash-heading, .somot-cwh-settlement-title)::before {
+    content: "";
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+    background-color: #34754b;
+    mask: var(--sm-heading-icon) center / contain no-repeat;
+}
+.sm-po-head { --sm-heading-icon: url('/somot_petty_cash/static/src/fluent/receipt.svg'); }
+.sm-cash-heading { --sm-heading-icon: url('/somot_petty_cash/static/src/fluent/wallet.svg'); }
+.somot-cwh-settlement-title { --sm-heading-icon: url('/somot_petty_cash/static/src/fluent/building_bank.svg'); }
+@media (max-width: 767px) {
+    .somot-petty-entry { --sm-cash-inset: 10px; }
 }
