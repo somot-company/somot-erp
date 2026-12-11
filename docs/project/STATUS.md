@@ -1059,3 +1059,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 
 
 - CWH December 2026 historical payments | Tested Draft and Posted CWH supplier bills on an isolated copy, including repeat protection. Requires somot_demo_payment and CWH reconciliable current liability 209998 Historical Payment Clearing with MISC journal. Review clearing before migration. Business acceptance pending.
+
+- CWH employee-paid purchases | Isolated copy verified grouped reimbursements via cash, HO bank and December 2026 historical clearing, blocked repeats, protected matches and insufficient cash. Separate from ordinary expense batches. Requires full payment by one employee and linked PO. See somot_cwh_employee_paid/README.md.

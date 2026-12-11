@@ -889,3 +889,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 
 
 - CWH demo payments | Verify the December 2026 clearing balance with accounting before migration. Keep bank imports from duplicating these settlements.
+
+- CWH employee-paid PO | Treasurer acceptance pending. Review migrated receipts before use and reconcile demo clearing before cutover.
