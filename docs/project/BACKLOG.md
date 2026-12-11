@@ -919,3 +919,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Place CWH Cost Management immediately after Vendor Pricelists in Purchase / Configuration.
 
 - CWH dispatch to all five restaurant branches with idempotent POs, inbound receipts and branch tasks. Recover PC receipt for S00025 only.
+
+- Enable spreadsheet navigation and rectangular paste by default on editable Odoo backend tables, inventory counts and draft Petty Cash across branches.

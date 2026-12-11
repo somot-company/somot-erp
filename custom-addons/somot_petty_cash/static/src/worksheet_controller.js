@@ -96,7 +96,10 @@ class PettyListRenderer extends ListRenderer {
             return super.onCellClicked(record, column, ev, newWindow);
         }
         if (this.canEditRow(record)) {
-            // Single-click on an existing row stays read-only to prevent accidental edits.
+            if (column?.type === "field" && !this.isCellReadonly(column, record) &&
+                ["integer", "float", "monetary", "char", "text"].includes(record.fields[column.name]?.type)) {
+                return this.enterRowEdit(record, column);
+            }
             if (this.editedRecord && this.editedRecord !== record) {
                 await this.props.list.leaveEditMode();
             }

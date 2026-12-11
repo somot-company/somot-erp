@@ -1,0 +1,11 @@
+.o_web_client :is(.o_list_table, table:has(.somot-entry-qty)) {
+    tr:has(td :is(input, textarea):focus) > td {
+        background-color: rgba(106, 157, 46, .055);
+    }
+    td:has(:is(input:not([type=checkbox]), textarea):focus) {
+        outline: 2px solid #65952d;
+        outline-offset: -2px;
+        background-color: white;
+        scroll-margin-block: 52px;
+    }
+}
