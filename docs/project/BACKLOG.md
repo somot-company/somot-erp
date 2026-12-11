@@ -923,3 +923,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - Enable spreadsheet navigation and rectangular paste by default on editable Odoo backend tables, inventory counts and draft Petty Cash across branches.
 
 - CWH dates: copy PO dates to sale and delivery, preserve on confirmation, support opt-in December 2026 demo dispatch and narrowly correct S00025.
+
+- CWH December demo: align historical branch PO, deliveries, receipts and linked invoice pair. Correct S00025 without duplicating commercial documents.
