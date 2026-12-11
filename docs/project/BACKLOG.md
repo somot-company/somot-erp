@@ -895,3 +895,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - P&L inventory presentation | Check month-end supplies breakdown against the first live CWH closing. Business acceptance pending.
 
 - CWH bulk historical payment | Accounting acceptance pending. Review draft supplier transfers and unlinked PO references before recording historical bills. Reconcile 209998 at cutover.
+
+- CWH Petty Cash batch | Verify the first employee PO batch and real HO statement match with the treasurer. Confirm supporting documents and review differences before submission.

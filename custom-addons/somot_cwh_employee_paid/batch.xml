@@ -1,0 +1,64 @@
+<odoo>
+  <record id="worksheet_purchase_requests" model="ir.ui.view">
+    <field name="name">somot.petty.batch.worksheet.purchases</field>
+    <field name="model">somot.petty.batch</field>
+    <field name="inherit_id" ref="somot_petty_cash.worksheet_bank"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='expense_ids']" position="before">
+        <div invisible="not cwh_purchase_panel" class="mb-3">
+          <strong>Employee Paid Purchases · </strong><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
+          <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/>
+          <field name="cwh_purchase_panel" readonly="1" nolabel="1" widget="html"/>
+          <p class="text-muted">Review any differences before submitting. The claim uses the linked bill total. Approval posts the linked bills and accepts pending manual expenses. Mark refusals before approval. Do not add them again as expenses.</p>
+        </div>
+      </xpath>
+      <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_record_payment']" position="after">
+        <field name="cwh_history_allowed" column_invisible="True"/>
+        <field name="historical" column_invisible="True"/>
+        <button name="action_batch_history_paid" type="object" string="Mark as Historically Reimbursed" invisible="not cwh_history_allowed" groups="somot_petty_cash.group_treasurer" confirm="Confirm the employee already received this full amount. Record against 209998 with no bank transfer?"/>
+      </xpath>
+      <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_reverse_transfer']" position="attributes">
+        <attribute name="invisible" add="historical" separator=" or "/>
+      </xpath>
+      <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_open_transfer']" position="attributes">
+        <attribute name="invisible" add="historical" separator=" or "/>
+      </xpath>
+    </field>
+  </record>
+  <record id="audit_purchase_requests" model="ir.ui.view">
+    <field name="name">somot.petty.batch.audit.purchases</field>
+    <field name="model">somot.petty.batch</field>
+    <field name="inherit_id" ref="somot_petty_cash.audit_bank"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='expense_ids']" position="before">
+        <div invisible="not cwh_purchase_panel" class="mb-3">
+          <strong>Employee Paid Purchases · </strong><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
+          <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/>
+          <field name="cwh_purchase_panel" readonly="1" nolabel="1" widget="html"/>
+          <p class="text-muted">Review any differences before submitting. The claim uses the linked bill total. Approval posts the linked bills and accepts pending manual expenses. Mark refusals before approval. Do not add them again as expenses.</p>
+        </div>
+      </xpath>
+      <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_record_payment']" position="after">
+        <field name="cwh_history_allowed" column_invisible="True"/>
+        <field name="historical" column_invisible="True"/>
+        <button name="action_batch_history_paid" type="object" string="Mark as Historically Reimbursed" invisible="not cwh_history_allowed" groups="somot_petty_cash.group_treasurer" confirm="Confirm the employee already received this full amount. Record against 209998 with no bank transfer?"/>
+      </xpath>
+      <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_reverse_transfer']" position="attributes">
+        <attribute name="invisible" add="historical" separator=" or "/>
+      </xpath>
+      <xpath expr="//field[@name='cwh_payout_ids']/list/button[@name='action_open_transfer']" position="attributes">
+        <attribute name="invisible" add="historical" separator=" or "/>
+      </xpath>
+    </field>
+  </record>
+  <record id="claim_batch_link" model="ir.ui.view">
+    <field name="name">somot.cwh.claim.batch</field>
+    <field name="model">somot.cwh.claim</field>
+    <field name="inherit_id" ref="claim_form"/>
+    <field name="arch" type="xml">
+      <field name="advance_id" position="before"><field name="batch_id" invisible="not batch_id"/></field>
+      <button name="action_pay" position="attributes"><attribute name="invisible" add="batch_id" separator=" or "/></button>
+      <button name="action_history" position="attributes"><attribute name="invisible" add="batch_id" separator=" or "/></button>
+    </field>
+  </record>
+</odoo>

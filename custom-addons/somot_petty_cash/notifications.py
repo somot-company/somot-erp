@@ -65,7 +65,7 @@ class BatchTasks(models.Model):
             branch=b._task_branch_users();reviewers=b._task_reviewers()
             refused=b.expense_ids.filtered(lambda e:e.petty_decision=='refuse' and not e.petty_recovered)
             jobs=[];labels=[];owners=self.env['res.users'].sudo().browse()
-            if b.kind=='expenses' and b.state=='draft' and b.expense_ids:
+            if b.kind=='expenses' and b.state=='draft' and (b.expense_ids or b._has_purchase_requests()):
                 kind='correct' if b.return_instructions else 'draft'
                 jobs += [(kind,user,'Correct and resubmit petty cash expenses' if b.return_instructions else 'Complete and submit petty cash expenses',today) for user in branch];labels.append('Correct and Resubmit' if b.return_instructions else 'Complete Draft');owners|=branch
             if b.state=='submitted':

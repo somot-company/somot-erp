@@ -10,7 +10,7 @@
     <field name="inherit_id" ref="purchase.purchase_order_form"/>
     <field name="arch" type="xml">
       <field name="partner_ref" position="after">
-        <field name="cwh_enabled" invisible="1"/>
+        <field name="cwh_enabled" invisible="1"/><field name="cwh_batch_id" invisible="not cwh_enabled or not cwh_batch_id" groups="somot_petty_cash.group_viewer"/>
         <field name="cwh_employee_paid" invisible="not cwh_enabled" readonly="state == 'cancel'"/>
         <field name="cwh_employee_id" invisible="not cwh_enabled or not cwh_employee_paid" required="cwh_employee_paid" domain="[('is_company','=',False),('company_id','in',[False,company_id])]" readonly="state == 'cancel'"/>
         <field name="cwh_paid_date" invisible="not cwh_enabled or not cwh_employee_paid" required="cwh_employee_paid" readonly="state == 'cancel'"/>
@@ -28,13 +28,9 @@
       <xpath expr="//button[@name='action_somot_bill_ho_payment']" position="attributes">
         <attribute name="invisible" add="cwh_payer_id" separator=" or "/>
       </xpath>
-      <xpath expr="//header" position="inside">
-        <button name="action_cwh_claim" type="object" string="Confirm &amp; Create Reimbursement" class="oe_highlight" groups="account.group_account_user" invisible="not cwh_payer_id or state != 'draft'" confirm="Confirm the full bill was paid personally by the named employee. This settles the supplier and creates an employee payable. Do not enter the purchase again in Petty Cash."/>
-        <button name="action_cwh_claim" type="object" string="Create Reimbursement" class="oe_highlight" groups="account.group_account_user" invisible="not cwh_payer_id or state != 'posted' or payment_state != 'not_paid'" confirm="Record full payment by the employee and create a reimbursement?"/>
-      </xpath>
       <xpath expr="//sheet/notebook" position="before">
         <group string="Employee Paid Purchase" invisible="not cwh_payer_id">
-          <field name="cwh_payer_id"/><field name="cwh_purchase_date"/>
+          <field name="cwh_payer_id"/><field name="cwh_purchase_date"/><div colspan="2" invisible="state != 'draft'">Confirmed automatically when the treasurer approves the Petty Cash batch.</div>
           <field name="cwh_claim_ids" groups="account.group_account_user" colspan="2" nolabel="1">
             <list create="0" delete="0"><field name="order_id"/><field name="employee_id"/><field name="amount"/><field name="state" widget="badge"/></list>
           </field>

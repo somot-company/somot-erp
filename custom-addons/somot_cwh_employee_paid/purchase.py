@@ -108,6 +108,8 @@ class Bill(models.Model):
 
     def action_cwh_claim(self):
         self.ensure_one()
+        if self.env.context.get("batch_approval") is not TOKEN:
+            raise UserError("Submit the CWH Petty Cash batch. The treasurer confirms the linked bills during approval.")
         self.check_access("write")
         if not self.env.user.has_group("account.group_account_user") or self.company_id not in self.env.companies:
             raise AccessError("CWH accounting access required.")
@@ -141,13 +143,13 @@ class Bill(models.Model):
         if bill.state == "draft":
             bill.with_context(cwh_claim_token=TOKEN, validate_analytic=True).action_post()
         lines = bill.line_ids.filtered(lambda l: l.account_id.account_type == "liability_payable")
-        if (bill.state != "posted" or bill.payment_state != "not_paid" or bill.date > po.cwh_paid_date
+        if (bill.state != "posted" or bill.payment_state != "not_paid" or bill.date > today()
                 or len(lines.account_id) != 1 or len(lines.partner_id) != 1
                 or any(l.matched_debit_ids or l.matched_credit_ids for l in lines)
                 or bill.currency_id.compare_amounts(-sum(lines.mapped("balance")), bill.amount_total)):
-            raise UserError("Only fully unpaid bills posted on or before the employee payment date are supported.")
+            raise UserError("Only fully unpaid posted bills dated today or earlier are supported.")
         person = po.cwh_employee_id
-        move = entry(bill.env, fund.journal_id, po.cwh_paid_date, "Employee paid / %s / %s" % (po.name, bill.name), [
+        move = entry(bill.env, fund.journal_id, max(po.cwh_paid_date, bill.date), "Employee paid / %s / %s" % (po.name, bill.name), [
             (lines.account_id, lines.partner_id, bill.amount_total),
             (fund.employee_payable_id, person, -bill.amount_total)])
         (lines | move.line_ids.filtered(lambda l: l.account_id == lines.account_id)).reconcile()
@@ -157,7 +159,7 @@ class Bill(models.Model):
             bill_id=bill.id, order_id=po.id, fund_id=fund.id, employee_id=person.id,
             amount=bill.amount_total, advance_id=move.id, date=po.cwh_paid_date, state="pending"))
         bill.message_post(body="Employee paid by %s. Reimbursement pending. Entry %s." % (person.name, move.name))
-        return claim._open_claim()
+        return claim
 
     def _check_claim_locked(self):
         if self.ids and self.env["somot.cwh.claim"].sudo().search_count([

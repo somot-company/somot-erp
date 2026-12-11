@@ -278,7 +278,7 @@ class Batch(models.Model):
                 treasury(b)
                 if b.opening_amount<=0:raise UserError('Enter the initial fund allocation.')
             else:
-                if not b.expense_ids:raise UserError('Add expenses first.')
+                if not b.expense_ids and not b._has_purchase_requests():raise UserError('Add expenses first.')
                 for e in b.expense_ids:
                     if e.company_id!=b.company_id or e.employee_id!=b.employee_id or e.currency_id!=b.currency_id or e.payment_mode!='company_account':raise UserError('Expenses must use this branch, custodian, PHP and company-paid mode.')
                     if e.total_amount<=0 or not e.product_id or not e.product_id.petty_expense_category or not e.attachment_ids:raise UserError('Each expense needs a category, a positive amount and a receipt attachment.')
@@ -292,6 +292,12 @@ class Batch(models.Model):
             internal(b).write({'state':'submitted','submitted_by':self.env.user.id,'receipt_duplicate_note':False})
             b.message_post(body='Submitted for treasury review. Pending expenses reduce expected cash on hand; no P&L entry yet.')
         return True
+
+    def _has_purchase_requests(self):
+        return False
+
+    def _return_purchase_requests(self,target):
+        pass
 
     def action_return_for_correction(self):
         treasury(self)
@@ -309,6 +315,7 @@ class Batch(models.Model):
                 values={'petty_decision':'pending','petty_return_origin_ids':[Command.link(b.id)]}
                 if target!=b:values['petty_batch_id']=target.id
                 internal(expense).write(values)
+            b._return_purchase_requests(target)
             if target!=b:
                 internal(b).with_context(petty_task_no_event=True).write({'state':'merged','returned_into_id':target.id,'returned_into_reference':target.name,'return_instructions':reason,'receipt_duplicate_note':False})
             internal(target).with_context(petty_task_no_event=True).write({'state':'draft','return_instructions':instructions,'receipt_duplicate_note':False})
