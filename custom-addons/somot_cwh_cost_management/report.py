@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from odoo.http import request
+
 from odoo import api, fields, models
 from odoo.addons.somot_cwh_employee_paid.purchase import cwh
 from .ledger import day
@@ -69,10 +71,27 @@ class Product(models.Model):
 class Menu(models.Model):
     _inherit = "ir.ui.menu"
 
+    def _cost_menu_company(self):
+        # The GET menu endpoint can lack the RPC company context. Mirror web/core/user.js
+        # without changing the request environment or trusting unassigned companies.
+        if self.env.context.get("allowed_company_ids") or not request:
+            return self.env.company
+        raw = request.httprequest.cookies.get("cids", "")
+        if not raw:
+            return self.env.company
+        try:
+            ids = [int(part) for part in raw.replace(",", "-").split("-")]
+        except ValueError:
+            return self.env.company
+        allowed = self.env.user.company_ids
+        if not set(ids).issubset(allowed.ids):
+            return self.env.company
+        return allowed.browse(ids[0])
+
     @api.model
     def load_menus(self, debug):
         menus = super().load_menus(debug)
-        if cwh(self.env.company):
+        if cwh(self._cost_menu_company()):
             return menus
         hidden = self.env.ref("somot_cwh_cost_management.menu_cost", raise_if_not_found=False)
         if not hidden or hidden.id not in menus:
