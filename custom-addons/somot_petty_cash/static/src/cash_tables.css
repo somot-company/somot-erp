@@ -1,4 +1,4 @@
-/* Same type scale, row heights and alternating fills as Finance Recent Transactions. */
+/* Petty Cash uses the Finance table palette with a 20px Nunito scale. */
 .sm-po-panel, .somot-petty-entry .sm-cash-lines, .somot-petty-entry .somot-cwh-settlement {
     box-sizing: border-box;
     min-width: 0;
@@ -14,14 +14,14 @@
     flex-wrap: wrap;
     gap: 6px 10px;
     color: #1f1f1d;
-    font: 800 18px/26px Nunito, sans-serif;
+    font: 700 20px/28px Nunito, sans-serif;
     margin: 0 0 10px;
     min-height: 30px;
 }
 .sm-po-head strong { font-weight: inherit; }
 .sm-po-head i { font-size: 14px; color: #787774; cursor: help; }
-.sm-po-head .o_field_widget { width: auto; margin: 0; color: #00830e; font-size: 16px; }
-.sm-po-head button.btn-link { margin-left: auto; padding: 0; background: transparent !important; color: #00830e !important; font-size: 14px; }
+.sm-po-head .o_field_widget { width: auto; margin: 0; color: #00830e; font-size: 20px; }
+.sm-po-head button.btn-link { margin-left: auto; padding: 0; background: transparent !important; color: #00830e !important; font-size: 20px; }
 .sm-po-panel .o_field_html { display: block; width: 100%; margin: 0; min-width: 0; }
 .sm-po-scroll, .sm-cash-lines .o_list_renderer, .somot-petty-entry .somot-cwh-settlement-metrics {
     border-radius: 16px;
@@ -43,8 +43,8 @@
     box-sizing: border-box;
     height: 48px !important;
     padding: 10px 12px !important;
-    font-size: 15px !important;
-    line-height: 24px !important;
+    font-size: 20px !important;
+    line-height: 28px !important;
     color: #1f1f1d;
     white-space: nowrap !important;
     vertical-align: middle;
@@ -52,18 +52,18 @@
 }
 .sm-po-table thead th, .somot-petty-entry .sm-cash-lines .o_list_table thead tr th,
 .somot-petty-entry .somot-cwh-settlement-metric > span {
-    height: 44px !important;
+    height: 48px !important;
     background: #f4f4f2 !important;
     color: #6f6f6b !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
 }
 .sm-po-table tbody tr:nth-child(odd) td, .sm-cash-lines .o_list_table tbody tr.o_data_row:not(.o_selected_row):nth-child(odd) td { background: #fff !important; }
 .sm-po-table tbody tr:nth-child(even) td, .sm-cash-lines .o_list_table tbody tr.o_data_row:not(.o_selected_row):nth-child(even) td { background: #f8f8f7 !important; }
 .sm-po-table tr > :is(:nth-child(5), :nth-child(6)) { text-align: right; }
 .sm-po-table td:nth-child(6), .sm-po-table td:first-child { font-weight: 700; }
-.sm-po-table td:is(:nth-child(2), :nth-child(3)) span { display: block; max-width: clamp(220px, 24vw, 480px); overflow: hidden; text-overflow: ellipsis; }
+.sm-po-table td:is(:nth-child(2), :nth-child(3)) span { display: block; max-width: clamp(260px, 27vw, 480px); overflow: hidden; text-overflow: ellipsis; }
 .sm-po-table td:nth-child(3) span { max-width: clamp(140px, 15vw, 300px); }
-.sm-po-ok, .sm-po-check { font-size: 14px; font-weight: 700; color: #00830e; }
+.sm-po-ok, .sm-po-check { font-size: 20px; font-weight: 700; color: #00830e; }
 .sm-po-check { cursor: help; color: #9a4d19; text-decoration: underline dotted; text-underline-offset: 4px; }
 .somot-petty-entry .somot-cwh-settlement .somot-cwh-settlement-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
 .somot-petty-entry .somot-cwh-settlement .somot-cwh-settlement-metric { gap: 0; }
@@ -122,8 +122,8 @@ body .somot-petty-worksheet-view .o_content {
 .somot-cwh-settlement-metric > span::before {
     content: var(--sm-icon-content, none);
     display: inline-block;
-    width: 16px;
-    height: 16px;
+    width: 19px;
+    height: 19px;
     vertical-align: -3px;
     margin-inline-end: 6px;
     background: #787774;
@@ -189,4 +189,52 @@ body .somot-petty-worksheet-view .o_content {
 .somot-cwh-settlement-metric:nth-child(2) > span {
     --sm-icon-content: "";
     --sm-column-icon: url("/somot_petty_cash/static/src/fluent/building_bank.svg");
+}
+
+
+/* Explicitly cover Odoo field widgets without changing icon fonts or the toolbar. */
+body .somot-petty-entry :is(.sm-po-head, .sm-cash-heading, .somot-cwh-settlement-title,
+    .sm-po-table, .sm-cash-lines .o_list_table, .somot-cwh-settlement-metric) {
+    font-family: Nunito, sans-serif !important;
+    font-size: 20px !important;
+    line-height: 28px !important;
+    font-weight: 500 !important;
+}
+body .somot-petty-entry :is(.sm-po-head, .sm-cash-heading, .somot-cwh-settlement-title,
+    .sm-po-table th,
+    .sm-po-ok, .sm-po-check, .sm-cash-lines .o_list_table th, .sm-cash-lines tfoot,
+    .somot-cwh-settlement-metric > span, .somot-cwh-settlement-metric > strong) {
+    font-weight: 700 !important;
+}
+body .somot-petty-entry .sm-po-table tbody td,
+body .somot-petty-entry .sm-cash-lines .o_list_table tbody td {
+    font: 500 20px/28px Nunito, sans-serif !important;
+}
+body .somot-petty-entry .sm-po-table tbody td:is(:first-child, :nth-child(6)) { font-weight: 700 !important; }
+body .somot-petty-entry :is(.sm-cash-lines .o_list_table, .somot-cwh-settlement-metric, .sm-po-head, .sm-po-table)
+    :is(.o_field_widget, .o_input, .text-truncate, .o_field_monetary, .o_field_float,
+        .o-autocomplete--input, .o_field_x2many_list_row_add a, span:not(.fa), .btn-link:not(.fa)) {
+    font-family: Nunito, sans-serif !important;
+    font-size: 20px !important;
+    line-height: 28px !important;
+    font-weight: inherit;
+}
+body .somot-petty-entry .sm-cash-lines .o_list_table :is(strong, b, .fw-bold, .somot-receipt-pill, .o_field_x2many_list_row_add a) {
+    font: 700 20px/28px Nunito, sans-serif !important;
+}
+body .somot-petty-entry .sm-cash-lines .o_list_table .somot-receipt-pill {
+    height: 34px;
+    padding-inline: 9px;
+}
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="petty_receipt_ids"] {
+    width: 270px !important;
+    min-width: 270px !important;
+}
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="date"] { width: 135px !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="total_amount_currency"] { width: 185px !important; }
+body .somot-petty-entry .sm-cash-lines .o_list_table th[data-name="name"] { min-width: 200px !important; }
+@media (max-width: 940px) {
+    .somot-petty-entry .somot-cwh-settlement .somot-cwh-settlement-metrics { grid-template-columns: 1fr; }
+    .somot-cwh-settlement-metric:not(:first-child) > span { text-align: left; }
+    .somot-cwh-settlement-metric:not(:first-child) > strong { justify-content: flex-start; }
 }

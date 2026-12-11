@@ -1076,4 +1076,4 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 
 - Petty Cash | Shared insets, white canvas, Microsoft Fluent icons and hidden-by-default payer and employee amount columns. Chrome layout fixture and isolated worksheet/audit view checks across six companies passed. Signed-in visual check pending.
 
-- Petty Cash | Restored Finance gray table fills, framed the expense field and moved Fluent glyphs to individual column labels. Local Chrome empty-list fixture and source checks passed. Live deployment pending.
+- Petty Cash | Restored Finance gray table fills, framed the expense field and moved Fluent glyphs to individual column labels. Nunito 20px with 500 body and 700 headings and emphasis. Chrome fixture computed styles and source checks passed. Signed-in visual acceptance pending.
