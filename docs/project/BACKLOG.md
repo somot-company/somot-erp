@@ -915,3 +915,5 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - CWH draft orders | Collect business acceptance for source links, vendor tax defaults and request price matching. Stock netting remains outside this release.
 
 - CWH Cost Management: branch quotes and PO copies use the higher of purchase reference and remaining weighted cost plus 20%. Keep accounting separate. Owner acceptance pending.
+
+- Place CWH Cost Management immediately after Vendor Pricelists in Purchase / Configuration.

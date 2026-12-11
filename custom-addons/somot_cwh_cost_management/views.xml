@@ -48,6 +48,6 @@
         <field name="search_view_id" ref="cost_search"/>
         <field name="domain">[('type','=','consu'), ('company_id','in',[False, allowed_company_ids[0]])]</field>
     </record>
-    <menuitem id="menu_cost" parent="purchase.menu_purchase_root" name="Cost Management"
-              action="cost_action" groups="purchase.group_purchase_manager" sequence="7"/>
+    <menuitem id="menu_cost" parent="purchase.menu_purchase_config" name="Cost Management"
+              action="cost_action" groups="purchase.group_purchase_manager" sequence="2"/>
 </odoo>
