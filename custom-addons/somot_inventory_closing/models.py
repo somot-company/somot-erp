@@ -303,6 +303,51 @@ class ClosingLine(models.Model):
 
 class Report(models.TransientModel):
     _inherit='somot.pnl.report'
+
+    def _supplies_breakdown(self, scope, details, issues, notes):
+        units = scope.filtered(lambda c: c.somot_supplies_asset_account_id and c.somot_supplies_expense_account_id)
+        if not units or self.date_from.day != 1 or self.date_from == self.date_to:
+            return {}
+        start = self.date_from - relativedelta(days=1)
+        records = self.env['somot.inventory.closing'].search([
+            ('company_id', 'in', units.ids), ('valuation_type', '=', 'supplies'),
+            ('date', '>=', start), ('date', '<=', self.date_to), ('state', '=', 'posted'),
+        ]).filtered(lambda c: not c.move_id or c.move_id.state == 'posted')
+        # Use the same analytic allocations, refunds and eliminations as the P&L.
+        # Exclude every periodic adjustment, including intermediate month ends.
+        adjustments = set(records.move_id.line_ids.ids)
+        movements = defaultdict(float)
+        for line in details:
+            if line['category'] == _SUPPLIES and line['move_line_id'] not in adjustments:
+                movements[line['unit_id'] or 0] -= line['amount']
+        rows = {key: {} for key in ('supplies_beginning', 'supplies_purchases', 'supplies_ending', 'supplies_consumed')}
+        warehouses = self.env['stock.warehouse'].search([('company_id', 'in', units.ids)])
+        for unit in scope:
+            key = str(unit.id)
+            stores = warehouses.filtered(lambda wh: wh.company_id == unit)
+            def boundary(day):
+                matches = records.filtered(lambda c: c.warehouse_id in stores and c.date == day
+                                           and (day == start or c.kind == 'monthly' or c.opening_from_expense))
+                if not stores or len(matches) != len(stores) or matches.warehouse_id != stores:
+                    return None
+                return self.currency_id.round(sum(matches.mapped('value')))
+            opening, closing = (boundary(start), boundary(self.date_to)) if unit in units else (0, 0)
+            purchases = self.currency_id.round(movements[unit.id])
+            rows['supplies_beginning'][key] = opening
+            rows['supplies_purchases'][key] = purchases
+            rows['supplies_ending'][key] = closing
+            consumed = None
+            if opening is not None and closing is not None:
+                consumed = self.currency_id.round(opening + purchases - closing)
+            else:
+                issues.add('Operating Supplies consumption is provisional for %s until both inventory balances are posted.' % unit.name)
+            rows['supplies_consumed'][key] = consumed
+        for name, row in rows.items():
+            row['elimination'] = self.currency_id.round(movements[0]) if name in ('supplies_purchases', 'supplies_consumed') else 0
+            row['total'] = self.currency_id.round(sum(row.values())) if None not in row.values() else None
+        notes.add('Operating Supplies consumed = opening + posted purchases and other expense movements less ending inventory. Only posted expense affects profit until closing.')
+        return rows
+
     def _inventory_pnl_context(self,scope,issues,notes):
         partial=self.date_from.day!=1 or self.date_to.day!=calendar.monthrange(self.date_to.year,self.date_to.month)[1]
         if partial:
@@ -335,13 +380,6 @@ class Report(models.TransientModel):
                 ('company_id', 'in', supplies_units.ids), ('valuation_type', '=', 'supplies'),
                 ('date', 'in', [opening_date, self.date_to]), ('state', '=', 'posted'),
             ]).filtered(lambda c: not c.move_id or c.move_id.state == 'posted')
-            for unit in supplies_units:
-                for warehouse in self.env['stock.warehouse'].search([('company_id', '=', unit.id)]):
-                    boundaries = supplies_closings.filtered(lambda c: c.warehouse_id == warehouse)
-                    if not boundaries.filtered(lambda c: c.date == opening_date) or not boundaries.filtered(
-                        lambda c: c.date == self.date_to and (c.kind == 'monthly' or c.opening_from_expense)
-                    ):
-                        issues.add('Operating Supplies expense is provisional for %s / %s until opening and closing valuations are posted.' % (unit.name, warehouse.name))
             notes.add('Operating Supplies uses posted purchases and periodic valuation adjustments in operating expenses.')
             if self.consolidate and len(scope.root_id) > 1 and supplies_closings.filtered(lambda c: c.value):
                 issues.add('Review any intercompany margin included in operating supplies valuation before treating consolidated profit as final.')
