@@ -122,13 +122,10 @@ class Batch(models.Model):
                 batch.cwh_purchase_panel = False
                 continue
             html = Markup('<div class="sm-po-scroll"><table class="sm-po-table"><thead><tr><th>PO</th><th>Supplier</th><th>Paid by</th><th>Date</th><th>PO amount</th><th>Claim (PHP)</th><th>Review</th></tr></thead><tbody>')
-            notes = {}
             for row in rows:
                 issues = list(dict.fromkeys(row["problems"]))
                 if batch.currency_id.compare_amounts(row["amount"],row["ordered"]):
                     issues.append("Bill differs from PO. Verify the amount.")
-                for issue in issues:
-                    notes.setdefault(issue, []).append(row["name"])
                 status = (Markup('<span class="sm-po-check" title="%s">Needs review</span>')
                           % "; ".join(issues) if issues else Markup('<span class="sm-po-ok">Linked</span>'))
                 html += Markup(
@@ -138,9 +135,6 @@ class Batch(models.Model):
                 ) % (row["name"], row["vendor"], row["vendor"], row["person"], row["person"],
                      row["date"], format(row["ordered"], ",.2f"), format(row["amount"], ",.2f"), status)
             html += Markup('</tbody></table></div>')
-            for issue, orders in notes.items():
-                html += Markup('<div class="sm-po-note"><strong>%s</strong> &middot; %s</div>') % (
-                    ", ".join(orders), issue)
             batch.cwh_purchase_panel = html
 
     def action_purchase_bills(self):

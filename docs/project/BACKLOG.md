@@ -902,4 +902,4 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 
 - Petty Cash | Confirm receipt pill layout in browser and review CWH Paid From column preference.
 
-- CWH | Verify single-line purchase rows and grouped review alerts in worksheet and audit UAT.
+- CWH | Verify aligned Finance-style tables and review tooltips in worksheet and audit UAT.
