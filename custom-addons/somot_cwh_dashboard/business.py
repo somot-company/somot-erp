@@ -65,10 +65,17 @@ class CwhBusiness(models.AbstractModel):
                     ).mapped('amount_total')),
                 ) <= 0 for invoice in invoices
             )
-        order_value = sum(
-            order.currency_id._convert(order.amount_untaxed, company_currency, company, order.date_order.date())
-            for order in orders if not superseded(order)
-        )
+        trend = {str(start + timedelta(days=i)): dict(date=str(start + timedelta(days=i)),
+                 in_amount=0, out_amount=0, has_data=False) for i in range((end - start).days + 1)}
+        order_value = 0
+        for order in orders:
+            if superseded(order):
+                continue
+            day = fields.Datetime.context_timestamp(self, order.date_order).date()
+            value = order.currency_id._convert(order.amount_untaxed, company_currency, company, day)
+            order_value += value
+            trend[str(day)]['in_amount'] += value
+            trend[str(day)]['has_data'] = True
         period = self._dated_domain([], start, end)
         po_period = [(f'purchase_line_id.order_id.{field}', op, value) for field, op, value in period]
         receipt_cutoff = period[-1][2]
@@ -110,6 +117,9 @@ class CwhBusiness(models.AbstractModel):
         return dict(
             orderValue=fmt(order_value), purchases=fmt(purchases), operatingExpenses=fmt(opex),
             balance=fmt(order_value - purchases - operating_expenses),
+            balanceAmount=order_value - purchases - operating_expenses,
+            orderAmount=order_value, purchaseAmount=purchases, totalCost=purchases + operating_expenses,
+            trend=list(trend.values()),
             overlap=fmt(overlap) if overlap else None,
         )
 

@@ -179,8 +179,10 @@ export class CwhDashboard extends Component {
    icon:'/somot_cwh_dashboard/static/src/img/pulse-icons/'+(valid.has(item.key)?item.key:'receipts')+'.png',
   }));
  }
+ get operationsHero(){return this.state.demo ? null : this.state.business?.operations;}
+ get heroTrend(){return this.operationsHero?.trend || this.state.business?.trend || [];}
  get trendKpis(){
-  const business=this.state.business;const days=business?.trend||[];
+  const business=this.state.business;const days=this.heroTrend;
   const recorded=days.filter(d=>Number.isFinite(d.in_amount)&&(d.has_data===true||(d.has_data===undefined&&d.in_amount!==0)));
   const money=value=>new Intl.NumberFormat('en-PH',{style:'currency',currency:business.currency}).format(value);
   const total=recorded.reduce((sum,d)=>sum+d.in_amount,0);
@@ -188,22 +190,24 @@ export class CwhDashboard extends Component {
   const peakDate=peak?new Intl.DateTimeFormat('en',{day:'2-digit',month:'short',timeZone:'UTC'}).format(new Date(peak.date+'T00:00:00Z')):'—';
   return [{key:'average',label:'Average / Day',value:recorded.length&&days.length?this.moneyLabel(money(total/days.length)):'—',detail:'Calendar days in selected period'},
    {key:'peak',label:'Highest Day',value:peak?this.moneyLabel(money(peak.in_amount)):'—',detail:peakDate},
-   {key:'active',label:'Days with Sales',value:positive.length+'/'+days.length,detail:'Days with positive recognized sales'}];
+   {key:'active',label:'Days with Sales',value:positive.length+'/'+days.length,detail:this.operationsHero?'Days with confirmed sales orders':'Days with positive recognized sales'}];
  }
  get profitCard(){
   const b=this.state.business;if(!b?.available)return null;
   const byKey=k=>b.metrics.find(m=>m.key===k);
   const ebit=byKey('ebit'),sales=byKey('net_sales'),cogs=byKey('total_cogs'),opex=byKey('total_opex');
+  const ops=this.operationsHero;
   const fmt=v=>v===null||v===undefined?'—':this.moneyLabel(new Intl.NumberFormat('en-PH',{style:'currency',currency:b.currency}).format(v));
   const expMap=Object.fromEntries((b.expenses||[]).map(e=>[e.key,e.amount||0]));
   const cogsAmt=cogs?.amount??null,opexAmt=opex?.amount??null;
   const laborAmt=expMap.labor||0,rentalAmt=expMap.rental||0,utilitiesAmt=expMap.utilities||0;
   const otherAmt=(b.expenses||[]).filter(e=>!['labor','rental','utilities'].includes(e.key)).reduce((s,e)=>s+(e.amount||0),0);
-  const totalExp=b.totalExpenses!==undefined?b.totalExpenses:(cogsAmt!==null&&opexAmt!==null?cogsAmt+opexAmt:(opexAmt!==null?opexAmt:null));
-  const ratio=totalExp!==null&&sales?.amount?Math.round(totalExp/sales.amount*1000)/10:null;
+  const totalExp=ops?.totalCost??(b.totalExpenses!==undefined?b.totalExpenses:(cogsAmt!==null&&opexAmt!==null?cogsAmt+opexAmt:(opexAmt!==null?opexAmt:null)));
+  const salesAmount=ops?.orderAmount??sales?.amount;
+  const ratio=totalExp!==null&&salesAmount?Math.round(totalExp/salesAmount*1000)/10:null;
   const expChange=b.totalExpensesChange!==undefined?b.totalExpensesChange:opex?.change??null;
   const rawGroups=[
-   {key:'total_cogs',label:'Cost of Goods Sold',amount:Math.max(0,cogsAmt||0),color:'#009b0f',kind:'total_cogs',cat:null},
+   {key:'total_cogs',label:ops?'Goods Received at PO Cost':'Cost of Goods Sold',amount:Math.max(0,ops?.purchaseAmount??cogsAmt??0),color:'#009b0f',kind:ops?null:'total_cogs',cat:null},
    {key:'labor',label:'Labor Costs',amount:Math.max(0,laborAmt),color:'#0ea5e9',kind:'category',cat:'labor'},
    {key:'rental',label:'Rental',amount:Math.max(0,rentalAmt),color:'#f59e0b',kind:'category',cat:'rental'},
    {key:'utilities',label:'Utilities',amount:Math.max(0,utilitiesAmt),color:'#6366f1',kind:'category',cat:'utilities'},
@@ -221,11 +225,16 @@ export class CwhDashboard extends Component {
   });
   const activeGroup=groups.find(g=>g.key===this.state.hoveredCostGroup)||null;
   return {
-   title:'Operating Profit',value:ebit?this.moneyLabel(ebit.value):'—',negative:Boolean(ebit?.negative),
-   change:ebit?.change??null,note:ebit?.note||'',margin:ebit?.margin??null,
+   title:ops?'Provisional Surplus / Deficit':'Operating Profit',
+   value:ops?this.moneyLabel(ops.balance):(ebit?this.moneyLabel(ebit.value):'—'),
+   negative:ops?ops.balanceAmount<0:Boolean(ebit?.negative),
+   change:ops?null:ebit?.change??null,
+   note:ops?'Confirmed orders less received purchases and posted expenses. Inventory balances excluded.':ebit?.note||'',
+   margin:ops?null:ebit?.margin??null,
    kpis:[
-    {key:'total',label:'Total Expenses',value:totalExp!==null?fmt(totalExp):'—',tone:'neutral'},
-    {key:'vs',label:'vs Previous Period',value:expChange!==null?(expChange>0?'+':'')+expChange+'%':'—',tone:expChange===null||expChange===0?'neutral':expChange<0?'favorable':'unfavorable'},
+    {key:'total',label:ops?'Total Recorded Costs':'Total Expenses',value:totalExp!==null?fmt(totalExp):'—',tone:'neutral'},
+    ops?{key:'vs',label:'Posted Operating Expenses',value:this.moneyLabel(ops.operatingExpenses),tone:'neutral'}:
+     {key:'vs',label:'vs Previous Period',value:expChange!==null?(expChange>0?'+':'')+expChange+'%':'—',tone:expChange===null||expChange===0?'neutral':expChange<0?'favorable':'unfavorable'},
     {key:'ratio',label:'Expense Ratio',value:ratio!==null?ratio+'%':'—',tone:'neutral'},
    ],
    groups,hasDonutData:groupSum>0,
