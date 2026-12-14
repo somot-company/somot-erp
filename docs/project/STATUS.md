@@ -1101,3 +1101,7 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - 2026-12-14 | CWH dashboard | Added a separate read-only operations snapshot to the existing CWH page. Covers the whole CWH including B2B, excludes fully reversed locked orders, uses receipts net of returns by PO date, and avoids overlap with posted OPEX. Official P&L and inventory closing are unchanged.
 
 - 2026-12-14 | CWH dashboard | Moved the provisional operations snapshot into the existing Sales and Profit hero cards. Kept the accounting metrics and drill-downs. The sales hero trend now uses confirmed orders.
+
+
+## 2026-12-14 — isolated Access Manager release
+Owner authorized syncing UAT om_access_manager to production. Vendored unmodified module and required om_user_audit from pinned UAT upstream; no profiles copied or restrictions assigned. Staging install, backup, role checks and production validation pending. See ACCESS_MANAGER_UPSTREAM.md.
