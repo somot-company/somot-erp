@@ -7,3 +7,16 @@ Only these two modules are included, under custom-addons, using the existing add
 Install audit dependency and access manager together. No Access Profiles or user restrictions are seeded. Profiles require a separate reviewed assignment. Audit/session settings remain at defaults (no idle timeout or sign-in alert enabled by this release).
 
 This is an isolated release based on production 9e12fa0; unrelated pending develop/staging changes are excluded.
+
+
+## Verified deployment — 14 December 2026
+
+- Source commit 24579bb; unmodified UAT upstream vendored into existing addon path. PR #115 merged into develop after CI passed.
+- Isolated staging checkout cherry-picks only this release onto its existing server revision; unrelated pending Git staging/develop code was not deployed.
+- Staging: 19 selected post-install tests passed (0 failures/errors), admin menu and non-manager/public denial verified, backend CSS/JS compile, profiles=0; neutralized=True, active cron=0.
+- Production: om_access_manager 19.0.0.11.5 and om_user_audit 19.0.0.9.0 installed. Six active internal users resolve to no restrictions. Access Manager group added only to built-in administrator/superuser; no pre-existing group memberships removed. Idle timeout remains disabled.
+- Production app/proof services active, HTTPS login=200. Source tree clean. Protected accounting, banking, stock, assets, expense, revenue, company and user snapshot fingerprints unchanged. All 3468 pre-existing mail messages unchanged; 13 new installation notifications. Four module maintenance crons added (26 to30).
+- Verified DB+filestore backups/checksums: staging /var/backups/somot/staging/20261214T053523Z-c2qBl4 and production /var/backups/somot/production/20261214T054030Z-wvp9RV. No restore drill in this task.
+- Operational logs/smoke scripts: /srv/somot/migrations/access-manager-20261214 (root-only directory).
+- No profiles assigned. Designing/assigning actual restrictions remains a separate reviewed task. Installation is verified; business acceptance of configured profiles remains pending.
+- Production receives this isolated fast-forward release from its exact 9e12fa0 baseline rather than the broader pending staging branch. No unrelated feature code is included.

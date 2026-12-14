@@ -1105,3 +1105,7 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 
 ## 2026-12-14 — isolated Access Manager release
 Owner authorized syncing UAT om_access_manager to production. Vendored unmodified module and required om_user_audit from pinned UAT upstream; no profiles copied or restrictions assigned. Staging install, backup, role checks and production validation pending. See ACCESS_MANAGER_UPSTREAM.md.
+
+
+## 2026-12-14 — Access Manager deployment verified
+Installed on staging and production; 19 staging tests passed, role guards/assets/HTTPS verified. Profiles=0; no new restrictions assigned. Business-data snapshots and original messages unchanged. Backups checksum-verified. See ACCESS_MANAGER_UPSTREAM.md for release evidence and remaining profile acceptance.
