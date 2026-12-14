@@ -29,6 +29,59 @@ class AccountMove(models.Model):
             })
         return values
 
+    @contextmanager
+    def _sync_tax_lines(self, container):
+        # Run after native base-line sync (which can keep supplied balances)
+        # and before Odoo derives the payment terms from those balances.
+        def products():
+            return container['records'].filtered(
+                lambda m: m.state == 'draft' and m.somot_show_supplier_line_total
+            ).line_ids.filtered(lambda l: l.display_type == 'product')
+
+        adjusted = set(products().filtered('somot_supplier_line_rounding').ids)
+        with super()._sync_tax_lines(container):
+            yield
+        for line in products():
+            if not line.somot_supplier_line_rounding and line.id not in adjusted:
+                continue
+            if line.tax_ids.filtered(lambda t: t.amount or t.amount_type == 'group'):
+                continue
+            amount = line.move_id.direction_sign * line.price_subtotal
+            balance = line.company_currency_id.round(amount / line.currency_rate)
+            if (line.currency_id.compare_amounts(line.amount_currency, amount)
+                    or line.company_currency_id.compare_amounts(line.balance, balance)):
+                line.with_context(skip_invoice_sync=True, skip_invoice_line_sync=True,
+                                  check_move_validity=False).write({
+                    'amount_currency': amount, 'balance': balance,
+                })
+
+    def _check_supplier_totals(self):
+        for bill in self.filtered('somot_show_supplier_line_total'):
+            products = bill.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+            adjusted = products.filtered('somot_supplier_line_rounding')
+            if not adjusted:
+                continue
+            compare = bill.currency_id.compare_amounts
+            sign = bill.direction_sign
+            for line in adjusted:
+                expected = sign * line.somot_supplier_line_total
+                if (compare(line.price_subtotal, line.somot_supplier_line_total)
+                        or compare(line.amount_currency, expected)
+                        or line.company_currency_id.compare_amounts(line.balance, expected / line.currency_rate)):
+                    raise UserError(_('Check the rounded supplier total and accounting amount for %s.', line.name))
+            terms = bill.line_ids.filtered(lambda l: l.display_type == 'payment_term')
+            extras = bill.line_ids.filtered(lambda l: l.display_type in (
+                'rounding', 'non_deductible_product', 'non_deductible_product_total'
+            ) and not l.tax_repartition_line_id)
+            expected = sum(products.mapped('price_subtotal')) + bill.amount_tax + sign * sum(extras.mapped('amount_currency'))
+            if (compare(bill.amount_total, expected)
+                    or compare(-sign * sum(terms.mapped('amount_currency')), bill.amount_total)):
+                raise UserError(_('The bill total, product subtotals, taxes and payable do not agree. Review the draft before posting.'))
+
+    def _post(self, soft=True):
+        self._check_supplier_totals()
+        return super()._post(soft=soft)
+
 
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
@@ -68,30 +121,6 @@ class AccountMoveLine(models.Model):
     @api.depends('somot_supplier_line_rounding')
     def _compute_totals(self):
         return super()._compute_totals()
-
-    @contextmanager
-    def _sync_invoice(self, container):
-        if container['records'].env.context.get('skip_invoice_line_sync'):
-            with super()._sync_invoice(container):
-                yield
-            return
-        before = {line: line.somot_supplier_line_rounding for line in container['records']}
-        with super()._sync_invoice(container):
-            yield
-            for line in container['records'].filtered(
-                lambda row: row.display_type == 'product' and row.parent_state == 'draft'
-                and row.move_id.somot_show_supplier_line_total
-                and row in before and before[row] != row.somot_supplier_line_rounding
-            ):
-                # Native tax sync tracks unit price and quantity. A rounding-only edit
-                # leaves those unchanged. Existing amounts must stay sign-consistent.
-                amount = line.move_id.direction_sign * line.price_subtotal
-                line.with_context(
-                    skip_invoice_sync=True, skip_invoice_line_sync=True, check_move_validity=False,
-                ).write({
-                    'amount_currency': amount,
-                    'balance': line.company_currency_id.round(amount / line.currency_rate),
-                })
 
     @api.constrains('somot_supplier_line_rounding', 'tax_ids', 'quantity', 'price_unit', 'discount', 'display_type')
     def _check_supplier_line_rounding(self):

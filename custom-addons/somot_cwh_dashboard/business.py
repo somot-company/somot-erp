@@ -43,6 +43,86 @@ class CwhBusiness(models.AbstractModel):
         values['total_opex'] = -values['total_opex'] if values['total_opex'] is not None else None
         return payload, values, closing_complete
 
+    def _operations_snapshot(self, company, Sales, report, start, end, ctx, fmt, opex):
+        """Operational comparison for the selected period. No accounting entries are created."""
+        Move = self.env['stock.move'].with_context(ctx)
+        if not Move.has_access('read') or not self.env['purchase.order.line'].with_context(ctx).has_access('read'):
+            return None
+        company_currency = company.currency_id
+        company_domain = [('company_id', '=', company.id)]
+        # Locked orders still count unless all of their posted sales invoices were
+        # reversed. This also keeps superseded orders out of the order-value card.
+        orders = Sales.search(self._dated_domain(company_domain, start, end) + [('state', '=', 'sale')])
+        def superseded(order):
+            if not order.locked:
+                return False
+            invoices = order.invoice_ids.filtered(lambda m: m.state == 'posted' and m.move_type == 'out_invoice')
+            return bool(invoices) and all(
+                invoice.currency_id.compare_amounts(
+                    invoice.amount_total,
+                    sum(invoice.reversal_move_ids.filtered(
+                        lambda m: m.state == 'posted' and m.move_type == 'out_refund'
+                    ).mapped('amount_total')),
+                ) <= 0 for invoice in invoices
+            )
+        trend = {str(start + timedelta(days=i)): dict(date=str(start + timedelta(days=i)),
+                 in_amount=0, out_amount=0, has_data=False) for i in range((end - start).days + 1)}
+        order_value = 0
+        for order in orders:
+            if superseded(order):
+                continue
+            day = fields.Datetime.context_timestamp(self, order.date_order).date()
+            value = order.currency_id._convert(order.amount_untaxed, company_currency, company, day)
+            order_value += value
+            trend[str(day)]['in_amount'] += value
+            trend[str(day)]['has_data'] = True
+        period = self._dated_domain([], start, end)
+        po_period = [(f'purchase_line_id.order_id.{field}', op, value) for field, op, value in period]
+        receipt_cutoff = period[-1][2]
+        moves = Move.search(company_domain + po_period + [
+            ('state', '=', 'done'), ('date', '<', receipt_cutoff),
+            ('purchase_line_id.order_id.state', '=', 'purchase'),
+        ])
+        received = defaultdict(float)
+        for move in moves:
+            line = move.purchase_line_id
+            source = move.location_id.usage
+            destination = move.location_dest_id.usage
+            direction = 1 if source == 'supplier' and destination == 'internal' else (
+                -1 if source == 'internal' and destination == 'supplier' and move.to_refund else 0
+            )
+            if direction:
+                received[line] += direction * move.product_uom._compute_quantity(
+                    move.quantity, line.product_uom_id, round=False
+                )
+        received_value = {}
+        for line, quantity in received.items():
+            if quantity > 0 and line.product_qty > 0:
+                value = line.price_subtotal * quantity / line.product_qty
+                received_value[line.id] = line.order_id.currency_id._convert(
+                    value, company_currency, company, line.order_id.date_order.date()
+                )
+        # Where an expense contribution already contains the same received PO
+        # line, count that part once. Other expenses retain the P&L source.
+        overlapping = defaultdict(float)
+        for contribution in report.line_ids.filtered(lambda line: line.category in OPEX):
+            po_line = contribution.move_line_id.purchase_line_id
+            if po_line.id in received_value:
+                overlapping[po_line.id] -= contribution.amount
+        overlap = sum(
+            min(received_value[line_id], max(0, amount)) for line_id, amount in overlapping.items()
+        )
+        purchases = sum(received_value.values())
+        operating_expenses = opex - overlap
+        return dict(
+            orderValue=fmt(order_value), purchases=fmt(purchases), operatingExpenses=fmt(opex),
+            balance=fmt(order_value - purchases - operating_expenses),
+            balanceAmount=order_value - purchases - operating_expenses,
+            orderAmount=order_value, purchaseAmount=purchases, totalCost=purchases + operating_expenses,
+            trend=list(trend.values()),
+            overlap=fmt(overlap) if overlap else None,
+        )
+
     @api.model
     def business_overview(self, date_from=None, date_to=None, branch_id=None):
         company, branches, Sales, base, start, end, ctx = self._scope(date_from, date_to, branch_id)
@@ -120,7 +200,8 @@ class CwhBusiness(models.AbstractModel):
         total_expenses = (values['total_cogs'] + values['total_opex']) if (values['total_cogs'] is not None and values['total_opex'] is not None) else None
         prior_expenses = (prior['total_cogs'] + prior['total_opex']) if (prior['total_cogs'] is not None and prior['total_opex'] is not None) else None
         total_expenses_change = round((total_expenses - prior_expenses) / abs(prior_expenses) * 100, 1) if (total_expenses is not None and prior_expenses not in (None, 0)) else None
-        return dict(available=True,uiDemoAllowed=self.env.cr.dbname == 'somot_uat_20261120',metrics=metrics,currency=currency.name,company=company.name,
+        operations = self._operations_snapshot(company, Sales, report, start, end, ctx, fmt, values['total_opex'])
+        return dict(available=True,uiDemoAllowed=self.env.cr.dbname == 'somot_uat_20261120',metrics=metrics,currency=currency.name,company=company.name,operations=operations,
                     totalExpenses=total_expenses,totalExpensesDisplay=fmt(total_expenses),totalExpensesChange=total_expenses_change,cogsBreakdown=cogs_breakdown,
                     totalOrderCount=sum(order_counts.values()),fullyInvoiced=sum(invoiced_counts.values()),notFullyInvoiced=sum(order_counts.values())-sum(invoiced_counts.values()),provisional=provisional,cogsClosed=closed,reviews=reviews,customers=customers,expenses=expenses,
                     comparisonFrom=str(previous_start),comparisonTo=str(start-timedelta(days=1)),

@@ -1,0 +1,36 @@
+<odoo>
+  <record id="demo_payment_form" model="ir.ui.view">
+    <field name="name">somot.demo.payment.form</field>
+    <field name="model">somot.demo.payment</field>
+    <field name="arch" type="xml">
+      <form string="Historical Payment">
+        <div class="alert alert-warning" role="alert">Only for bills already paid in full outside Odoo. This clears the payable against Historical Payment Clearing. No bank transfer or statement match will be created.</div>
+        <group>
+          <field name="bill_id" readonly="1" force_save="1"/>
+          <field name="partner_id"/>
+          <field name="currency_id" invisible="1"/>
+          <field name="amount"/>
+          <field name="payment_date" required="1"/>
+          <field name="reference" placeholder="Optional receipt or payment reference"/>
+          <field name="paid" string="I verified full payment outside Odoo"/>
+        </group>
+        <footer>
+          <button name="action_record" type="object" string="Record Historical Payment" class="btn-primary" invisible="not paid"/>
+          <button special="cancel" string="Cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <record id="demo_bill_form" model="ir.ui.view">
+    <field name="name">account.move.cwh.historical.payment</field>
+    <field name="model">account.move</field>
+    <field name="inherit_id" ref="account.view_move_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//header" position="inside">
+        <field name="somot_can_demo_pay" invisible="1"/>
+        <button name="action_somot_demo_pay" type="object" groups="account.group_account_user" string="Confirm &amp; Mark as Historically Paid" invisible="not somot_can_demo_pay or state != 'draft'" class="btn-secondary"/>
+        <button name="action_somot_demo_pay" type="object" groups="account.group_account_user" string="Mark as Historically Paid" invisible="not somot_can_demo_pay or state != 'posted'" class="btn-secondary"/>
+      </xpath>
+    </field>
+  </record>
+</odoo>

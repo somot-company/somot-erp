@@ -1056,3 +1056,52 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - 2026-12-05: Source-only UAT audit captured28addon files vs d4a9ec8 on codex/uat-review-20261205; source checks and selected JS tests pass,5Petty transaction views and rollback-only approval guards verified. No commit/promotion/deployment; version bumps and browser/staff-role acceptance still pending. See UAT_CHANGE_REVIEW_20261205.txt.
 
 - 2026-12-05: Owner approved grouped commits and promotion develop -> staging -> production, including prior3December fixes. PettyCash version19.0.2.1.0 and Theme19.0.4.5.5. Staging neutralization banner will be hidden through an inherited staging-only view while preserving neutralization/noindex/egress controls. Backups, CI and post-upgrade verification required before completion.
+
+
+- CWH December 2026 historical payments | Tested Draft and Posted CWH supplier bills on an isolated copy, including repeat protection. Requires somot_demo_payment and CWH reconciliable current liability 209998 Historical Payment Clearing with MISC journal. Review clearing before migration. Business acceptance pending.
+
+- CWH employee-paid purchases | Isolated copy verified grouped reimbursements via cash, HO bank and December 2026 historical clearing, blocked repeats, protected matches and insufficient cash. Separate from ordinary expense batches. Requires full payment by one employee and linked PO. See somot_cwh_employee_paid/README.md.
+
+- P&L inventory presentation | Inventory detail displays cost magnitudes. Operating Supplies shows beginning, net posted movements, ending and consumption from the first day of a month. Signed ledger rows still drive profit. Verified on a rollback copy before and after a simulated close, including month to date.
+
+- CWH December 2026 | Actions > Mark as Historically Paid on vendor bills uses the existing individual settlement in a single transaction. Tested on an isolated copy with mixed Draft and Posted bills, duplicate submission, Employee Paid exclusion, company scope, stale selection, date checks and failure on the second item. No production bills used for posting tests.
+
+- CWH employee PO integration | Clone tested PO confirmation and cancellation, evidence, return and resubmission, independent approval, mixed expenses, HO transfer and matching, and historical settlement. See somot_cwh_employee_paid/README.md. Live business acceptance pending.
+
+- CWH bill rounding | Adjust rounded line balances after tax synchronization and before payment terms. Prevent posting inconsistent rounded bills. Rollback clone verified new PO bill, stale amounts, edits up/down, clearing the adjustment, credit note, and a single batch payout at the corrected amount.
+
+- Petty Cash | Manual entries accept a receipt or explicit No Receipt in the same cell, without a reason. Isolated Odoo mixed-batch submission, edit lock, approval and both form architectures passed. Receipt and No Receipt use adjacent pills. Paid From defaults to hidden with the CWH funding selector available in optional columns. Both views and submission through approval passed on an isolated database. Browser verification pending.
+
+- Employee Paid Purchases | Purchases, cash entries and settlement metrics aligned to Finance Recent Transactions. Deduplicated warnings in Review tooltips only. Static Chrome preview at 1366px and source checks passed. Shared entry and audit views passed for all six fund companies on an isolated Odoo copy, including the shared CSS asset check. Signed-in browser verification pending.
+
+- Petty Cash | Shared insets, white canvas, Microsoft Fluent icons and hidden-by-default payer and employee amount columns. Chrome layout fixture and isolated worksheet/audit view checks across six companies passed. Signed-in visual check pending.
+
+- Petty Cash | Restored Finance gray table fills, framed the expense field and moved Fluent glyphs to individual column labels. Nunito 20px with 500 body and 700 headings and emphasis. Chrome fixture computed styles and source checks passed. Signed-in visual acceptance pending.
+
+- Petty Cash | Plus action, automatic empty entry, cancel, draft save, newest-first date ordering, receipt space and white worksheet. Isolated Odoo Chrome checks covered CWH and a branch, including backdated insertion. Both views passed in six fund companies.
+
+- Petty Cash | Soft green, gray and amber receipt states with Fluent icons and transparent row actions. Isolated Chrome tests covered CWH file attachment, removal, toggle, cancel, branch missing status and tooltip contrast.
+
+- CWH draft orders | PO to SO, SO to PO, request to either draft and consolidated purchasing. Isolated Odoo tests verified native pricing, source and company guards, repeat and stale submissions, mismatch rollback, matching SO adoption and standard approval. Chrome verified consolidated PO and request quotation. Business acceptance pending.
+
+- CWH pricing: isolated clone checked five internal lists, purchase copies, request approval, menu and Missing Cost. Replays posted opening/counts and completed moves, allocating posted vendor bills then net PO amounts. Dec 1-11 2026 backfill uses local PO dates. Unlinked receipts carry average or fallback cost. Credit notes and extra landed costs are not allocated. No valuation writes. Review missing prices and count differences with CWH.
+
+- CWH Cost Management navigation moved locally to Purchase / Configuration, sequence 2 after Vendor Pricelists (1). Same manager access. Pending UAT and rollout.
+
+- CWH distribution tested on an isolated production clone: all five branches, repeat calls, request PO reuse, cancellation, dispatch tasks and receipt-triggered billing. Confirmed shared tax-free goods only. Branch users need company and stock access. Acceptance pending.
+
+- Keyboard entry: isolated UAT on localhost:8070 checked PO rapid vertical entry, Ctrl+D, Escape, horizontal arrows, quantity/price paste and recomputed totals. Monthly inventory checked vertical entry and count/cost paste. Existing rows only. Blank paste cells skipped. Normal onchange/save rules apply per row, so a server rejection can leave earlier edits. Other forms use the shared renderer and need business acceptance.
+
+- Isolated UAT verified CWH SO header, PO dates through confirmation, optional Manila demo dispatch, normal dispatch and future-date rejection. S00025 correction preview preserved all quants, amounts, PC receipt and posted documents. Demo excludes returns and backorders. Business acceptance pending.
+
+- Isolated UAT checked retroactive December CWH orders with and without explicit delivery date, normal orders, receipt and billing, dates and maturity. Confirm aligns the branch PO to the order date. Original transfers and internal accounting use delivery day. Branch validation is still required. Returns/backorders are excluded from automatic transfer date edits. No historical sweep.
+
+- 2026-12-11 | Shared Excel Mode | Numeric keys and rectangular numeric paste use a local editor, idle 1.2s / continuous 6s trigger, serialized native updates by record and field, and a save barrier. Form Save/Confirm still required. Standalone lists retain their native save-on-leave behavior. Inventory workspace remains local with its existing explicit draft save. Pending edits in memory require keeping the tab open. Chrome via localhost:8070 isolated UAT verified delayed PO edits, re-edit and multi-cell paste, Save/reload and offline/reconnect Confirm/reload. Production requested directly, no staging or branch acceptance implied.
+
+- 2026-12-14 | CWH dashboard | Added a separate read-only operations snapshot to the existing CWH page. Covers the whole CWH including B2B, excludes fully reversed locked orders, uses receipts net of returns by PO date, and avoids overlap with posted OPEX. Official P&L and inventory closing are unchanged.
+
+- 2026-12-14 | CWH dashboard | Moved the provisional operations snapshot into the existing Sales and Profit hero cards. Kept the accounting metrics and drill-downs. The sales hero trend now uses confirmed orders.
+
+
+## 2026-12-14 — isolated Access Manager release
+Owner authorized syncing UAT om_access_manager to production. Vendored unmodified module and required om_user_audit from pinned UAT upstream; no profiles copied or restrictions assigned. Staging install, backup, role checks and production validation pending. See ACCESS_MANAGER_UPSTREAM.md.

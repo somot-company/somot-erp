@@ -1,0 +1,114 @@
+<odoo>
+    <record id="draft_order_form" model="ir.ui.view">
+        <field name="name">somot.draft.wizard.form</field>
+        <field name="model">somot.draft.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Draft">
+                <group>
+                    <field name="target" string="Create as"/>
+                    <field name="sources" string="From"/>
+                    <field name="request_ids" invisible="1"/>
+                    <label for="partner_id" string="Vendor" invisible="target != 'purchase'"/>
+                    <label for="partner_id" string="Customer" invisible="target != 'sale'"/>
+                    <field name="partner_id" nolabel="1" required="1" readonly="target == 'sale' and request_ids"
+                           context="{'res_partner_search_mode': 'supplier' if target == 'purchase' else 'customer'}"
+                           options="{'no_create': True}"/>
+                </group>
+                <div class="alert alert-warning" invisible="not previous">
+                    Previously copied to <field name="previous" class="oe_inline"/>
+                    <div><field name="acknowledge"/> <label for="acknowledge"/></div>
+                </div>
+                <div class="text-muted mb-2" invisible="target != 'purchase'">
+                    CWH vendor pricing and taxes apply. Check the draft before confirming. Available stock is not deducted.
+                </div>
+                <div class="text-muted mb-2" invisible="target != 'sale'">
+                    Prices follow the customer's CWH pricelist.
+                    <span invisible="not request_ids"> Approve the request separately. The quotation must match approved items, units and prices.</span>
+                </div>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0" limit="200">
+                        <field name="selected" widget="boolean_toggle"/>
+                        <field name="product_id" options="{'no_open': True}"/>
+                        <field name="uom_id" options="{'no_open': True}"/>
+                        <field name="quantity" readonly="not selected"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_create" string="Create Draft" type="object" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="po_draft_button" model="ir.ui.view">
+        <field name="name">purchase.order.cwh.drafts</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet/*[1]" position="before">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2" invisible="not can_copy_cwh_order or not id">
+                <field name="can_copy_cwh_order" invisible="1"/>
+                <button name="action_cwh_sale_draft" type="object" class="btn btn-secondary" icon="fa-copy" string="Create Sales Draft"
+                        invisible="not can_copy_cwh_order or not id" groups="sales_team.group_sale_salesman"/>
+                <button name="action_cwh_linked_sales" type="object" class="btn btn-link" icon="fa-link" string="Linked Sales"
+                        invisible="not can_copy_cwh_order or not id" groups="sales_team.group_sale_salesman"/>
+                </div>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group>
+                    <field name="somot_from_sale_id" groups="sales_team.group_sale_salesman" invisible="not somot_from_sale_id"/>
+                    <field name="somot_from_request_ids" widget="many2many_tags" invisible="not somot_from_request_ids" groups="purchase.group_purchase_manager"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="so_draft_button" model="ir.ui.view">
+        <field name="name">sale.order.cwh.drafts</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet/*[1]" position="before">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2" invisible="not can_copy_cwh_order or not id">
+                <field name="can_copy_cwh_order" invisible="1"/>
+                <button name="action_cwh_purchase_draft" type="object" class="btn btn-secondary" icon="fa-copy" string="Create Purchase Draft"
+                        invisible="not can_copy_cwh_order or not id" groups="purchase.group_purchase_user"/>
+                <button name="action_cwh_linked_purchases" type="object" class="btn btn-link" icon="fa-link" string="Linked Purchases"
+                        invisible="not can_copy_cwh_order or not id" groups="purchase.group_purchase_user"/>
+                </div>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group groups="purchase.group_purchase_user">
+                    <field name="somot_from_purchase_id" invisible="not somot_from_purchase_id"/>
+                    <field name="somot_from_request_id" invisible="not somot_from_request_id" groups="purchase.group_purchase_manager"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="request_draft_buttons" model="ir.ui.view">
+        <field name="name">somot.cwh.request.drafts</field>
+        <field name="model">somot.cwh.order.request</field>
+        <field name="inherit_id" ref="somot_supplier_portal.cwh_order_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet/*[1]" position="before">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2" invisible="not id">
+                <button name="action_cwh_purchase_draft" type="object" class="btn btn-secondary" icon="fa-copy" string="Create Purchase Draft" invisible="state not in ('pending','approved')"/>
+                <button name="action_cwh_sale_draft" type="object" class="btn btn-secondary" icon="fa-copy" string="Create Sales Draft" invisible="state != 'pending'" groups="sales_team.group_sale_salesman"/>
+                <button name="action_cwh_linked_purchases" type="object" class="btn btn-link" icon="fa-link" string="Linked Purchases"/>
+                <button name="action_cwh_linked_sales" type="object" class="btn btn-link" icon="fa-link" string="Linked Sales" groups="sales_team.group_sale_salesman"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="request_draft_bulk" model="ir.ui.view">
+        <field name="name">somot.cwh.request.consolidated.purchase</field>
+        <field name="model">somot.cwh.order.request</field>
+        <field name="inherit_id" ref="somot_supplier_portal.cwh_order_request_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[1]" position="before">
+                <header>
+                    <button name="action_cwh_purchase_draft" type="object" string="Create Consolidated PO" groups="purchase.group_purchase_manager"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+</odoo>

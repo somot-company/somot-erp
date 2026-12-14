@@ -278,10 +278,12 @@ class Batch(models.Model):
                 treasury(b)
                 if b.opening_amount<=0:raise UserError('Enter the initial fund allocation.')
             else:
-                if not b.expense_ids:raise UserError('Add expenses first.')
+                if not b.expense_ids and not b._has_purchase_requests():raise UserError('Add expenses first.')
                 for e in b.expense_ids:
                     if e.company_id!=b.company_id or e.employee_id!=b.employee_id or e.currency_id!=b.currency_id or e.payment_mode!='company_account':raise UserError('Expenses must use this branch, custodian, PHP and company-paid mode.')
-                    if e.total_amount<=0 or not e.product_id or not e.product_id.petty_expense_category or not e.attachment_ids:raise UserError('Each expense needs a category, a positive amount and a receipt attachment.')
+                    if e.total_amount<=0 or not e.product_id or not e.product_id.petty_expense_category:raise UserError('Each expense needs a category and a positive amount.')
+                    if not e.attachment_ids and not e.petty_no_receipt:
+                        raise UserError('%s: attach a receipt or tick No Receipt.' % e.name)
                     if e.tax_ids:raise UserError('Pilot: tax-bearing purchases require a Vendor Bill. Do not remove taxes just to bypass this check.')
                     if e.account_move_id or e.approval_state:raise UserError('An expense already approved/posted outside petty cash cannot be reused.')
                     if e.account_id!=e.product_id.with_company(b.company_id).product_tmpl_id.get_product_accounts()['expense']:raise UserError('Expense account must match the selected petty cash category.')
@@ -292,6 +294,12 @@ class Batch(models.Model):
             internal(b).write({'state':'submitted','submitted_by':self.env.user.id,'receipt_duplicate_note':False})
             b.message_post(body='Submitted for treasury review. Pending expenses reduce expected cash on hand; no P&L entry yet.')
         return True
+
+    def _has_purchase_requests(self):
+        return False
+
+    def _return_purchase_requests(self,target):
+        pass
 
     def action_return_for_correction(self):
         treasury(self)
@@ -309,6 +317,7 @@ class Batch(models.Model):
                 values={'petty_decision':'pending','petty_return_origin_ids':[Command.link(b.id)]}
                 if target!=b:values['petty_batch_id']=target.id
                 internal(expense).write(values)
+            b._return_purchase_requests(target)
             if target!=b:
                 internal(b).with_context(petty_task_no_event=True).write({'state':'merged','returned_into_id':target.id,'returned_into_reference':target.name,'return_instructions':reason,'receipt_duplicate_note':False})
             internal(target).with_context(petty_task_no_event=True).write({'state':'draft','return_instructions':instructions,'receipt_duplicate_note':False})
@@ -419,6 +428,13 @@ class Expense(models.Model):
     _inherit='hr.expense'
     petty_batch_id=fields.Many2one('somot.petty.batch',ondelete='restrict',copy=False,index=True)
     petty_receipt_ids=fields.Many2many('ir.attachment','somot_petty_expense_attachment_rel','expense_id','attachment_id',string='Receipts',copy=False)
+    petty_no_receipt=fields.Boolean(string='No Receipt',copy=False)
+
+    @api.constrains('petty_no_receipt','petty_receipt_ids','petty_batch_id')
+    def _check_petty_no_receipt(self):
+        for expense in self.filtered('petty_no_receipt'):
+            if not expense.petty_batch_id or expense.petty_receipt_ids:
+                raise ValidationError('No Receipt is only available for a Petty Cash expense without a receipt.')
 
     def _petty_cash_amount(self):
         self.ensure_one()
@@ -473,7 +489,7 @@ class Expense(models.Model):
                     b=self.env['somot.petty.batch'].browse(values['petty_batch_id']);b.check_access('write')
                     if b.state!='draft' or self.filtered(lambda e:e.account_move_id or e.approval_state):raise UserError('Use new unapproved expenses in a draft batch only.')
             financial={'name','date','company_id','employee_id','currency_id','product_id','account_id','total_amount','total_amount_currency','quantity','price_unit','tax_ids','payment_mode','analytic_distribution','attachment_ids','petty_receipt_ids'}
-            if financial & values.keys() and self.filtered(lambda e:e.petty_batch_id and e.petty_batch_id.state not in ('draft','returned')):raise UserError('Submitted petty cash documents are locked.')
+            if (financial | {'petty_no_receipt'}) & values.keys() and self.filtered(lambda e:e.petty_batch_id and e.petty_batch_id.state not in ('draft','returned')):raise UserError('Submitted petty cash documents are locked.')
         result=super().write(values)
         if 'petty_receipt_ids' in values:
             for e in self:

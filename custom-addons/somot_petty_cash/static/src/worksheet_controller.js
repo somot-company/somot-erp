@@ -43,7 +43,7 @@ class PettyListRenderer extends ListRenderer {
     setup() {
         super.setup();
         this.dialog = useService("dialog");
-        this._addingNewLine = false;
+        this.focusedNewRecord = null;
     }
 
     _batchState(record) {
@@ -96,7 +96,10 @@ class PettyListRenderer extends ListRenderer {
             return super.onCellClicked(record, column, ev, newWindow);
         }
         if (this.canEditRow(record)) {
-            // Single-click on an existing row stays read-only to prevent accidental edits.
+            if (column?.type === "field" && !this.isCellReadonly(column, record) &&
+                ["integer", "float", "monetary", "char", "text"].includes(record.fields[column.name]?.type)) {
+                return this.enterRowEdit(record, column);
+            }
             if (this.editedRecord && this.editedRecord !== record) {
                 await this.props.list.leaveEditMode();
             }
@@ -132,8 +135,34 @@ class PettyListRenderer extends ListRenderer {
         await this.enterRowEdit(record, null);
     }
 
-    async onDoneButtonClicked() {
-        await this.props.list.leaveEditMode();
+    get displayRowCreates() {
+        return false;
+    }
+
+    get getEmptyRowIds() {
+        return [];
+    }
+
+    async onDoneButtonClicked(record) {
+        const list = this.props.list;
+        if (this.savingLine || list.editedRecord !== record || !this.canEditRow(record)) {
+            return;
+        }
+        this.savingLine = true;
+        try {
+            if (await list.leaveEditMode({ validate: true })) {
+                // Saving the parent assigns the line ID and reloads the server ordering.
+                await list.model.root.save();
+            }
+        } finally {
+            this.savingLine = false;
+        }
+    }
+
+    async cancelNewExpense(record) {
+        if (!this.savingLine && record.isNew && this.canEditRow(record)) {
+            await this.props.list.delete(record);
+        }
     }
 
     async onDeleteRecord(record, ev) {
@@ -172,27 +201,52 @@ class PettyListRenderer extends ListRenderer {
     }
 
     focusCell(column, forward = true) {
-        if (this._addingNewLine && column?.name === "date") {
-            const descCol = this.columns.find((c) => c.type === "field" && c.name === "name");
-            this._addingNewLine = false;
-            if (descCol) {
-                return super.focusCell(descCol, forward);
-            }
+        if (this.editedRecord?.isNew && this.focusedNewRecord !== this.editedRecord) {
+            this.focusedNewRecord = this.editedRecord;
+            column = this.columns.find((c) => c.type === "field" && c.name === "name") || column;
         }
-        this._addingNewLine = false;
         return super.focusCell(column, forward);
     }
 
-    add(params) {
-        this._addingNewLine = true;
-        window.setTimeout(() => {
-            this._addingNewLine = false;
-        }, 1000);
-        return super.add(params);
-    }
 }
 
 class PettyX2ManyField extends X2ManyField {
+    static template = "somot_petty_cash.ExpenseLines";
+
+    setup() {
+        super.setup();
+        this.entry = useState({ busy: false });
+        onMounted(() => {
+            if (this.canAddExpense && !this.list.count && !this.list.editedRecord) {
+                return this.addExpense();
+            }
+        });
+    }
+
+    get canAddExpense() {
+        return this.props.viewMode === "list" && !this.props.readonly &&
+            this.canCreate && this.props.record.isInEdition &&
+            ["draft", "returned"].includes(this.props.record.data.state);
+    }
+
+    async addExpense() {
+        if (!this.canAddExpense || this.entry.busy) {
+            return;
+        }
+        this.entry.busy = true;
+        try {
+            if (this.list.editedRecord?.isNew) {
+                return;
+            }
+            if (this.list.offset && !this.list.editedRecord) {
+                await this.list.load({ offset: 0 });
+            }
+            await this.onAdd({ editable: "top" });
+        } finally {
+            this.entry.busy = false;
+        }
+    }
+
     static components = {
         ...X2ManyField.components,
         ListRenderer: PettyListRenderer,

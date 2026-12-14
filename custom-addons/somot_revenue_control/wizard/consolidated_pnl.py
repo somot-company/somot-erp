@@ -100,6 +100,9 @@ class ConsolidatedPnl(models.TransientModel):
  def _inventory_pnl_context(self, scope, issues, notes):
   return {}
 
+ def _supplies_breakdown(self, scope, details, issues, notes):
+  return {}
+
  def _operational_cogs_context(self, scope, issues, notes):
   return {}
 
@@ -194,6 +197,12 @@ class ConsolidatedPnl(models.TransientModel):
    details=[d for d in details if d['category'] not in COGS]
    details.extend(operational['details'])
   matrix={code:row(code) for code,name in PNL_CATEGORIES}
+  supplies=self._supplies_breakdown(scope,details,issues,notes)
+  matrix.update(supplies)
+  if supplies:
+   for key,amount in supplies['supplies_consumed'].items():
+    if amount is not None and not self.currency_id.is_zero(amount+matrix['operating_supplies'][key]):
+     issues.add('Operating Supplies consumption differs from posted expense. Review the inventory adjustments and allocations.')
   if operational:
    for code,values in operational['matrix'].items():
     matrix[code]={str(u.id):values.get(u.id,0) for u in scope}|{'elimination':0,'total':sum(values.values()) if all(v is not None for v in values.values()) else None}
@@ -221,18 +230,29 @@ class ConsolidatedPnl(models.TransientModel):
   labels.update({'inventory_beginning':'Beginning Inventory (cost)','inventory_purchases':'Purchases / Other COGS Movements','inventory_ending':'Less: Ending Inventory'})
   if operational:labels['inventory_purchases']='Received Value (estimated cost)'
   ordered=['sales','deductions','net_sales']+(['inventory_beginning','inventory_purchases','inventory_ending'] if inventory else [])+COGS+['total_cogs','cogs_ratio','gross_profit','gross_margin']+OPEX+['total_opex','opex_ratio','ebit','operating_margin','other_income','interest','pre_tax','income_tax','net_result']
+  if supplies:
+   labels.update({'supplies_beginning':'Beginning Inventory','supplies_purchases':'Purchases / Other Movements',
+                  'supplies_ending':'Less: Ending Inventory','supplies_consumed':'Operating Supplies Consumed',
+                  'operating_supplies':'Operating Supplies — Posted P&L Impact'})
+   ordered.remove('operating_supplies')
+   index=ordered.index('total_opex')
+   ordered[index:index]=list(supplies)+['operating_supplies']
   head='<th>Category</th>'+''.join('<th class="text-end">%s</th>'%escape(c.name+' — Shared' if c==c.root_id and c.child_ids else c.name) for c in scope)+'<th class="text-end">Eliminations</th><th class="text-end">Selected Total</th>'
   body=[]
   def display(value,code):
    if code in ratios:return 'n.a.' if value is None else '{:.1%}'.format(value)
+   if code=='supplies_consumed' and value is None:return 'Provisional'
    if value is None:return 'Insufficient data' if operational else 'Not closed'
+   # Inventory details use cost magnitudes. Keep signed ledger values in the matrix.
+   if code in ('inventory_beginning','inventory_purchases') and value:value=-value
    return format_amount(self.env,value,self.currency_id)
   for code in ordered:
-   highlight=code in ('net_sales','total_cogs','gross_profit','total_opex','ebit','pre_tax','net_result')
+   highlight=code in ('net_sales','total_cogs','gross_profit','total_opex','ebit','pre_tax','net_result','supplies_consumed')
    cells=''.join('<td class="text-end text-nowrap">%s</td>'%escape(display(matrix[code][str(c.id)],code)) for c in scope)
    cells+='<td class="text-end text-nowrap">%s</td><td class="text-end text-nowrap">%s</td>'%(escape(display(matrix[code]['elimination'],code)),escape(display(matrix[code]['total'],code)))
    if code==('inventory_beginning' if inventory else 'cogs_processed'):body.append('<tr class="sm-pnl-section"><th colspan="%s">Cost of Goods Sold</th></tr>'%(len(scope)+3))
    if code=='labor':body.append('<tr class="sm-pnl-section"><th colspan="%s">Operating Expenses</th></tr>'%(len(scope)+3))
+   if code=='supplies_beginning':body.append('<tr class="sm-pnl-section"><th colspan="%s">Operating Supplies</th></tr>'%(len(scope)+3))
    label=labels[code].replace('COGS — ','')
    body.append('<tr%s><td>%s</td>%s</tr>'%(' class="sm-pnl-subtotal sm-pnl-final"' if code=='net_result' else (' class="sm-pnl-subtotal"' if highlight else ''),escape(label),cells))
   self.report_html='<div class="table-responsive sm-pnl-table-wrap"><table class="table table-sm table-hover sm-pnl-report-table"><thead><tr>'+head+'</tr></thead><tbody>'+''.join(body)+'</tbody></table></div>'

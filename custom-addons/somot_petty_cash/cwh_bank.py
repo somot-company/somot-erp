@@ -130,8 +130,7 @@ class Batch(models.Model):
                 internal(b).write({'state':'approved'})
                 lines=[];fund=b.fund_id
                 if b.amount:lines.append({'batch_id':b.id,'purpose':'fund','amount':b.amount,'partner_id':fund.bank_recipient_id.id,'bank_id':fund.bank_account_id.id,'journal_id':fund.ho_journal_id.id})
-                personal=defaultdict(float)
-                for e in b.expense_ids.filtered(lambda e:e.petty_decision=='accept'):personal[e.cwh_payer_id.id]+=e.cwh_employee_amount
+                personal=b._employee_allocations()
                 for pid,amount in personal.items():
                     if amount:lines.append({'batch_id':b.id,'purpose':'employee','partner_id':pid,'amount':amount,'journal_id':fund.ho_journal_id.id})
                 self.env['somot.petty.payout'].create(lines)
@@ -164,13 +163,19 @@ class Batch(models.Model):
         self.ensure_one()
         for line in self.cwh_payout_ids.filtered(lambda p:p.purpose=='fund' and p.state=='paid'):line.action_confirm_received()
         return True
+    def _employee_allocations(self):
+        personal=defaultdict(float)
+        for e in self.expense_ids.filtered(lambda e:e.petty_decision=='accept'):
+            if e.cwh_employee_amount:personal[e.cwh_payer_id.id]+=e.cwh_employee_amount
+        return personal
+    def _employee_credit_lines(self,partner):
+        return self.expense_ids.petty_move_id.line_ids.filtered(lambda x:x.account_id==self.fund_id.employee_payable_id and x.partner_id==partner and not x.reconciled)
     def _validate_payout_budget(self):
         self.ensure_one()
         if not self.cwh_bank_mode or self.state!='approved':raise UserError('Transfer an approved CWH batch only.')
         expected=defaultdict(float);actual=defaultdict(float)
         expected[('fund',0)]=self.amount
-        for e in self.expense_ids.filtered(lambda e:e.petty_decision=='accept'):
-            if e.cwh_employee_amount:expected[('employee',e.cwh_payer_id.id)]+=e.cwh_employee_amount
+        for pid,amount in self._employee_allocations().items():expected[('employee',pid)]+=amount
         for p in self.cwh_payout_ids:actual[(p.purpose,p.partner_id.id if p.purpose=='employee' else 0)]+=p.amount
         if any(not self.currency_id.is_zero(actual[k]-expected[k]) for k in set(expected)|set(actual)):raise UserError('Transfer allocations must exactly match approved fund replenishment and employee reimbursements. Split rows if needed; do not add another expense.')
     def _complete_cwh(self):
@@ -243,7 +248,7 @@ class Payout(models.Model):
         for p in self:
             p._validate()
             if not p.partner_id or not p.bank_id or not p.journal_id or not p.reference or not p.date or p.date>fields.Date.context_today(p):raise UserError('Choose recipient/account/HO bank and enter the actual date and transfer reference. This records a completed external transfer; Odoo does not send money.')
-            if p.date<max(b.expense_ids.filtered(lambda e:e.petty_decision=='accept').mapped('date')):raise UserError('The actual transfer date must not precede the approved expenses.')
+            if any(p.date<e.date for e in b.expense_ids.filtered(lambda e:e.petty_decision=='accept')):raise UserError('The actual transfer date must not precede the approved expenses.')
             groups[(p.partner_id.id,p.bank_id.id,p.journal_id.id,p.date,p.reference) ]|=p
         for lines in groups.values():
             p=lines[:1];journal=p.journal_id;ho=journal.company_id
@@ -263,7 +268,7 @@ class Payout(models.Model):
             entries.append(Command.create({'name':'Paid by HO','account_id':route.due_to_ho_account_id.id,'partner_id':ho.partner_id.id,'credit':total}))
             sm=self.env['account.move'].with_context(ctx).with_company(b.company_id).create({'company_id':b.company_id.id,'journal_id':b.fund_id.journal_id.id,'date':p.date,'ref':b.name+' / '+p.reference,'petty_batch_id':b.id,'line_ids':entries});sm.action_post()
             for line in lines.filtered(lambda x:x.purpose=='employee'):
-                credits=b.expense_ids.petty_move_id.line_ids.filtered(lambda x:x.account_id==b.fund_id.employee_payable_id and x.partner_id==line.partner_id and not x.reconciled)
+                credits=b._employee_credit_lines(line.partner_id)
                 debits=sm.line_ids.filtered(lambda x:x.account_id==b.fund_id.employee_payable_id and x.partner_id==line.partner_id and not x.reconciled)
                 if credits and debits:(credits|debits).reconcile()
             lines.with_context(cwh_payment_token=_PAY).write({'state':'paid','ho_move_id':hm.id,'source_move_id':sm.id})

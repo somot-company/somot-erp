@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+cwh_claim_read,CWH claim,model_somot_cwh_claim,account.group_account_user,1,0,0,0
+cwh_pay_wizard,CWH payout,model_somot_cwh_pay,somot_petty_cash.group_treasurer,1,1,1,1

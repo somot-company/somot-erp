@@ -886,3 +886,52 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 - 2026-12-05: Source-only UAT audit captured28addon files vs d4a9ec8 on codex/uat-review-20261205; source checks and selected JS tests pass,5Petty transaction views and rollback-only approval guards verified. No commit/promotion/deployment; version bumps and browser/staff-role acceptance still pending. See UAT_CHANGE_REVIEW_20261205.txt.
 
 - 2026-12-05: Owner approved grouped commits and promotion develop -> staging -> production, including prior3December fixes. PettyCash version19.0.2.1.0 and Theme19.0.4.5.5. Staging neutralization banner will be hidden through an inherited staging-only view while preserving neutralization/noindex/egress controls. Backups, CI and post-upgrade verification required before completion.
+
+
+- CWH demo payments | Verify the December 2026 clearing balance with accounting before migration. Keep bank imports from duplicating these settlements.
+
+- CWH employee-paid PO | Treasurer acceptance pending. Review migrated receipts before use and reconcile demo clearing before cutover.
+
+- P&L inventory presentation | Check month-end supplies breakdown against the first live CWH closing. Business acceptance pending.
+
+- CWH bulk historical payment | Accounting acceptance pending. Review draft supplier transfers and unlinked PO references before recording historical bills. Reconcile 209998 at cutover.
+
+- CWH Petty Cash batch | Verify the first employee PO batch and real HO statement match with the treasurer. Confirm supporting documents and review differences before submission.
+
+- CWH bill rounding | Verify next live rounded receipt with accounting. Confirm supplier subtotal, payable and batch match before settlement.
+
+- Petty Cash | Confirm receipt pill layout in browser and review CWH Paid From column preference.
+
+- CWH | Verify the shared Petty Cash layout in a signed-in branch browser.
+
+- Petty Cash | Confirm saved optional column preferences in branch browsers after the Fluent layout release.
+
+- Petty Cash | Review signed-in Petty Cash column sizing at 20px on branch devices.
+
+- Petty Cash | Confirm top-entry flow with branch users after rollout.
+
+- Petty Cash | Collect branch feedback on receipt status recognition and action visibility.
+
+- CWH draft orders | Collect business acceptance for source links, vendor tax defaults and request price matching. Stock netting remains outside this release.
+
+- CWH Cost Management: branch quotes and PO copies use the higher of purchase reference and remaining weighted cost plus 20%. Keep accounting separate. Owner acceptance pending.
+
+- Place CWH Cost Management immediately after Vendor Pricelists in Purchase / Configuration.
+
+- CWH dispatch to all five restaurant branches with idempotent POs, inbound receipts and branch tasks. Recover PC receipt for S00025 only.
+
+- Enable spreadsheet navigation and rectangular paste by default on editable Odoo backend tables, inventory counts and draft Petty Cash across branches.
+
+- CWH dates: copy PO dates to sale and delivery, preserve on confirmation, support opt-in December 2026 demo dispatch and narrowly correct S00025.
+
+- CWH December demo: align historical branch PO, deliveries, receipts and linked invoice pair. Correct S00025 without duplicating commercial documents.
+
+- 2026-12-11 | Excel Mode, all companies | Deferred numeric navigation and paste implemented. Follow up with branch acceptance on bills, receipts, standalone lists and Petty Cash, especially validation failures and slow networks.
+
+- 2026-12-14 | CWH dashboard | Review provisional operations card with treasury. Compare confirmed sales, net receipts valued at PO cost, posted OPEX and the difference without inventory valuation.
+
+- 2026-12-14 | CWH dashboard | User requested operational amounts in the existing hero cards. Review hero presentation in UAT and production.
+
+
+## 2026-12-14 — isolated Access Manager release
+Owner authorized syncing UAT om_access_manager to production. Vendored unmodified module and required om_user_audit from pinned UAT upstream; no profiles copied or restrictions assigned. Staging install, backup, role checks and production validation pending. See ACCESS_MANAGER_UPSTREAM.md.
