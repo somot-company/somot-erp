@@ -23,3 +23,7 @@ Production backup: `/var/backups/somot/production/20261214T130015Z-lmkKh7`. Root
 Open expenses now reserve PHP70,776 against the existing PHP30,000 posted fund; expected cash is -40,776. This is a funding reconciliation requirement, not an automatically inferred personal advance. Confirm actual historical replenishments and actual personal contributions before submitting. Batch 29 spent 35,800; batch 30 spent 34,976. Draft batch amount-to-replenish includes accepted manual lines only until treasury review, while pending fund cash includes all unrecovered spending.
 
 Release is isolated from other pending develop/staging changes. Production uses only this two-module change and its documentation. Restore was exercised from the earlier production backup for testing; the newest backup was created/validated but has not had a separate restore drill.
+
+
+## Superseding owner instruction
+The later owner-confirmed [company-paid cutover](CWH_COMPANY_CUTOVER_20261214.md) completed PC-00029/30 and resolved their operational reservation gate. The earlier Draft hold and PHP40,776 source-gap requirement above describe the initial rollout only. Current operational batch is PC-00031, empty, with PHP30,000 available.

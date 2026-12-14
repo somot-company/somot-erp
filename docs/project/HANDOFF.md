@@ -494,4 +494,4 @@ See [funding policy and rollout](CWH_FUND_SOURCES_20261214.md). Deployed product
 
 
 ## Owner-authorized CWH historical cutover
-The previous Draft hold is superseded by the owner: settle all old CWH batches including PC-00030; start a fresh empty batch with PHP30,000. See [cutover scope and verification](CWH_COMPANY_CUTOVER_20261214.md). Isolated full-flow dry run passed; production application pending.
+The previous Draft hold is superseded by the owner: settle all old CWH batches including PC-00030; start a fresh empty batch with PHP30,000. See [cutover scope and verification](CWH_COMPANY_CUTOVER_20261214.md). Completed production: PC-00029/30 done, 8 bills Paid, 18 manual costs posted, fresh empty PC-00031 with PHP30,000 available and zero pending. 12 workflow cases and CI passed. Owner-authorized historical company-paid settlement; no duplicate bank movement or opening.
