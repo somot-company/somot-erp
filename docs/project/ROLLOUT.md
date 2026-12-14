@@ -67,4 +67,4 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 
 
 ## CWH custodian funding, 14 December 2026
-See [funding policy and rollout](CWH_FUND_SOURCES_20261214.md). Owner authorized production. Runtime verification and deployment in progress; open batches must remain Draft.
+See [funding policy and rollout](CWH_FUND_SOURCES_20261214.md). Deployed production after 8 passing runtime tests and CI. Ledger fingerprints unchanged; batches 29/30 remain Draft. Actual funding/personally advanced amounts require review before submission (PHP40,776 source gap).

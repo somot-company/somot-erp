@@ -16,4 +16,10 @@ Owner approved production rollout. Purchaser identity is a selectable partner, n
 Actual purchase PHP34,000 financed with PHP30,000 company cash and PHP4,000 personal cash: choose Mixed, Personal Advance 4,000. Supplier liability clears 34,000; company cash decreases 30,000; only 4,000 is reimbursable. Replenishment of 30,000 is separate from reimbursement and increases cash only on confirmed receipt.
 
 ## Verification
-Source checks and whitespace checks pass. Isolated production-backup database: 8 Odoo workflow tests, 0 failures/errors; migration dry run preserves the ledger and Draft states. GitHub source CI passed the initial implementation; final commit verification and production upgrade pending. No public staging changes requested for this release.
+Source checks and whitespace checks pass. Isolated production-backup database: 8 Odoo workflow tests, 0 failures/errors; migration dry run preserves the ledger and Draft states. GitHub source CI passed commits 2323967 and 0175a0d. Production upgraded to employee module 19.0.1.2.0 and petty cash 19.0.2.1.8; three form views compile, both services active, HTTPS login returns 200. No public staging changes requested for this release.
+
+Production backup: `/var/backups/somot/production/20261214T130015Z-lmkKh7`. Root audit: `/srv/somot/migrations/cwh-funding-20261214`. Before/after fingerprints match for 504 moves, 4,287 journal items, zero claims and Draft states of batches 29/30. Upgrade does not post their four held bills.
+
+Open expenses now reserve PHP70,776 against the existing PHP30,000 posted fund; expected cash is -40,776. This is a funding reconciliation requirement, not an automatically inferred personal advance. Confirm actual historical replenishments and actual personal contributions before submitting. Batch 29 spent 35,800; batch 30 spent 34,976. Draft batch amount-to-replenish includes accepted manual lines only until treasury review, while pending fund cash includes all unrecovered spending.
+
+Release is isolated from other pending develop/staging changes. Production uses only this two-module change and its documentation. Restore was exercised from the earlier production backup for testing; the newest backup was created/validated but has not had a separate restore drill.
