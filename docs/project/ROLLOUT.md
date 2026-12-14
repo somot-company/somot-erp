@@ -68,3 +68,7 @@ Owner accepted replacing floating Menu with fixed four-item bottom navigation: M
 
 ## CWH custodian funding, 14 December 2026
 See [funding policy and rollout](CWH_FUND_SOURCES_20261214.md). Deployed production after 8 passing runtime tests and CI. Ledger fingerprints unchanged; batches 29/30 remain Draft. Actual funding/personally advanced amounts require review before submission (PHP40,776 source gap).
+
+
+## Owner-authorized CWH historical cutover
+The previous Draft hold is superseded by the owner: settle all old CWH batches including PC-00030; start a fresh empty batch with PHP30,000. See [cutover scope and verification](CWH_COMPANY_CUTOVER_20261214.md). Isolated full-flow dry run passed; production application pending.

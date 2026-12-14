@@ -105,7 +105,7 @@ class Batch(models.Model):
                         or bill.amount_total <= 0 or bill.payment_state != "not_paid"
                         or not bill.invoice_date or bill.invoice_date > po.cwh_paid_date):
                     problems.append("check linked lines, vendor, payment status and dates")
-                if not bill._somot_has_bill_evidence():
+                if not bill._somot_has_bill_evidence() and not self.cwh_company_history:
                     problems.append("attach the supplier document on the Bill")
                 docs.append([bill.id, bill.amount_total, str(bill.write_date), bill.state,
                              str(bill.invoice_date), bill.partner_id.id, str(bill.date),
@@ -366,7 +366,7 @@ class Fund(models.Model):
         self.ensure_one()
         orders = self.sudo().batch_ids.filtered(lambda b:b.state in ("draft","returned","submitted")).cwh_po_ids
         pending = 0
-        for po in orders.filtered(lambda p:p.state == "purchase" and p.cwh_employee_paid):
+        for po in orders.filtered(lambda p:p.state == "purchase" and p.cwh_employee_paid and not p.cwh_batch_id.cwh_company_history):
             bills = po.invoice_ids.filtered(lambda m:m.state != "cancel" and m.move_type == "in_invoice")
             if bills.cwh_purchase_settlement_id or bills.cwh_claim_ids:
                 continue

@@ -18,6 +18,7 @@ class TestCustodianFunding(AccountTestInvoicingCommon):
         cls.env = cls.env(su=True, context=dict(cls.env.context, allowed_company_ids=[cls.company.id]))
         cls.cash = cls.env["account.account"].create({"name":"Test fund cash","code":"109991","account_type":"asset_cash","company_ids":[Command.set(cls.company.ids)]})
         cls.employee_payable = cls.env["account.account"].create({"name":"Test personal advances","code":"209991","account_type":"liability_current","reconcile":True,"company_ids":[Command.set(cls.company.ids)]})
+        cls.history_clearing = cls.env["account.account"].create({"name":"Historical Payment Clearing","code":"209998","account_type":"liability_current","reconcile":True,"company_ids":[Command.set(cls.company.ids)]})
         cls.transit = cls.env["account.account"].create({"name":"Test cash in transit","code":"109992","account_type":"asset_current","reconcile":True,"company_ids":[Command.set(cls.company.ids)]})
         cls.equity = cls.env["account.account"].create({"name":"Test opening","code":"309991","account_type":"equity","company_ids":[Command.set(cls.company.ids)]})
         cls.expense = cls.data["default_account_expense"]
@@ -140,3 +141,62 @@ class TestCustodianFunding(AccountTestInvoicingCommon):
         self.approve(batch2)
         self.assertEqual(self.fund.book_balance,0)
         self.assertEqual(batch2.cwh_claim_ids.amount,5000)
+
+    def test_historical_company_settlement_preserves_30000_cash(self):
+        po,bill,batch=self.make_purchase(34000)
+        batch._prepare_company_history(fields.Date.today(),"Owner confirmed fully paid; fresh cash is 30,000")
+        self.assertEqual(self.fund.available,30000)
+        self.assertEqual(batch.amount,0)
+        self.approve(batch)
+        self.assertEqual(batch.state,"retained")
+        self.assertEqual(bill.payment_state,"paid")
+        self.assertFalse(batch.cwh_claim_ids)
+        self.assertFalse(batch.cwh_payout_ids)
+        self.assertEqual(self.fund.book_balance,30000)
+        self.assertEqual(self.fund.available,30000)
+        self.assertEqual(sum(bill.cwh_purchase_settlement_id.line_ids.filtered(lambda l:l.account_id==self.history_clearing).mapped("credit")),34000)
+        fresh=self.env["somot.petty.batch"].create({"fund_id":self.fund.id})
+        self.assertFalse(fresh.cwh_company_history)
+        self.assertFalse(fresh.expense_ids or fresh.cwh_po_ids)
+        self.assertEqual(fresh.fund_cash_available,30000)
+        with self.assertRaises(UserError):
+            batch.with_user(self.approver).action_approve()
+
+    def test_historical_manual_expense_without_receipt_is_disclosed(self):
+        po,bill,batch=self.make_purchase(12000)
+        category=self.env["product.product"].create({"name":"Historical test expense","type":"service","can_be_expensed":True,"petty_expense_category":True,"property_account_expense_id":self.expense.id,"taxes_id":[Command.clear()]})
+        expense=self.env["hr.expense"].create({"name":"Historical company-paid expense","product_id":category.id,"petty_batch_id":batch.id,"date":fields.Date.today(),"price_unit":1000,"quantity":1,"total_amount":1000,"total_amount_currency":1000,"currency_id":self.company.currency_id.id,"tax_ids":[Command.clear()]})
+        batch._prepare_company_history(fields.Date.today(),"Owner confirms all old costs paid")
+        self.assertTrue(expense.petty_no_receipt)
+        self.approve(batch)
+        self.assertEqual(batch.state,"retained")
+        self.assertEqual(expense.petty_move_id.state,"posted")
+        self.assertEqual(self.fund.book_balance,30000)
+        self.assertEqual(self.fund.pending,0)
+        self.assertFalse(batch.cwh_payout_ids)
+
+    def test_historical_fields_and_personal_source_are_guarded(self):
+        po,bill,batch=self.make_purchase(1000,"employee")
+        with self.assertRaises(AccessError):
+            batch.write({"cwh_company_history":True})
+        with self.assertRaises(UserError):
+            batch._prepare_company_history(fields.Date.today(),"Owner confirmation")
+        with self.assertRaises(UserError):
+            batch._prepare_company_history("2027-01-01","Owner confirmation")
+        with self.assertRaises(AccessError):
+            batch.with_user(self.submitter).create({"fund_id":self.fund.id,"cwh_company_history":True})
+
+    def test_historical_missing_supplier_document_still_requires_exception(self):
+        po,bill,batch=self.make_purchase(2000)
+        self.env["ir.attachment"].search([("res_model","=","account.move"),("res_id","=",bill.id)]).unlink()
+        batch._prepare_company_history(fields.Date.today(),"Owner confirmed company paid; original document missing")
+        batch.with_user(self.submitter).action_submit()
+        with self.assertRaises(UserError), self.cr.savepoint():
+            batch.with_user(self.approver).action_approve()
+        self.assertEqual(bill.state,"draft")
+        bill.sudo().write({"somot_evidence_exception":True,"somot_evidence_reason":"Owner-confirmed historical settlement; original supplier document absent"})
+        batch.with_user(self.approver).sudo().action_approve()
+        self.assertEqual(bill.payment_state,"paid")
+        self.assertEqual(bill.somot_evidence_approved_by,self.approver)
+        self.assertEqual(self.fund.book_balance,30000)
+        self.assertFalse(batch.cwh_claim_ids or batch.cwh_payout_ids)

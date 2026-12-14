@@ -5,6 +5,7 @@
     <field name="inherit_id" ref="somot_petty_cash.worksheet_bank"/>
     <field name="arch" type="xml">
       <xpath expr="//field[@name='expense_ids']" position="before">
+        <group invisible="not cwh_company_history"><field name="cwh_company_history"/><field name="cwh_company_history_date"/><field name="cwh_company_history_reference"/></group>
         <div invisible="not cwh_purchase_panel" class="sm-po-panel">
           <div class="sm-po-head"><strong>Custodian Purchases</strong>
             <i class="fa fa-info-circle" role="img" title="Company cash is the default. Only an explicitly recorded personal advance is reimbursed. Totals use linked bills. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills once and replenishes the company-funded portion separately from personal reimbursement."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
@@ -31,6 +32,7 @@
     <field name="inherit_id" ref="somot_petty_cash.audit_bank"/>
     <field name="arch" type="xml">
       <xpath expr="//field[@name='expense_ids']" position="before">
+        <group invisible="not cwh_company_history"><field name="cwh_company_history"/><field name="cwh_company_history_date"/><field name="cwh_company_history_reference"/></group>
         <div invisible="not cwh_purchase_panel" class="sm-po-panel">
           <div class="sm-po-head"><strong>Custodian Purchases</strong>
             <i class="fa fa-info-circle" role="img" title="Company cash is the default. Only an explicitly recorded personal advance is reimbursed. Totals use linked bills. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills once and replenishes the company-funded portion separately from personal reimbursement."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>

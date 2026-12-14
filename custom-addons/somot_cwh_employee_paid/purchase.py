@@ -185,6 +185,8 @@ class Bill(models.Model):
         self.env.cr.execute("SELECT id FROM purchase_order WHERE id=%s FOR UPDATE", [po.id])
         po.invalidate_recordset()
         po._check_payer()
+        historical = po.cwh_batch_id.cwh_company_history
+        history_account = po.cwh_batch_id._company_history_account() if historical else self.env["account.account"]
         products = bill.invoice_line_ids.filtered(lambda l: l.display_type == "product")
         if (not po.cwh_employee_paid or po.state != "purchase" or po.company_id != bill.company_id
                 or po.partner_id.commercial_partner_id != bill.partner_id.commercial_partner_id
@@ -192,7 +194,7 @@ class Bill(models.Model):
                 or bill.state not in ("draft", "posted") or bill.cwh_claim_ids or bill.cwh_purchase_settlement_id or bill.amount_total <= 0
                 or bill.currency_id != bill.company_id.currency_id or bill.currency_id.name != "PHP"
                 or not bill.invoice_date or bill.invoice_date > po.cwh_paid_date
-                or not bill._somot_has_bill_evidence()):
+                or (not bill._somot_has_bill_evidence() and not historical)):
             raise UserError("Check the PO, invoice date, attached supplier receipt and full unpaid PHP amount. Use one PO per bill.")
         pending = bill.sudo().somot_supplier_payment_line_ids.filtered(lambda l: l.batch_id.state == "draft")
         if pending:
@@ -217,10 +219,12 @@ class Bill(models.Model):
         fund_amount, personal = po._cwh_payment_parts(bill.amount_total)
         rows = [(lines.account_id, lines.partner_id, bill.amount_total)]
         if fund_amount:
-            rows.append((fund.account_id, person, -fund_amount))
+            rows.append((history_account if historical else fund.account_id, bill.company_id.partner_id if historical else person, -fund_amount))
+        if historical and (personal or po.cwh_paid_date > po.cwh_batch_id.cwh_company_history_date or bill.date > po.cwh_batch_id.cwh_company_history_date):
+            raise UserError("Historical company settlement cannot create a personal advance.")
         if personal:
             rows.append((fund.employee_payable_id, person, -personal))
-        move = entry(bill.env, fund.journal_id, max(po.cwh_paid_date, bill.date),
+        move = entry(bill.env, fund.journal_id, (po.cwh_batch_id.cwh_company_history_date if historical else max(po.cwh_paid_date, bill.date)),
                      "Custodian payment / %s / %s" % (po.name, bill.name), rows)
         (lines | move.line_ids.filtered(lambda l:l.account_id == lines.account_id)).reconcile()
         if not bill.currency_id.is_zero(bill.amount_residual):
@@ -232,6 +236,8 @@ class Bill(models.Model):
                 bill_id=bill.id, order_id=po.id, fund_id=fund.id, employee_id=person.id,
                 amount=personal, advance_id=move.id, date=po.cwh_paid_date, state="pending"))
         fund._check_cash_history()
+        if historical:
+            bill.message_post(body="Company confirmed this purchase fully settled before cutover %s, recorded against 209998. No original supplier attachment: %s. Confirmation: %s" % (po.cwh_batch_id.cwh_company_history_date, not bill._somot_has_bill_evidence(), po.cwh_batch_id.cwh_company_history_reference))
         bill.message_post(body="Paid by %s: company fund %.2f; personal advance %.2f. Settlement %s." %
                           (person.name, fund_amount, personal, move.name))
         return claim
