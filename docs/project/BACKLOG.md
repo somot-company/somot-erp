@@ -935,3 +935,15 @@ Moved sole brand img from bottom wrapper to first child of desktop #somot-revenu
 
 ## 2026-12-14 — isolated Access Manager release
 Owner authorized syncing UAT om_access_manager to production. Vendored unmodified module and required om_user_audit from pinned UAT upstream; no profiles copied or restrictions assigned. Staging install, backup, role checks and production validation pending. See ACCESS_MANAGER_UPSTREAM.md.
+
+
+## 2026-12-14 — Access Manager deployment verified
+Installed on staging and production; 19 staging tests passed, role guards/assets/HTTPS verified. Profiles=0; no new restrictions assigned. Business-data snapshots and original messages unchanged. Backups checksum-verified. See ACCESS_MANAGER_UPSTREAM.md for release evidence and remaining profile acceptance.
+
+
+## CWH custodian funding, 14 December 2026
+See [funding policy and rollout](CWH_FUND_SOURCES_20261214.md). Deployed production after 8 passing runtime tests and CI. Ledger fingerprints unchanged; batches 29/30 remain Draft. Actual funding/personally advanced amounts require review before submission (PHP40,776 source gap).
+
+
+## Owner-authorized CWH historical cutover
+The previous Draft hold is superseded by the owner: settle all old CWH batches including PC-00030; start a fresh empty batch with PHP30,000. See [cutover scope and verification](CWH_COMPANY_CUTOVER_20261214.md). Completed production: PC-00029/30 done, 8 bills Paid, 18 manual costs posted, fresh empty PC-00031 with PHP30,000 available and zero pending. 12 workflow cases and CI passed. Owner-authorized historical company-paid settlement; no duplicate bank movement or opening.

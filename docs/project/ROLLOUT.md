@@ -64,3 +64,11 @@ Owner requested staging for phone review, superseding local-UAT-first for this U
 
 ### 2026-11-24 — Mobile bottom navigation staging pilot
 Owner accepted replacing floating Menu with fixed four-item bottom navigation: Menu, native Messages, native Activities/Tasks and Account. Mobile header omits those duplicated native systray entries, retains other native items (e.g. active calls), and adds native action-history Back. Account sheet hosts native company/user menus; no permission or data model changes. Native unread/activity counters preserved. All styles below768px; action content reserves dock+safe-area height. VisualViewport/focus hides dock for software keyboard; desktop DOM excludes dock and native desktop items remain. Component routing/keyboard/desktop tests and SCSS compile pass; staging phone acceptance pending.
+
+
+## CWH custodian funding, 14 December 2026
+See [funding policy and rollout](CWH_FUND_SOURCES_20261214.md). Deployed production after 8 passing runtime tests and CI. Ledger fingerprints unchanged; batches 29/30 remain Draft. Actual funding/personally advanced amounts require review before submission (PHP40,776 source gap).
+
+
+## Owner-authorized CWH historical cutover
+The previous Draft hold is superseded by the owner: settle all old CWH batches including PC-00030; start a fresh empty batch with PHP30,000. See [cutover scope and verification](CWH_COMPANY_CUTOVER_20261214.md). Completed production: PC-00029/30 done, 8 bills Paid, 18 manual costs posted, fresh empty PC-00031 with PHP30,000 available and zero pending. 12 workflow cases and CI passed. Owner-authorized historical company-paid settlement; no duplicate bank movement or opening.

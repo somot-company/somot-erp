@@ -26,7 +26,7 @@ class Purchase(models.Model):
     def write(self, vals):
         if "cwh_batch_id" in vals and self.env.context.get("batch_link") is not TOKEN:
             raise AccessError("The CWH batch is assigned automatically.")
-        relevant = {"state","cwh_employee_paid","company_id","cwh_employee_id","cwh_paid_date","partner_id","order_line"}
+        relevant = {"state","cwh_employee_paid","company_id","cwh_employee_id","cwh_paid_date","partner_id","order_line","cwh_payment_source","cwh_personal_amount"}
         if relevant.intersection(vals):
             for po in self.sudo().filtered("cwh_batch_id"):
                 lock(po.cwh_batch_id, "somot_petty_batch")
@@ -65,7 +65,7 @@ class Batch(models.Model):
 
     cwh_po_ids = fields.One2many("purchase.order","cwh_batch_id", readonly=True, copy=False)
     cwh_review = fields.Json(copy=False, readonly=True)
-    cwh_purchase_panel = fields.Html(compute="_purchase_panel", string="Employee Paid Purchases")
+    cwh_purchase_panel = fields.Html(compute="_purchase_panel", string="Custodian Purchases")
     cwh_purchase_total = fields.Monetary(compute="_purchase_panel")
     cwh_claim_ids = fields.One2many("somot.cwh.claim","batch_id",readonly=True)
 
@@ -87,10 +87,15 @@ class Batch(models.Model):
                 problems.append("PHP required")
             if any(p.state not in ("done","cancel") for p in po.picking_ids) or (po.picking_ids and not any(p.state=="done" for p in po.picking_ids)):
                 problems.append("receive the goods")
-            if not bills:
-                problems.append("create a linked Vendor Bill")
+            if len(bills) != 1:
+                problems.append("create exactly one linked Vendor Bill")
             if po.invoice_ids.filtered(lambda b:b.state != "cancel" and b.move_type=="in_refund"):
                 problems.append("review vendor credit notes separately")
+            try:
+                fund_amount, personal = po._cwh_payment_parts(amount)
+            except UserError as exc:
+                fund_amount, personal = 0, 0
+                problems.append(str(exc))
             docs = []
             for bill in bills.sorted("id"):
                 products = bill.invoice_line_ids.filtered(lambda l:l.display_type=="product")
@@ -100,7 +105,7 @@ class Batch(models.Model):
                         or bill.amount_total <= 0 or bill.payment_state != "not_paid"
                         or not bill.invoice_date or bill.invoice_date > po.cwh_paid_date):
                     problems.append("check linked lines, vendor, payment status and dates")
-                if not bill._somot_has_bill_evidence():
+                if not bill._somot_has_bill_evidence() and not self.cwh_company_history:
                     problems.append("attach the supplier document on the Bill")
                 docs.append([bill.id, bill.amount_total, str(bill.write_date), bill.state,
                              str(bill.invoice_date), bill.partner_id.id, str(bill.date),
@@ -110,10 +115,10 @@ class Batch(models.Model):
                 raise UserError("%s — %s" % (po.name, "; ".join(problems)))
             rows.append(dict(order=po.id, name=po.name, payer=po.cwh_employee_id.id,
                 person=po.cwh_employee_id.name, vendor=po.partner_id.name, date=str(po.cwh_paid_date),
-                amount=amount, ordered=po.amount_total, bills=docs, problems=problems))
+                amount=amount, fund=fund_amount, personal=personal, source=po.cwh_payment_source, ordered=po.amount_total, bills=docs, problems=problems))
         return rows
 
-    @api.depends("state","cwh_review","cwh_po_ids","cwh_po_ids.amount_total","cwh_po_ids.invoice_ids.amount_total")
+    @api.depends("state","cwh_review","cwh_po_ids","cwh_po_ids.amount_total","cwh_po_ids.invoice_ids.amount_total","cwh_po_ids.cwh_payment_source","cwh_po_ids.cwh_personal_amount","cwh_po_ids.cwh_employee_id","cwh_po_ids.cwh_paid_date")
     def _purchase_panel(self):
         for batch in self:
             rows = batch._purchase_rows()
@@ -121,7 +126,7 @@ class Batch(models.Model):
             if not rows:
                 batch.cwh_purchase_panel = False
                 continue
-            html = Markup('<div class="sm-po-scroll"><table class="sm-po-table"><thead><tr><th>PO</th><th>Supplier</th><th>Paid by</th><th>Date</th><th>PO amount</th><th>Claim (PHP)</th><th>Review</th></tr></thead><tbody>')
+            html = Markup('<div class="sm-po-scroll"><table class="sm-po-table"><thead><tr><th>PO</th><th>Supplier</th><th>Paid by</th><th>Date</th><th>Bill total</th><th>Company fund</th><th>Personal advance</th><th>Review</th></tr></thead><tbody>')
             for row in rows:
                 issues = list(dict.fromkeys(row["problems"]))
                 if batch.currency_id.compare_amounts(row["amount"],row["ordered"]):
@@ -131,9 +136,9 @@ class Batch(models.Model):
                 html += Markup(
                     '<tr><td>%s</td><td><span title="%s">%s</span></td>'
                     '<td><span title="%s">%s</span></td><td>%s</td>'
-                    '<td>%s</td><td>%s</td><td>%s</td></tr>'
+                    '<td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
                 ) % (row["name"], row["vendor"], row["vendor"], row["person"], row["person"],
-                     row["date"], format(row["ordered"], ",.2f"), format(row["amount"], ",.2f"), status)
+                     row["date"], format(row["amount"], ",.2f"), format(row.get("fund",0), ",.2f"), format(row.get("personal",row["amount"]), ",.2f"), status)
             html += Markup('</tbody></table></div>')
             batch.cwh_purchase_panel = html
 
@@ -141,22 +146,32 @@ class Batch(models.Model):
         self.ensure_one()
         self.check_access("read")
         bills = self.sudo().cwh_po_ids.invoice_ids.filtered(lambda m:m.state!="cancel")
-        return dict(type="ir.actions.act_window", name="Employee Paid Bills", res_model="account.move",
+        return dict(type="ir.actions.act_window", name="Custodian Purchase Bills", res_model="account.move",
                     views=[(False,"list"),(False,"form")],domain=[("id","in",bills.ids)],
                     context={"create":False,"default_move_type":"in_invoice"})
 
-    @api.depends("cwh_review","cwh_po_ids","cwh_po_ids.amount_total","cwh_po_ids.invoice_ids.amount_total","state")
+    @api.depends("cwh_review","cwh_po_ids","cwh_po_ids.amount_total","cwh_po_ids.invoice_ids.amount_total","cwh_po_ids.cwh_payment_source","cwh_po_ids.cwh_personal_amount","state")
     def _amount(self):
         super()._amount()
         for batch in self.filtered(lambda b:b._has_purchase_requests()):
             total = sum(r["amount"] for r in batch._purchase_rows())
             batch.spent_total += total
-            batch.cwh_employee_due += total
+            batch.amount += sum(r.get("fund",0) for r in batch._purchase_rows())
+            batch.cwh_employee_due += sum(r.get("personal",r["amount"]) for r in batch._purchase_rows())
+
+    @api.depends("fund_id", "fund_id.pending", "fund_id.book_balance", "state",
+                 "expense_ids.total_amount", "expense_ids.cwh_cash_amount", "expense_ids.petty_move_id")
+    def _cash_on_hand(self):
+        super()._cash_on_hand()
+        for batch in self.filtered("cwh_bank_mode"):
+            batch.fund_cash_available -= batch.fund_id._pending_purchase_cash()
 
     def _employee_allocations(self):
         amounts = super()._employee_allocations()
         for row in self._purchase_rows():
-            amounts[row["payer"]] += row["amount"]
+            personal = row.get("personal",row["amount"])
+            if personal:
+                amounts[row["payer"]] += personal
         return amounts
 
     def _employee_credit_lines(self,partner):
@@ -191,7 +206,12 @@ class Batch(models.Model):
             if batch._has_purchase_requests():
                 if batch.state not in EDITABLE:
                     raise UserError("Only an editable batch can be submitted.")
-                batch.with_context(batch_link=TOKEN).write({"cwh_review":batch._purchase_rows(validate=True)})
+                rows = batch._purchase_rows(validate=True)
+                lock(batch.fund_id, "somot_petty_fund")
+                batch.fund_id.invalidate_recordset(["book_balance","pending","available"])
+                if batch.currency_id.compare_amounts(batch.fund_id.available,0) < 0:
+                    raise UserError("Company-fund spending exceeds cash available across open batches. Record actual funding or explicitly identify the personal advance; excess is never assumed personal.")
+                batch.with_context(batch_link=TOKEN).write({"cwh_review":rows})
         return super().action_submit()
 
     def action_approve(self):
@@ -208,16 +228,30 @@ class Batch(models.Model):
             lock(orders.invoice_ids, "account_move")
             if batch._purchase_rows(validate=True) != batch.cwh_review:
                 raise UserError("The linked purchase changed after submission. Return for correction and resubmit.")
+            lock(batch.fund_id, "somot_petty_fund")
+            batch.fund_id.invalidate_recordset(["book_balance","pending","available"])
+            if batch.currency_id.compare_amounts(batch.fund_id.available,0) < 0:
+                raise UserError("Insufficient company-fund cash after reservations in open batches. Review funding before approval.")
             # The single batch approval accepts remaining pending expenses, preserving refusals.
             batch.action_accept_all_pending()
             for row in batch.cwh_review:
                 for doc in row["bills"]:
                     bill = self.env["account.move"].browse(doc[0])
                     claim = bill.with_context(batch_approval=TOKEN).action_cwh_claim()
-                    if claim.fund_id != batch.fund_id or batch.currency_id.compare_amounts(claim.amount, doc[1]):
-                        raise UserError("The posted bill changed the amount. Review and resubmit.")
-                    claim.write({"batch_id":batch.id})
+                    if (batch.currency_id.compare_amounts(bill.amount_total,doc[1]) or not bill.cwh_purchase_settlement_id
+                            or (claim and (claim.fund_id != batch.fund_id or batch.currency_id.compare_amounts(claim.amount,row["personal"])))
+                            or (not claim and row["personal"])):
+                        raise UserError("The posted bill or funding changed. Review and resubmit.")
+                    if claim:
+                        claim.write({"batch_id":batch.id})
         return super().action_approve()
+
+    def _approval_cash_required(self):
+        required = super()._approval_cash_required()
+        posted = self.sudo().cwh_po_ids.invoice_ids.cwh_purchase_settlement_id.line_ids.filtered(
+            lambda line:line.account_id == self.fund_id.account_id and line.parent_state == "posted")
+        # These supplier cash settlements were posted earlier in this same approval.
+        return max(0, required + sum(posted.mapped("balance")))
 
     def _validate_payout_budget(self):
         super()._validate_payout_budget()
@@ -323,3 +357,35 @@ class Payout(models.Model):
         b.message_post(body="Historical reimbursement via 209998 / %s / %s" % (move.name,self.reference))
         b._complete_cwh()
         return True
+
+
+class Fund(models.Model):
+    _inherit = "somot.petty.fund"
+
+    def _pending_purchase_cash(self):
+        self.ensure_one()
+        orders = self.sudo().batch_ids.filtered(lambda b:b.state in ("draft","returned","submitted")).cwh_po_ids
+        pending = 0
+        for po in orders.filtered(lambda p:p.state == "purchase" and p.cwh_employee_paid and not p.cwh_batch_id.cwh_company_history):
+            bills = po.invoice_ids.filtered(lambda m:m.state != "cancel" and m.move_type == "in_invoice")
+            if bills.cwh_purchase_settlement_id or bills.cwh_claim_ids:
+                continue
+            amount = sum(bills.mapped("amount_total")) if bills else po.amount_total
+            try:
+                cash, _personal = po._cwh_payment_parts(amount)
+            except UserError:
+                cash = amount
+            pending += cash
+        return pending
+
+    @api.depends("batch_ids.state", "batch_ids.cwh_po_ids.state",
+                 "batch_ids.cwh_po_ids.cwh_employee_paid", "batch_ids.cwh_po_ids.amount_total",
+                 "batch_ids.cwh_po_ids.cwh_payment_source", "batch_ids.cwh_po_ids.cwh_personal_amount",
+                 "batch_ids.cwh_po_ids.invoice_ids.amount_total", "batch_ids.cwh_po_ids.invoice_ids.state",
+                 "batch_ids.cwh_po_ids.invoice_ids.cwh_claim_ids",
+                 "batch_ids.cwh_po_ids.invoice_ids.cwh_purchase_settlement_id")
+    def _balances(self):
+        super()._balances()
+        for fund in self.filtered(lambda f:f.replenishment_method == "ho_bank"):
+            fund.pending += fund._pending_purchase_cash()
+            fund.available = fund.currency_id.round(fund.book_balance-fund.pending)
