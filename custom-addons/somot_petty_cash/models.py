@@ -340,6 +340,10 @@ class Batch(models.Model):
     def _expense_move_lines(self,e,analytic):
         return [Command.create({'name':e.name,'product_id':e.product_id.id,'account_id':e.account_id.id,'debit':e.total_amount,'analytic_distribution':analytic}),Command.create({'name':self.name,'account_id':self.fund_id.account_id.id,'credit':e.total_amount})]
 
+    def _approval_cash_required(self):
+        self.ensure_one()
+        return self.amount
+
     def action_accept_all_pending(self):
         treasury(self)
         for b in self:
@@ -363,7 +367,7 @@ class Batch(models.Model):
                 b._lock_source()
                 b.fund_id.invalidate_recordset(['book_balance','pending','available'])
                 if b.amount+b.fund_id.book_balance-(b.amount if b.kind=='expenses' else 0)>b.fund_id.limit+.005:raise UserError('This transfer would exceed the fund limit.')
-                if b.kind=='expenses' and b.amount>b.fund_id.book_balance+.005:raise UserError('Insufficient posted petty cash balance.')
+                if b.kind=='expenses' and b._approval_cash_required()>b.fund_id.book_balance+.005:raise UserError('Insufficient posted petty cash balance.')
             for e in b.expense_ids.filtered(lambda e:e.petty_decision=='accept'):
                 analytic={str(b.company_id.somot_pnl_analytic_id.id):100} if b.company_id.somot_pnl_analytic_id else {}
                 move=self.env['account.move'].with_company(b.company_id).create({'company_id':b.company_id.id,'journal_id':b.fund_id.journal_id.id,'move_type':'entry','date':e.date,'ref':b.name+' / '+e.name,'petty_batch_id':b.id,

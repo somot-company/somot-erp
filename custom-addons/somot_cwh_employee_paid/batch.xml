@@ -6,8 +6,8 @@
     <field name="arch" type="xml">
       <xpath expr="//field[@name='expense_ids']" position="before">
         <div invisible="not cwh_purchase_panel" class="sm-po-panel">
-          <div class="sm-po-head"><strong>Employee Paid Purchases</strong>
-            <i class="fa fa-info-circle" role="img" title="Claims use linked bill totals. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills and accepts pending manual expenses."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
+          <div class="sm-po-head"><strong>Custodian Purchases</strong>
+            <i class="fa fa-info-circle" role="img" title="Company cash is the default. Only an explicitly recorded personal advance is reimbursed. Totals use linked bills. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills once and replenishes the company-funded portion separately from personal reimbursement."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
           <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/></div>
           <field name="cwh_purchase_panel" readonly="1" nolabel="1" widget="html"/>
         </div>
@@ -32,8 +32,8 @@
     <field name="arch" type="xml">
       <xpath expr="//field[@name='expense_ids']" position="before">
         <div invisible="not cwh_purchase_panel" class="sm-po-panel">
-          <div class="sm-po-head"><strong>Employee Paid Purchases</strong>
-            <i class="fa fa-info-circle" role="img" title="Claims use linked bill totals. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills and accepts pending manual expenses."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
+          <div class="sm-po-head"><strong>Custodian Purchases</strong>
+            <i class="fa fa-info-circle" role="img" title="Company cash is the default. Only an explicitly recorded personal advance is reimbursed. Totals use linked bills. Do not enter these purchases again below. Review differences before submission and mark refusals before approval. Approval posts linked bills once and replenishes the company-funded portion separately from personal reimbursement."/><field name="cwh_purchase_total" nolabel="1" class="oe_inline"/>
           <button name="action_purchase_bills" type="object" string="View Bills" class="btn-link" groups="account.group_account_invoice"/></div>
           <field name="cwh_purchase_panel" readonly="1" nolabel="1" widget="html"/>
         </div>

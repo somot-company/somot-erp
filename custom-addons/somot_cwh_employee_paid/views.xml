@@ -14,6 +14,12 @@
         <field name="cwh_employee_paid" invisible="not cwh_enabled" readonly="state == 'cancel'"/>
         <field name="cwh_employee_id" invisible="not cwh_enabled or not cwh_employee_paid" required="cwh_employee_paid" domain="[('is_company','=',False),('company_id','in',[False,company_id])]" readonly="state == 'cancel'"/>
         <field name="cwh_paid_date" invisible="not cwh_enabled or not cwh_employee_paid" required="cwh_employee_paid" readonly="state == 'cancel'"/>
+        <field name="currency_id" invisible="1"/>
+        <field name="cwh_payment_source" invisible="not cwh_enabled or not cwh_employee_paid" readonly="state == 'cancel'"/>
+        <field name="cwh_personal_amount" invisible="not cwh_enabled or not cwh_employee_paid or cwh_payment_source != 'mixed'" readonly="state == 'cancel'"/>
+        <field name="cwh_company_amount" invisible="not cwh_enabled or not cwh_employee_paid"/>
+        <field name="cwh_personal_total" invisible="not cwh_enabled or not cwh_employee_paid or cwh_payment_source == 'fund'"/>
+
       </field>
     </field>
   </record>
@@ -29,8 +35,8 @@
         <attribute name="invisible" add="cwh_payer_id" separator=" or "/>
       </xpath>
       <xpath expr="//sheet/notebook" position="before">
-        <group string="Employee Paid Purchase" invisible="not cwh_payer_id">
-          <field name="cwh_payer_id"/><field name="cwh_purchase_date"/><div colspan="2" invisible="state != 'draft'">Confirmed automatically when the treasurer approves the Petty Cash batch.</div>
+        <group string="Custodian Purchase" invisible="not cwh_payer_id">
+          <field name="cwh_payer_id"/><field name="cwh_purchase_settlement_id" groups="account.group_account_user"/><field name="cwh_purchase_date"/><div colspan="2" invisible="state != 'draft'">Confirmed automatically when the treasurer approves the Petty Cash batch.</div>
           <field name="cwh_claim_ids" groups="account.group_account_user" colspan="2" nolabel="1">
             <list create="0" delete="0"><field name="order_id"/><field name="employee_id"/><field name="amount"/><field name="state" widget="badge"/></list>
           </field>

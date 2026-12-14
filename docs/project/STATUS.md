@@ -1109,3 +1109,7 @@ Owner authorized syncing UAT om_access_manager to production. Vendored unmodifie
 
 ## 2026-12-14 — Access Manager deployment verified
 Installed on staging and production; 19 staging tests passed, role guards/assets/HTTPS verified. Profiles=0; no new restrictions assigned. Business-data snapshots and original messages unchanged. Backups checksum-verified. See ACCESS_MANAGER_UPSTREAM.md for release evidence and remaining profile acceptance.
+
+
+## CWH custodian funding, 14 December 2026
+See [funding policy and rollout](CWH_FUND_SOURCES_20261214.md). Owner authorized production. Runtime verification and deployment in progress; open batches must remain Draft.
