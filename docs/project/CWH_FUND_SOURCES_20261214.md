@@ -16,4 +16,4 @@ Owner approved production rollout. Purchaser identity is a selectable partner, n
 Actual purchase PHP34,000 financed with PHP30,000 company cash and PHP4,000 personal cash: choose Mixed, Personal Advance 4,000. Supplier liability clears 34,000; company cash decreases 30,000; only 4,000 is reimbursable. Replenishment of 30,000 is separate from reimbursement and increases cash only on confirmed receipt.
 
 ## Verification
-Pending isolated Odoo runtime tests and production upgrade; update after completion.
+Source checks and whitespace checks pass. Isolated production-backup database: 8 Odoo workflow tests, 0 failures/errors; migration dry run preserves the ledger and Draft states. GitHub source CI passed the initial implementation; final commit verification and production upgrade pending. No public staging changes requested for this release.

@@ -112,7 +112,8 @@ class TestCustodianFunding(AccountTestInvoicingCommon):
 
     def test_manual_expense_and_purchase_deduct_cash_once(self):
         po,bill,batch=self.make_purchase(12000)
-        category=self.product.copy({"name":"Funding test petty expense","petty_expense_category":True,"can_be_expensed":True})
+        category=self.env["product.product"].create({"name":"Funding test petty expense","type":"service","can_be_expensed":True,"petty_expense_category":True,"property_account_expense_id":self.expense.id,"taxes_id":[Command.clear()],"supplier_taxes_id":[Command.clear()]})
+        category.product_tmpl_id.write({"petty_expense_category":True})
         expense=self.env["hr.expense"].create({"name":"Company-funded petty expense","product_id":category.id,"petty_batch_id":batch.id,"date":fields.Date.today(),"price_unit":1000,"quantity":1,"total_amount":1000,"total_amount_currency":1000,"currency_id":self.company.currency_id.id,"tax_ids":[Command.clear()],"petty_no_receipt":True})
         self.assertEqual(expense.total_amount,1000)
         self.assertTrue(expense.product_id.petty_expense_category)

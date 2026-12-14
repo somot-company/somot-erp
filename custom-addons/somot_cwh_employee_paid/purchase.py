@@ -79,7 +79,7 @@ class Purchase(models.Model):
             person = po.cwh_employee_id
             if not po.cwh_employee_paid:
                 if person or po.cwh_paid_date or po.cwh_personal_amount or po.cwh_payment_source != "fund":
-                    raise UserError("Clear the employee and payment date when disabling Employee Paid.")
+                    raise UserError("Clear the payer, payment date and personal amount when disabling custodian payment.")
                 continue
             po._cwh_payment_parts(po.amount_total)
             if po.cwh_payment_source != "mixed" and po.cwh_personal_amount:
@@ -125,8 +125,8 @@ class Purchase(models.Model):
 class Bill(models.Model):
     _inherit = "account.move"
 
-    cwh_payer_id = fields.Many2one("res.partner", compute="_compute_cwh_payer", string="Employee / Paid By")
-    cwh_purchase_date = fields.Date(compute="_compute_cwh_payer", string="Employee Payment Date")
+    cwh_payer_id = fields.Many2one("res.partner", compute="_compute_cwh_payer", string="Paid By")
+    cwh_purchase_date = fields.Date(compute="_compute_cwh_payer", string="Payment Date")
     cwh_claim_ids = fields.One2many("somot.cwh.claim", "bill_id", readonly=True)
     cwh_purchase_settlement_id = fields.Many2one("account.move", readonly=True, copy=False, ondelete="restrict", string="Custodian Settlement")
 
@@ -161,12 +161,12 @@ class Bill(models.Model):
 
     def action_somot_bill_ho_payment(self):
         if any(b._employee_orders() for b in self):
-            raise UserError("Use Create Reimbursement for this employee-paid order.")
+            raise UserError("Submit the Petty Cash batch for this custodian-paid order.")
         return super().action_somot_bill_ho_payment()
 
     def _post(self, soft=True):
         if self.env.context.get("cwh_claim_token") is not TOKEN and any(b._employee_orders() for b in self):
-            raise UserError("Use Confirm & Create Reimbursement for an employee-paid PO.")
+            raise UserError("The treasurer posts custodian-paid bills when approving their Petty Cash batch.")
         return super()._post(soft=soft)
 
     def action_cwh_claim(self):
@@ -263,7 +263,7 @@ class SupplierLine(models.Model):
 
     def _validate_bills(self):
         if any(b._employee_orders() for b in self.bill_id):
-            raise UserError("Employee-paid purchases must be settled through Petty Cash.")
+            raise UserError("Custodian-paid purchases must be settled through Petty Cash.")
         return super()._validate_bills()
 
 
@@ -273,7 +273,7 @@ class BankAllocation(models.Model):
     @api.constrains("bill_id", "amount", "bank_line_id")
     def _check_employee_payment(self):
         if any(b._employee_orders() for b in self.bill_id):
-            raise UserError("Use the CWH employee reimbursement instead of paying the supplier.")
+            raise UserError("Use the CWH Petty Cash batch instead of paying this supplier again.")
 
 
 class SettlementMatch(models.Model):
