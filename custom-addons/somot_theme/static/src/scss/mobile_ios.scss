@@ -272,12 +272,13 @@
 
   // ---- Selection mode replaces the bottom dock with .sm-ios-bulk ----
   &.sm-ios-selecting {
+   --sm-mobile-dock-height: 0px;
+
    .sm-mobile-dock {
     display: none !important;
    }
 
-   .o_action_manager .sm-ios-page,
-   .sm-ios-page {
+   .sm-ios-page:not(#sm) {
     padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
    }
   }
@@ -1422,26 +1423,57 @@
      outline-offset: -2px;
     }
    }
+  }
 
-   // ---- Selection / bulk bar (replaces dock while selecting; white glass) ----
-   .sm-ios-bulk {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1033;
-    display: flex;
-    flex-wrap: wrap;
+  // ---- Selection / bulk bar (replaces dock while selecting; white glass) ----
+  // Portalled to body: iOS Safari clips fixed elements to the scrolling page.
+  > .sm-ios-bulk {
+   position: fixed;
+   left: 0;
+   right: 0;
+   bottom: 0;
+   z-index: 1033;
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px 10px;
+   min-height: calc(56px + #{"max(8px, env(safe-area-inset-bottom, 0px))"});
+   padding: 8px 16px #{"max(10px, env(safe-area-inset-bottom, 0px))"};
+   border-top: 0.5px solid var(--sm-ios-hairline);
+   background: var(--sm-ios-glass-dock);
+   -webkit-backdrop-filter: saturate(180%) blur(20px);
+   backdrop-filter: saturate(180%) blur(20px);
+   box-sizing: border-box;
+   font-family: var(--sm-ios-font);
+   letter-spacing: 0;
+
+   .sm-ios-text-btn {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px 10px;
-    min-height: calc(56px + #{"max(8px, env(safe-area-inset-bottom, 0px))"});
-    padding: 8px 16px #{"max(10px, env(safe-area-inset-bottom, 0px))"};
-    border-top: 0.5px solid var(--sm-ios-hairline);
-    background: var(--sm-ios-glass-dock);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    box-sizing: border-box;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sm-ios-brand-strong);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:active {
+     background: var(--sm-ios-pressed);
+    }
+
+    &:focus-visible {
+     outline: 2px solid var(--sm-ios-brand);
+     outline-offset: -2px;
+    }
    }
 
    .sm-ios-bulk-head {
@@ -1465,15 +1497,24 @@
    }
 
    .sm-ios-bulk-actions {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 8px;
     flex: 0 0 auto;
-    flex-wrap: wrap;
+    // Edge-to-edge strip: every action stays reachable by swiping on narrow phones.
+    width: calc(100% + 32px);
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
    }
 
    .sm-ios-btn {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     gap: 6px;
@@ -1522,6 +1563,8 @@
     }
    }
   }
+
+  &:has(.sm-drawer) > .sm-ios-bulk { display: none; }
 
   // ---- Pinned header actions when large title collapses into top bar ----
   // Stacks at z-index 1032 (above .o_navbar 1031, below .sm-ios-scrim 1035 / .sm-ios-sheet 1036).
@@ -1980,13 +2023,11 @@
 
   .o_action_manager .sm-luma-workspace.sm-ios-page,
   .sm-ios-page {
-   .sm-ios-round,
-   .sm-ios-btn {
+   .sm-ios-round {
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
    }
 
-   .sm-ios-round:active:not(:disabled),
-   .sm-ios-btn:active:not(:disabled) {
+   .sm-ios-round:active:not(:disabled) {
     transform: none;
    }
 

@@ -77,7 +77,7 @@ export class MobileWorkspace extends Component {
             const opener = this.mobileOpener;
             const body = document.body;
             // Keep Odoo's overlay container interactive for calendars and dropdowns.
-            const background = [this.workspace.el, ...document.querySelectorAll(".o_main_navbar, .sm-mobile-dock")]
+            const background = [this.workspace.el, ...document.querySelectorAll(".o_main_navbar, .sm-mobile-dock, .sm-ios-bulk")]
                 .filter((node) => node && !node.inert);
             body.classList.add("sm-ios-sheet-open");
             background.forEach((node) => node.inert = true);

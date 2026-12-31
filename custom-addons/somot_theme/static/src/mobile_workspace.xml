@@ -87,21 +87,23 @@
    <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'search'"/><t t-set="extraClass" t-value="''"/></t><h2>No orders found</h2><p>Try a different search or date range.</p>
    <button class="sm-ios-text-btn" t-on-click="clearMobileFilters">Clear filters</button>
   </div>
-  <div t-if="state.selecting" class="sm-ios-bulk" role="region" aria-label="Bulk actions">
+  <t t-if="state.selecting" t-portal="'body'">
+  <div class="sm-ios-bulk" role="region" aria-label="Bulk actions">
    <div class="sm-ios-bulk-head">
     <span class="sm-ios-bulk-info"><t t-esc="state.selectedIds.length"/> selected<t t-if="sel"> · <t t-esc="sel.totalDisplay"/></t></span>
     <button class="sm-ios-text-btn" t-on-click="finishSelection">Done</button>
    </div>
    <div class="sm-ios-bulk-actions">
-    <button class="sm-ios-btn" t-att-aria-pressed="tbl.allVisibleSelected ? 'true' : 'false'" t-on-click="toggleSelectAllVisible">Select visible</button>
     <t t-if="sel">
      <button t-if="sel.confirmable" class="sm-ios-btn is-primary" t-att-disabled="state.actionBusy" t-on-click="() => this.runBulkAction('confirm')">Confirm (<t t-esc="sel.confirmable"/>)</button>
      <button class="sm-ios-btn" t-att-disabled="state.actionBusy" t-on-click="() => this.runBulkAction('print_pdf')">Print PDF</button>
      <button class="sm-ios-btn" t-on-click="() => this.runBulkAction('export_csv')">Export CSV</button>
-     <button class="sm-ios-btn" t-on-click="clearSelection">Clear</button>
     </t>
+    <button class="sm-ios-btn" t-att-aria-pressed="tbl.allVisibleSelected ? 'true' : 'false'" t-on-click="toggleSelectAllVisible">Select visible</button>
+    <button t-if="sel" class="sm-ios-btn" t-on-click="clearSelection">Clear</button>
    </div>
   </div>
+  </t>
   <t t-if="state.mobileSheet" t-portal="'body'">
    <button class="sm-ios-scrim" aria-label="Close" tabindex="-1" t-on-click="closeMobileSheet"/>
    <section class="sm-ios-sheet" t-att-class="{'is-large': state.mobileSheet === 'filters'}" role="dialog" aria-modal="true" t-att-aria-labelledby="this.mobileLabels.headingId">
