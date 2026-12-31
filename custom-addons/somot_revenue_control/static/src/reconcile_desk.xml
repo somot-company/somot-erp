@@ -142,7 +142,7 @@
                 </label>
 
                 <label t-if="state.mode === 'entries'" class="sm-filter-picker">
-                  <Dropdown menuClass="'sm-glass-picker-menu sm-luma-menu'" disabled="state.busy">
+                  <Dropdown menuClass="'sm-glass-picker-menu sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" disabled="state.busy">
                     <button type="button" class="sm-custom-picker" t-att-disabled="state.busy" aria-label="Document type">
                       <span t-esc="filterLabel('entryKind')"/>
                       <span class="sm-scope-chev" aria-hidden="true"/>

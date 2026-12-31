@@ -30,7 +30,7 @@
      </Dropdown>
      <span class="sm-hdr-sep" aria-hidden="true"/>
 
-     <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+     <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
       <button type="button" class="sm-hdr-btn o-dropdown-toggle-custo" t-att-disabled="state.busy || state.pnlBusy || state.demo" aria-label="Select accounting basis">
        <span t-esc="state.includeDrafts ? 'Live (incl. Pending)' : 'Posted (P&amp;L)'"/>
        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-down'"/><t t-set="extraClass" t-value="''"/></t>
@@ -67,7 +67,7 @@
      <button type="button" class="sm-hdr-btn is-icon" t-on-click="load" t-att-disabled="state.busy" title="Refresh" aria-label="Refresh">
       <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'refresh'"/><t t-set="extraClass" t-value="state.busy ? 'is-spin' : ''"/></t>
      </button>
-     <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+     <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
       <button type="button" class="sm-hdr-btn is-icon o-dropdown-toggle-custo" title="Revenue actions" aria-label="Revenue actions">
        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
       </button>
@@ -204,7 +204,7 @@
          <button type="button" t-att-class="state.trendChartMode === 'bars' ? 'is-active' : ''" t-att-aria-pressed="state.trendChartMode === 'bars' ? 'true' : 'false'" t-on-click="() =&gt; this.state.trendChartMode = 'bars'">Bars</button>
          <button type="button" t-att-class="state.trendChartMode === 'line' ? 'is-active' : ''" t-att-aria-pressed="state.trendChartMode === 'line' ? 'true' : 'false'" t-on-click="() =&gt; this.state.trendChartMode = 'line'">Line</button>
         </div>
-        <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+        <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
          <button type="button" class="sm-luma-icon-btn" aria-label="Daily sales actions" title="Daily sales actions">
           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
          </button>
@@ -330,7 +330,7 @@
         <span class="sm-luma-pill" t-esc="profitCard.totalExpDisplay"/>
        </div>
        <div class="sm-luma-head-right">
-        <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+        <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
          <button type="button" class="sm-luma-icon-btn" aria-label="Cost allocation actions" title="Cost allocation actions">
           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
          </button>
@@ -425,7 +425,7 @@
        <span class="sm-luma-pill"><b t-esc="channelBreakdown.rows.length"/> channels · <t t-esc="selectedCurrency"/></span>
       </div>
       <div class="sm-luma-head-right">
-       <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+       <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
         <button type="button" class="sm-luma-icon-btn" aria-label="Channel table actions" title="Channel table actions">
          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
         </button>
@@ -540,7 +540,7 @@
        <span class="sm-luma-pill">Total <b t-esc="ded.totalDisplay"/> · <t t-esc="ded.effectiveRate"/>% of Gross</span>
       </div>
       <div class="sm-luma-head-right">
-       <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+       <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
         <button type="button" class="sm-luma-icon-btn" aria-label="Deductions actions" title="Deductions actions">
          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
         </button>
@@ -727,7 +727,7 @@
        <span class="sm-luma-pill"><b t-esc="filteredBranchRows.length"/> branches · <t t-esc="selectedCurrency"/></span>
       </div>
       <div class="sm-luma-head-right">
-       <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+       <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
         <button type="button" class="sm-luma-icon-btn" aria-label="Branch table actions" title="Branch table actions">
          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
         </button>
@@ -813,7 +813,7 @@
        <span class="sm-luma-pill">OpEx <b t-esc="costStructure.opexTotal"/></span>
       </div>
       <div class="sm-luma-head-right">
-       <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+       <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
         <button type="button" class="sm-luma-icon-btn" aria-label="Cost breakdown actions" title="Cost breakdown actions">
          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
         </button>

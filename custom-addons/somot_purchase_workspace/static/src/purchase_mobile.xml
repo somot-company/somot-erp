@@ -20,7 +20,8 @@
   </header>
   <button class="sm-ios-summary" aria-haspopup="dialog" t-att-disabled="!state.kpis"
    t-att-aria-expanded="state.mobileSheet === 'overview' ? 'true' : 'false'" t-on-click="(ev) => this.openMobileSheet('overview', ev)">
-   <span><t t-esc="tbl.matchedCount"/> orders</span><b t-esc="tbl.filteredSumDisplay"/><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+   <span t-if="!state.kpis">Orders</span>
+   <t t-else=""><span><t t-esc="tbl.matchedCount"/> orders</span><b t-esc="tbl.filteredSumDisplay"/></t><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
   </button>
   <div class="sm-ios-search" t-att-class="{'is-active': state.searching || state.query}">
    <label class="sm-ios-search-field">
@@ -177,10 +178,10 @@
   </div>
   <h3 class="sm-ios-group-label">Actions</h3>
   <div class="sm-ios-card">
-   <button class="sm-ios-opt" t-on-click="() => this.mobileAction('select')">Select orders</button>
-   <button class="sm-ios-opt" t-att-disabled="state.busy" t-on-click="() => this.mobileAction('refresh')">Refresh</button>
-   <button class="sm-ios-opt" t-on-click="() => this.mobileAction('export')">Export CSV</button>
-   <button class="sm-ios-opt" t-on-click="() => this.mobileAction('list')">Open standard list</button>
+   <button class="sm-ios-opt" t-on-click="() => this.mobileAction('select')"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check-circle'"/><t t-set="extraClass" t-value="''"/></t>Select orders</button>
+   <button class="sm-ios-opt" t-att-disabled="state.busy" t-on-click="() => this.mobileAction('refresh')"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'refresh'"/><t t-set="extraClass" t-value="''"/></t>Refresh</button>
+   <button class="sm-ios-opt" t-on-click="() => this.mobileAction('export')"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>Export CSV</button>
+   <button class="sm-ios-opt" t-on-click="() => this.mobileAction('list')"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>Open standard list</button>
   </div>
  </t>
 </templates>

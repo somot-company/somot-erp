@@ -1,5 +1,6 @@
-// Phase 1 iOS phone foundation: typography, palette, translucent header collapse,
-// inset grouped lists, sticky segmented control, selection bar and portalled sheets.
+// Phase 1+2 iOS phone foundation: canonical cool iOS palette tokens, squircle shapes,
+// translucent fading header collapse, 44px floating buttons, inset grouped cards,
+// fill search & segmented control, tinted status pills, selection bar and portalled sheets.
 // Phones only (< 768px) and scoped strictly under body.somot-shell-active.
 @media (max-width: 767.98px) {
  @keyframes smIosSheetUp {
@@ -18,21 +19,89 @@
  }
 
  body.somot-shell-active {
+  // ---- Canonical phone typography & colour tokens (single source of truth) ----
   --sm-ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
   --sm-btn-font: var(--sm-ios-font);
-  --sm-pop-font: var(--sm-ios-font);
-  --sm-ios-page: #F4F4F1;
+
+  --sm-ios-page: #F2F2F7;
   --sm-ios-surface: #FFFFFF;
-  --sm-ios-text: #161816;
-  --sm-ios-secondary: #5F5F5A;
-  --sm-ios-hairline: rgba(22, 24, 22, 0.12);
-  --sm-ios-pressed: #ECECE8;
+  --sm-ios-fill: #E9E9EE;
+  --sm-ios-pressed: #E5E5EA;
+  --sm-ios-text: #0B0B0C;
+  --sm-ios-secondary: #63636A;
+  --sm-ios-tertiary: #8E8E93;
+  --sm-ios-hairline: rgba(60, 60, 67, 0.16);
+  --sm-ios-outline: rgba(60, 60, 67, 0.10);
+  --sm-ios-scrim: rgba(11, 11, 12, 0.32);
+  --sm-ios-skeleton: #E5E5EA;
+
   --sm-ios-brand: #009B0F;
-  --sm-ios-brand-pressed: #007E0C;
-  --sm-ios-warn: #A35A00;
-  --sm-ios-danger: #B91C1C;
-  --sm-ios-skeleton: #E6E6E1;
+  --sm-ios-brand-strong: #007E0C;
+  --sm-ios-brand-pressed: #00660A;
+  --sm-ios-brand-tint: #E3F4E5;
+
+  // Tinted status pills (every text >= 4.5:1 on its own pill bg)
+  --sm-ios-success-bg: #E3F4E5;
+  --sm-ios-success-text: #006E0A;
+  --sm-ios-warn-bg: #FEF3DC;
+  --sm-ios-warn-text: #8F4B00;
+  --sm-ios-danger-bg: #FDECEC;
+  --sm-ios-danger-text: #C41C24;
+  --sm-ios-info-bg: #EAF2FE;
+  --sm-ios-info-text: #1652B8;
+  --sm-ios-neutral-bg: #E9E9EE;
+  --sm-ios-neutral-text: #54545C;
+  --sm-ios-warn: var(--sm-ios-warn-text);
+  --sm-ios-danger: var(--sm-ios-danger-text);
+
+  // Glass & elevation
+  --sm-ios-glass: rgba(250, 250, 252, 0.82);
+  --sm-ios-glass-dock: rgba(255, 255, 255, 0.84);
+  --sm-ios-shadow-btn: 0 4px 16px rgba(11, 11, 12, 0.08), 0 1px 3px rgba(11, 11, 12, 0.05);
+  --sm-ios-shadow-brand-btn: 0 4px 16px rgba(0, 126, 12, 0.24), 0 1px 3px rgba(0, 126, 12, 0.14);
+  --sm-ios-shadow-pop: 0 16px 42px rgba(11, 11, 12, 0.14), 0 3px 10px rgba(11, 11, 12, 0.06);
+  --sm-ios-shadow-thumb: 0 2px 6px rgba(11, 11, 12, 0.10), 0 0.5px 1.5px rgba(11, 11, 12, 0.06);
+  --sm-ios-shadow-sheet: 0 -8px 32px rgba(11, 11, 12, 0.14);
+
+  // Shape radii (enlarged ~1.5x inside @supports (corner-shape: squircle))
+  --sm-ios-r-card: 24px;
+  --sm-ios-r-sheet: 32px;
+  --sm-ios-r-popover: 28px;
+  --sm-ios-r-field: 14px;
+  --sm-ios-r-tile: 12px;
+  --sm-ios-r-pop-item: 20px;
+  --sm-ios-r-seg-track: 14px;
+  --sm-ios-r-seg-thumb: 11px;
+  --sm-ios-r-card-inset: 18px;
+
   --sm-ios-sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  // ---- Legacy --sm-m-* and --sm-pop-* aliases on phones ----
+  --sm-m-canvas: var(--sm-ios-page);
+  --sm-m-surface: var(--sm-ios-surface);
+  --sm-m-bar: var(--sm-ios-glass-dock);
+  --sm-m-ink: var(--sm-ios-text);
+  --sm-m-ink-muted: var(--sm-ios-secondary);
+  --sm-m-icon-muted: var(--sm-ios-secondary);
+  --sm-m-border: var(--sm-ios-hairline);
+  --sm-m-brand: var(--sm-ios-brand);
+  --sm-m-brand-ink: var(--sm-ios-brand-strong);
+
+  --sm-pop-bg: var(--sm-ios-surface);
+  --sm-pop-subtle: var(--sm-ios-page);
+  --sm-pop-hover: var(--sm-ios-fill);
+  --sm-pop-active: var(--sm-ios-pressed);
+  --sm-pop-border: var(--sm-ios-hairline);
+  --sm-pop-divider: var(--sm-ios-hairline);
+  --sm-pop-ink: var(--sm-ios-text);
+  --sm-pop-muted: var(--sm-ios-secondary);
+  --sm-pop-shadow: var(--sm-ios-shadow-pop);
+  --sm-pop-shadow-nested: var(--sm-ios-shadow-pop);
+  --sm-pop-r-sm: var(--sm-ios-r-field);
+  --sm-pop-r-md: var(--sm-ios-r-card);
+  --sm-pop-r-lg: var(--sm-ios-r-popover);
+  --sm-pop-r-item: var(--sm-ios-r-tile);
+  --sm-pop-font: var(--sm-ios-font);
 
   font-family: var(--sm-ios-font);
   letter-spacing: 0;
@@ -107,7 +176,7 @@
    font-variant-numeric: tabular-nums;
   }
 
-  // ---- Shell header: translucent with blur, hairline and collapsed title appear on scroll ----
+  // ---- Shell header: translucent fade + blur over scrolling content, collapsed title on scroll ----
   &.sm-ios-large-title {
    // Edge to edge like a native screen, without the desktop canvas frame.
    // :not(#sm) only adds weight: content_canvas.scss frames the page with a longer selector.
@@ -115,15 +184,39 @@
     width: 100% !important;
     margin: 0 !important;
     border-radius: 0 !important;
-    background: #F4F4F1 !important;
+    background: var(--sm-ios-page) !important;
+   }
+
+   &:has(.sm-drawer) > .o_action_manager:not(#sm) {
+    border-top-left-radius: var(--sm-ios-r-popover) !important;
+    border-bottom-left-radius: var(--sm-ios-r-popover) !important;
+   }
+
+   > .o_navbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
    }
 
    &:not(:has(.sm-drawer)) > .o_navbar {
-    background: rgba(244, 244, 241, 0.84) !important;
-    border-bottom: 0.5px solid transparent !important;
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-    backdrop-filter: saturate(180%) blur(18px);
-    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    background: linear-gradient(to bottom, rgba(242, 242, 247, 0.92) 0%, rgba(242, 242, 247, 0.74) 72%, rgba(242, 242, 247, 0) 100%) !important;
+    border-bottom: 0 !important;
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    // Soft progressive fade edge so scrolled cards dissolve under the top bar.
+    &::after {
+     content: "";
+     position: absolute;
+     left: 0;
+     right: 0;
+     top: 100%;
+     height: 16px;
+     background: linear-gradient(to bottom, rgba(242, 242, 247, 0.48) 0%, rgba(242, 242, 247, 0) 100%);
+     pointer-events: none;
+    }
    }
 
    .o_main_navbar .sm-mobile-app-identity,
@@ -132,7 +225,7 @@
     line-height: 22px;
     font-weight: 600;
     letter-spacing: 0;
-    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
    }
 
    &:not(.sm-ios-title-collapsed) {
@@ -145,14 +238,22 @@
 
    &.sm-ios-title-collapsed {
     &:not(:has(.sm-drawer)) > .o_navbar {
-     background: rgba(244, 244, 241, 0.90) !important;
-     border-bottom-color: var(--sm-ios-hairline) !important;
+     background: linear-gradient(to bottom, rgba(242, 242, 247, 0.96) 0%, rgba(242, 242, 247, 0.84) 76%, rgba(242, 242, 247, 0.16) 100%) !important;
     }
 
     .o_main_navbar .sm-mobile-app-identity,
     .o_main_navbar .somot-breadcrumb-app {
      opacity: 1;
      pointer-events: auto;
+    }
+   }
+
+   .o_action_manager .sm-luma-workspace.sm-ios-page,
+   .sm-ios-page {
+    padding-top: var(--sm-header-height) !important;
+
+    .sm-ios-segment {
+     top: var(--sm-header-height);
     }
    }
   }
@@ -218,7 +319,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 4px 16px 10px;
+    padding: 6px 16px 12px;
     min-width: 0;
    }
 
@@ -239,12 +340,12 @@
    .sm-ios-head-actions {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 10px;
     flex: 0 0 auto;
-    margin-inline-end: -3px;
+    margin-inline-end: 0;
    }
 
-   // Round header buttons: 38px visual circle inside a 44px hit area.
+   // Round floating header buttons: true 44px circle with soft wide shadow; Add stays brand green.
    .sm-ios-round {
     position: relative;
     display: inline-flex;
@@ -257,40 +358,31 @@
     min-height: 44px;
     margin: 0;
     padding: 0;
-    border: 0;
+    border: 0.5px solid var(--sm-ios-outline);
     border-radius: 999px;
-    background: transparent;
+    background: var(--sm-ios-surface);
     color: var(--sm-ios-text);
-    box-shadow: none;
+    box-shadow: var(--sm-ios-shadow-btn);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-
-    &::before {
-     content: "";
-     position: absolute;
-     inset: 3px;
-     border-radius: 999px;
-     background: var(--sm-ios-surface);
-     border: 0.5px solid var(--sm-ios-hairline);
-     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
     > svg {
      position: relative;
      z-index: 1;
-     width: 18px;
-     height: 18px;
-     flex: 0 0 18px;
+     width: 19px;
+     height: 19px;
+     flex: 0 0 19px;
     }
 
-    &:active:not(:disabled)::before {
+    &:active:not(:disabled) {
      background: var(--sm-ios-pressed);
      transform: scale(0.94);
     }
 
     &:focus-visible {
      outline: 2px solid var(--sm-ios-brand);
-     outline-offset: -1px;
+     outline-offset: 2px;
     }
 
     &:disabled {
@@ -298,14 +390,12 @@
     }
 
     &.is-primary {
+     border-color: transparent;
+     background: var(--sm-ios-brand-strong);
      color: #FFFFFF;
+     box-shadow: var(--sm-ios-shadow-brand-btn);
 
-     &::before {
-      background: var(--sm-ios-brand);
-      border-color: transparent;
-     }
-
-     &:active:not(:disabled)::before {
+     &:active:not(:disabled) {
       background: var(--sm-ios-brand-pressed);
      }
     }
@@ -313,18 +403,18 @@
 
    .sm-ios-badge {
     position: absolute;
-    top: 1px;
-    right: 1px;
+    top: -2px;
+    right: -2px;
     z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 18px;
-    height: 18px;
+    min-width: 19px;
+    height: 19px;
     padding: 0 5px;
     border: 1.5px solid var(--sm-ios-page);
     border-radius: 999px;
-    background: var(--sm-ios-brand);
+    background: var(--sm-ios-brand-strong);
     color: #FFFFFF;
     font-size: 11px;
     line-height: 1;
@@ -333,17 +423,17 @@
     pointer-events: none;
    }
 
-   // ---- Compact summary trigger (opens overview sheet with KPI cards) ----
+   // ---- Summary card (white squircle card, opens overview sheet with KPI cards) ----
    .sm-ios-summary {
     display: flex;
     align-items: center;
     gap: 8px;
     width: calc(100% - 32px);
-    min-height: 44px;
-    margin: 0 16px 10px;
-    padding: 10px 14px;
-    border: 0;
-    border-radius: 12px;
+    min-height: 50px;
+    margin: 0 16px 12px;
+    padding: 12px 16px;
+    border: 0.5px solid var(--sm-ios-outline);
+    border-radius: var(--sm-ios-r-card);
     background: var(--sm-ios-surface);
     color: var(--sm-ios-text);
     text-align: left;
@@ -359,8 +449,8 @@
      text-overflow: ellipsis;
      white-space: nowrap;
      color: var(--sm-ios-secondary);
-     font-size: 13px;
-     line-height: 18px;
+     font-size: 14px;
+     line-height: 19px;
      font-weight: 500;
      font-variant-numeric: tabular-nums;
     }
@@ -369,9 +459,9 @@
      flex: 0 0 auto;
      white-space: nowrap;
      color: var(--sm-ios-text);
-     font-size: 15px;
-     line-height: 20px;
-     font-weight: 600;
+     font-size: 17px;
+     line-height: 22px;
+     font-weight: 700;
      font-variant-numeric: tabular-nums;
     }
 
@@ -379,7 +469,7 @@
      width: 16px;
      height: 16px;
      flex: 0 0 16px;
-     color: var(--sm-ios-secondary);
+     color: var(--sm-ios-tertiary);
     }
 
     &:active {
@@ -392,12 +482,12 @@
     }
    }
 
-   // ---- Search bar (38px field, 11px radius, 16px input to prevent iOS zoom) ----
+   // ---- Search bar as a calm fill (40px field, 14px radius, 16px input prevents iOS zoom) ----
    .sm-ios-search {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: 0 16px 8px;
+    margin: 0 16px 10px;
     min-width: 0;
 
     &.is-active .sm-ios-search-cancel {
@@ -412,12 +502,12 @@
     gap: 8px;
     flex: 1 1 auto;
     min-width: 0;
-    height: 38px;
+    height: 40px;
     margin: 0;
-    padding: 0 6px 0 10px;
+    padding: 0 8px 0 12px;
     border: 0;
-    border-radius: 11px;
-    background: rgba(22, 24, 22, 0.07);
+    border-radius: var(--sm-ios-r-field);
+    background: var(--sm-ios-fill);
     color: var(--sm-ios-secondary);
 
     > svg {
@@ -432,7 +522,7 @@
     input[type="search"] {
      flex: 1 1 auto;
      min-width: 0;
-     height: 38px;
+     height: 40px;
      margin: 0;
      padding: 0;
      border: 0 !important;
@@ -467,7 +557,7 @@
     justify-content: center;
     flex: 0 0 30px;
     width: 30px;
-    height: 38px;
+    height: 40px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -477,11 +567,11 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 
-    // Expand hit area to 44x44 without stretching the 38px field visually.
+    // Expand hit area to 44x44 without stretching the 40px field visually.
     &::after {
      content: "";
      position: absolute;
-     inset: -3px -7px;
+     inset: -2px -7px;
     }
 
     > svg {
@@ -502,12 +592,12 @@
     justify-content: center;
     flex: 0 0 auto;
     min-height: 44px;
-    margin: -3px -4px -3px 0;
+    margin: -2px -4px -2px 0;
     padding: 0 6px;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--sm-ios-r-tile);
     background: transparent;
-    color: var(--sm-ios-brand-pressed);
+    color: var(--sm-ios-brand-strong);
     font-size: 16px;
     line-height: 21px;
     font-weight: 500;
@@ -526,7 +616,7 @@
     }
    }
 
-   // ---- Sticky segmented control (34px visual track, 44px hit area, 200ms sliding thumb) ----
+   // ---- Sticky segmented control: fill track with raised white thumb (no stacked blur) ----
    .sm-ios-segment {
     position: sticky;
     top: 0;
@@ -535,40 +625,38 @@
     grid-template-columns: repeat(var(--sm-seg-count, 4), minmax(0, 1fr));
     align-items: center;
     width: 100%;
-    min-height: 44px;
-    height: 44px;
-    margin: 0 0 8px;
-    padding: 0 18px;
-    background: rgba(244, 244, 241, 0.86);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-    backdrop-filter: saturate(180%) blur(18px);
+    min-height: 46px;
+    height: 46px;
+    margin: 0 0 10px;
+    padding: 0 19px;
+    background: var(--sm-ios-page);
     box-sizing: border-box;
 
-    // 34px visual recessed track behind segments.
+    // 38px fill track behind segments.
     &::after {
      content: "";
      position: absolute;
-     top: 5px;
-     bottom: 5px;
+     top: 4px;
+     bottom: 4px;
      left: 16px;
      right: 16px;
-     border-radius: 9px;
-     background: rgba(22, 24, 22, 0.08);
+     border-radius: var(--sm-ios-r-seg-track);
+     background: var(--sm-ios-fill);
      pointer-events: none;
      z-index: 0;
     }
 
-    // Sliding white thumb driven by --sm-seg-index and --sm-seg-count.
+    // Sliding raised white thumb driven by --sm-seg-index and --sm-seg-count (concentric 14 - 3 = 11px).
     &::before {
      content: "";
      position: absolute;
      top: 7px;
      bottom: 7px;
-     left: 18px;
-     width: #{"calc((100% - 36px) / var(--sm-seg-count, 4))"};
-     border-radius: 7px;
+     left: 19px;
+     width: #{"calc((100% - 38px) / var(--sm-seg-count, 4))"};
+     border-radius: var(--sm-ios-r-seg-thumb);
      background: var(--sm-ios-surface);
-     box-shadow: 0 1px 2px rgba(22, 24, 22, 0.08), 0 0.5px 1px rgba(22, 24, 22, 0.06);
+     box-shadow: var(--sm-ios-shadow-thumb);
      transform: translateX(calc(var(--sm-seg-index, 0) * 100%));
      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
      pointer-events: none;
@@ -593,7 +681,7 @@
     margin: 0;
     padding: 0 4px;
     border: 0;
-    border-radius: 7px;
+    border-radius: var(--sm-ios-r-seg-thumb);
     background: transparent;
     color: var(--sm-ios-secondary);
     font-size: 13px;
@@ -624,7 +712,7 @@
     flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
-    padding: 0 16px 6px;
+    padding: 0 16px 8px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -663,7 +751,7 @@
      z-index: -1;
      border-radius: 999px;
      background: var(--sm-ios-surface);
-     border: 0.5px solid var(--sm-ios-hairline);
+     border: 0.5px solid var(--sm-ios-outline);
      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -679,7 +767,7 @@
     }
 
     &:last-child:not(:has(svg)) {
-     color: var(--sm-ios-brand-pressed);
+     color: var(--sm-ios-brand-strong);
      font-weight: 600;
      padding: 0 8px;
 
@@ -699,13 +787,14 @@
     }
    }
 
-   // ---- Inset grouped list card (radius 14, side margin 16, 64px rows, 16px inset hairline) ----
+   // ---- Inset grouped list card (white squircle 24px, side margin 16px, 16px inset hairlines) ----
    .sm-ios-list {
-   flex-shrink: 0;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    margin: 4px 16px 12px;
-    border-radius: 14px;
+    margin: 2px 16px 14px;
+    border: 0.5px solid var(--sm-ios-outline);
+    border-radius: var(--sm-ios-r-card);
     background: var(--sm-ios-surface);
     overflow: hidden;
     box-shadow: none;
@@ -715,7 +804,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    min-height: 64px;
+    min-height: 68px;
     background: var(--sm-ios-surface);
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -733,7 +822,7 @@
     }
 
     &.is-checked {
-     background: #EDF7EE;
+     background: var(--sm-ios-brand-tint);
     }
 
     &:has(> .sm-ios-check) .sm-ios-row-main {
@@ -765,7 +854,7 @@
      width: 22px;
      height: 22px;
      border-radius: 999px;
-     border: 1.5px solid rgba(22, 24, 22, 0.28);
+     border: 1.5px solid var(--sm-ios-tertiary);
      background: var(--sm-ios-surface);
      transform: translate(-50%, -50%);
      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -801,11 +890,11 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
     width: 100%;
-    min-height: 64px;
+    min-height: 68px;
     margin: 0;
-    padding: 12px 16px;
+    padding: 13px 16px;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -853,13 +942,14 @@
     letter-spacing: 0;
    }
 
+   // Amounts are the strongest typographic anchor on each order row.
    .sm-ios-amount {
     flex: 0 0 auto;
     white-space: nowrap;
     color: var(--sm-ios-text);
-    font-size: 16px;
-    line-height: 21px;
-    font-weight: 600;
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 700;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
     text-align: right;
@@ -879,50 +969,51 @@
     font-variant-numeric: tabular-nums;
    }
 
-   // Status indicator: 6px dot + 12.5/16 500 text, no pill background.
+   // Status indicator: small tinted pill (replaces dot + text; >= 4.5:1 text on pill bg).
    .sm-ios-status {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
     flex: 0 0 auto;
     white-space: nowrap;
-    padding: 0;
+    padding: 2px 9px;
     border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--sm-ios-secondary);
-    font-size: 12.5px;
+    border-radius: 999px;
+    background: var(--sm-ios-neutral-bg);
+    color: var(--sm-ios-neutral-text);
+    font-size: 12px;
     line-height: 16px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0;
 
     > i {
-     display: inline-block;
-     flex: 0 0 6px;
-     width: 6px;
-     height: 6px;
-     border-radius: 999px;
-     background: currentColor;
+     display: none;
     }
 
-    &.is-brand {
-     color: var(--sm-ios-brand-pressed);
-
-     > i {
-      background: var(--sm-ios-brand);
-     }
+    &.is-brand,
+    &.is-success {
+     background: var(--sm-ios-success-bg);
+     color: var(--sm-ios-success-text);
     }
 
     &.is-warn {
-     color: var(--sm-ios-warn);
+     background: var(--sm-ios-warn-bg);
+     color: var(--sm-ios-warn-text);
     }
 
     &.is-danger {
-     color: var(--sm-ios-danger);
+     background: var(--sm-ios-danger-bg);
+     color: var(--sm-ios-danger-text);
+    }
+
+    &.is-info {
+     background: var(--sm-ios-info-bg);
+     color: var(--sm-ios-info-text);
     }
 
     &.is-muted {
-     color: var(--sm-ios-secondary);
+     background: var(--sm-ios-neutral-bg);
+     color: var(--sm-ios-neutral-text);
     }
    }
 
@@ -938,7 +1029,7 @@
     padding: 12px 16px;
     border: 0;
     border-radius: 0;
-    background: #FAF9F6;
+    background: #F9F9FB;
     color: var(--sm-ios-text);
     text-align: left;
     box-shadow: none;
@@ -992,9 +1083,9 @@
      flex: 0 0 auto;
      white-space: nowrap;
      color: var(--sm-ios-text);
-     font-size: 14px;
-     line-height: 19px;
-     font-weight: 600;
+     font-size: 15px;
+     line-height: 20px;
+     font-weight: 700;
      font-variant-numeric: tabular-nums;
     }
 
@@ -1002,8 +1093,8 @@
      width: 16px;
      height: 16px;
      flex: 0 0 16px;
-     color: var(--sm-ios-secondary);
-     transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+     color: var(--sm-ios-tertiary);
+     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     &[aria-expanded="true"] > svg {
@@ -1020,13 +1111,13 @@
     }
    }
 
-   // ---- Skeleton placeholders (#E6E6E1, 1.2s opacity pulse) ----
+   // ---- Skeleton placeholders (cool neutral, 1.2s opacity pulse) ----
    .sm-ios-list.is-skeleton .sm-ios-row {
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
     gap: 8px;
-    padding: 12px 16px;
+    padding: 14px 16px;
     pointer-events: none;
    }
 
@@ -1056,10 +1147,10 @@
     min-height: 44px;
     margin: 4px auto 12px;
     padding: 0 20px;
-    border: 0.5px solid var(--sm-ios-hairline);
+    border: 0.5px solid var(--sm-ios-outline);
     border-radius: 999px;
     background: var(--sm-ios-surface);
-    color: var(--sm-ios-brand-pressed);
+    color: var(--sm-ios-brand-strong);
     font-size: 15px;
     line-height: 20px;
     font-weight: 600;
@@ -1097,7 +1188,8 @@
     gap: 6px;
     margin: 12px 16px;
     padding: 40px 24px;
-    border-radius: 14px;
+    border: 0.5px solid var(--sm-ios-outline);
+    border-radius: var(--sm-ios-r-card);
     background: var(--sm-ios-surface);
 
     > svg {
@@ -1108,7 +1200,7 @@
     }
 
     &.is-error > svg {
-     color: var(--sm-ios-danger);
+     color: var(--sm-ios-danger-text);
     }
 
     > h2 {
@@ -1139,7 +1231,7 @@
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: var(--sm-ios-brand-pressed);
+    color: var(--sm-ios-brand-strong);
     font-size: 15px;
     line-height: 20px;
     font-weight: 600;
@@ -1157,7 +1249,7 @@
     }
    }
 
-   // ---- Selection / bulk bar (sits above home indicator, replaces dock) ----
+   // ---- Selection / bulk bar (replaces dock while selecting; white glass) ----
    .sm-ios-bulk {
     position: fixed;
     left: 0;
@@ -1172,9 +1264,9 @@
     min-height: calc(56px + #{"max(8px, env(safe-area-inset-bottom, 0px))"});
     padding: 8px 16px #{"max(10px, env(safe-area-inset-bottom, 0px))"};
     border-top: 0.5px solid var(--sm-ios-hairline);
-    background: rgba(255, 255, 255, 0.94);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-    backdrop-filter: saturate(180%) blur(18px);
+    background: var(--sm-ios-glass-dock);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
     box-sizing: border-box;
    }
 
@@ -1216,7 +1308,7 @@
     padding: 0 16px;
     border: 0;
     border-radius: 999px;
-    background: var(--sm-ios-pressed);
+    background: var(--sm-ios-fill);
     color: var(--sm-ios-text);
     font-size: 15px;
     line-height: 20px;
@@ -1228,7 +1320,7 @@
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
     &:active:not(:disabled) {
-     background: #E2E2DC;
+     background: var(--sm-ios-pressed);
      transform: scale(0.98);
     }
 
@@ -1242,7 +1334,7 @@
     }
 
     &.is-primary {
-     background: var(--sm-ios-brand);
+     background: var(--sm-ios-brand-strong);
      color: #FFFFFF;
 
      &:active:not(:disabled) {
@@ -1251,8 +1343,8 @@
     }
 
     &.is-danger {
-     background: #FEF2F2;
-     color: var(--sm-ios-danger);
+     background: var(--sm-ios-danger-bg);
+     color: var(--sm-ios-danger-text);
     }
    }
   }
@@ -1268,7 +1360,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgba(16, 18, 16, 0.36);
+  background: var(--sm-ios-scrim);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   animation: smIosScrimIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -1291,7 +1383,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--sm-ios-r-sheet) var(--sm-ios-r-sheet) 0 0;
   background: var(--sm-ios-page);
   color: var(--sm-ios-text);
   font-family: var(--sm-ios-font);
@@ -1301,10 +1393,10 @@
   letter-spacing: 0;
   overflow: hidden;
   overscroll-behavior: contain;
-  box-shadow: 0 -8px 32px rgba(16, 18, 16, 0.16);
+  box-shadow: var(--sm-ios-shadow-sheet);
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-  animation: smIosSheetUp 280ms var(--sm-ios-sheet-ease) both;
+  animation: smIosSheetUp 300ms var(--sm-ios-sheet-ease) both;
 
   &.is-large {
    height: 92dvh;
@@ -1319,7 +1411,7 @@
    height: 5px;
    margin: 8px auto 4px;
    border-radius: 999px;
-   background: rgba(22, 24, 22, 0.18);
+   background: rgba(60, 60, 67, 0.24);
   }
 
   .sm-ios-sheet-head {
@@ -1357,9 +1449,9 @@
    margin-inline-end: -8px;
    padding: 0 8px;
    border: 0;
-   border-radius: 10px;
+   border-radius: var(--sm-ios-r-tile);
    background: transparent;
-   color: var(--sm-ios-brand-pressed);
+   color: var(--sm-ios-brand-strong);
    font-size: 17px;
    line-height: 22px;
    font-weight: 600;
@@ -1396,7 +1488,7 @@
    color: var(--sm-ios-secondary);
    font-size: 13px;
    line-height: 18px;
-   font-weight: 500;
+   font-weight: 600;
    text-transform: none;
    letter-spacing: 0;
 
@@ -1409,7 +1501,8 @@
    flex-shrink: 0;
    display: flex;
    flex-direction: column;
-   border-radius: 14px;
+   border: 0.5px solid var(--sm-ios-outline);
+   border-radius: var(--sm-ios-r-card);
    background: var(--sm-ios-surface);
    overflow: hidden;
   }
@@ -1427,8 +1520,8 @@
    border-radius: 0;
    background: var(--sm-ios-surface);
    color: var(--sm-ios-text);
-   font-size: 16px;
-   line-height: 21px;
+   font-size: 17px;
+   line-height: 22px;
    font-weight: 400;
    letter-spacing: 0;
    text-align: left;
@@ -1459,8 +1552,8 @@
     flex: 0 0 auto;
     white-space: nowrap;
     color: var(--sm-ios-secondary);
-    font-size: 13px;
-    line-height: 18px;
+    font-size: 14px;
+    line-height: 19px;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
    }
@@ -1472,13 +1565,14 @@
     color: var(--sm-ios-brand);
    }
 
+   // Selected row = green check with ink text (never green text).
    &.is-active {
-    color: var(--sm-ios-brand-pressed);
+    color: var(--sm-ios-text);
     font-weight: 600;
    }
 
    &.is-danger {
-    color: var(--sm-ios-danger);
+    color: var(--sm-ios-danger-text);
    }
 
    &:active:not(:disabled) {
@@ -1504,7 +1598,7 @@
    padding: 0 16px;
    border: 0;
    border-radius: 999px;
-   background: var(--sm-ios-pressed);
+   background: var(--sm-ios-fill);
    color: var(--sm-ios-text);
    font-size: 15px;
    line-height: 20px;
@@ -1514,7 +1608,7 @@
    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
    &:active:not(:disabled) {
-    background: #E2E2DC;
+    background: var(--sm-ios-pressed);
    }
 
    &:disabled {
@@ -1522,7 +1616,7 @@
    }
 
    &.is-primary {
-    background: var(--sm-ios-brand);
+    background: var(--sm-ios-brand-strong);
     color: #FFFFFF;
 
     &:active:not(:disabled) {
@@ -1531,8 +1625,40 @@
    }
 
    &.is-danger {
-    background: #FEF2F2;
-    color: var(--sm-ios-danger);
+    background: var(--sm-ios-danger-bg);
+    color: var(--sm-ios-danger-text);
+   }
+  }
+ }
+
+ // ---- Progressive squircle corners (only where browser supports corner-shape: squircle) ----
+ // Never applied to pills (999px), circles, or calendar day cells.
+ @supports (corner-shape: squircle) {
+  body.somot-shell-active {
+   --sm-ios-r-card: 36px;
+   --sm-ios-r-sheet: 48px;
+   --sm-ios-r-popover: 42px;
+   --sm-ios-r-field: 21px;
+   --sm-ios-r-tile: 18px;
+   --sm-ios-r-pop-item: 22px;
+   --sm-ios-r-seg-track: 21px;
+   --sm-ios-r-seg-thumb: 18px;
+   --sm-ios-r-card-inset: 28px;
+
+   .sm-ios-page {
+    .sm-ios-summary,
+    .sm-ios-search-field,
+    .sm-ios-segment::after,
+    .sm-ios-segment::before,
+    .sm-ios-list,
+    .sm-ios-empty {
+     corner-shape: squircle;
+    }
+   }
+
+   > .sm-ios-sheet,
+   > .sm-ios-sheet .sm-ios-card {
+    corner-shape: squircle;
    }
   }
  }
@@ -1542,7 +1668,7 @@
  body.somot-shell-active {
   &.sm-ios-large-title {
    &:not(:has(.sm-drawer)) > .o_navbar {
-    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
    }
 
    .o_main_navbar .sm-mobile-app-identity,
@@ -1552,12 +1678,12 @@
   }
 
   .sm-ios-page {
-   .sm-ios-round::before,
+   .sm-ios-round,
    .sm-ios-btn {
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
    }
 
-   .sm-ios-round:active:not(:disabled)::before,
+   .sm-ios-round:active:not(:disabled),
    .sm-ios-btn:active:not(:disabled) {
     transform: none;
    }

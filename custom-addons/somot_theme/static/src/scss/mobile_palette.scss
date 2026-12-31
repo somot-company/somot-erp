@@ -1,0 +1,371 @@
+// Unified cool iOS page & card surface hierarchy for dashboards and native Odoo views on phones.
+// Preserves all chart colours, semantic status colours, and layout geometry.
+// Phones only (< 768px) under body.somot-shell-active; desktop is untouched; Home keeps dark theme.
+@media (max-width: 767.98px) {
+ body.somot-shell-active:not(.somot-workspace-home) {
+  // Align legacy theme canvas and table tokens with cool iOS tokens on phones.
+  --sm-content-canvas: var(--sm-ios-page);
+  --somot-workspace-bg: var(--sm-ios-page);
+  --sm-neutral-page: var(--sm-ios-page);
+  --sm-bg: var(--sm-ios-page);
+  --sm-border: var(--sm-ios-hairline);
+  --sm-flat-divider: var(--sm-ios-hairline);
+  --sm-flat-hover: var(--sm-ios-pressed);
+  --sm-table-header: var(--sm-ios-page);
+  --sm-table-stripe: #FAFAFC;
+  --sm-table-hover: var(--sm-ios-pressed);
+  --sm-table-body: var(--sm-ios-surface);
+
+  // ---- Shared page grey across native Odoo views & workspace canvases ----
+  &.o_web_client:not(#sm),
+  > .o_action_manager:not(#sm),
+  .o_action_manager:not(#sm) :is(.o_action, .o_view_controller, .o_content, .o_list_view, .o_list_renderer, .o_form_view, .o_form_renderer, .o_form_sheet_bg, .o_kanban_view, .o_kanban_renderer, .o_graph_view, .o_graph_renderer, .o_pivot_view, .o_pivot_renderer, .o_calendar_view, .o_calendar_renderer, .o_activity_view, .o_activity_renderer, .o_base_settings_view, .o_spreadsheet_dashboard_action) {
+   background-color: var(--sm-ios-page) !important;
+  }
+
+  // Edge to edge: no desktop canvas frame around the page (the open drawer keeps its own card).
+  &:not(:has(.sm-drawer)) > .o_action_manager:not(#sm) {
+   width: 100% !important;
+   margin: 0 !important;
+   border: 0 !important;
+   border-radius: 0 !important;
+  }
+
+  // ---- 1. .sm-luma-workspace (CWH, Revenue, Sales Workspace, shared KPI cards) ----
+  .o_action_manager .sm-luma-workspace:not(#sm),
+  .sm-luma-workspace:not(#sm) {
+   background: var(--sm-ios-page) !important;
+   background-color: var(--sm-ios-page) !important;
+   color: var(--sm-ios-text);
+
+   .sm-luma-header {
+    background: var(--sm-ios-page) !important;
+
+    h1 { color: var(--sm-ios-text); }
+   }
+
+   // Single-surface white cards with hairline edge (removes nested warm-grey double frame).
+   .sm-luma-frame:not(#sm),
+   .sm-luma-kpi-card:not(#sm) {
+    border: 0.5px solid var(--sm-ios-hairline) !important;
+    border-radius: var(--sm-ios-r-card) !important;
+    background: var(--sm-ios-surface) !important;
+    box-shadow: none !important;
+    overflow: hidden;
+   }
+
+   .sm-luma-kpi-card:not(#sm) {
+    &.is-active {
+     border-color: var(--sm-ios-brand) !important;
+     background: var(--sm-ios-surface) !important;
+     box-shadow: inset 0 0 0 1px var(--sm-ios-brand) !important;
+    }
+
+    &:active:not(.is-skeleton) {
+     background: var(--sm-ios-pressed) !important;
+    }
+
+    .sm-luma-kpi-label,
+    .sm-luma-kpi-val:not(.is-brand):not(.is-negative) {
+     color: var(--sm-ios-text);
+    }
+
+    .sm-luma-kpi-sub,
+    .sm-luma-kpi-spark-note,
+    .sm-luma-kpi-foot {
+     color: var(--sm-ios-secondary);
+    }
+
+    .sm-luma-kpi-foot {
+     border-top: 0.5px solid var(--sm-ios-hairline);
+    }
+   }
+
+   .sm-luma-panel:not(#sm),
+   .sm-luma-kpi-panel:not(#sm) {
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+   }
+
+   .sm-luma-frame > .sm-luma-head + .sm-luma-panel:not(#sm) {
+    border-top: 0.5px solid var(--sm-ios-hairline) !important;
+   }
+
+   .sm-luma-foot {
+    border-top: 0.5px solid var(--sm-ios-hairline);
+    color: var(--sm-ios-secondary);
+   }
+
+   table.sm-luma-table > thead > tr > th {
+    background-color: var(--sm-ios-page) !important;
+    color: var(--sm-ios-secondary) !important;
+    border-bottom-color: var(--sm-ios-hairline) !important;
+   }
+
+   table.sm-luma-table > tbody > tr > td {
+    border-bottom-color: var(--sm-ios-hairline);
+   }
+  }
+
+  // Revenue overview deduction tiles & channel divider.
+  .sm-revenue-workspace.sm-luma-workspace:not(#sm) {
+   .rev-channel-bar-wrap { border-bottom-color: var(--sm-ios-hairline); }
+   .rev-channel-bar { background: var(--sm-ios-fill); }
+
+   .rev-ded-tile {
+    border: 0.5px solid var(--sm-ios-outline);
+    border-radius: var(--sm-ios-r-field);
+    background: var(--sm-ios-page);
+
+    &.is-active {
+     background: var(--sm-ios-surface);
+     border-color: var(--sm-ios-brand);
+    }
+   }
+  }
+
+  // CWH dashboard internal dividers.
+  .sm-cwh-dashboard.sm-luma-workspace:not(#sm) {
+   .cwh-dist-kpis,
+   .cwh-dist-list {
+    border-color: var(--sm-ios-hairline);
+   }
+  }
+
+  // ---- 2. Cash Dashboard (both canvas layers + white Luma/treasury cards) ----
+  .o_account_dashboard_kanban_view .o_kanban_renderer:has(.somot-cash-overview):not(#sm),
+  .somot-cash-overview.sf-v3-dashboard:not(#sm) {
+   background: var(--sm-ios-page) !important;
+   background-color: var(--sm-ios-page) !important;
+   color: var(--sm-ios-text);
+
+   .sf-op-luma-frame:not(#sm),
+   .sf-v3-hero-treasury:not(#sm),
+   .sf-v3-liquidity-donut:not(#sm) {
+    border: 0.5px solid var(--sm-ios-hairline) !important;
+    border-radius: var(--sm-ios-r-card) !important;
+    background: var(--sm-ios-surface) !important;
+    box-shadow: none !important;
+    overflow: hidden;
+   }
+
+   .sf-op-kpi-card.sf-op-luma-frame.is-active:not(#sm) {
+    border-color: var(--sm-ios-brand) !important;
+    box-shadow: inset 0 0 0 1px var(--sm-ios-brand) !important;
+   }
+
+   .sf-op-kpi-panel:not(#sm),
+   .sf-op-rank-panel:not(#sm) {
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+   }
+
+   .sf-op-rank-head + .sf-op-rank-panel:not(#sm) {
+    border-top: 0.5px solid var(--sm-ios-hairline) !important;
+   }
+
+   .sf-op-kpi-foot,
+   .sf-op-rank-foot,
+   .sf-v3-liq-meta {
+    border-color: var(--sm-ios-hairline);
+   }
+
+   .sf-v3-seg {
+    background: var(--sm-ios-fill);
+    border-radius: var(--sm-ios-r-tile);
+   }
+  }
+
+  // ---- 3. Bank Reconciliation & Revenue Workbench ----
+  .o_account_reconcile_oca:has(.sm-rec-scope-bar):not(#sm) {
+   --rl-canvas: var(--sm-ios-page);
+   --rl-shell: var(--sm-ios-surface);
+   --rl-surface: var(--sm-ios-surface);
+   --rl-pill: var(--sm-ios-fill);
+   --rl-track: var(--sm-ios-fill);
+   --rl-hover: var(--sm-ios-pressed);
+   --rl-border: var(--sm-ios-hairline);
+   --rl-border-soft: var(--sm-ios-hairline);
+   --rl-ink: var(--sm-ios-text);
+   --rl-muted: var(--sm-ios-secondary);
+   --rl-green: var(--sm-ios-brand);
+   --rl-green-hover: var(--sm-ios-brand-strong);
+   --rl-green-soft: var(--sm-ios-brand-tint);
+   background: var(--sm-ios-page) !important;
+
+   .o_account_reconcile_oca_selector.o_kanban_renderer,
+   .o_account_reconcile_oca_info,
+   .sm-rec-card,
+   .sm-rec-desk-card {
+    border-color: var(--sm-ios-hairline);
+    border-radius: var(--sm-ios-r-card);
+   }
+  }
+
+  .somot-workbench:not(#sm) {
+   --sw-line: var(--sm-ios-hairline);
+   background: var(--sm-ios-page) !important;
+   color: var(--sm-ios-text);
+
+   .sw-top {
+    background: var(--sm-ios-surface);
+    border-bottom-color: var(--sm-ios-hairline);
+   }
+
+   .sw-sources,
+   .sw-detail {
+    background: var(--sm-ios-surface) !important;
+    border: 0.5px solid var(--sm-ios-hairline) !important;
+    border-radius: var(--sm-ios-r-card) !important;
+    box-shadow: none !important;
+   }
+
+   .sw-section-title,
+   .sw-metrics > div {
+    background: var(--sm-ios-page);
+    border-radius: var(--sm-ios-r-tile);
+   }
+  }
+
+  // P&L Matrix, Pantry Today & Production Plan canvases.
+  .sm-pnl-action-shell:not(#sm),
+  .sm-pantry-action:not(#sm),
+  .sm-pantry-today:not(#sm),
+  .sm-pantry-today .pw-state-cards.pm-stats:not(#sm),
+  .pp-app:not(#sm),
+  .pp-app .pp-content:not(#sm) {
+   background: var(--sm-ios-page) !important;
+  }
+
+  // ---- 4. Sales & Purchase native dashboard strips (preserve warning/danger state fills) ----
+  .sm-sales-dashboard:not(#sm),
+  .o_purchase_dashboard:not(#sm) {
+   background: var(--sm-ios-page) !important;
+   border-bottom: 0.5px solid var(--sm-ios-hairline) !important;
+  }
+
+  .sm-sales-dashboard:not(#sm) .sm-sales-stat:not(.is-delivery):not(.is-to_invoice):not(.is-disputed) {
+   background: var(--sm-ios-surface) !important;
+   border: 0.5px solid var(--sm-ios-hairline) !important;
+   border-radius: var(--sm-ios-r-field) !important;
+  }
+
+  .o_purchase_dashboard:not(#sm) .purchase-dashboard-card:not(.bg-warning-subtle):not(.bg-danger-subtle):not(.btn-warning):not(.btn-danger) {
+   background: var(--sm-ios-surface) !important;
+   border: 0.5px solid var(--sm-ios-hairline) !important;
+   border-radius: var(--sm-ios-r-field) !important;
+  }
+
+  // ---- 5. Odoo native Control Panel, Kanban, Lists & Forms on phones ----
+  .o_action_manager .o_control_panel:not(#sm) {
+   background: var(--sm-ios-page) !important;
+   border-bottom: 0.5px solid var(--sm-ios-hairline) !important;
+
+   .o_searchview,
+   .o_cp_searchview > .dropdown-toggle {
+    border: 0 !important;
+    border-radius: var(--sm-ios-r-field) !important;
+    background: var(--sm-ios-fill) !important;
+   }
+  }
+
+  // Native Kanban cards -> white 24px cards with crisp hairline edge on page grey.
+  .o_action_manager .o_kanban_renderer .o_kanban_record:not(.o_kanban_ghost):not(#sm) {
+   background: var(--sm-ios-surface) !important;
+   border: 0.5px solid var(--sm-ios-hairline) !important;
+   border-radius: var(--sm-ios-r-card) !important;
+   box-shadow: none !important;
+  }
+
+  // Native List tables -> clean white table body, cool page-grey header, hairline rows.
+  .o_action_manager .o_list_renderer:not(#sm) .o_list_table {
+   --table-border-color: var(--sm-ios-hairline);
+   background: var(--sm-ios-surface) !important;
+
+   > thead,
+   > thead > tr > th {
+    background-color: var(--sm-ios-page) !important;
+    color: var(--sm-ios-secondary) !important;
+    border-bottom: 0.5px solid var(--sm-ios-hairline) !important;
+   }
+
+   > tbody > tr > td {
+    border-bottom-color: var(--sm-ios-hairline) !important;
+   }
+  }
+
+  // Native & Luma Forms -> page grey surround with white 24px cards & hairlines.
+  .o_action_manager .o_form_view:not(#sm) {
+   .o_form_sheet_bg,
+   .o_form_renderer.sm-luma-wb-root,
+   .sm-luma-wb-aside,
+   .sm-luma-wb-tabs-head {
+    background: var(--sm-ios-page) !important;
+    background-color: var(--sm-ios-page) !important;
+   }
+
+   .o_form_sheet:not(#sm) {
+    width: auto !important;
+    margin: 0 12px 12px !important;
+    padding: 16px !important;
+    border: 0.5px solid var(--sm-ios-hairline) !important;
+    border-radius: var(--sm-ios-r-card) !important;
+    background: var(--sm-ios-surface) !important;
+    box-shadow: none !important;
+   }
+
+   .o_form_renderer.sm-luma-wb-root {
+    .sm-reui-frame:not(#sm) {
+     border: 0.5px solid var(--sm-ios-hairline) !important;
+     border-radius: var(--sm-ios-r-card) !important;
+     background: var(--sm-ios-surface) !important;
+     box-shadow: none !important;
+     overflow: hidden;
+    }
+
+    .sm-reui-frame-title {
+     color: var(--sm-ios-text);
+    }
+
+    .sm-reui-frame-panel:not(#sm) {
+     margin: 0 !important;
+     border: 0 !important;
+     border-top: 0.5px solid var(--sm-ios-hairline) !important;
+     border-radius: 0 !important;
+     background: transparent !important;
+    }
+   }
+  }
+
+  // Generic Bootstrap cards inside action manager (preserve semantic colored borders).
+  .o_action_manager .card:not(.border-danger):not(.border-warning):not(.border-success):not(#sm) {
+   background: var(--sm-ios-surface) !important;
+   border: 0.5px solid var(--sm-ios-hairline) !important;
+   border-radius: var(--sm-ios-r-card) !important;
+   box-shadow: none !important;
+  }
+
+  // ---- Progressive squircle corners for unified dashboard & native cards ----
+  @supports (corner-shape: squircle) {
+   .sm-luma-workspace .sm-luma-frame:not(#sm),
+   .sm-luma-workspace .sm-luma-kpi-card:not(#sm),
+   .somot-cash-overview.sf-v3-dashboard .sf-op-luma-frame:not(#sm),
+   .somot-cash-overview.sf-v3-dashboard .sf-v3-hero-treasury:not(#sm),
+   .somot-cash-overview.sf-v3-dashboard .sf-v3-liquidity-donut:not(#sm),
+   .somot-workbench .sw-sources,
+   .somot-workbench .sw-detail,
+   .o_action_manager .o_kanban_renderer .o_kanban_record:not(.o_kanban_ghost):not(#sm),
+   .o_action_manager .o_form_view .o_form_sheet:not(#sm),
+   .o_action_manager .o_form_view .sm-reui-frame:not(#sm),
+   .o_action_manager .card:not(.border-danger):not(.border-warning):not(.border-success):not(#sm) {
+    corner-shape: squircle;
+   }
+  }
+ }
+}

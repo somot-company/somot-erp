@@ -26,7 +26,8 @@
  padding: 0;
  border: 0;
  border-radius: 999px;
- background: #F1F1EF;
+ background: var(--sm-ios-fill);
+ color: var(--sm-ios-text);
  > span { @include sm-visually-hidden; }
 }
 
@@ -99,8 +100,10 @@
      height: 40px !important;
      min-height: 40px !important;
      padding: 0 14px !important;
+     border: 0.5px solid var(--sm-ios-outline) !important;
      border-radius: 999px !important;
-     background: #F1F1EF !important;
+     background: var(--sm-ios-surface) !important;
+     color: var(--sm-ios-text) !important;
      font-size: 14px !important;
     }
     .sm-hdr-btn.is-icon {
@@ -111,7 +114,7 @@
    }
   }
 
-  // ---- Detail sheets: full width, from the bottom, unified 20px radius, 36x5 grabber, 92dvh ----
+  // ---- Detail sheets: full width, from the bottom, 32px top corners, 36x5 grabber, 92dvh ----
   dialog.sm-luma-sheet,
   dialog.sm-luma-sheet.po-ws-wide-sheet,
   dialog.sf-v3-expense-preview {
@@ -121,7 +124,8 @@
    height: 92dvh;
    max-height: 92dvh;
    border: 0;
-   border-radius: 20px 20px 0 0;
+   border-radius: var(--sm-ios-r-sheet) var(--sm-ios-r-sheet) 0 0;
+   background: var(--sm-ios-page);
 
    &::before {
     content: "";
@@ -131,12 +135,12 @@
     height: 5px;
     margin: 8px auto 2px;
     border-radius: 999px;
-    background: rgba(22, 24, 22, 0.18);
+    background: rgba(60, 60, 67, 0.24);
    }
   }
   dialog.sm-luma-sheet[open],
   .somot-cash-overview.sf-v3-dashboard dialog.sf-v3-expense-preview[open] {
-   animation: smNativeSheetUp 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+   animation: smNativeSheetUp 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
 
   dialog .sm-luma-sheet-head,
@@ -145,7 +149,8 @@
    gap: 12px;
    min-height: 52px;
    padding: 6px 16px 8px;
-   border-bottom: 0.5px solid rgba(22, 24, 22, 0.12);
+   border-bottom: 0.5px solid var(--sm-ios-hairline);
+   background: var(--sm-ios-page);
   }
   dialog .sm-luma-sheet-head .sm-luma-sheet-title,
   dialog.sf-v3-expense-preview .sf-v3-preview-header > div {
@@ -154,8 +159,8 @@
    gap: 0;
    // The sheet already announces this line as its accessible name.
    > small { display: none; }
-   h3 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: 0; }
-   > p { margin: 0; font-size: 13px; line-height: 18px; }
+   h3 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: 0; color: var(--sm-ios-text); }
+   > p { margin: 0; font-size: 13px; line-height: 18px; color: var(--sm-ios-secondary); }
   }
   dialog .sm-luma-sheet-head .sm-luma-sheet-title:has(> .sm-luma-sheet-back),
   dialog.sf-v3-expense-preview .sf-v3-preview-header > div:has(> .sf-op-sheet-back) {
@@ -176,26 +181,29 @@
   dialog .sm-luma-sheet-body,
   dialog.sf-v3-expense-preview .sf-v3-preview-content {
    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+   background: var(--sm-ios-page);
    -webkit-overflow-scrolling: touch;
   }
   // Cash footers sit inside the scrolling body, which already clears the home bar.
   dialog .sm-luma-sheet-foot {
    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+   background: var(--sm-ios-surface);
+   border-top: 0.5px solid var(--sm-ios-hairline);
   }
 
   // Order detail: back and number on the left, four icon actions on the right.
   dialog.sm-luma-sheet.po-ws-wide-sheet[open] {
-   .po-rcpt-topbar { padding: 8px 16px; }
+   .po-rcpt-topbar { padding: 8px 16px; background: var(--sm-ios-page); border-bottom-color: var(--sm-ios-hairline); }
    .po-rcpt-topbar-left { flex: 1 1 auto; gap: 10px; }
    .po-rcpt-crumb-sep { display: none; }
-   .po-rcpt-crumb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+   .po-rcpt-crumb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; color: var(--sm-ios-text); }
    .po-ws-sheet-head-btns {
     gap: 6px;
     > .sm-luma-secondary-btn { @include sm-icon-button; }
-    > .po-rcpt-star { flex: 0 0 40px; width: 40px; height: 40px; border: 0; background: #F1F1EF; font-size: 18px; }
+    > .po-rcpt-star { flex: 0 0 40px; width: 40px; height: 40px; border: 0; border-radius: 999px; background: var(--sm-ios-fill); font-size: 18px; }
    }
-   .po-rcpt-body { padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
-   .po-rcpt-card { padding: 0 0 12px; }
+   .po-rcpt-body { padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); background: var(--sm-ios-page); }
+   .po-rcpt-card { padding: 16px; border: 0.5px solid var(--sm-ios-outline); border-radius: var(--sm-ios-r-card); background: var(--sm-ios-surface); }
   }
 
   // ---- Other screens: long control rows scroll sideways instead of wrapping ----
@@ -214,7 +222,7 @@
     right: 0;
     z-index: 1;
     margin-left: auto !important;
-    box-shadow: 0 0 0 8px #FCFCFB, 14px 0 0 8px #FCFCFB !important;
+    box-shadow: 0 0 0 8px var(--sm-ios-page), 14px 0 0 8px var(--sm-ios-page) !important;
    }
   }
 
@@ -282,8 +290,9 @@
    max-width: none;
    max-height: 92dvh;
    border: 0;
-   border-radius: 20px 20px 0 0;
-   animation: smNativeSheetUp 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+   border-radius: var(--sm-ios-r-sheet) var(--sm-ios-r-sheet) 0 0;
+   background: var(--sm-ios-page);
+   animation: smNativeSheetUp 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
 
    &::before {
     content: "";
@@ -293,7 +302,7 @@
     height: 5px;
     margin: 8px auto 2px;
     border-radius: 999px;
-    background: rgba(22, 24, 22, 0.18);
+    background: rgba(60, 60, 67, 0.24);
    }
   }
   .somot-entry-workspace.sm-io-luma .sm-io-print-modal { height: 100%; }
@@ -317,8 +326,9 @@
     > .modal-content {
      max-height: 92dvh !important;
      padding-bottom: env(safe-area-inset-bottom, 0px);
-     border-radius: 20px 20px 0 0 !important;
-     animation: smNativeSheetUp 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+     border-radius: var(--sm-ios-r-sheet) var(--sm-ios-r-sheet) 0 0 !important;
+     background: var(--sm-ios-page) !important;
+     animation: smNativeSheetUp 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
 
      &::before {
       content: "";
@@ -328,7 +338,7 @@
       height: 5px;
       margin: 8px auto 0;
       border-radius: 999px;
-      background: rgba(22, 24, 22, 0.18);
+      background: rgba(60, 60, 67, 0.24);
      }
     }
    }
@@ -336,6 +346,19 @@
   // Full-screen work dialogs: keep their header and buttons clear of the clock and home bar.
   .somot-workspace-expanded > .modal > .modal-dialog > .modal-content {
    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  }
+
+  @supports (corner-shape: squircle) {
+   dialog.sm-luma-sheet,
+   dialog.sm-luma-sheet.po-ws-wide-sheet,
+   dialog.sf-v3-expense-preview,
+   dialog.sm-luma-sheet.po-ws-wide-sheet[open] .po-rcpt-card,
+   .sm-pt-sheet-backdrop .sm-pt-sheet,
+   .pp-modal-backdrop .pp-modal,
+   .somot-entry-workspace.sm-io-luma .sm-io-print-modal,
+   .somot-soft-dialog:not(.somot-workspace-expanded) > .modal:not(:has(.o_command_palette)) > .modal-dialog:not(#sm) > .modal-content {
+    corner-shape: squircle;
+   }
   }
  }
 }

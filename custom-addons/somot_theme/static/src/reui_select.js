@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { Component, useRef, useState } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
@@ -28,6 +29,10 @@ export class SomotSelect extends Component {
         onChange: { type: Function },
     };
 
+    get showPickerHeader() {
+        return this.env.isSmall && hasTouch() && document.body.classList.contains("somot-shell-active");
+    }
+
     setup() {
         this.searchRef = useRef("searchInput");
         this.listRef = useRef("optList");
@@ -36,7 +41,7 @@ export class SomotSelect extends Component {
             onOpen: () => {
                 this.state.query = "";
                 requestAnimationFrame(() => {
-                    if (this.showSearch && this.searchRef.el) {
+                    if (!(this.env.isSmall && document.body.classList.contains("somot-shell-active")) && this.showSearch && this.searchRef.el) {
                         this.searchRef.el.focus();
                     }
                     const activeEl = this.listRef.el?.querySelector(".sm-sel-opt.is-selected");

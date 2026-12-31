@@ -1,0 +1,1125 @@
+// Phones only (< 768px) under body.somot-shell-active:
+// 1. Floating glass action popover (.sm-mobile-action-menu) overriding desktop popup rules.
+// 2. Inset-grouped iOS bottom sheets (.o_bottom_sheet) on page grey with white card runs,
+//    .sm-pick-head header, sticky search on grey, and ink + green-check selection.
+// 3. Calendar sheet with calm horizontal pill presets, white calendar card, 34px nav buttons,
+//    44px day cells, brand-strong selected day and brand-tint range band.
+// :not(#sm) adds ID weight to override desktop popup rules that use long :not() chains with !important.
+@media (max-width: 767.98px) {
+ @keyframes smIosActionPopIn {
+  from {
+   opacity: 0;
+   transform: scale(0.92);
+  }
+  to {
+   opacity: 1;
+   transform: scale(1);
+  }
+ }
+
+ // ==========================================================================
+ // 1. FLOATING GLASS ACTION MENU POPOVER (.sm-mobile-action-menu)
+ // ==========================================================================
+ body.somot-shell-active :is(.o_popover.o-dropdown--menu, .o-dropdown--menu, .dropdown-menu).sm-mobile-action-menu:not(.o-simulateDarkTheme):not(#sm) {
+  min-width: 250px !important;
+  width: max-content !important;
+  max-width: #{"min(290px, calc(100vw - 24px))"} !important;
+  max-height: calc(100dvh - 32px) !important;
+  padding: 8px !important;
+  border: 0.5px solid var(--sm-ios-hairline) !important;
+  border-radius: var(--sm-ios-r-popover) !important;
+  background: var(--sm-ios-glass) !important;
+  color: var(--sm-ios-text) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7), var(--sm-ios-shadow-pop) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(24px) !important;
+  backdrop-filter: saturate(180%) blur(24px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+  transform-origin: top right;
+  animation: smIosActionPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  &[data-popper-placement^="bottom-start"],
+  &.o-popper-bottom-start { transform-origin: top left; }
+  &[data-popper-placement^="top-start"],
+  &.o-popper-top-start { transform-origin: bottom left; }
+  &[data-popper-placement^="top-end"],
+  &.o-popper-top-end { transform-origin: bottom right; }
+  &[data-popper-placement^="bottom-end"],
+  &.o-popper-bottom-end { transform-origin: top right; }
+
+  .o-mail-ActionList-group {
+   display: flex;
+   flex-direction: column;
+   margin: 0 !important;
+   padding: 0 !important;
+   border: 0 !important;
+   background: transparent !important;
+   box-shadow: none !important;
+
+   & + .o-mail-ActionList-group {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+    border-top: 0.5px solid var(--sm-ios-hairline) !important;
+   }
+  }
+
+  .sm-form-overflow-action:not(#sm) {
+   margin: 0 !important;
+   padding: 0 !important;
+   border: 0 !important;
+   border-radius: var(--sm-ios-r-pop-item) !important;
+   background: transparent !important;
+  }
+
+  // Rows: 48px min-height, 17px/500 ink text, 20px icon left, no per-row divider.
+  :is(.dropdown-item, .o-dropdown-item, .o_menu_item, .o-mail-ActionList-button, .sm-form-overflow-action .btn, .oe_stat_button):not(input) {
+   position: relative;
+   display: flex !important;
+   align-items: center !important;
+   justify-content: flex-start !important;
+   gap: 12px !important;
+   width: 100% !important;
+   min-height: 48px !important;
+   height: auto !important;
+   margin: 0 !important;
+   padding: 12px 14px !important;
+   border: 0 !important;
+   border-radius: var(--sm-ios-r-pop-item) !important;
+   background: transparent !important;
+   background-image: none !important;
+   color: var(--sm-ios-text) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 17px !important;
+   font-weight: 500 !important;
+   line-height: 22px !important;
+   letter-spacing: 0 !important;
+   text-align: start !important;
+   box-shadow: none !important;
+   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+   > :is(span, div):not([class*="cnt"]):not([class*="count"]):not([class*="badge"]):not(.o_stat_value) {
+    font-family: var(--sm-ios-font) !important;
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    line-height: 22px !important;
+    color: inherit !important;
+   }
+
+   > :is(svg, i.fa, i.oi, .o_button_icon, .sm-fl-ico, .sf-fl-ico) {
+    flex: 0 0 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    font-size: 18px !important;
+    line-height: 20px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sm-ios-text) !important;
+   }
+
+   &:has(> :is(.sm-luma-menu-check, .sf-v3-desk-menu-check)) { padding-inline-end: 44px !important; }
+
+   > :is(.sm-luma-menu-check, .sf-v3-desk-menu-check):not(#sm) {
+    right: 14px !important;
+    color: var(--sm-ios-brand) !important;
+   }
+
+   &:hover:not(:disabled) {
+    background: transparent !important;
+    color: var(--sm-ios-text) !important;
+   }
+
+   &:active:not(:disabled),
+   &:focus-visible:not(:disabled),
+   &.focus:not(:disabled) {
+    background: var(--sm-ios-pressed) !important;
+    color: var(--sm-ios-text) !important;
+   }
+
+   &:focus-visible {
+    outline: 2px solid var(--sm-ios-brand) !important;
+    outline-offset: -2px !important;
+   }
+
+   &.selected,
+   &.active,
+   &[aria-selected="true"] {
+    background: transparent !important;
+    color: var(--sm-ios-text) !important;
+    font-weight: 600 !important;
+   }
+
+   // Danger rows stay unmistakably red; soft tinted fill on press.
+   &:is(.btn-danger, .text-danger, .is-logout) {
+    color: var(--sm-ios-danger-text) !important;
+
+    > :is(svg, i.fa, i.oi, .o_button_icon, .sm-fl-ico, .sf-fl-ico, span, div) {
+     color: var(--sm-ios-danger-text) !important;
+    }
+
+    &:hover:not(:disabled) {
+     background: transparent !important;
+     color: var(--sm-ios-danger-text) !important;
+    }
+
+    &:active:not(:disabled),
+    &:focus-visible:not(:disabled),
+    &.focus:not(:disabled) {
+     background: var(--sm-ios-danger-bg) !important;
+     color: var(--sm-ios-danger-text) !important;
+    }
+   }
+  }
+
+  // Smart buttons nested inside a dropdown item: let button own the row padding.
+  .o-dropdown-item:not(#sm):has(> .oe_stat_button) {
+   padding: 0 !important;
+  }
+
+  .oe_stat_button {
+   .o_stat_info {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+   }
+
+   .o_stat_text {
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    color: var(--sm-ios-text) !important;
+    text-align: start;
+   }
+
+   .o_stat_value {
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    color: var(--sm-ios-secondary) !important;
+    font-variant-numeric: tabular-nums;
+   }
+  }
+
+  // Group separators only between groups.
+  .dropdown-divider,
+  hr {
+   height: 0.5px !important;
+   margin: 6px 12px !important;
+   padding: 0 !important;
+   border: 0 !important;
+   background: var(--sm-ios-hairline) !important;
+   opacity: 1 !important;
+  }
+
+  :is(.sm-luma-menu-label, .sf-v3-desk-menu-label, .dropdown-header) {
+   margin: 4px 0 2px !important;
+   padding: 8px 14px 4px !important;
+   border: 0 !important;
+   color: var(--sm-ios-secondary) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 13px !important;
+   font-weight: 600 !important;
+   line-height: 18px !important;
+
+   &:not(:first-child) {
+    margin-top: 6px !important;
+    padding-top: 10px !important;
+    border-top: 0.5px solid var(--sm-ios-hairline) !important;
+   }
+  }
+
+  // Saved views inside action menu popover.
+  .po-dg-view-row {
+   display: flex;
+   align-items: center;
+   min-height: 48px;
+   padding: 0 6px 0 14px;
+   border-radius: var(--sm-ios-r-pop-item);
+   background: transparent !important;
+
+   .po-dg-view-apply {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sm-ios-text);
+    font-size: 17px;
+    font-weight: 500;
+    text-align: start;
+   }
+
+   .po-dg-view-remove {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sm-ios-secondary);
+
+    &:active {
+     background: var(--sm-ios-danger-bg);
+     color: var(--sm-ios-danger-text);
+    }
+   }
+  }
+ }
+
+ // ==========================================================================
+ // 2. INSET-GROUPED BOTTOM SHEETS (.o_bottom_sheet)
+ // ==========================================================================
+ body.somot-shell-active .o_bottom_sheet:not(:has(.o-simulateDarkTheme)):not(#sm) {
+  .o_bottom_sheet_sheet {
+   width: 100%;
+   max-width: 100%;
+   border: 0 !important;
+   border-radius: var(--sm-ios-r-sheet) var(--sm-ios-r-sheet) 0 0 !important;
+   background: var(--sm-ios-page) !important;
+   box-shadow: var(--sm-ios-shadow-sheet) !important;
+   overflow: hidden;
+  }
+
+  .o_bottom_sheet_rail::before {
+   background: var(--sm-ios-page) !important;
+  }
+
+  .o_bottom_sheet_handle {
+   flex: none;
+   min-height: 22px;
+   padding: 0 !important;
+   background: var(--sm-ios-page) !important;
+  }
+
+  .o_bottom_sheet_handle_bar {
+   width: 36px;
+   height: 5px;
+   padding: 0 !important;
+   border-radius: 999px;
+   background: rgba(60, 60, 67, 0.24) !important;
+  }
+
+  .o_bottom_sheet_body {
+   width: 100% !important;
+   min-width: 0 !important;
+   max-width: none !important;
+   min-height: 0 !important;
+   max-height: none !important;
+   margin: 0 !important;
+   padding: 0 0 #{"max(20px, env(safe-area-inset-bottom, 0px))"} !important;
+   overflow-x: hidden !important;
+   overflow-y: auto !important;
+   border: 0 !important;
+   border-radius: 0 !important;
+   background: var(--sm-ios-page) !important;
+   color: var(--sm-ios-text) !important;
+   box-shadow: none !important;
+   -webkit-backdrop-filter: none !important;
+   backdrop-filter: none !important;
+   box-sizing: border-box;
+  }
+
+  // ---- Phone picker header: centred 17/600 title + 32px round grey close button ----
+  .sm-pick-head {
+   position: relative;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   min-height: 44px;
+   margin: 0;
+   padding: 2px 58px 12px;
+   background: var(--sm-ios-page);
+   box-sizing: border-box;
+  }
+
+  .sm-pick-title {
+   color: var(--sm-ios-text);
+   font-family: var(--sm-ios-font);
+   font-size: 17px;
+   line-height: 22px;
+   font-weight: 600;
+   letter-spacing: 0;
+   text-align: center;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+  }
+
+  .sm-pick-close {
+   position: absolute;
+   right: 10px;
+   top: 50%;
+   transform: translateY(calc(-50% - 5px));
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 44px;
+   height: 44px;
+   min-width: 44px;
+   min-height: 44px;
+   margin: 0;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: var(--sm-ios-secondary);
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+
+   &::before {
+    content: "";
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--sm-ios-fill);
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+   }
+
+   > svg {
+    position: relative;
+    z-index: 1;
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+   }
+
+   &:active::before {
+    background: var(--sm-ios-pressed);
+    transform: scale(0.92);
+   }
+
+   &:focus-visible {
+    outline: 2px solid var(--sm-ios-brand);
+    outline-offset: -4px;
+   }
+  }
+
+  // Inner panels scroll with the sheet instead of inside their own small box.
+  .sm-rc-card,
+  .sm-sel-list,
+  .sm-pnl-scope-options,
+  .sm-io-mcat-list,
+  .sm-rc-times-list {
+   width: auto;
+   max-width: none;
+   max-height: none;
+   overflow: visible;
+  }
+
+  // ---- Sticky search bar resting cleanly on the page grey ----
+  :is(input[type="search"], input[type="text"], .sm-sel-search-input, .o_select_menu_input, .o_input) {
+   min-height: 40px !important;
+   height: 40px !important;
+   border: 0 !important;
+   border-radius: var(--sm-ios-r-field) !important;
+   background: var(--sm-ios-fill) !important;
+   color: var(--sm-ios-text) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 16px !important;
+   font-weight: 400 !important;
+   box-shadow: none !important;
+
+   &::placeholder {
+    color: var(--sm-ios-secondary) !important;
+    opacity: 1;
+   }
+
+   &:focus {
+    background: var(--sm-ios-surface) !important;
+    box-shadow: inset 0 0 0 1.5px var(--sm-ios-brand) !important;
+    outline: none !important;
+   }
+  }
+
+  .sm-sel-panel {
+   gap: 0;
+   background: transparent !important;
+  }
+
+  .sm-sel-search-wrap {
+   position: sticky;
+   top: 0;
+   z-index: 2;
+   margin: 0 !important;
+   padding: 0 16px 12px !important;
+   border: 0 !important;
+   background: var(--sm-ios-page) !important;
+
+   .sm-sel-search-ico {
+    left: 28px !important;
+    width: 16px !important;
+    height: 16px !important;
+    color: var(--sm-ios-secondary) !important;
+   }
+
+   .sm-sel-search-input {
+    padding: 0 12px 0 36px !important;
+   }
+  }
+
+  .o_select_menu_searchbox {
+   position: sticky !important;
+   top: 0 !important;
+   z-index: 2;
+   margin: 0 !important;
+   padding: 0 16px 12px !important;
+   border: 0 !important;
+   background: var(--sm-ios-page) !important;
+
+   &:before {
+    left: 28px !important;
+    top: calc(50% - 6px) !important;
+    color: var(--sm-ios-secondary) !important;
+   }
+
+   .o_select_menu_input {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 12px 0 36px !important;
+   }
+  }
+
+  // ---- Wrapper containers that already own their own inset card (never card inside card) ----
+  .sm-sel-list,
+  .sm-pnl-scope-options {
+   margin: 0 16px !important;
+   padding: 0 !important;
+   gap: 0 !important;
+   border: 0.5px solid var(--sm-ios-outline) !important;
+   border-radius: var(--sm-ios-r-card) !important;
+   background: var(--sm-ios-surface) !important;
+   overflow: hidden !important;
+  }
+
+  .sm-sel-empty {
+   padding: 20px 16px !important;
+   color: var(--sm-ios-secondary) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 15px !important;
+   font-weight: 500 !important;
+   background: var(--sm-ios-surface) !important;
+  }
+
+  // ---- Base row typography & sizing for all sheet items ----
+  :is(.dropdown-item, .o-dropdown-item, .o_menu_item, .o-mail-ActionList-button, .sm-form-overflow-action .btn, .sm-pnl-scope-option, .po-dg-view-row, .po-dg-co-row):not(input) {
+   min-height: 48px !important;
+   padding: 12px 16px !important;
+   border: 0 !important;
+   border-radius: 0 !important;
+   color: var(--sm-ios-text) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 17px !important;
+   font-weight: 400 !important;
+   line-height: 22px !important;
+   letter-spacing: 0 !important;
+   box-shadow: none !important;
+
+   > :is(span, div):not([class*="cnt"]):not([class*="count"]):not([class*="badge"]):not(.o_stat_value) {
+    font-family: var(--sm-ios-font) !important;
+    font-size: 17px !important;
+    font-weight: inherit !important;
+    line-height: 22px !important;
+   }
+  }
+
+  // Rows inside wrapped card containers (.sm-sel-list, .sm-pnl-scope-options) stay flush.
+  :is(.sm-sel-list, .sm-pnl-scope-options) > :is(.o-dropdown-item, .sm-sel-opt, .sm-pnl-scope-option) {
+   width: 100% !important;
+   margin: 0 !important;
+   border-radius: 0 !important;
+   background: linear-gradient(var(--sm-ios-hairline), var(--sm-ios-hairline)) 16px 100% / calc(100% - 16px) 0.5px no-repeat var(--sm-ios-surface) !important;
+
+   &:last-child {
+    background-image: none !important;
+   }
+
+   &:hover:not(:disabled) {
+    background-color: var(--sm-ios-surface) !important;
+   }
+
+   &:active:not(:disabled) {
+    background-color: var(--sm-ios-pressed) !important;
+   }
+  }
+
+  // ---- Direct-child card-per-row runs inside .o_bottom_sheet_body & .po-dg-display-col ----
+  // Rows get white background + 16px side margins; first/last row of each run rounds to 24px.
+  // Literal selector lists avoid libsass 3.6 interpolation bugs inside :is() / :has().
+  :is(.o_bottom_sheet_body, .po-dg-display-col, .o-mail-ActionList-group) > :is(.dropdown-item, .o-dropdown-item, .o_menu_item, .o-mail-ActionList-button, .sm-form-overflow-action, .po-dg-view-row, .po-dg-co-row):not(input) {
+   width: calc(100% - 32px) !important;
+   max-width: none !important;
+   margin: 0 16px !important;
+   border: 0 !important;
+   border-radius: 0 !important;
+   background: linear-gradient(var(--sm-ios-hairline), var(--sm-ios-hairline)) 16px 100% / calc(100% - 16px) 0.5px no-repeat var(--sm-ios-surface) !important;
+
+   &:hover:not(:disabled) {
+    background-color: var(--sm-ios-surface) !important;
+   }
+
+   &:active:not(:disabled) {
+    background-color: var(--sm-ios-pressed) !important;
+   }
+
+   // Start of a card run: first child of container.
+   &:first-child {
+    border-top-left-radius: var(--sm-ios-r-card) !important;
+    border-top-right-radius: var(--sm-ios-r-card) !important;
+   }
+
+   // End of a card run: last child of container, or immediately before a label/divider/footer.
+   &:last-child,
+   &:has(+ :is(.sm-pick-head, .sm-luma-menu-label, .sf-v3-desk-menu-label, .dropdown-header, .o_select_menu_group, .dropdown-divider, hr, .o_select_menu_searchbox, .sm-sel-search-wrap, .po-dg-co-foot)) {
+    border-bottom-left-radius: var(--sm-ios-r-card) !important;
+    border-bottom-right-radius: var(--sm-ios-r-card) !important;
+    background-image: none !important;
+   }
+  }
+
+  // Start of a card run after a heading, divider, searchbar, or picker header.
+  :is(.o_bottom_sheet_body, .po-dg-display-col, .o-mail-ActionList-group) > :is(.sm-pick-head, .sm-luma-menu-label, .sf-v3-desk-menu-label, .dropdown-header, .o_select_menu_group, .dropdown-divider, hr, .o_select_menu_searchbox, .sm-sel-search-wrap, .po-dg-co-foot) + :is(.dropdown-item, .o-dropdown-item, .o_menu_item, .o-mail-ActionList-button, .sm-form-overflow-action, .po-dg-view-row, .po-dg-co-row):not(input) {
+   border-top-left-radius: var(--sm-ios-r-card) !important;
+   border-top-right-radius: var(--sm-ios-r-card) !important;
+  }
+
+  // Overflow wrapper owns the card edge; its inner button stays flush.
+  .sm-form-overflow-action:not(#sm) {
+   padding: 0 !important;
+   overflow: hidden;
+
+   > .btn {
+    width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    display: flex !important;
+    align-items: center;
+    box-sizing: border-box;
+    text-align: start;
+
+    &:active:not(:disabled) {
+     background: var(--sm-ios-pressed) !important;
+    }
+   }
+  }
+
+  // Dividers become calm 12px cool-grey gaps between separate white cards.
+  .dropdown-divider,
+  hr {
+   height: 12px !important;
+   margin: 0 !important;
+   padding: 0 !important;
+   border: 0 !important;
+   background: transparent !important;
+   opacity: 1 !important;
+  }
+
+  // Section labels sit directly on the page grey above each white card.
+  :is(.sm-luma-menu-label, .sf-v3-desk-menu-label, .dropdown-header, .o_select_menu_group) {
+   margin: 0 !important;
+   padding: 16px 28px 6px !important;
+   border: 0 !important;
+   background: transparent !important;
+   color: var(--sm-ios-secondary) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 13px !important;
+   font-weight: 600 !important;
+   line-height: 18px !important;
+
+   &:first-child {
+    padding-top: 4px !important;
+   }
+  }
+
+  .sm-pick-head + :is(.sm-luma-menu-label, .sf-v3-desk-menu-label, .dropdown-header, .o_select_menu_group) {
+   padding-top: 4px !important;
+  }
+
+  // Room for the right-hand green check mark.
+  .o-dropdown-item:not(#sm):has(> :is(.sm-luma-menu-check, .sf-v3-desk-menu-check)) {
+   padding-inline-end: 48px !important;
+  }
+
+  :is(.sm-luma-menu-check, .sf-v3-desk-menu-check) {
+   right: 16px !important;
+   width: 18px !important;
+   height: 18px !important;
+   color: var(--sm-ios-brand) !important;
+  }
+
+  // Odoo adds its own check to active rows; keep only one.
+  .o-dropdown-item:has(> :is(.sm-luma-menu-check, .sf-v3-desk-menu-check))::after {
+   content: none !important;
+  }
+
+  // Selected row = green check with ink text (never green text).
+  :is(.dropdown-item, .o-dropdown-item, .sm-sel-opt):is(.active, .selected, .is-selected, [aria-selected="true"]) {
+   background-color: var(--sm-ios-surface) !important;
+   color: var(--sm-ios-text) !important;
+   font-weight: 600 !important;
+
+   &::after {
+    color: var(--sm-ios-brand) !important;
+   }
+  }
+
+  :is(.dropdown-item, .o-dropdown-item, .o-mail-ActionList-button, .btn):is(.btn-danger, .text-danger, .is-logout):not(#sm) {
+   color: var(--sm-ios-danger-text) !important;
+
+   &:active:not(:disabled) {
+    background-color: var(--sm-ios-danger-bg) !important;
+   }
+  }
+
+  // Counts / hints stay calm secondary pills.
+  .sm-luma-dd-cnt {
+   background: var(--sm-ios-fill) !important;
+   color: var(--sm-ios-secondary) !important;
+   font-weight: 600 !important;
+  }
+
+  .sm-sel-opt-hint {
+   color: var(--sm-ios-secondary) !important;
+   font-size: 13px !important;
+   font-weight: 400 !important;
+  }
+
+  // ---- Menus with their own inner layout ----
+  .o-mail-ActionList-button {
+   display: flex !important;
+   align-items: center;
+   justify-content: flex-start;
+   gap: 12px;
+   text-align: start;
+  }
+
+  .o-dropdown-item:not(#sm):has(> .oe_stat_button) {
+   padding: 0 !important;
+  }
+
+  .oe_stat_button {
+   display: flex !important;
+   align-items: center;
+   gap: 12px;
+   width: 100%;
+   min-height: 48px !important;
+   height: auto;
+   padding: 12px 16px !important;
+   border: 0 !important;
+   background: transparent !important;
+
+   .o_button_icon { flex: none; margin: 0 !important; font-size: 18px !important; color: var(--sm-ios-text) !important; }
+   .o_stat_info { display: flex; flex: 1 1 auto; flex-direction: row-reverse; align-items: center; justify-content: space-between; min-width: 0; margin: 0; padding: 0; }
+   .o_stat_text { font-size: 17px !important; font-weight: 400; color: var(--sm-ios-text) !important; text-align: start; }
+   .o_stat_value { font-size: 15px !important; font-weight: 600; color: var(--sm-ios-secondary) !important; }
+  }
+
+  .po-dg-menu-right { flex: none !important; }
+
+  .sm-io-mcat-panel { padding: 0 16px; }
+  .sm-io-mcat-row,
+  .sm-io-mcat-done { min-height: 44px; font-size: 16px; }
+  .sm-io-mcat-link { color: var(--sm-ios-brand-strong) !important; }
+
+  .po-dg-display-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .po-dg-display-col { padding: 0 !important; border-left: 0 !important; }
+
+  :is(.po-dg-view-row, .po-dg-co-row) {
+   display: flex;
+   align-items: center;
+   min-height: 48px !important;
+   padding: 2px 16px !important;
+  }
+
+  .po-dg-view-apply {
+   flex: 1 1 auto;
+   min-height: 44px;
+   padding-inline: 0;
+   color: var(--sm-ios-text);
+   font-size: 17px;
+   font-weight: 400;
+  }
+
+  .po-dg-view-remove {
+   width: 44px;
+   height: 44px;
+   border: 0;
+   background: transparent;
+   color: var(--sm-ios-secondary);
+  }
+
+  .po-dg-co-foot {
+   margin: 12px 16px 0 !important;
+   padding: 0 !important;
+   border: 0 !important;
+  }
+
+  .po-dg-co-apply {
+   min-height: 44px !important;
+   padding: 0 18px !important;
+   background: var(--sm-ios-brand-strong) !important;
+   border-color: var(--sm-ios-brand-strong) !important;
+   color: #FFFFFF !important;
+  }
+
+  // ==========================================================================
+  // 3. CALENDAR SHEET (presets strip + white calendar card + 44px days)
+  // ==========================================================================
+  .sm-rc-card {
+   display: flex !important;
+   flex-direction: column !important;
+   gap: 12px !important;
+   padding: 0 16px 4px !important;
+   background: var(--sm-ios-page) !important;
+   color: var(--sm-ios-text) !important;
+   overflow: visible !important;
+  }
+
+  // Presets: single calm horizontally scrolling row of pill chips on the grey sheet.
+  .sm-rc-presets {
+   display: flex !important;
+   flex-direction: row !important;
+   flex-wrap: nowrap !important;
+   align-items: center !important;
+   gap: 8px !important;
+   width: calc(100% + 32px) !important;
+   margin: 0 -16px !important;
+   padding: 2px 16px 4px !important;
+   border: 0 !important;
+   background: transparent !important;
+   overflow-x: auto !important;
+   overflow-y: hidden !important;
+   overscroll-behavior-x: contain;
+   scrollbar-width: none;
+
+   &::-webkit-scrollbar { display: none; }
+  }
+
+  .sm-rc-preset-sep { display: none !important; }
+
+  .sm-rc-preset-btn {
+   flex: 0 0 auto !important;
+   width: auto !important;
+   height: 36px !important;
+   min-height: 36px !important;
+   padding: 0 14px !important;
+   border: 0.5px solid var(--sm-ios-outline) !important;
+   border-radius: 999px !important;
+   background: var(--sm-ios-surface) !important;
+   color: var(--sm-ios-text) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 14px !important;
+   line-height: 1 !important;
+   font-weight: 500 !important;
+   white-space: nowrap !important;
+   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+   &:hover {
+    background: var(--sm-ios-surface) !important;
+   }
+
+   &:active:not(.is-active) {
+    background: var(--sm-ios-pressed) !important;
+   }
+
+   &.is-clear {
+    color: var(--sm-ios-secondary) !important;
+   }
+
+   &.is-active {
+    background: var(--sm-ios-brand-strong) !important;
+    border-color: transparent !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+   }
+  }
+
+  // White calendar card (24px squircle) on the cool grey sheet.
+  .sm-rc-cal {
+   width: 100% !important;
+   flex: none !important;
+   padding: 16px 12px 14px !important;
+   border: 0.5px solid var(--sm-ios-outline) !important;
+   border-radius: var(--sm-ios-r-card) !important;
+   background: var(--sm-ios-surface) !important;
+   box-sizing: border-box !important;
+  }
+
+  .sm-rc-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+   margin-bottom: 12px !important;
+   padding: 0 2px;
+  }
+
+  .sm-rc-title-btn {
+   height: 34px !important;
+   padding: 0 12px !important;
+   border-radius: var(--sm-ios-r-tile) !important;
+   color: var(--sm-ios-text) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 17px !important;
+   line-height: 22px !important;
+   font-weight: 600 !important;
+   letter-spacing: 0 !important;
+
+   &:active:not(:disabled) {
+    background: var(--sm-ios-pressed) !important;
+   }
+  }
+
+  // Round 34px visual nav buttons (with 44px expanded hit area).
+  .sm-rc-nav-btn {
+   position: relative;
+   width: 34px !important;
+   height: 34px !important;
+   min-width: 34px !important;
+   min-height: 34px !important;
+   padding: 0 !important;
+   border: 0 !important;
+   border-radius: 999px !important;
+   background: var(--sm-ios-fill) !important;
+   color: var(--sm-ios-text) !important;
+
+   &::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+   }
+
+   svg {
+    width: 16px !important;
+    height: 16px !important;
+   }
+
+   &:hover {
+    background: var(--sm-ios-fill) !important;
+    color: var(--sm-ios-text) !important;
+   }
+
+   &:active {
+    background: var(--sm-ios-pressed) !important;
+   }
+  }
+
+  .sm-rc-weekdays {
+   margin-bottom: 6px !important;
+
+   span {
+    height: 24px !important;
+    color: var(--sm-ios-secondary) !important;
+    font-family: var(--sm-ios-font) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+   }
+  }
+
+  .sm-rc-days {
+   row-gap: 4px !important;
+  }
+
+  // 44px day cells; range = brand-tint band with rounded ends; never squircle.
+  .sm-rc-cell-wrap {
+   height: auto !important;
+
+   &.is-in-range {
+    background: var(--sm-ios-brand-tint) !important;
+
+    &:nth-child(7n + 1) {
+     border-top-left-radius: 999px;
+     border-bottom-left-radius: 999px;
+    }
+
+    &:nth-child(7n) {
+     border-top-right-radius: 999px;
+     border-bottom-right-radius: 999px;
+    }
+   }
+
+   &.is-range-start {
+    background: linear-gradient(90deg, transparent 50%, var(--sm-ios-brand-tint) 50%) !important;
+   }
+
+   &.is-range-end {
+    background: linear-gradient(90deg, var(--sm-ios-brand-tint) 50%, transparent 50%) !important;
+   }
+  }
+
+  .sm-rc-day {
+   // 44px where seven of them fit, a little less on 320px phones.
+   width: 100% !important;
+   max-width: 44px !important;
+   height: auto !important;
+   min-width: 0 !important;
+   min-height: 0 !important;
+   aspect-ratio: 1;
+   margin: 0 auto !important;
+   padding: 0 !important;
+   border-radius: 999px !important;
+   background: transparent !important;
+   color: var(--sm-ios-text) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 16px !important;
+   line-height: 1 !important;
+   font-weight: 500 !important;
+   font-variant-numeric: tabular-nums !important;
+
+   &:hover:not(.is-selected) {
+    background: transparent !important;
+   }
+
+   &:active:not(.is-selected) {
+    background: var(--sm-ios-pressed) !important;
+   }
+
+   &.is-outside:not(.is-selected) {
+    color: var(--sm-ios-tertiary) !important;
+    font-weight: 400 !important;
+   }
+
+   &.is-in-range:not(.is-selected) {
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--sm-ios-text) !important;
+   }
+
+   &.is-today:not(.is-selected) {
+    color: var(--sm-ios-brand-strong) !important;
+    font-weight: 600 !important;
+    box-shadow: inset 0 0 0 1.5px var(--sm-ios-brand) !important;
+   }
+
+   &.is-selected {
+    background: var(--sm-ios-brand-strong) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+   }
+  }
+
+  .sm-rc-hint {
+   margin-top: 10px !important;
+   padding-top: 10px !important;
+   border-top: 0.5px solid var(--sm-ios-hairline) !important;
+   color: var(--sm-ios-secondary) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 13px !important;
+   font-weight: 500 !important;
+  }
+
+  .sm-rc-months-grid {
+   gap: 8px !important;
+  }
+
+  .sm-rc-month-cell {
+   height: 44px !important;
+   border-radius: var(--sm-ios-r-tile) !important;
+   background: var(--sm-ios-page) !important;
+   color: var(--sm-ios-text) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 15px !important;
+   font-weight: 500 !important;
+
+   &.is-active {
+    background: var(--sm-ios-brand-strong) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+   }
+  }
+
+  // Time slots in matching white card.
+  .sm-rc-times {
+   width: 100% !important;
+   flex: none !important;
+   padding: 14px 12px !important;
+   border: 0.5px solid var(--sm-ios-outline) !important;
+   border-radius: var(--sm-ios-r-card) !important;
+   background: var(--sm-ios-surface) !important;
+   box-sizing: border-box !important;
+  }
+
+  .sm-rc-times-head {
+   color: var(--sm-ios-text) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 15px !important;
+   font-weight: 600 !important;
+  }
+
+  .sm-rc-times-list {
+   display: grid !important;
+   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+   gap: 8px !important;
+   padding: 0 !important;
+  }
+
+  .sm-rc-time-btn {
+   height: 40px !important;
+   flex: none !important;
+   border: 0 !important;
+   border-radius: var(--sm-ios-r-tile) !important;
+   background: var(--sm-ios-fill) !important;
+   color: var(--sm-ios-text) !important;
+   font-family: var(--sm-ios-font) !important;
+   font-size: 14px !important;
+   font-weight: 500 !important;
+
+   &.is-active {
+    background: var(--sm-ios-brand-strong) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+   }
+  }
+ }
+
+ // ---- Progressive squircle corners for popovers, sheets and calendar/select cards ----
+ // Never applied to pills, round buttons, or calendar day cells.
+ @supports (corner-shape: squircle) {
+  body.somot-shell-active {
+   :is(.o_popover.o-dropdown--menu, .o-dropdown--menu, .dropdown-menu).sm-mobile-action-menu:not(#sm) {
+    corner-shape: squircle;
+
+    :is(.dropdown-item, .o-dropdown-item, .o_menu_item, .o-mail-ActionList-button, .sm-form-overflow-action, .sm-form-overflow-action .btn, .oe_stat_button, .po-dg-view-row) {
+     corner-shape: squircle;
+    }
+   }
+
+   .o_bottom_sheet:not(#sm) {
+    .o_bottom_sheet_sheet,
+    .sm-sel-list,
+    .sm-pnl-scope-options,
+    .sm-rc-cal,
+    .sm-rc-times,
+    .sm-rc-month-cell,
+    .sm-rc-time-btn,
+    :is(input[type="search"], input[type="text"], .sm-sel-search-input, .o_select_menu_input, .o_input) {
+     corner-shape: squircle;
+    }
+   }
+  }
+ }
+}
+
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+ body.somot-shell-active {
+  :is(.o_popover.o-dropdown--menu, .o-dropdown--menu, .dropdown-menu).sm-mobile-action-menu:not(#sm) {
+   animation: none !important;
+  }
+
+  .o_bottom_sheet:not(#sm) .sm-pick-close:active::before {
+   transform: none;
+  }
+ }
+}

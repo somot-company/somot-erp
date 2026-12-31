@@ -771,9 +771,15 @@
         </svg>
        </button>
        <t t-set-slot="content">
+        <div t-if="showPickerHeader" class="sm-pick-head">
+          <span class="sm-pick-title" t-esc="props.title || props.ariaLabel || 'Print categories'"/>
+          <button type="button" class="sm-pick-close" aria-label="Close" t-on-click.stop="() => this.printCatDropdown.close()">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>
+          </button>
+        </div>
         <div class="sm-io-mcat-panel" t-on-click.stop="()=&gt;{}">
          <div class="sm-io-mcat-head">
-          <span class="sm-io-popover-title">PRINT CATEGORIES</span>
+          <span t-if="!showPickerHeader" class="sm-io-popover-title">PRINT CATEGORIES</span>
           <div class="sm-io-mcat-links">
            <button type="button" class="sm-io-mcat-link" t-on-click.stop="selectAllPrintCategories">Select all</button>
            <span class="sm-io-mcat-sep">&#183;</span>

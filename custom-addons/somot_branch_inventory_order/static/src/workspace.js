@@ -1,4 +1,5 @@
 /** @odoo-module **/
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { Component, useState, onWillStart, onMounted, onPatched, onWillUnmount, useRef } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -26,6 +27,10 @@ export class InventoryWorkspace extends Component {
  static template="somot_branch_inventory_order.Workspace";
  static components = { Dropdown, SomotCalendarPicker, SomotSelect };
  static props=["*"];
+ get showPickerHeader() {
+  return this.env.isSmall && hasTouch() && document.body.classList.contains("somot-shell-active");
+ }
+
  setup() {
   this.onCountDateChange = (iso) => {
    if (iso) this.state.date = iso;

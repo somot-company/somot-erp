@@ -20,6 +20,12 @@
       </button>
 
       <t t-set-slot="content">
+        <div t-if="showPickerHeader" class="sm-pick-head">
+          <span class="sm-pick-title" t-esc="props.title || props.ariaLabel || 'Select date'"/>
+          <button type="button" class="sm-pick-close" aria-label="Close" t-on-click.stop="() => this.dropdown.close()">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>
+          </button>
+        </div>
         <div t-att-class="'sm-rc-card is-mode-' + mode + (showPresets ? ' has-presets' : '')" t-on-click.stop="noop">
           <!-- Left Presets Rail (Mẫu 2 Single + Presets & Mẫu 3 Range + Presets) -->
           <div t-if="showPresets" class="sm-rc-presets" role="listbox" aria-label="Quick date presets">

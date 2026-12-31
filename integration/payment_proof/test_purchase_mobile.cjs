@@ -93,6 +93,12 @@ async function test() {
     const row = { state: "draft", stateLabel: "RFQ", isOverdue: true, receiptStatus: "partial",
         receiptLabel: "Partial", invoiceLabel: "Billed" };
     const label = changes => app.mobileStatus(app._decorateRow({ ...row, ...changes })).label;
+    const tone = changes => app.mobileStatus(app._decorateRow({ ...row, ...changes })).tone;
+    assert.equal(tone({}), "is-warn");
+    assert.equal(tone({ state: "cancel" }), "is-danger");
+    assert.equal(tone({ state: "purchase", isOverdue: false, receiptStatus: "pending" }), "is-info");
+    assert.equal(app.mobileStatus({ state: "purchase", invoiceLabel: "Billed", invoiceTone: "is-brand" }).tone, "is-success");
+    assert.equal(app.mobileStatus({ state: "purchase", invoiceLabel: "Nothing to bill" }).tone, "is-neutral");
     assert.equal(label({}), "RFQ");
     assert.equal(label({ state: "cancel", stateLabel: "Cancelled" }), "Cancelled");
     row.state = "purchase";

@@ -133,7 +133,7 @@
      </Dropdown>
      <span t-if="opScope.quickScopes.visible" class="sm-hdr-sep" aria-hidden="true"/>
 
-     <Dropdown menuClass="'sf-v3-desk-column-menu'" position="'bottom-end'">
+     <Dropdown menuClass="'sf-v3-desk-column-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
       <button type="button" class="sm-hdr-btn is-primary o-dropdown-toggle-custo" title="Select accounting basis (Live vs Posted)" aria-label="Select accounting basis">
        <span t-esc="opScope.includeDrafts ? 'Live' : 'Posted'"/>
        <t t-call="somot_cash_dashboard.FluencyIcon"><t t-set="name" t-value="'chevron-down'"/><t t-set="extraClass" t-value="''"/></t>
@@ -526,7 +526,7 @@
           <small t-else="" class="sf-v3-seg-cnt" t-esc="titem.count"/>
          </button>
         </div>
-        <Dropdown menuClass="'sf-v3-desk-column-menu'" position="'bottom-end'">
+        <Dropdown menuClass="'sf-v3-desk-column-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
          <button type="button" class="sf-cash-more-btn" aria-label="Transaction details actions" title="More actions">
           <t t-call="somot_cash_dashboard.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
          </button>
@@ -2440,7 +2440,7 @@
         </t>
        </Dropdown>
 
-       <Dropdown menuClass="'sf-v3-desk-column-menu sf-cash-more-menu'" position="'bottom-end'">
+       <Dropdown menuClass="'sf-v3-desk-column-menu sf-cash-more-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
         <button type="button" class="sf-cash-more-btn" aria-label="More cash actions" title="More actions">
          <t t-call="somot_cash_dashboard.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
         </button>
@@ -2834,7 +2834,7 @@
         <h2>Transaction History</h2>
         <span class="sf-v3-pill" t-att-title="selectedBankCard.displayName"><t t-esc="selectedBankCard.shortName"/> · <t t-esc="selectedBankCard.last4"/></span>
        </div>
-       <Dropdown menuClass="'sf-v3-desk-column-menu'" position="'bottom-end'">
+       <Dropdown menuClass="'sf-v3-desk-column-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
         <button type="button" class="sf-cash-more-btn" aria-label="Transaction history actions" title="More actions">
          <t t-call="somot_cash_dashboard.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
         </button>
@@ -2863,7 +2863,7 @@
            <input type="search" aria-label="Search recent transactions" placeholder="Search transactions…" t-att-value="state.txQuery" t-on-input="(ev) =&gt; this.setTxQuery(ev.target.value)"/>
            <kbd t-if="!state.txQuery" class="sf-dt-kbd" aria-hidden="true">/</kbd>
           </label>
-          <Dropdown menuClass="'sf-v3-desk-column-menu'" position="'bottom-end'">
+          <Dropdown menuClass="'sf-v3-desk-column-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
            <button type="button" t-att-class="'sf-dt-combo-filter' + (transactionGrid.activeFilterBadge ? ' is-filtered' : '')" aria-label="Filter transactions by direction">
             <t t-call="somot_cash_dashboard.FluencyIcon"><t t-set="name" t-value="'filter'"/><t t-set="extraClass" t-value="''"/></t>
             <span>Filter</span>
@@ -2895,7 +2895,7 @@
               scope="col" t-att-aria-sort="state.txSortKey === column[0] ? state.txSortDirection : 'none'">
               <div class="sf-v3-desk-column">
                <span t-esc="column[1]"/>
-               <Dropdown menuClass="'sf-v3-desk-column-menu'" position="'bottom-start'" noClasses="true">
+               <Dropdown menuClass="'sf-v3-desk-column-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-start'" noClasses="true">
                 <button type="button" class="sf-v3-desk-column-trigger" t-att-aria-label="'Sort by ' + column[1]">
                  <t t-call="somot_cash_dashboard.FluencyIcon"><t t-set="name" t-value="state.txSortKey !== column[0] ? 'sort' : state.txSortDirection === 'ascending' ? 'sort-asc' : 'sort-desc'"/><t t-set="extraClass" t-value="''"/></t>
                 </button>
@@ -3089,7 +3089,7 @@
         <div class="sf-v3-card-title">
          <h3>Closing Checklist</h3>
         </div>
-        <Dropdown menuClass="'sf-v3-desk-column-menu sf-v3-checklist-menu'" position="'bottom-end'">
+        <Dropdown menuClass="'sf-v3-desk-column-menu sf-v3-checklist-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
          <button type="button" class="sf-cash-cur-trigger sf-v3-checklist-trigger" aria-label="Closing checklist view">
           <span t-esc="closingChecklistCard.tab === 'review' ? 'Review' : 'Banks'"/>
           <b t-if="closingChecklistCard.tab === 'review' and closingChecklistCard.reviewCount" class="sf-v3-dd-cnt" t-esc="closingChecklistCard.reviewCount"/>
@@ -3215,7 +3215,7 @@
           <span><i class="is-h2"/>Watch</span>
           <span><i class="is-h1"/>Alert</span>
          </div>
-         <Dropdown t-if="branchHeatmapCard.hasRows" menuClass="'sf-v3-desk-column-menu'" position="'bottom-end'">
+         <Dropdown t-if="branchHeatmapCard.hasRows" menuClass="'sf-v3-desk-column-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
           <button type="button" class="sf-cash-more-btn" aria-label="Branch heatmap actions" title="More actions">
            <t t-call="somot_cash_dashboard.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
           </button>
@@ -3275,7 +3275,7 @@
        </div>
        <div class="sf-v3-filter-bar sf-v3-desk-actions">
         <button t-if="expenseDesk.canCreateBill" type="button" class="sf-v3-primary-pill" t-on-click="()=&gt;this.openExpenseBills(true)">New bill</button>
-        <Dropdown menuClass="'sf-v3-desk-column-menu'" position="'bottom-end'">
+        <Dropdown menuClass="'sf-v3-desk-column-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
          <button type="button" class="sf-cash-more-btn" aria-label="Expense desk actions" title="More actions">
           <t t-call="somot_cash_dashboard.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
          </button>

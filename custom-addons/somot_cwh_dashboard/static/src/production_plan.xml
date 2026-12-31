@@ -42,7 +42,7 @@
         <span t-esc="state.demo ? 'Preview' : 'Live UAT'"/>
       </button>
       <button type="button" class="sm-pt-btn sm-pt-btn-icon" title="Refresh recipes" aria-label="Refresh recipes" t-on-click="load"><i class="fa fa-refresh" aria-hidden="true"/></button>
-      <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+      <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
         <button type="button" class="sm-pt-btn sm-pt-btn-icon o-dropdown-toggle-custo" aria-label="More BOM actions" title="Import &amp; Export">
           <i class="fa fa-ellipsis-h" aria-hidden="true"/>
         </button>
@@ -88,7 +88,7 @@
       </button>
       <div class="bl-list-actions">
        <button type="button" class="bl-view-detail" t-on-click="()=>this.openBom(b)">Details</button>
-       <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+       <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
         <button type="button" class="bl-more o-dropdown-toggle-custo" t-att-aria-label="'Actions: '+shortName(b.name)"><i class="fa fa-ellipsis-h" aria-hidden="true"/></button>
         <t t-set-slot="content">
          <DropdownItem onSelected="()=>this.openBom(b)">Recipe details</DropdownItem>
@@ -111,7 +111,7 @@
       </button>
       <footer class="bl-card-footer">
        <button type="button" class="bl-view-detail" t-att-aria-label="'View detail: '+shortName(b.name)" t-on-click="()=>this.openBom(b)"><span>Details</span><i class="fa fa-arrow-right" aria-hidden="true"/></button>
-       <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+       <Dropdown menuClass="'sm-luma-menu' + (env.isSmall ? ' sm-mobile-action-menu' : '')" position="'bottom-end'">
         <button type="button" class="bl-more o-dropdown-toggle-custo" t-att-aria-label="'Actions: '+shortName(b.name)"><i class="fa fa-ellipsis-h" aria-hidden="true"/></button>
         <t t-set-slot="content">
          <DropdownItem onSelected="()=>this.openBom(b)">Recipe details</DropdownItem>

@@ -1,5 +1,6 @@
-// Phones only: a record page has one header row and one bottom action bar.
-// The app navbar, dock and native control panel step aside while it is open.
+// Phones only: a record page has one translucent header row, white grouped form cards,
+// and one solid bottom action bar (no stacked blur). The app navbar, dock and native
+// control panel step aside while it is open.
 @media (max-width: 767.98px) {
  body.somot-shell-active:has(.o_action_manager .sm-phone-form) {
   --sm-mobile-dock-height: 0px;
@@ -13,44 +14,65 @@
    border: 0 !important;
    border-radius: 0 !important;
    overflow: hidden !important;
-   background: #F4F4F1 !important;
+   background: var(--sm-ios-page) !important;
   }
   .o_form_sheet_bg {
-   padding-top: 10px !important;
-   background: #F4F4F1 !important;
+   padding-top: 12px !important;
+   background: var(--sm-ios-page) !important;
   }
  }
 
  body.somot-shell-active .o_form_view.sm-phone-form {
-  background: #F4F4F1 !important;
+  background: var(--sm-ios-page) !important;
 
   > .o_form_view_container {
    display: flex;
    flex-direction: column;
    overflow: hidden;
-   background: #F4F4F1 !important;
+   background: var(--sm-ios-page) !important;
    > .o_control_panel { display: none !important; }
    > .o_content {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto !important;
     padding-bottom: 16px !important;
-    background: #F4F4F1 !important;
+    background: var(--sm-ios-page) !important;
    }
   }
 
-  // Native iOS translucent record navigation bar.
+  // White squircle form sheet & grouped sections on cool page grey.
+  .o_form_sheet:not(#sm) {
+   width: auto !important;
+   margin: 0 12px 12px !important;
+   padding: 16px !important;
+   border: 0.5px solid var(--sm-ios-outline) !important;
+   border-radius: var(--sm-ios-r-card) !important;
+   background: var(--sm-ios-surface) !important;
+   box-shadow: none !important;
+  }
+
+  .o_horizontal_separator {
+   color: var(--sm-ios-secondary) !important;
+   border-bottom: 0.5px solid var(--sm-ios-hairline) !important;
+  }
+
+  .o_form_statusbar {
+   background: transparent !important;
+   border-bottom: 0.5px solid var(--sm-ios-hairline) !important;
+  }
+
+  // Native iOS translucent record navigation bar (single blur layer on record screens).
   .sm-phone-form-head {
    display: flex;
    align-items: center;
    flex: 0 0 auto;
-   gap: 4px;
-   min-height: calc(52px + var(--sm-mobile-safe-top, 0px));
-   padding: var(--sm-mobile-safe-top, 0px) 8px 0;
-   border-bottom: 0.5px solid rgba(22, 24, 22, 0.12);
-   background: rgba(255, 255, 255, 0.94);
-   -webkit-backdrop-filter: saturate(180%) blur(16px);
-   backdrop-filter: saturate(180%) blur(16px);
+   gap: 6px;
+   min-height: calc(54px + var(--sm-mobile-safe-top, 0px));
+   padding: var(--sm-mobile-safe-top, 0px) 12px 0;
+   border-bottom: 0.5px solid var(--sm-ios-hairline);
+   background: var(--sm-ios-glass);
+   -webkit-backdrop-filter: saturate(180%) blur(20px);
+   backdrop-filter: saturate(180%) blur(20px);
   }
 
   .sm-phone-form-back,
@@ -64,22 +86,22 @@
    height: 44px !important;
    min-height: 44px !important;
    padding: 0 !important;
-   border: 0 !important;
+   border: 0.5px solid var(--sm-ios-outline) !important;
    border-radius: 999px !important;
-   background: transparent !important;
-   color: #161816 !important;
+   background: var(--sm-ios-surface) !important;
+   color: var(--sm-ios-text) !important;
    font-size: 20px;
-   box-shadow: none !important;
+   box-shadow: var(--sm-ios-shadow-btn) !important;
    -webkit-tap-highlight-color: transparent;
    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
    &:active {
-    background: #ECECE8 !important;
-    transform: scale(0.95);
+    background: var(--sm-ios-pressed) !important;
+    transform: scale(0.94);
    }
    &:focus-visible {
-    outline: 2px solid var(--sm-brand-green, #009B0F) !important;
-    outline-offset: -2px !important;
+    outline: 2px solid var(--sm-ios-brand) !important;
+    outline-offset: 2px !important;
    }
   }
 
@@ -88,8 +110,8 @@
    min-width: 0;
    overflow: hidden;
    padding-inline: 4px;
-   color: #161816;
-   font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+   color: var(--sm-ios-text);
+   font-family: var(--sm-ios-font);
    font-size: 17px;
    line-height: 22px;
    font-weight: 600;
@@ -104,16 +126,14 @@
    padding-inline-end: 44px;
   }
 
-  // Bottom primary CTA bar: disappears when there is nothing to save and no next step.
+  // Bottom primary CTA bar: opaque surface (keeps blur budget to one layer on forms).
   .sm-phone-form-bar {
    display: none;
    flex: 0 0 auto;
    gap: 10px;
    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-   border-top: 0.5px solid rgba(22, 24, 22, 0.12);
-   background: rgba(255, 255, 255, 0.94);
-   -webkit-backdrop-filter: saturate(180%) blur(16px);
-   backdrop-filter: saturate(180%) blur(16px);
+   border-top: 0.5px solid var(--sm-ios-hairline);
+   background: var(--sm-ios-surface);
 
    &:has(.sm-form-header-portal .btn:not(.d-none)),
    &:has(.o_form_status_indicator_buttons:not(.invisible)) { display: flex; }
@@ -154,7 +174,7 @@
    margin: 0;
    padding: 10px 20px !important;
    border-radius: 999px !important;
-   font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif) !important;
+   font-family: var(--sm-ios-font) !important;
    font-size: 16px !important;
    line-height: 21px !important;
    font-weight: 600 !important;
@@ -163,18 +183,18 @@
    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
    &:focus-visible {
-    outline: 2px solid var(--sm-brand-green, #009B0F) !important;
+    outline: 2px solid var(--sm-ios-brand) !important;
     outline-offset: 2px !important;
    }
   }
   .sm-phone-form-bar .btn:not(.o_form_button_cancel) {
    border: 0 !important;
-   background: var(--sm-brand-green, #009B0F) !important;
+   background: var(--sm-ios-brand-strong) !important;
    color: #FFFFFF !important;
    box-shadow: none !important;
 
    &:active:not(:disabled) {
-    background: var(--sm-brand-dark, #007E0C) !important;
+    background: var(--sm-ios-brand-pressed) !important;
     transform: scale(0.985);
    }
   }
@@ -185,19 +205,19 @@
   .sm-phone-form-bar .o_form_button_cancel {
    flex: 0.78 1 0;
    border: 0 !important;
-   background: #ECECE8 !important;
-   color: #161816 !important;
+   background: var(--sm-ios-fill) !important;
+   color: var(--sm-ios-text) !important;
    box-shadow: none !important;
 
    &:active:not(:disabled) {
-    background: #E2E2DC !important;
+    background: var(--sm-ios-pressed) !important;
     transform: scale(0.985);
    }
    &::after { content: "Discard"; }
    > i { display: none; }
   }
 
-  // "..." opens a native iOS insetGrouped bottom sheet matching the drawer card & inset-separator row language.
+  // "..." opens a native iOS insetGrouped bottom sheet matching shared tokens & 24px white cards.
   .sm-form-more-popover {
    --sm-more-text-inset: 50px;
    position: fixed;
@@ -209,10 +229,10 @@
    margin: 0;
    padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
    border: 0;
-   border-radius: 20px 20px 0 0;
-   background: #F4F4F1;
-   color: #161816;
-   box-shadow: 0 -8px 32px rgba(16, 18, 16, 0.16);
+   border-radius: var(--sm-ios-r-sheet) var(--sm-ios-r-sheet) 0 0;
+   background: var(--sm-ios-page);
+   color: var(--sm-ios-text);
+   box-shadow: var(--sm-ios-shadow-sheet);
    overscroll-behavior: contain;
    -webkit-tap-highlight-color: transparent;
 
@@ -220,13 +240,13 @@
     display: flex;
     flex-direction: column;
     gap: 0;
-    animation: smNativeSheetUp 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation: smNativeSheetUp 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
    }
    &::backdrop {
-    background: rgba(16, 18, 16, 0.36);
+    background: var(--sm-ios-scrim);
    }
 
-   // Grabber and sheet title placed above the grouped sections via flex order.
+   // Grabber and centered sheet title placed above the grouped sections via flex order.
    &::before {
     content: "";
     order: -2;
@@ -236,7 +256,7 @@
     height: 5px;
     margin: 0 auto 10px;
     border-radius: 999px;
-    background: rgba(22, 24, 22, 0.18);
+    background: rgba(60, 60, 67, 0.24);
    }
    &::after {
     content: "More actions";
@@ -244,12 +264,13 @@
     display: block;
     flex: 0 0 auto;
     padding: 2px 4px 12px;
-    color: #161816;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    color: var(--sm-ios-text);
+    font-family: var(--sm-ios-font);
     font-size: 17px;
     line-height: 22px;
     font-weight: 600;
     letter-spacing: 0;
+    text-align: center;
    }
 
    .sm-more-pop-section {
@@ -264,11 +285,11 @@
 
    .sm-more-pop-heading {
     padding: 0 12px 6px;
-    color: #5F5F5A;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    color: var(--sm-ios-secondary);
+    font-family: var(--sm-ios-font);
     font-size: 13px;
     line-height: 18px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0;
    }
 
@@ -276,8 +297,9 @@
     display: flex;
     flex-direction: column;
     gap: 0;
-    border-radius: 14px;
-    background: #FFFFFF;
+    border: 0.5px solid var(--sm-ios-outline);
+    border-radius: var(--sm-ios-r-card);
+    background: var(--sm-ios-surface);
     overflow: hidden;
     box-shadow: none;
    }
@@ -304,7 +326,7 @@
     left: var(--sm-more-text-inset);
     right: 0;
     height: 0.5px;
-    background: rgba(22, 24, 22, 0.12);
+    background: var(--sm-ios-hairline);
     pointer-events: none;
     z-index: 1;
    }
@@ -323,12 +345,12 @@
     padding: 12px 16px !important;
     border: 0 !important;
     border-radius: 0 !important;
-    background: #FFFFFF !important;
-    color: #161816 !important;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif) !important;
-    font-size: 16px !important;
-    line-height: 21px !important;
-    font-weight: 600 !important;
+    background: var(--sm-ios-surface) !important;
+    color: var(--sm-ios-text) !important;
+    font-family: var(--sm-ios-font) !important;
+    font-size: 17px !important;
+    line-height: 22px !important;
+    font-weight: 500 !important;
     letter-spacing: 0;
     text-align: left;
     box-shadow: none !important;
@@ -337,16 +359,16 @@
     > i {
      width: 20px;
      flex: 0 0 20px;
-     color: #2B2D2B;
+     color: var(--sm-ios-text);
      font-size: 16px;
      text-align: center;
     }
 
     &:active {
-     background: #ECECE8 !important;
+     background: var(--sm-ios-pressed) !important;
     }
     &:focus-visible {
-     outline: 2px solid var(--sm-brand-green, #009B0F) !important;
+     outline: 2px solid var(--sm-ios-brand) !important;
      outline-offset: -2px !important;
     }
    }
@@ -367,12 +389,12 @@
     padding: 12px 16px !important;
     gap: 14px !important;
     border-radius: 0 !important;
-    background: #FFFFFF !important;
-    color: #161816 !important;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif) !important;
-    font-size: 16px !important;
-    line-height: 21px !important;
-    font-weight: 600 !important;
+    background: var(--sm-ios-surface) !important;
+    color: var(--sm-ios-text) !important;
+    font-family: var(--sm-ios-font) !important;
+    font-size: 17px !important;
+    line-height: 22px !important;
+    font-weight: 500 !important;
     letter-spacing: 0;
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -380,16 +402,16 @@
      flex: 0 0 20px;
      width: 20px;
      height: 20px;
-     background-color: #2B2D2B;
+     background-color: var(--sm-ios-text);
      transform: none !important;
      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M8.5 7l3.5 3-3.5 3'/%3E%3C/svg%3E") center / contain no-repeat;
      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M8.5 7l3.5 3-3.5 3'/%3E%3C/svg%3E") center / contain no-repeat;
     }
 
     &:hover::before { transform: none !important; }
-    &:active { background: #ECECE8 !important; }
+    &:active { background: var(--sm-ios-pressed) !important; }
     &:focus-visible {
-     outline: 2px solid var(--sm-brand-green, #009B0F) !important;
+     outline: 2px solid var(--sm-ios-brand) !important;
      outline-offset: -2px !important;
     }
 
@@ -422,17 +444,17 @@
     &[name*="post"],
     &[name*="approve"],
     &[data-sm-btn-icon="check"] {
-     color: var(--sm-brand-dark, #007E0C) !important;
-     font-weight: 700 !important;
+     color: var(--sm-ios-brand-strong) !important;
+     font-weight: 600 !important;
 
      &::before {
-      background-color: var(--sm-brand-green, #009B0F) !important;
+      background-color: var(--sm-ios-brand) !important;
       -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M6.8 10.3 9 12.5l4.4-4.6'/%3E%3C/svg%3E") !important;
       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='M6.8 10.3 9 12.5l4.4-4.6'/%3E%3C/svg%3E") !important;
      }
 
      &:active {
-      background: #EDF7EE !important;
+      background: var(--sm-ios-brand-tint) !important;
      }
     }
 
@@ -448,19 +470,19 @@
     &[data-sm-btn-icon="trash"],
     &.btn-danger,
     &.text-danger {
-     color: #B91C1C !important;
-     font-weight: 700 !important;
+     color: var(--sm-ios-danger-text) !important;
+     font-weight: 600 !important;
 
      &::before {
-      background-color: #B91C1C !important;
+      background-color: var(--sm-ios-danger-text) !important;
       -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='m7.4 7.4 5.2 5.2m0-5.2-5.2 5.2'/%3E%3C/svg%3E") !important;
       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='m7.4 7.4 5.2 5.2m0-5.2-5.2 5.2'/%3E%3C/svg%3E") !important;
      }
 
      &:hover,
      &:active {
-      background: #FEF2F2 !important;
-      color: #B91C1C !important;
+      background: var(--sm-ios-danger-bg) !important;
+      color: var(--sm-ios-danger-text) !important;
      }
     }
    }
@@ -472,15 +494,15 @@
     padding: 12px 16px !important;
     gap: 14px !important;
     border-radius: 0 !important;
-    background: #FFFFFF !important;
-    color: #161816 !important;
+    background: var(--sm-ios-surface) !important;
+    color: var(--sm-ios-text) !important;
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
     &::before {
      flex: 0 0 20px;
      width: 20px;
      height: 20px;
-     background-color: #2B2D2B;
+     background-color: var(--sm-ios-text);
     }
 
     &::after {
@@ -489,28 +511,29 @@
      width: 7px;
      height: 7px;
      margin-left: auto;
-     border-right: 1.8px solid #8A8A84;
-     border-bottom: 1.8px solid #8A8A84;
+     border-right: 1.8px solid var(--sm-ios-tertiary);
+     border-bottom: 1.8px solid var(--sm-ios-tertiary);
      transform: rotate(-45deg);
     }
 
     .o_stat_text,
     > span:not(.o_stat_info) {
-     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif) !important;
-     font-size: 16px !important;
-     line-height: 21px !important;
-     font-weight: 600 !important;
+     font-family: var(--sm-ios-font) !important;
+     font-size: 17px !important;
+     line-height: 22px !important;
+     font-weight: 500 !important;
      letter-spacing: 0;
-     color: #161816 !important;
+     color: var(--sm-ios-text) !important;
     }
 
     .o_stat_value {
      height: 24px !important;
      min-width: 26px !important;
      padding: 0 9px !important;
-     background: #F2F2EE !important;
-     color: #161816 !important;
-     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif) !important;
+     border-radius: 999px !important;
+     background: var(--sm-ios-fill) !important;
+     color: var(--sm-ios-secondary) !important;
+     font-family: var(--sm-ios-font) !important;
      font-size: 13px !important;
      line-height: 18px !important;
      font-weight: 600 !important;
@@ -518,12 +541,20 @@
     }
 
     &:active {
-     background: #ECECE8 !important;
+     background: var(--sm-ios-pressed) !important;
     }
     &:focus-visible {
-     outline: 2px solid var(--sm-brand-green, #009B0F) !important;
+     outline: 2px solid var(--sm-ios-brand) !important;
      outline-offset: -2px !important;
     }
+   }
+  }
+
+  @supports (corner-shape: squircle) {
+   .o_form_sheet:not(#sm),
+   .sm-form-more-popover,
+   .sm-form-more-popover .sm-more-pop-list {
+    corner-shape: squircle;
    }
   }
  }

@@ -949,3 +949,7 @@ See [funding policy and rollout](CWH_FUND_SOURCES_20261214.md). Deployed product
 The previous Draft hold is superseded by the owner: settle all old CWH batches including PC-00030; start a fresh empty batch with PHP30,000. See [cutover scope and verification](CWH_COMPANY_CUTOVER_20261214.md). Completed production: PC-00029/30 done, 8 bills Paid, 18 manual costs posted, fresh empty PC-00031 with PHP30,000 available and zero pending. 12 workflow cases and CI passed. Owner-authorized historical company-paid settlement; no duplicate bank movement or opening.
 
 - 2026-12-15 | Petty Cash | Owner requested removing table borders and reducing Petty Cash table heading and body text to 16px in production. Confirm signed-in visual acceptance on desktop and mobile after production rollout.
+
+## 2026-12-31 Phone palette, shapes and dropdowns
+
+Check on staging with an iPhone: popover position near screen edges, keyboard with search pickers, date picker above the filter sheet, each dashboard's card edges on the grey page. Next, if the owner agrees: grouped form sections, then Sales, Messages and Tasks lists. Owner acceptance pending.

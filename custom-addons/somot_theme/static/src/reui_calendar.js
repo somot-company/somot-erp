@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { Component, useRef, useState } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
@@ -128,6 +129,10 @@ export class SomotCalendarPicker extends Component {
         onChange: { type: Function },
         onClear: { type: Function, optional: true },
     };
+
+    get showPickerHeader() {
+        return this.env.isSmall && hasTouch() && document.body.classList.contains("somot-shell-active");
+    }
 
     setup() {
         this.gridRef = useRef("grid");

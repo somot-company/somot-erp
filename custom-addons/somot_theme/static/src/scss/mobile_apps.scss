@@ -14,39 +14,40 @@
   // ---- Page card layering & slide while drawer is mounted (open or closing) ----
   &:has(.sm-drawer),
   &.somot-revenue-nav-active:has(.sm-drawer) {
-   --sm-m-bar: #FFFFFF;
+   --sm-m-bar: var(--sm-ios-surface);
 
    > .o_navbar {
     z-index: 1031;
-    background: #FFFFFF !important;
-    border-top-left-radius: 28px !important;
+    background: var(--sm-ios-surface) !important;
+    border-top-left-radius: var(--sm-ios-r-popover) !important;
     overflow: hidden;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    box-shadow: -1px 0 0 rgba(22, 24, 22, 0.09) !important;
+    box-shadow: -1px 0 0 var(--sm-ios-outline) !important;
    }
 
    > .o_action_manager {
     position: relative;
     z-index: 1030;
-    background-color: #F4F4F1 !important;
-    border-bottom-left-radius: 28px !important;
+    background-color: var(--sm-ios-page) !important;
+    border-bottom-left-radius: var(--sm-ios-r-popover) !important;
     overflow: hidden !important;
-    box-shadow: -1px 0 0 rgba(22, 24, 22, 0.09) !important;
+    box-shadow: -1px 0 0 var(--sm-ios-outline) !important;
    }
 
+   // Keep dark Home exception intact.
    &.somot-workspace-home > .o_action_manager {
     background-color: #07150d !important;
    }
 
    .sm-mobile-dock {
     z-index: 1032;
-    background: #FFFFFF !important;
-    border-bottom-left-radius: 28px !important;
+    background: var(--sm-ios-surface) !important;
+    border-bottom-left-radius: var(--sm-ios-r-popover) !important;
     overflow: hidden;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    box-shadow: -1px 0 0 rgba(22, 24, 22, 0.09) !important;
+    box-shadow: -1px 0 0 var(--sm-ios-outline) !important;
    }
   }
 
@@ -60,7 +61,7 @@
    }
   }
 
-  // ---- Side Drawer (sits behind the page card; full-screen canvas behind rounded corners) ----
+  // ---- Side Drawer (sits behind the page card; full-screen cool grey canvas) ----
   .sm-drawer {
    --sm-drawer-text-inset: 52px;
    position: fixed;
@@ -69,9 +70,9 @@
    display: flex;
    flex-direction: column;
    align-items: flex-start;
-   background: #F4F4F1;
-   color: #161816;
-   font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+   background: var(--sm-ios-page);
+   color: var(--sm-ios-text);
+   font-family: var(--sm-ios-font);
    font-size: 16px;
    line-height: 21px;
    font-weight: 400;
@@ -96,17 +97,17 @@
     border: 0;
     background: transparent;
     color: inherit;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-family: var(--sm-ios-font);
     text-align: start;
     -webkit-tap-highlight-color: transparent;
    }
 
    button:focus-visible {
-    outline: 2px solid var(--sm-brand-green, #009B0F);
+    outline: 2px solid var(--sm-ios-brand);
     outline-offset: -2px;
    }
 
-   // Header: large bold brand title + 44px round soft-surface search trigger.
+   // Header: large bold brand title + 44px round floating white search button.
    .sm-drawer-head {
     flex: 0 0 auto;
     display: flex;
@@ -123,8 +124,8 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: #161816;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    color: var(--sm-ios-text);
+    font-family: var(--sm-ios-font);
     font-size: 26px;
     line-height: 32px;
     font-weight: 700;
@@ -132,9 +133,9 @@
 
     &:focus { outline: none; }
     &:focus-visible {
-     outline: 2px solid var(--sm-brand-green, #009B0F);
+     outline: 2px solid var(--sm-ios-brand);
      outline-offset: 4px;
-     border-radius: 8px;
+     border-radius: var(--sm-ios-r-tile);
     }
    }
 
@@ -148,10 +149,11 @@
     height: 44px;
     min-height: 44px;
     padding: 0;
+    border: 0.5px solid var(--sm-ios-outline);
     border-radius: 999px;
-    background: #FFFFFF;
-    color: #161816;
-    box-shadow: 0 1px 3px rgba(22, 24, 22, 0.06), inset 0 0 0 1px rgba(22, 24, 22, 0.06);
+    background: var(--sm-ios-surface);
+    color: var(--sm-ios-text);
+    box-shadow: var(--sm-ios-shadow-btn);
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
     svg {
@@ -161,14 +163,15 @@
     }
 
     &:active {
-     background: #E9E9E5;
+     background: var(--sm-ios-pressed);
      transform: scale(0.94);
     }
 
     &[aria-expanded="true"] {
-     background: #EDF7EE;
-     color: var(--sm-brand-dark, #007E0C);
-     box-shadow: inset 0 0 0 1px rgba(0, 155, 15, 0.16);
+     background: var(--sm-ios-brand-tint);
+     color: var(--sm-ios-success-text);
+     border-color: transparent;
+     box-shadow: none;
     }
 
     &:focus-visible {
@@ -176,7 +179,7 @@
     }
    }
 
-   // Expandable search bar (16px input to prevent iOS zoom).
+   // Expandable search bar as a fill field (16px input prevents iOS zoom).
    .sm-drawer-search {
     flex: 0 0 auto;
     display: flex;
@@ -184,26 +187,26 @@
     gap: 10px;
     width: calc(var(--sm-drawer-width) - 32px - env(safe-area-inset-left, 0px));
     max-width: calc(100% - 32px);
-    min-height: 44px;
+    min-height: 42px;
     margin: 2px 16px 12px calc(16px + env(safe-area-inset-left, 0px));
     padding: 0 14px;
-    border: 1px solid rgba(22, 24, 22, 0.08);
-    border-radius: 14px;
-    background: #FFFFFF;
-    box-shadow: 0 1px 2px rgba(22, 24, 22, 0.03);
+    border: 0;
+    border-radius: var(--sm-ios-r-field);
+    background: var(--sm-ios-fill);
+    box-shadow: none;
     box-sizing: border-box;
-    transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
     &:focus-within {
-     border-color: var(--sm-brand-green, #009B0F);
-     box-shadow: 0 0 0 3px rgba(0, 155, 15, 0.14);
+     background: var(--sm-ios-surface);
+     box-shadow: inset 0 0 0 1.5px var(--sm-ios-brand);
     }
 
     svg {
      width: 18px;
      height: 18px;
      flex: 0 0 18px;
-     color: #5F5F5A;
+     color: var(--sm-ios-secondary);
      pointer-events: none;
     }
 
@@ -214,8 +217,8 @@
      padding: 8px 0;
      border: 0 !important;
      background: transparent !important;
-     color: #161816;
-     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+     color: var(--sm-ios-text);
+     font-family: var(--sm-ios-font);
      font-size: 16px;
      line-height: 21px;
      font-weight: 400;
@@ -226,7 +229,7 @@
      appearance: none;
 
      &::placeholder {
-      color: #5F5F5A;
+      color: var(--sm-ios-secondary);
       opacity: 1;
      }
     }
@@ -268,19 +271,19 @@
     min-height: 44px;
     margin: -6px 0 -2px;
     padding: 10px 6px 4px 12px;
-    border-radius: 12px;
+    border-radius: var(--sm-ios-r-tile);
     background: transparent;
-    color: #5F5F5A;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    color: var(--sm-ios-secondary);
+    font-family: var(--sm-ios-font);
     font-size: 13px;
     line-height: 18px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0;
     cursor: pointer;
     transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
     &:active {
-     color: #161816;
+     color: var(--sm-ios-text);
     }
 
     &[aria-expanded="true"] .sm-drawer-chev {
@@ -305,9 +308,9 @@
     height: 22px;
     padding: 0 7px;
     border-radius: 999px;
-    background: #E7E7E2;
-    color: #5F5F5A;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    background: var(--sm-ios-fill);
+    color: var(--sm-ios-secondary);
+    font-family: var(--sm-ios-font);
     font-size: 12px;
     line-height: 1;
     font-weight: 600;
@@ -317,11 +320,11 @@
    .sm-drawer-group-label {
     margin: 0;
     padding: 4px 12px 2px;
-    color: #5F5F5A;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    color: var(--sm-ios-secondary);
+    font-family: var(--sm-ios-font);
     font-size: 13px;
     line-height: 18px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0;
    }
 
@@ -329,16 +332,17 @@
     width: 16px;
     height: 16px;
     flex: 0 0 16px;
-    color: #8A8A84;
-    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    color: var(--sm-ios-tertiary);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
    }
 
-   // White inset-grouped card (iOS Settings / Reference 3).
+   // White inset-grouped squircle card (24px radius, hairline outline).
    .sm-drawer-card {
     display: flex;
     flex-direction: column;
-    border-radius: 14px;
-    background: #FFFFFF;
+    border: 0.5px solid var(--sm-ios-outline);
+    border-radius: var(--sm-ios-r-card);
+    background: var(--sm-ios-surface);
     overflow: hidden;
     box-shadow: none;
    }
@@ -355,7 +359,7 @@
      left: var(--sm-drawer-text-inset);
      right: 0;
      height: 0.5px;
-     background: rgba(22, 24, 22, 0.12);
+     background: var(--sm-ios-hairline);
      pointer-events: none;
      z-index: 1;
     }
@@ -388,12 +392,12 @@
     min-height: 52px;
     padding: 10px 16px;
     background: transparent;
-    color: #161816;
+    color: var(--sm-ios-text);
     cursor: pointer;
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
     &:active:not(:disabled) {
-     background: #ECECE8;
+     background: var(--sm-ios-pressed);
     }
 
     &:disabled {
@@ -406,7 +410,7 @@
     flex: 0 0 22px;
     width: 22px;
     height: 22px;
-    color: #2B2D2B;
+    color: var(--sm-ios-text);
     background: currentColor;
     -webkit-mask-image: var(--sm-drawer-icon);
     -webkit-mask-size: contain;
@@ -427,8 +431,8 @@
 
     small {
      display: block;
-     color: #5F5F5A;
-     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+     color: var(--sm-ios-secondary);
+     font-family: var(--sm-ios-font);
      font-size: 13px;
      line-height: 18px;
      font-weight: 400;
@@ -445,7 +449,7 @@
     overflow: hidden;
     overflow-wrap: break-word;
     color: inherit;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-family: var(--sm-ios-font);
     font-size: 16px;
     line-height: 21px;
     font-weight: 600;
@@ -463,9 +467,9 @@
     min-height: 44px;
     margin-inline-end: 6px;
     padding: 0;
-    border-radius: 12px;
+    border-radius: var(--sm-ios-r-tile);
     background: transparent;
-    color: #8A8A84;
+    color: var(--sm-ios-tertiary);
     cursor: pointer;
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -476,12 +480,12 @@
     }
 
     &:active {
-     background: rgba(22, 24, 22, 0.06);
-     color: #161816;
+     background: var(--sm-ios-pressed);
+     color: var(--sm-ios-text);
     }
 
     &[aria-expanded="true"] {
-     color: #5F5F5A;
+     color: var(--sm-ios-secondary);
 
      .sm-drawer-chev {
       transform: rotate(90deg);
@@ -489,22 +493,22 @@
     }
    }
 
-   // Current app: concentric soft highlight pill inside the 20px card, brand green icon + accessible green text.
+   // Current app: concentric nested highlight pill inside 24px card (24 - 6 = 18px).
    .sm-drawer-app.is-current > .sm-drawer-row,
    .sm-drawer-row:has(> .sm-drawer-app-main[aria-current="page"]) {
-    margin: 4px 6px;
+    margin: 6px;
     min-height: 48px;
-    border-radius: 14px;
-    background: #EDF7EE;
+    border-radius: var(--sm-ios-r-card-inset);
+    background: var(--sm-ios-brand-tint);
 
     .sm-drawer-app-main {
      min-height: 48px;
      padding-inline: 10px;
-     color: var(--sm-brand-dark, #007E0C);
+     color: var(--sm-ios-success-text);
 
      &:active:not(:disabled) {
-      background: rgba(0, 155, 15, 0.08);
-      border-radius: 14px;
+      background: rgba(0, 155, 15, 0.10);
+      border-radius: var(--sm-ios-r-card-inset);
      }
     }
 
@@ -513,16 +517,16 @@
     }
 
     .sm-drawer-icon {
-     color: var(--sm-brand-green, #009B0F);
+     color: var(--sm-ios-brand);
     }
 
     .sm-drawer-expand {
      margin-inline-end: 0;
-     color: var(--sm-brand-dark, #007E0C);
+     color: var(--sm-ios-success-text);
     }
    }
 
-   // Submenus indented to the exact text column, 44px touch targets, lighter weight.
+   // Submenus indented to the exact text column, 44px touch targets.
    .sm-drawer-sub {
     position: relative;
     display: flex;
@@ -536,8 +540,8 @@
     top: 0;
     left: var(--sm-drawer-text-inset);
     right: 16px;
-    height: 1px;
-    background: rgba(22, 24, 22, 0.05);
+    height: 0.5px;
+    background: var(--sm-ios-hairline);
     pointer-events: none;
    }
 
@@ -549,8 +553,8 @@
     min-height: 44px;
     padding: 8px 16px 8px var(--sm-drawer-text-inset);
     background: transparent;
-    color: #3A3C3A;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    color: var(--sm-ios-text);
+    font-family: var(--sm-ios-font);
     font-size: 15px;
     line-height: 20px;
     font-weight: 400;
@@ -564,7 +568,7 @@
      left: var(--sm-drawer-text-inset);
      right: 0;
      height: 0.5px;
-     background: rgba(22, 24, 22, 0.12);
+     background: var(--sm-ios-hairline);
      pointer-events: none;
     }
 
@@ -574,7 +578,7 @@
     }
 
     &:active:not(:disabled) {
-     background: #ECECE8;
+     background: var(--sm-ios-pressed);
     }
 
     &:disabled {
@@ -582,7 +586,7 @@
     }
 
     &[aria-current="page"] {
-     color: var(--sm-brand-dark, #007E0C);
+     color: var(--sm-ios-brand-strong);
      font-weight: 600;
     }
    }
@@ -590,10 +594,11 @@
    .sm-drawer-empty {
     margin: 0;
     padding: 28px 16px;
-    border-radius: 14px;
-    background: #FFFFFF;
-    color: #5F5F5A;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    border: 0.5px solid var(--sm-ios-outline);
+    border-radius: var(--sm-ios-r-card);
+    background: var(--sm-ios-surface);
+    color: var(--sm-ios-secondary);
+    font-family: var(--sm-ios-font);
     font-size: 15px;
     line-height: 20px;
     font-weight: 500;
@@ -611,7 +616,7 @@
     justify-content: space-between;
     gap: 10px;
     padding: 10px 16px #{"max(12px, env(safe-area-inset-bottom, 0px))"} calc(16px + env(safe-area-inset-left, 0px));
-    background: #F4F4F1;
+    background: var(--sm-ios-page);
 
     &::before {
      content: "";
@@ -620,7 +625,7 @@
      right: 0;
      bottom: 100%;
      height: 28px;
-     background: linear-gradient(to top, #F4F4F1 0%, rgba(244, 244, 241, 0) 100%);
+     background: linear-gradient(to top, var(--sm-ios-page) 0%, rgba(242, 242, 247, 0) 100%);
      pointer-events: none;
     }
    }
@@ -652,22 +657,22 @@
      height: 44px !important;
      margin: 0 !important;
      padding: 0 14px !important;
-     border: 0 !important;
+     border: 0.5px solid var(--sm-ios-outline) !important;
      border-radius: 999px !important;
-     background: #FFFFFF !important;
-     color: #161816 !important;
-     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif) !important;
+     background: var(--sm-ios-surface) !important;
+     color: var(--sm-ios-text) !important;
+     font-family: var(--sm-ios-font) !important;
      font-size: 14px !important;
      line-height: 18px !important;
      font-weight: 600 !important;
      letter-spacing: 0 !important;
-     box-shadow: 0 1px 3px rgba(22, 24, 22, 0.06), inset 0 0 0 1px rgba(22, 24, 22, 0.06) !important;
+     box-shadow: var(--sm-ios-shadow-btn) !important;
      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
      .fa,
      > i {
       flex: 0 0 auto;
-      color: var(--sm-brand-green, #009B0F) !important;
+      color: var(--sm-ios-brand) !important;
       font-size: 14px;
      }
 
@@ -679,18 +684,18 @@
       height: 6px !important;
       margin-left: 2px !important;
       border: 0 !important;
-      border-right: 1.75px solid #6F6F6B !important;
-      border-bottom: 1.75px solid #6F6F6B !important;
+      border-right: 1.75px solid var(--sm-ios-secondary) !important;
+      border-bottom: 1.75px solid var(--sm-ios-secondary) !important;
       transform: translateY(-1px) rotate(45deg);
      }
 
      &:active {
-      background: #EAEAE6 !important;
+      background: var(--sm-ios-pressed) !important;
       transform: scale(0.98);
      }
 
      &:focus-visible {
-      outline: 2px solid var(--sm-brand-green, #009B0F) !important;
+      outline: 2px solid var(--sm-ios-brand) !important;
       outline-offset: 2px !important;
      }
     }
@@ -703,8 +708,8 @@
      overflow: hidden !important;
      white-space: nowrap !important;
      text-overflow: ellipsis !important;
-     color: #161816 !important;
-     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif) !important;
+     color: var(--sm-ios-text) !important;
+     font-family: var(--sm-ios-font) !important;
      font-size: 14px !important;
      line-height: 18px !important;
      font-weight: 600 !important;
@@ -734,10 +739,10 @@
      min-height: 44px !important;
      margin: 0 !important;
      padding: 3px !important;
-     border: 0 !important;
+     border: 0.5px solid var(--sm-ios-outline) !important;
      border-radius: 999px !important;
-     background: #FFFFFF !important;
-     box-shadow: 0 1px 3px rgba(22, 24, 22, 0.06), inset 0 0 0 1px rgba(22, 24, 22, 0.06) !important;
+     background: var(--sm-ios-surface) !important;
+     box-shadow: var(--sm-ios-shadow-btn) !important;
      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
      &::after {
@@ -745,12 +750,12 @@
      }
 
      &:active {
-      background: #EAEAE6 !important;
+      background: var(--sm-ios-pressed) !important;
       transform: scale(0.94);
      }
 
      &:focus-visible {
-      outline: 2px solid var(--sm-brand-green, #009B0F) !important;
+      outline: 2px solid var(--sm-ios-brand) !important;
       outline-offset: 2px !important;
      }
     }
@@ -768,7 +773,7 @@
      flex: 0 0 38px;
      margin: 0 !important;
      border-radius: 999px !important;
-     background: #ECECE8;
+     background: var(--sm-ios-fill);
      object-fit: cover;
     }
    }
@@ -790,9 +795,9 @@
    margin: 0;
    padding: 0;
    border: 0;
-   border-radius: 28px 0 0 28px;
-   background: rgba(16, 18, 16, 0.14);
-   box-shadow: inset 1px 0 0 rgba(22, 24, 22, 0.08), -10px 0 28px rgba(16, 18, 16, 0.09);
+   border-radius: var(--sm-ios-r-popover) 0 0 var(--sm-ios-r-popover);
+   background: rgba(11, 11, 12, 0.14);
+   box-shadow: inset 1px 0 0 var(--sm-ios-outline), -10px 0 28px rgba(11, 11, 12, 0.08);
    cursor: pointer;
    -webkit-tap-highlight-color: transparent;
    animation: smDrawerScrimIn 200ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
@@ -803,7 +808,7 @@
   &:not(.sm-drawer-open) .sm-drawer-scrim,
   .sm-drawer.is-closing + .sm-drawer-scrim {
    pointer-events: none;
-   animation: smDrawerScrimOut 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+   animation: smDrawerScrimOut 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   // ---- Top bar title menu trigger (SwiftUI ToolbarTitleMenu style) ----
@@ -815,10 +820,10 @@
    max-width: 100%;
    padding: 0 8px 0 4px;
    border: 0;
-   border-radius: 10px;
+   border-radius: var(--sm-ios-r-tile);
    background: transparent;
-   color: #161816;
-   font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+   color: var(--sm-ios-text);
+   font-family: var(--sm-ios-font);
    font-size: 17px;
    line-height: 22px;
    font-weight: 600;
@@ -832,7 +837,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: #161816 !important;
+    color: var(--sm-ios-text) !important;
    }
 
    i {
@@ -843,29 +848,29 @@
     width: 20px;
     height: 20px;
     border-radius: 999px;
-    background: #EFEFEB;
-    color: #5F5F5A;
+    background: var(--sm-ios-fill);
+    color: var(--sm-ios-secondary);
     font-size: 11px;
     transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
    }
   }
   .o_main_navbar button.sm-mobile-app-identity {
    &:active {
-    background: #F0F0EC;
+    background: var(--sm-ios-pressed);
     transform: scale(0.98);
    }
    &[aria-expanded="true"] i {
     transform: rotate(180deg);
-    background: #EDF7EE;
-    color: var(--sm-brand-dark, #007E0C);
+    background: var(--sm-ios-brand-tint);
+    color: var(--sm-ios-success-text);
    }
    &:focus-visible {
-    outline: 2px solid var(--sm-brand-green, #009B0F);
+    outline: 2px solid var(--sm-ios-brand);
     outline-offset: -2px;
    }
   }
 
-  // ---- Section picker bottom sheet (matching drawer card & inset-separator row language) ----
+  // ---- Section picker bottom sheet (matching inset-grouped card & 32px sheet tokens) ----
   .sm-section-sheet {
    position: fixed;
    inset: auto 0 0;
@@ -875,37 +880,37 @@
    max-width: none;
    max-height: 92dvh;
    border: 0;
-   border-radius: 20px 20px 0 0;
-   background: #F4F4F1;
-   color: #161816;
-   font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
-   font-size: 16px;
-   line-height: 21px;
+   border-radius: var(--sm-ios-r-sheet) var(--sm-ios-r-sheet) 0 0;
+   background: var(--sm-ios-page);
+   color: var(--sm-ios-text);
+   font-family: var(--sm-ios-font);
+   font-size: 17px;
+   line-height: 22px;
    font-weight: 400;
    letter-spacing: 0;
    overflow-y: auto;
    overscroll-behavior: contain;
-   box-shadow: 0 -8px 32px rgba(16, 18, 16, 0.16);
+   box-shadow: var(--sm-ios-shadow-sheet);
    -webkit-tap-highlight-color: transparent;
 
    button {
     min-height: 44px;
     border: 0;
-    background: #FFFFFF;
+    background: var(--sm-ios-surface);
     color: inherit;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-family: var(--sm-ios-font);
     text-align: start;
     -webkit-tap-highlight-color: transparent;
    }
    button:focus-visible {
-    outline: 2px solid var(--sm-brand-green, #009B0F);
+    outline: 2px solid var(--sm-ios-brand);
     outline-offset: -2px;
    }
 
    small {
     display: block;
-    color: #5F5F5A;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    color: var(--sm-ios-secondary);
+    font-family: var(--sm-ios-font);
     font-size: 13px;
     line-height: 18px;
     font-weight: 400;
@@ -915,11 +920,11 @@
    }
 
    &[open] {
-    animation: smNativeSheetUp 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation: smNativeSheetUp 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
    }
 
    &::backdrop {
-    background: rgba(16, 18, 16, 0.36);
+    background: var(--sm-ios-scrim);
    }
 
    // Single child div fills the dialog so backdrop click closes cleanly.
@@ -936,17 +941,18 @@
     height: 5px;
     margin: 0 auto 10px;
     border-radius: 999px;
-    background: rgba(22, 24, 22, 0.18);
+    background: rgba(60, 60, 67, 0.24);
    }
 
    .sm-sheet-header {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 12px;
     min-height: 44px;
-    margin: 0 0 10px;
-    padding: 0 4px;
+    margin: 0 0 12px;
+    padding: 0 44px;
    }
 
    .sm-sheet-title {
@@ -956,8 +962,9 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: #161816;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    text-align: center;
+    color: var(--sm-ios-text);
+    font-family: var(--sm-ios-font);
     font-size: 17px;
     line-height: 22px;
     font-weight: 600;
@@ -965,7 +972,10 @@
    }
 
    .sm-sheet-close {
-    position: relative;
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -974,12 +984,11 @@
     min-width: 44px;
     height: 44px;
     min-height: 44px;
-    margin-inline-end: -6px;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: #5F5F5A;
+    color: var(--sm-ios-secondary);
     font-size: 14px;
     transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -989,7 +998,7 @@
      width: 32px;
      height: 32px;
      border-radius: 999px;
-     background: #E6E6E2;
+     background: var(--sm-ios-fill);
      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -999,16 +1008,17 @@
     }
 
     &:active {
-     transform: scale(0.94);
-     &::before { background: #DCDCD6; }
+     transform: translateY(-50%) scale(0.94);
+     &::before { background: var(--sm-ios-pressed); }
     }
    }
 
    .sm-sheet-group {
     display: flex;
     flex-direction: column;
-    border-radius: 14px;
-    background: #FFFFFF;
+    border: 0.5px solid var(--sm-ios-outline);
+    border-radius: var(--sm-ios-r-card);
+    background: var(--sm-ios-surface);
     overflow: hidden;
     box-shadow: none;
    }
@@ -1024,12 +1034,12 @@
     margin: 0;
     padding: 12px 16px;
     border-radius: 0;
-    background: #FFFFFF;
-    color: #161816;
-    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
-    font-size: 16px;
-    line-height: 21px;
-    font-weight: 600;
+    background: var(--sm-ios-surface);
+    color: var(--sm-ios-text);
+    font-family: var(--sm-ios-font);
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 400;
     letter-spacing: 0;
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -1040,12 +1050,12 @@
      left: 16px;
      right: 0;
      height: 0.5px;
-     background: rgba(22, 24, 22, 0.12);
+     background: var(--sm-ios-hairline);
      pointer-events: none;
     }
 
     &:active:not(:disabled) {
-     background: #ECECE8;
+     background: var(--sm-ios-pressed);
     }
 
     &:disabled {
@@ -1066,25 +1076,33 @@
 
     .sm-sheet-row-check {
      flex: 0 0 auto;
-     color: var(--sm-brand-green, #009B0F);
-     font-size: 14px;
+     color: var(--sm-ios-brand);
+     font-size: 16px;
     }
 
+    // Selected row: ink text + green check (consistent across all sheets).
     &[aria-current="page"] {
-     background: #EDF7EE;
-     color: var(--sm-brand-dark, #007E0C);
-     font-weight: 700;
+     background: var(--sm-ios-surface);
+     color: var(--sm-ios-text);
+     font-weight: 600;
      box-shadow: none;
 
-     &::before,
-     & + .sm-sheet-row::before {
-      opacity: 0;
-     }
-
      &:active:not(:disabled) {
-      background: #E1F3E3;
+      background: var(--sm-ios-pressed);
      }
     }
+   }
+  }
+
+  @supports (corner-shape: squircle) {
+   .sm-drawer .sm-drawer-card,
+   .sm-drawer .sm-drawer-empty,
+   .sm-drawer .sm-drawer-search,
+   .sm-drawer .sm-drawer-app.is-current > .sm-drawer-row,
+   .sm-drawer .sm-drawer-row:has(> .sm-drawer-app-main[aria-current="page"]),
+   .sm-section-sheet,
+   .sm-section-sheet .sm-sheet-group {
+    corner-shape: squircle;
    }
   }
 
@@ -1113,6 +1131,7 @@
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
     &:active { transform: none; }
    }
+   .sm-section-sheet .sm-sheet-close:active { transform: translateY(-50%); }
   }
  }
 }

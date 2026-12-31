@@ -389,13 +389,15 @@ export class PurchaseWorkspace extends Component {
     }
 
     mobileStatus(row) {
-        const state = { label: row.stateLabel, tone: row.stateTone };
+        const tone = value => value === "is-brand" ? "is-success" :
+            ["is-warn", "is-danger", "is-info", "is-success"].includes(value) ? value : "is-neutral";
+        const state = { label: row.stateLabel, tone: tone(row.stateTone) };
         if (row.state !== "purchase") return state;
         if (row.isOverdue) return { label: "Overdue", tone: "is-danger" };
         if (["pending", "partial"].includes(row.receiptStatus) && row.receiptLabel) {
-            return { label: row.receiptLabel, tone: row.receiptTone || "is-muted" };
+            return { label: row.receiptLabel, tone: tone(row.receiptTone || "is-info") };
         }
-        return row.invoiceLabel ? { label: row.invoiceLabel, tone: row.invoiceTone || "is-muted" } : state;
+        return row.invoiceLabel ? { label: row.invoiceLabel, tone: tone(row.invoiceTone) } : state;
     }
 
     shortDate(iso) {
