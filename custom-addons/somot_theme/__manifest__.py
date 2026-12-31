@@ -13,6 +13,8 @@
                                    'somot_theme/static/src/scss/backend.scss',
                                    'somot_theme/static/lib/gsap/gsap.min.js',
                                    'somot_theme/static/src/dashboard_motion.js',
+                                   'somot_theme/static/src/mobile_workspace.js',
+                                   'somot_theme/static/src/mobile_workspace.xml',
                                    'somot_theme/static/src/scss/dashboard_motion.scss',
                                    'somot_theme/static/src/page_motion.js',
                                    'somot_theme/static/src/page_motion.xml',

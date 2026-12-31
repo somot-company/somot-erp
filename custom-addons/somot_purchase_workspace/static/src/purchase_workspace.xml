@@ -787,23 +787,7 @@
            searchable="false"
            onChange="(val) =&gt; this.changeRuleOp(rule.id, val)"/>
 
-          <t t-if="ui.isSmall and rule.type === 'multiselect'">
-           <button class="sm-ios-opt" t-att-aria-expanded="state.editingRuleId === rule.id ? 'true' : 'false'"
-            t-on-click="() => this.togglePillValueMenu(rule.id)">
-            <span t-foreach="rule.valuePills" t-as="pill" t-key="pill.value" t-esc="pill.label"/>
-            <span t-if="!rule.valuePills.length">Select values</span>
-           </button>
-           <div t-if="state.editingRuleId === rule.id">
-            <input type="search" class="po-dg-save-input" placeholder="Search" aria-label="Search values" t-model="state.pillValQuery"/>
-            <button class="sm-ios-opt" t-foreach="this.getFilteredOptionsForField(rule.field)" t-as="opt" t-key="opt.value"
-             t-att-aria-pressed="this.isRuleValueSelected(rule, opt.value) ? 'true' : 'false'"
-             t-att-class="{'is-active': this.isRuleValueSelected(rule, opt.value)}"
-             t-on-click="() => this.toggleRuleValue(rule.id, opt.value)">
-             <span t-esc="opt.label"/>
-             <t t-if="this.isRuleValueSelected(rule, opt.value)" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="''"/></t>
-            </button>
-           </div>
-          </t>
+          <t t-if="ui.isSmall and rule.type === 'multiselect'" t-call="somot_theme.MobileRuleValues"/>
           <t t-elif="rule.type === 'multiselect'">
            <SomotSelect
             value="rule.values[0] || ''"
@@ -829,7 +813,7 @@
           <input t-else="" type="text" class="po-dg-fp-input" placeholder="Value…"
            t-att-value="rule.value" t-on-input="(ev) =&gt; this.setRuleScalarValue(rule.id, ev.target.value)"/>
 
-          <t t-if="ui.isSmall and rule.type === 'date'" t-call="somot_purchase_workspace.QuickDates"/>
+          <t t-if="ui.isSmall and rule.type === 'date'" t-call="{{this.mobileLabels.quickDates}}"/>
           <button type="button" class="po-dg-fp-rm" aria-label="Remove condition" t-on-click="() =&gt; this.removeCustomRule(rule.id)">
            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
           </button>

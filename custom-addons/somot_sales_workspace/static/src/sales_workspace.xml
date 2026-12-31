@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
  <t t-name="somot_sales_workspace.Overview">
-  <main class="sm-po-workspace sm-so-workspace sm-luma-workspace" t-att-aria-busy="state.busy">
+  <main class="sm-po-workspace sm-so-workspace sm-luma-workspace" t-ref="workspace" t-att-class="{'sm-ios-page': ui.isSmall}" t-att-aria-busy="state.busy">
+   <t t-if="ui.isSmall" t-call="somot_theme.MobileWorkspace"/>
+   <t t-else="">
    <!-- Transparent backdrop when a floating filter/value popover is open -->
    <div t-if="hasAnyOpenPopover" class="po-dg-popover-backdrop" t-on-click="() =&gt; this.closeAllPopovers()"/>
 
@@ -87,63 +89,7 @@
 
     <!-- ROW 1: 4 LOCKED REUI LUMA KPI CARDS -->
     <section t-elif="state.kpis" class="sm-luma-kpi-grid" aria-label="Sales key metrics">
-     <button t-foreach="kpiCards" t-as="card" t-key="card.key" type="button"
-      t-att-class="'sm-luma-kpi-card' + (state.statusTab === card.key ? ' is-active' : '')"
-      t-att-aria-pressed="state.statusTab === card.key ? 'true' : 'false'"
-      t-on-click="() =&gt; this.setStatusTab(card.key)">
-      <div class="sm-luma-kpi-head">
-       <span class="sm-luma-kpi-title">
-        <t t-if="card.key === 'all'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'coins'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
-        <t t-elif="card.key === 'quote'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'ledger'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
-        <t t-elif="card.key === 'to_deliver'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'calendar-check'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
-        <t t-else="" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'receipt-cost'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
-        <span class="sm-luma-kpi-label" t-esc="card.label"/>
-       </span>
-       <span class="sm-luma-kpi-sub" t-esc="card.sub"/>
-      </div>
-      <div class="sm-luma-kpi-panel">
-       <div class="sm-luma-kpi-val-row">
-        <strong t-att-class="'sm-luma-kpi-val' + (card.isBrand ? ' is-brand' : '')">
-         <AnimatedAmount value="card.value"/>
-        </strong>
-       </div>
-       <div class="sm-luma-kpi-viz">
-        <t t-if="card.isHero and card.spark">
-         <svg class="sm-luma-kpi-spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-           <linearGradient id="soHeroSparkGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#009B0F" stop-opacity="0.18"/>
-            <stop offset="100%" stop-color="#009B0F" stop-opacity="0.01"/>
-           </linearGradient>
-          </defs>
-          <path t-att-d="card.spark.area" fill="url(#soHeroSparkGrad)"/>
-          <path t-att-d="card.spark.line" fill="none" stroke="#009B0F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle t-att-cx="card.spark.endX" t-att-cy="card.spark.endY" r="3" fill="#009B0F" stroke="#ffffff" stroke-width="1.2"/>
-         </svg>
-         <div class="sm-luma-kpi-spark-note">
-          <span t-esc="card.sparkLeft"/>
-          <span t-esc="card.sparkRight"/>
-         </div>
-        </t>
-        <t t-else="">
-         <div t-att-class="'sm-luma-kpi-bar' + (!card.segments.length ? ' is-empty' : '')" aria-hidden="true">
-          <span t-foreach="card.segments" t-as="seg" t-key="seg.key" t-att-style="'flex-grow:' + seg.flex + ';background:' + seg.color" t-att-title="seg.label + ': ' + seg.pct + '%'"/>
-         </div>
-         <div class="sm-luma-kpi-legend">
-          <div t-foreach="card.segments" t-as="seg" t-key="seg.key" class="sm-luma-leg-item">
-           <i t-att-style="'background:' + seg.color"/>
-           <span t-esc="seg.label"/>
-           <b t-esc="seg.pct + '%'"/>
-          </div>
-         </div>
-        </t>
-       </div>
-       <div class="sm-luma-kpi-foot">
-        <span t-esc="card.footer"/>
-        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
-       </div>
-      </div>
-     </button>
+    <t t-call="somot_sales_workspace.Cards"/>
     </section>
 
     <!-- ROW 2: COMPACT REUI DATAGRID SALES ORDERS FRAME -->
@@ -342,12 +288,7 @@
           </div>
           <div t-elif="rule.type === 'date'" class="po-dg-pop-scalar">
            <label>Order Date</label>
-           <div class="po-dg-quick-dates">
-            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'today')">Today</button>
-            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'last7')">7d ago</button>
-            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'thisMonth')">This month</button>
-            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'last30')">30d ago</button>
-           </div>
+    <t t-call="somot_sales_workspace.QuickDates"/>
            <SomotCalendarPicker
             mode="'single'"
             value="rule.value"
@@ -401,58 +342,7 @@
        <!-- FLOATING REUI FILTER POPOVER -->
        <div t-if="state.filterPopoverOpen" class="po-dg-filter-popover" t-on-click.stop="">
         <!-- Multi-condition Where / And / Or Rows -->
-        <div t-if="decoratedRules.length" class="po-dg-fp-rules">
-         <div t-foreach="decoratedRules" t-as="rule" t-key="rule.id" class="po-dg-fp-row">
-          <span t-if="rule_index === 0" class="po-dg-fp-where">Where</span>
-          <button t-else="" type="button" class="po-dg-fp-logic" title="Switch And / Or" t-on-click="() =&gt; this.toggleRuleCombinator()" t-esc="state.ruleCombinator === 'all' ? 'And' : 'Or'"/>
-
-          <SomotSelect
-           value="rule.field"
-           options="allAttrs"
-           ariaLabel="'Attribute'"
-           triggerClass="'po-dg-fp-select'"
-           position="'bottom-start'"
-           onChange="(val) =&gt; this.changeRuleField(rule.id, val)"/>
-
-          <SomotSelect
-           value="rule.op"
-           options="getOperatorsForField(rule.field)"
-           ariaLabel="'Operator'"
-           triggerClass="'po-dg-fp-select is-op'"
-           position="'bottom-start'"
-           searchable="false"
-           onChange="(val) =&gt; this.changeRuleOp(rule.id, val)"/>
-
-          <t t-if="rule.type === 'multiselect'">
-           <SomotSelect
-            value="rule.values[0] || ''"
-            options="getOptionsForField(rule.field)"
-            ariaLabel="'Value'"
-            triggerClass="'po-dg-fp-select is-val'"
-            position="'bottom-end'"
-            onChange="(val) =&gt; this.setRuleSingleValue(rule.id, val)"/>
-          </t>
-          <input t-elif="rule.type === 'number'" type="number" class="po-dg-fp-input" placeholder="Amount…"
-           t-att-value="rule.value" t-on-input="(ev) =&gt; this.setRuleScalarValue(rule.id, ev.target.value)"/>
-          <SomotCalendarPicker t-elif="rule.type === 'date'"
-           mode="'single'"
-           value="rule.value"
-           placeholder="'Select date…'"
-           ariaLabel="'Filter date'"
-           triggerClass="'po-dg-fp-input sm-rc-inline-trigger'"
-           position="'bottom-end'"
-           showPresets="false"
-           allowClear="true"
-           clearLabel="'Clear date'"
-           onChange="(val) =&gt; this.setRuleScalarValue(rule.id, val)"/>
-          <input t-else="" type="text" class="po-dg-fp-input" placeholder="Value…"
-           t-att-value="rule.value" t-on-input="(ev) =&gt; this.setRuleScalarValue(rule.id, ev.target.value)"/>
-
-          <button type="button" class="po-dg-fp-rm" aria-label="Remove condition" t-on-click="() =&gt; this.removeCustomRule(rule.id)">
-           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
-          </button>
-         </div>
-        </div>
+    <t t-call="somot_sales_workspace.Rules"/>
 
         <!-- Attribute Search Picker -->
         <div t-if="state.attrPickerOpen" class="po-dg-attr-picker">
@@ -667,6 +557,7 @@
     </section>
    </div>
 
+   </t>
    <!-- WIDE 2-COLUMN RECEIPT + ORDER JOURNEY DRAWER (980px) -->
    <dialog t-ref="so-sheet-dialog" class="sm-luma-sheet po-ws-wide-sheet" aria-label="Sales order summary and journey"
     t-on-cancel.prevent="() =&gt; this.closeDrawer()"
@@ -911,5 +802,128 @@
     </t>
    </dialog>
   </main>
+ </t>
+ <t t-name="somot_sales_workspace.Cards">
+     <button t-foreach="kpiCards" t-as="card" t-key="card.key" type="button"
+      t-att-class="'sm-luma-kpi-card' + (state.statusTab === card.key ? ' is-active' : '')"
+      t-att-aria-pressed="state.statusTab === card.key ? 'true' : 'false'"
+      t-on-click="() =&gt; this.setStatusTab(card.key)">
+      <div class="sm-luma-kpi-head">
+       <span class="sm-luma-kpi-title">
+        <t t-if="card.key === 'all'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'coins'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
+        <t t-elif="card.key === 'quote'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'ledger'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
+        <t t-elif="card.key === 'to_deliver'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'calendar-check'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
+        <t t-else="" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'receipt-cost'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
+        <span class="sm-luma-kpi-label" t-esc="card.label"/>
+       </span>
+       <span class="sm-luma-kpi-sub" t-esc="card.sub"/>
+      </div>
+      <div class="sm-luma-kpi-panel">
+       <div class="sm-luma-kpi-val-row">
+        <strong t-att-class="'sm-luma-kpi-val' + (card.isBrand ? ' is-brand' : '')">
+         <AnimatedAmount value="card.value"/>
+        </strong>
+       </div>
+       <div class="sm-luma-kpi-viz">
+        <t t-if="card.isHero and card.spark">
+         <svg class="sm-luma-kpi-spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+           <linearGradient id="soHeroSparkGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#009B0F" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#009B0F" stop-opacity="0.01"/>
+           </linearGradient>
+          </defs>
+          <path t-att-d="card.spark.area" fill="url(#soHeroSparkGrad)"/>
+          <path t-att-d="card.spark.line" fill="none" stroke="#009B0F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle t-att-cx="card.spark.endX" t-att-cy="card.spark.endY" r="3" fill="#009B0F" stroke="#ffffff" stroke-width="1.2"/>
+         </svg>
+         <div class="sm-luma-kpi-spark-note">
+          <span t-esc="card.sparkLeft"/>
+          <span t-esc="card.sparkRight"/>
+         </div>
+        </t>
+        <t t-else="">
+         <div t-att-class="'sm-luma-kpi-bar' + (!card.segments.length ? ' is-empty' : '')" aria-hidden="true">
+          <span t-foreach="card.segments" t-as="seg" t-key="seg.key" t-att-style="'flex-grow:' + seg.flex + ';background:' + seg.color" t-att-title="seg.label + ': ' + seg.pct + '%'"/>
+         </div>
+         <div class="sm-luma-kpi-legend">
+          <div t-foreach="card.segments" t-as="seg" t-key="seg.key" class="sm-luma-leg-item">
+           <i t-att-style="'background:' + seg.color"/>
+           <span t-esc="seg.label"/>
+           <b t-esc="seg.pct + '%'"/>
+          </div>
+         </div>
+        </t>
+       </div>
+       <div class="sm-luma-kpi-foot">
+        <span t-esc="card.footer"/>
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+       </div>
+      </div>
+     </button>
+ </t>
+ <t t-name="somot_sales_workspace.Rules">
+        <div t-if="decoratedRules.length" class="po-dg-fp-rules">
+         <div t-foreach="decoratedRules" t-as="rule" t-key="rule.id" class="po-dg-fp-row">
+          <span t-if="rule_index === 0" class="po-dg-fp-where">Where</span>
+          <button t-else="" type="button" class="po-dg-fp-logic" title="Switch And / Or" t-on-click="() =&gt; this.toggleRuleCombinator()" t-esc="state.ruleCombinator === 'all' ? 'And' : 'Or'"/>
+
+          <SomotSelect
+           value="rule.field"
+           options="allAttrs"
+           ariaLabel="'Attribute'"
+           triggerClass="'po-dg-fp-select'"
+           position="'bottom-start'"
+           onChange="(val) =&gt; this.changeRuleField(rule.id, val)"/>
+
+          <SomotSelect
+           value="rule.op"
+           options="getOperatorsForField(rule.field)"
+           ariaLabel="'Operator'"
+           triggerClass="'po-dg-fp-select is-op'"
+           position="'bottom-start'"
+           searchable="false"
+           onChange="(val) =&gt; this.changeRuleOp(rule.id, val)"/>
+
+          <t t-if="ui.isSmall and rule.type === 'multiselect'" t-call="somot_theme.MobileRuleValues"/>
+          <t t-elif="rule.type === 'multiselect'">
+           <SomotSelect
+            value="rule.values[0] || ''"
+            options="getOptionsForField(rule.field)"
+            ariaLabel="'Value'"
+            triggerClass="'po-dg-fp-select is-val'"
+            position="'bottom-end'"
+            onChange="(val) =&gt; this.setRuleSingleValue(rule.id, val)"/>
+          </t>
+          <input t-elif="rule.type === 'number'" type="number" class="po-dg-fp-input" placeholder="Amount…"
+           t-att-value="rule.value" t-on-input="(ev) =&gt; this.setRuleScalarValue(rule.id, ev.target.value)"/>
+          <SomotCalendarPicker t-elif="rule.type === 'date'"
+           mode="'single'"
+           value="rule.value"
+           placeholder="'Select date…'"
+           ariaLabel="'Filter date'"
+           triggerClass="'po-dg-fp-input sm-rc-inline-trigger'"
+           position="'bottom-end'"
+           showPresets="false"
+           allowClear="true"
+           clearLabel="'Clear date'"
+           onChange="(val) =&gt; this.setRuleScalarValue(rule.id, val)"/>
+          <input t-else="" type="text" class="po-dg-fp-input" placeholder="Value…"
+           t-att-value="rule.value" t-on-input="(ev) =&gt; this.setRuleScalarValue(rule.id, ev.target.value)"/>
+
+          <t t-if="ui.isSmall and rule.type === 'date'" t-call="{{this.mobileLabels.quickDates}}"/>
+          <button type="button" class="po-dg-fp-rm" aria-label="Remove condition" t-on-click="() =&gt; this.removeCustomRule(rule.id)">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+         </div>
+        </div>
+ </t>
+ <t t-name="somot_sales_workspace.QuickDates">
+           <div class="po-dg-quick-dates">
+            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'today')">Today</button>
+            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'last7')">7d ago</button>
+            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'thisMonth')">This month</button>
+            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'last30')">30d ago</button>
+           </div>
  </t>
 </templates>

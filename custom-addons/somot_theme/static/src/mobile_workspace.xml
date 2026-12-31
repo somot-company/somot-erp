@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+ <t t-name="somot_theme.MobileWorkspace">
+  <t t-set="tbl" t-value="this.filteredTable"/>
+  <t t-set="chips" t-value="this.mobileChips"/>
+  <t t-set="sel" t-value="this.selectionSummary"/>
+  <header class="sm-ios-head">
+   <h1 class="sm-ios-title" t-ref="mobile-title" t-esc="this.mobileLabels.title"/>
+   <div class="sm-ios-head-actions">
+    <button class="sm-ios-round sm-ios-filter" aria-label="Filter and view options" aria-haspopup="dialog"
+     t-att-aria-expanded="state.mobileSheet === 'filters' ? 'true' : 'false'"
+     t-on-click="(ev) => this.openMobileSheet('filters', ev)">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+     <b t-if="chips.length" class="sm-ios-badge" t-esc="chips.length"/>
+    </button>
+    <button class="sm-ios-round is-primary sm-ios-new" t-att-aria-label="this.mobileLabels.newRecord" t-on-click="() => this.openForm(null)">
+     <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+    </button>
+   </div>
+  </header>
+  <button class="sm-ios-summary" aria-haspopup="dialog" t-att-disabled="!state.kpis"
+   t-att-aria-expanded="state.mobileSheet === 'overview' ? 'true' : 'false'" t-on-click="(ev) => this.openMobileSheet('overview', ev)">
+   <span t-if="!state.kpis">Orders</span>
+   <t t-else=""><span><t t-esc="tbl.matchedCount"/> orders</span><b t-esc="tbl.filteredSumDisplay"/></t><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+  </button>
+  <div class="sm-ios-search" t-att-class="{'is-active': state.searching || state.query}">
+   <label class="sm-ios-search-field">
+    <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'search'"/><t t-set="extraClass" t-value="''"/></t>
+    <input type="search" t-ref="mobile-search" t-att-aria-label="'Search ' + this.mobileLabels.noun" placeholder="Search"
+     t-att-value="state.query" t-on-input="(ev) => this.setQuery(ev.target.value)"
+     t-on-focus="() => this.state.searching = true" t-on-blur="() => this.state.searching = false"/>
+    <button t-if="state.query" class="sm-ios-search-clear" aria-label="Clear search" t-on-click.prevent="() => this.setQuery('')"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t></button>
+   </label>
+   <button t-if="state.searching || state.query" class="sm-ios-search-cancel" t-on-mousedown.prevent="" t-on-click="cancelSearch">Cancel</button>
+  </div>
+  <div class="sm-ios-segment" role="group" aria-label="Order status" t-att-style="'--sm-seg-index:' + this.segmentIndex + ';--sm-seg-count:4'">
+   <button t-foreach="this.segments" t-as="seg" t-key="seg.key" class="sm-ios-seg"
+    t-att-class="{'is-active': state.statusTab === seg.key}" t-att-aria-pressed="state.statusTab === seg.key ? 'true' : 'false'"
+    t-on-click="() => this.setStatusTab(seg.key)" t-esc="seg.label"/>
+  </div>
+  <div class="sm-ios-chips" t-if="chips.length">
+   <button t-foreach="chips" t-as="chip" t-key="chip.key" class="sm-ios-chip" t-on-click="chip.remove"><t t-esc="chip.label"/><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t></button>
+   <button class="sm-ios-chip" t-on-click="clearMobileFilters">Clear all</button>
+  </div>
+  <div t-if="state.error" class="sm-ios-empty is-error" role="alert">
+   <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'refresh'"/><t t-set="extraClass" t-value="''"/></t><h2>Could not load orders</h2><p t-esc="state.error"/><button class="sm-ios-text-btn" t-on-click="load">Try again</button>
+  </div>
+  <div t-if="state.busy and !state.orders.length" class="sm-ios-list is-skeleton" aria-hidden="true">
+   <div t-foreach="[1,2,3,4,5,6]" t-as="n" t-key="n" class="sm-ios-row"><span class="sm-ios-sk is-a"/><span class="sm-ios-sk is-b"/></div>
+  </div>
+  <t t-elif="tbl.matchedCount">
+   <div class="sm-ios-list" role="list">
+    <t t-foreach="tbl.displayItems" t-as="row" t-key="row.isGroup ? row.key : row.id">
+     <button t-if="row.isGroup" t-att-class="'sm-ios-group is-lvl-' + row.level"
+      t-att-aria-expanded="row.isCollapsed ? 'false' : 'true'" t-on-click="() => this.toggleGroupExpand(row.path)">
+      <strong t-esc="row.label"/><span t-esc="row.count"/><b t-esc="row.subtotalDisplay"/>
+      <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+     </button>
+     <div t-else="" class="sm-ios-row sm-ios-swipe" role="listitem" t-on-scroll="onSwipeScroll" t-att-class="{'is-checked': this.isRowSelected(row.id)}">
+      <t t-set="status" t-value="this.mobileStatus(row)"/>
+      <input t-if="state.selecting" type="checkbox" class="sm-ios-check" t-att-aria-label="'Select ' + row.name"
+       t-att-checked="this.isRowSelected(row.id)" t-on-change="() => this.toggleRowSelection(row.id)"/>
+      <button class="sm-ios-row-main" t-on-click="() => this.state.selecting ? this.toggleRowSelection(row.id) : this.openDrawer(row.id)">
+       <span class="sm-ios-line"><strong class="sm-ios-name" t-esc="row.partnerName"/><b class="sm-ios-amount" t-esc="row.totalDisplay"/></span>
+       <span class="sm-ios-line is-sub">
+        <span class="sm-ios-meta"><t t-if="row.starred">★ </t><t t-esc="row.name"/> · <t t-esc="this.shortDate(row.dateOrder)"/><t t-if="state.multiCompany and row.companyName"> · <t t-esc="row.companyName"/></t></span>
+        <span t-att-class="'sm-ios-status ' + status.tone"><i/><t t-esc="status.label"/></span>
+       </span>
+      </button>
+      <div t-if="!state.selecting" class="sm-ios-swipe-actions" aria-hidden="true">
+       <button class="sm-ios-swipe-btn is-star" tabindex="-1" t-on-click="(ev) => this.swipeAction(ev, row.id, 'star')">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z"/></svg>
+        <span t-esc="row.starred ? 'Unstar' : 'Star'"/>
+       </button>
+       <button class="sm-ios-swipe-btn is-select" tabindex="-1" t-on-click="(ev) => this.swipeAction(ev, row.id, 'select')">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check-circle'"/><t t-set="extraClass" t-value="''"/></t>
+        <span>Select</span>
+       </button>
+      </div>
+     </div>
+    </t>
+   </div>
+   <button t-if="tbl.page &lt; tbl.pageCount" class="sm-ios-more" t-ref="mobile-more" t-on-click="showMore">Show more</button>
+   <p t-else="" class="sm-ios-end"><t t-esc="tbl.matchedCount"/> orders</p>
+  </t>
+  <div t-elif="!state.error" class="sm-ios-empty" role="status">
+   <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'search'"/><t t-set="extraClass" t-value="''"/></t><h2>No orders found</h2><p>Try a different search or date range.</p>
+   <button class="sm-ios-text-btn" t-on-click="clearMobileFilters">Clear filters</button>
+  </div>
+  <div t-if="state.selecting" class="sm-ios-bulk" role="region" aria-label="Bulk actions">
+   <div class="sm-ios-bulk-head">
+    <span class="sm-ios-bulk-info"><t t-esc="state.selectedIds.length"/> selected<t t-if="sel"> · <t t-esc="sel.totalDisplay"/></t></span>
+    <button class="sm-ios-text-btn" t-on-click="finishSelection">Done</button>
+   </div>
+   <div class="sm-ios-bulk-actions">
+    <button class="sm-ios-btn" t-att-aria-pressed="tbl.allVisibleSelected ? 'true' : 'false'" t-on-click="toggleSelectAllVisible">Select visible</button>
+    <t t-if="sel">
+     <button t-if="sel.confirmable" class="sm-ios-btn is-primary" t-att-disabled="state.actionBusy" t-on-click="() => this.runBulkAction('confirm')">Confirm (<t t-esc="sel.confirmable"/>)</button>
+     <button class="sm-ios-btn" t-att-disabled="state.actionBusy" t-on-click="() => this.runBulkAction('print_pdf')">Print PDF</button>
+     <button class="sm-ios-btn" t-on-click="() => this.runBulkAction('export_csv')">Export CSV</button>
+     <button class="sm-ios-btn" t-on-click="clearSelection">Clear</button>
+    </t>
+   </div>
+  </div>
+  <t t-if="state.mobileSheet" t-portal="'body'">
+   <button class="sm-ios-scrim" aria-label="Close" tabindex="-1" t-on-click="closeMobileSheet"/>
+   <section class="sm-ios-sheet" t-att-class="{'is-large': state.mobileSheet === 'filters'}" role="dialog" aria-modal="true" t-att-aria-labelledby="this.mobileLabels.headingId">
+    <header class="sm-ios-sheet-head">
+     <h2 t-att-id="this.mobileLabels.headingId" tabindex="-1" t-esc="state.mobileSheet === 'filters' ? 'Filter' : this.mobileLabels.title + ' overview'"/>
+     <button class="sm-ios-sheet-done" t-on-click="closeMobileSheet">Done</button>
+    </header>
+    <div class="sm-ios-sheet-body">
+     <section t-if="state.mobileSheet === 'overview'" class="sm-luma-kpi-grid" t-att-aria-label="this.mobileLabels.title + ' key metrics'">
+      <t t-call="{{this.mobileLabels.cards}}"/>
+     </section>
+     <t t-else="" t-call="somot_theme.MobileWorkspaceFilters"/>
+    </div>
+   </section>
+  </t>
+ </t>
+ <t t-name="somot_theme.MobileWorkspaceFilters">
+  <h3 class="sm-ios-group-label">Status</h3>
+  <div class="sm-ios-card">
+   <button t-foreach="this.statusTabs" t-as="item" t-key="item.key" class="sm-ios-opt"
+    t-att-class="{'is-active': state.statusTab === item.key}" t-att-aria-pressed="state.statusTab === item.key ? 'true' : 'false'"
+    t-on-click="() => this.setStatusTab(item.key)">
+    <span t-esc="item.label"/><small t-esc="item.count"/><t t-if="state.statusTab === item.key"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="''"/></t></t>
+   </button>
+  </div>
+  <h3 class="sm-ios-group-label">Order date</h3>
+  <div class="sm-ios-card">
+   <SomotCalendarPicker mode="'range'" from="state.from" to="state.to" label="this.rangeLabel"
+    placeholder="'All dates'" ariaLabel="'Filter by order date'" triggerClass="'sm-ios-opt'"
+    allowClear="true" onChange="this.onOrderDateRangeChange"/>
+   <button t-if="state.from or state.to" class="sm-ios-opt" t-on-click="clearDateRange">Clear dates</button>
+  </div>
+  <h3 class="sm-ios-group-label">Quick filters</h3>
+  <div class="sm-ios-card">
+   <button t-foreach="this.presetDefs" t-as="item" t-key="item.key" class="sm-ios-opt"
+    t-att-class="{'is-active': this.isPresetActive(item.key)}" t-att-aria-pressed="this.isPresetActive(item.key) ? 'true' : 'false'"
+    t-on-click="() => this.togglePreset(item.key)">
+    <span t-esc="item.label"/><small t-esc="item.count"/><t t-if="this.isPresetActive(item.key)"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="''"/></t></t>
+   </button>
+  </div>
+  <h3 class="sm-ios-group-label">Saved views</h3>
+  <div class="sm-ios-card">
+   <div t-foreach="state.savedViews" t-as="view" t-key="view.id" class="po-dg-view-row">
+    <button class="sm-ios-opt" t-att-class="{'is-active': state.activeViewId === view.id}"
+     t-att-aria-pressed="state.activeViewId === view.id ? 'true' : 'false'" t-on-click="() => this.applySavedView(view)">
+     <span t-esc="view.name"/><small t-if="view.shared">Team</small><t t-if="state.activeViewId === view.id"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="''"/></t></t>
+    </button>
+    <button t-if="view.canDelete" class="po-dg-view-remove" t-att-aria-label="'Delete ' + view.name" t-on-click="() => this.deleteSavedView(view.id)">Delete</button>
+   </div>
+   <input type="text" class="po-dg-save-input" t-model="state.saveViewName" aria-label="View name" placeholder="View name"/>
+   <label class="po-dg-save-check"><input type="checkbox" t-model="state.saveViewShared"/><span>Share with team</span></label>
+   <button class="sm-ios-opt" t-att-disabled="!state.saveViewName.trim() || state.saveViewBusy" t-on-click="saveCurrentView">Save current view</button>
+  </div>
+  <h3 class="sm-ios-group-label">Sort</h3>
+  <div class="sm-ios-card">
+   <button t-foreach="this.mobileSortOptions" t-as="item" t-key="item.key" class="sm-ios-opt"
+    t-att-class="{'is-active': state.sortKey === item.key}" t-att-aria-pressed="state.sortKey === item.key ? 'true' : 'false'"
+    t-on-click="() => this.toggleSort(item.key)">
+    <span t-esc="item.label"/><small t-esc="state.sortKey !== item.key ? '' : state.sortDir === 'ascending' ? 'Ascending' : 'Descending'"/><t t-if="state.sortKey === item.key"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="''"/></t></t>
+   </button>
+  </div>
+  <h3 class="sm-ios-group-label">Group by</h3>
+  <div class="sm-ios-card">
+   <button t-foreach="this.groupOptions" t-as="item" t-key="item.key" class="sm-ios-opt"
+    t-att-class="{'is-active': this.groupOrderIndex(item.key)}" t-att-aria-pressed="this.groupOrderIndex(item.key) ? 'true' : 'false'"
+    t-on-click="() => this.toggleGroupBy(item.key)">
+    <span t-esc="item.label"/><small t-esc="this.groupOrderIndex(item.key) || ''"/><t t-if="this.groupOrderIndex(item.key)"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="''"/></t></t>
+   </button>
+  </div>
+  <div t-if="state.groupBy.length" class="sm-ios-card">
+   <button class="sm-ios-opt" t-on-click="expandAllGroups">Expand all groups</button>
+   <button class="sm-ios-opt" t-on-click="collapseAllGroups">Collapse all groups</button>
+   <button class="sm-ios-opt" t-on-click="clearGroupBy">Clear grouping</button>
+  </div>
+  <h3 class="sm-ios-group-label">Advanced conditions</h3>
+  <div class="sm-ios-card">
+   <t t-call="{{this.mobileLabels.rules}}"/>
+   <button class="sm-ios-opt" t-att-aria-expanded="state.attrPickerOpen ? 'true' : 'false'" t-on-click="() => this.state.attrPickerOpen = !this.state.attrPickerOpen">Add condition</button>
+   <t t-if="state.attrPickerOpen">
+    <input type="search" class="po-dg-save-input" placeholder="Search conditions" aria-label="Search conditions" t-model="state.attrQuery"/>
+    <button class="sm-ios-opt" t-foreach="this.availableAttrs" t-as="attr" t-key="attr.key"
+     t-on-click="() => this.addRuleForAttr(attr.key)" t-esc="attr.label"/>
+   </t>
+  </div>
+  <h3 class="sm-ios-group-label">Actions</h3>
+  <div class="sm-ios-card">
+   <button class="sm-ios-opt" t-on-click="() => this.mobileAction('select')"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check-circle'"/><t t-set="extraClass" t-value="''"/></t>Select orders</button>
+   <button class="sm-ios-opt" t-att-disabled="state.busy" t-on-click="() => this.mobileAction('refresh')"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'refresh'"/><t t-set="extraClass" t-value="''"/></t>Refresh</button>
+   <button class="sm-ios-opt" t-on-click="() => this.mobileAction('export')"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>Export CSV</button>
+   <button class="sm-ios-opt" t-on-click="() => this.mobileAction('list')"><t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>Open standard list</button>
+  </div>
+ </t>
+ <t t-name="somot_theme.MobileRuleValues">
+   <button class="sm-ios-opt" t-att-aria-expanded="state.editingRuleId === rule.id ? 'true' : 'false'"
+    t-on-click="() => this.togglePillValueMenu(rule.id)">
+    <span t-foreach="rule.valuePills" t-as="pill" t-key="pill.value" t-esc="pill.label"/>
+    <span t-if="!rule.valuePills.length">Select values</span>
+   </button>
+   <div t-if="state.editingRuleId === rule.id">
+    <input type="search" class="po-dg-save-input" placeholder="Search" aria-label="Search values" t-model="state.pillValQuery"/>
+    <button class="sm-ios-opt" t-foreach="this.getFilteredOptionsForField(rule.field)" t-as="opt" t-key="opt.value"
+     t-att-aria-pressed="this.isRuleValueSelected(rule, opt.value) ? 'true' : 'false'"
+     t-att-class="{'is-active': this.isRuleValueSelected(rule, opt.value)}"
+     t-on-click="() => this.toggleRuleValue(rule.id, opt.value)">
+     <span t-esc="opt.label"/>
+     <t t-if="this.isRuleValueSelected(rule, opt.value)" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="''"/></t>
+    </button>
+   </div>
+ </t>
+</templates>

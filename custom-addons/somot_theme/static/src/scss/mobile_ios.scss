@@ -18,6 +18,11 @@
   50% { opacity: 0.42; }
  }
 
+ @keyframes smIosPinIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+ }
+
  body.somot-shell-active {
   // ---- Canonical phone typography & colour tokens (single source of truth) ----
   --sm-ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
@@ -53,6 +58,12 @@
   --sm-ios-neutral-text: #54545C;
   --sm-ios-warn: var(--sm-ios-warn-text);
   --sm-ios-danger: var(--sm-ios-danger-text);
+
+  // Swipe row action fills (white text contrast >= 4.5:1)
+  --sm-ios-swipe-star: #C04A00;
+  --sm-ios-swipe-star-pressed: #A03E00;
+  --sm-ios-swipe-select: #636366;
+  --sm-ios-swipe-select-pressed: #48484A;
 
   // Glass & elevation
   --sm-ios-glass: rgba(250, 250, 252, 0.82);
@@ -202,8 +213,8 @@
    &:not(:has(.sm-drawer)) > .o_navbar {
     background: linear-gradient(to bottom, rgba(242, 242, 247, 0.92) 0%, rgba(242, 242, 247, 0.74) 72%, rgba(242, 242, 247, 0) 100%) !important;
     border-bottom: 0 !important;
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
     transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 
     // Soft progressive fade edge so scrolled cards dissolve under the top bar.
@@ -238,7 +249,10 @@
 
    &.sm-ios-title-collapsed {
     &:not(:has(.sm-drawer)) > .o_navbar {
-     background: linear-gradient(to bottom, rgba(242, 242, 247, 0.96) 0%, rgba(242, 242, 247, 0.84) 76%, rgba(242, 242, 247, 0.16) 100%) !important;
+     background: linear-gradient(to bottom, rgba(242, 242, 247, 0.96) 0%, rgba(242, 242, 247, 0.88) 100%) !important;
+
+     // The sticky segment sits here, so no fade over it.
+     &::after { content: none; }
     }
 
     .o_main_navbar .sm-mobile-app-identity,
@@ -250,11 +264,9 @@
 
    .o_action_manager .sm-luma-workspace.sm-ios-page,
    .sm-ios-page {
+    // Sticky children are measured from this padding, so the segment keeps top: 0
+    // and stops right under the header.
     padding-top: var(--sm-header-height) !important;
-
-    .sm-ios-segment {
-     top: var(--sm-header-height);
-    }
    }
   }
 
@@ -266,7 +278,7 @@
 
    .o_action_manager .sm-ios-page,
    .sm-ios-page {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
    }
   }
 
@@ -319,7 +331,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    min-height: 62px;
     padding: 6px 16px 12px;
+    box-sizing: border-box;
     min-width: 0;
    }
 
@@ -700,6 +714,26 @@
      font-weight: 600;
     }
 
+    // Thin iOS-style dividers between inactive adjacent segments only.
+    & + .sm-ios-seg::before {
+     content: "";
+     position: absolute;
+     left: 0;
+     top: 50%;
+     width: 1px;
+     height: 16px;
+     border-radius: 1px;
+     background: var(--sm-ios-hairline);
+     transform: translateY(-50%);
+     pointer-events: none;
+     transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &.is-active + .sm-ios-seg::before,
+    & + .sm-ios-seg.is-active::before {
+     opacity: 0;
+    }
+
     &:focus-visible {
      outline: 2px solid var(--sm-ios-brand);
      outline-offset: -4px;
@@ -709,6 +743,7 @@
    // ---- Active filter chips (44px touch target, 32px visual pill) ----
    .sm-ios-chips {
     display: flex;
+    flex: 0 0 auto; // the page is a flex column and would squeeze this scroller
     flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
@@ -797,6 +832,7 @@
     border-radius: var(--sm-ios-r-card);
     background: var(--sm-ios-surface);
     overflow: hidden;
+    isolation: isolate;
     box-shadow: none;
    }
 
@@ -822,7 +858,7 @@
     }
 
     &.is-checked {
-     background: var(--sm-ios-brand-tint);
+     background: #EFF9F0;
     }
 
     &:has(> .sm-ios-check) .sm-ios-row-main {
@@ -833,6 +869,7 @@
    .sm-ios-check {
     position: relative;
     flex: 0 0 44px;
+    align-self: center;
     width: 44px;
     height: 44px;
     min-width: 44px;
@@ -901,6 +938,7 @@
     color: inherit;
     text-align: left;
     box-shadow: none;
+    box-sizing: border-box;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -942,14 +980,14 @@
     letter-spacing: 0;
    }
 
-   // Amounts are the strongest typographic anchor on each order row.
+   // Amounts stay calm and tabular on each order row (weight 600 at 17px).
    .sm-ios-amount {
     flex: 0 0 auto;
     white-space: nowrap;
     color: var(--sm-ios-text);
     font-size: 17px;
     line-height: 22px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
     text-align: right;
@@ -1017,6 +1055,139 @@
     }
    }
 
+   // ---- CSS-only horizontal scroll-snap swipe rows (Star + Select) ----
+   .sm-ios-row.sm-ios-swipe {
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+     display: none;
+    }
+
+    &:first-child {
+     border-top-left-radius: inherit;
+     border-top-right-radius: inherit;
+    }
+
+    &:last-child {
+     border-bottom-left-radius: inherit;
+     border-bottom-right-radius: inherit;
+    }
+
+    > .sm-ios-row-main {
+     flex: 0 0 100%;
+     width: 100%;
+     min-width: 100%;
+     max-width: 100%;
+     scroll-snap-align: start;
+     scroll-snap-stop: always;
+    }
+
+    // Selection mode: checkbox + main fill exact visible row width with no horizontal scroll.
+    &:has(> .sm-ios-check) {
+     overflow-x: hidden;
+     scroll-snap-type: none;
+
+     > .sm-ios-row-main {
+      flex: 1 1 0%;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+     }
+    }
+   }
+
+   .sm-ios-swipe-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    padding: 6px 6px 6px 0;
+    align-items: stretch;
+    scroll-snap-align: end;
+    scroll-snap-stop: always;
+   }
+
+   .sm-ios-swipe-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: 0 0 74px;
+    width: 74px;
+    min-width: 74px;
+    min-height: 56px;
+    margin: 0;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: var(--sm-ios-r-tile);
+    color: #FFFFFF;
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-align: center;
+    box-shadow: none;
+    box-sizing: border-box;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    > svg {
+     width: 20px;
+     height: 20px;
+     flex: 0 0 20px;
+     color: #FFFFFF;
+    }
+
+    > i {
+     font-size: 18px;
+     line-height: 20px;
+     color: #FFFFFF;
+    }
+
+    > span {
+     display: block;
+     max-width: 100%;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+     font-size: 12px;
+     line-height: 15px;
+     font-weight: 600;
+     color: #FFFFFF;
+    }
+
+    &.is-star {
+     background: var(--sm-ios-swipe-star);
+
+     &:active {
+      background: var(--sm-ios-swipe-star-pressed);
+     }
+    }
+
+    &.is-select {
+     background: var(--sm-ios-swipe-select);
+
+     &:active {
+      background: var(--sm-ios-swipe-select-pressed);
+     }
+    }
+
+    &:focus-visible {
+     outline: 2px solid #FFFFFF;
+     outline-offset: -3px;
+    }
+   }
+
    // ---- Grouped list accordion header rows ----
    .sm-ios-group {
     position: relative;
@@ -1029,7 +1200,7 @@
     padding: 12px 16px;
     border: 0;
     border-radius: 0;
-    background: #F9F9FB;
+    background: #EFEFF4;
     color: var(--sm-ios-text);
     text-align: left;
     box-shadow: none;
@@ -1077,6 +1248,9 @@
      line-height: 18px;
      font-weight: 400;
      font-variant-numeric: tabular-nums;
+     padding: 2px 7px;
+     border-radius: 999px;
+     background: var(--sm-ios-surface);
     }
 
     > b {
@@ -1345,6 +1519,126 @@
     &.is-danger {
      background: var(--sm-ios-danger-bg);
      color: var(--sm-ios-danger-text);
+    }
+   }
+  }
+
+  // ---- Pinned header actions when large title collapses into top bar ----
+  // Stacks at z-index 1032 (above .o_navbar 1031, below .sm-ios-scrim 1035 / .sm-ios-sheet 1036).
+  &.sm-ios-large-title.sm-ios-title-collapsed {
+   .o_main_navbar .somot-header-apps {
+    padding-inline-end: calc(96px + env(safe-area-inset-right, 0px));
+    box-sizing: border-box;
+   }
+
+   .o_main_navbar .sm-mobile-app-identity,
+   .o_main_navbar .somot-breadcrumb-app {
+    max-width: calc(100vw - 176px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+
+    > span {
+     min-width: 0;
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+    }
+
+    > i {
+     flex: 0 0 auto;
+    }
+   }
+
+   .sm-ios-page .sm-ios-head > .sm-ios-head-actions {
+    position: fixed;
+    top: var(--sm-mobile-safe-top, 0px);
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    z-index: 1032;
+    height: 54px;
+    gap: 0;
+    animation: smIosPinIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    // Keep 44x44px hit area while rendering a 36x36px visual circle via ::before.
+    .sm-ios-round {
+     isolation: isolate;
+     border-color: transparent;
+     background: transparent;
+     box-shadow: none;
+
+     &::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      z-index: 0;
+      border: 0.5px solid var(--sm-ios-outline);
+      border-radius: 999px;
+      background: var(--sm-ios-surface);
+      box-shadow: var(--sm-ios-shadow-btn);
+      pointer-events: none;
+      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+     }
+
+     > svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 17px;
+     }
+
+     &:active:not(:disabled) {
+      background: transparent;
+
+      &::before {
+       background: var(--sm-ios-pressed);
+      }
+     }
+
+     &:focus-visible {
+      outline-offset: -2px;
+     }
+
+     &.is-primary {
+      background: transparent;
+      box-shadow: none;
+
+      &::before {
+       border-color: transparent;
+       background: var(--sm-ios-brand-strong);
+       box-shadow: var(--sm-ios-shadow-brand-btn);
+      }
+
+      &:active:not(:disabled) {
+       background: transparent;
+
+       &::before {
+        background: var(--sm-ios-brand-pressed);
+       }
+      }
+     }
+    }
+
+    .sm-ios-badge {
+     top: 1px;
+     right: 1px;
+    }
+   }
+
+   // Hide pinned header buttons while a sheet, the drawer or selection mode is open.
+   &.sm-ios-selecting,
+   &.sm-ios-sheet-open,
+   &.sm-drawer-open,
+   &:has(.sm-drawer),
+   &:has(> .sm-ios-sheet),
+   &:has(.o_bottom_sheet),
+   &:has(dialog[open]) {
+    .o_main_navbar .somot-header-apps {
+     padding-inline-end: 0;
+    }
+
+    .o_main_navbar .sm-mobile-app-identity,
+    .o_main_navbar .somot-breadcrumb-app {
+     max-width: 100%;
+    }
+
+    .sm-ios-page .sm-ios-head > .sm-ios-head-actions {
+     display: none;
     }
    }
   }
@@ -1651,6 +1945,9 @@
     .sm-ios-segment::after,
     .sm-ios-segment::before,
     .sm-ios-list,
+    .sm-ios-list > .sm-ios-row.sm-ios-swipe:first-child,
+    .sm-ios-list > .sm-ios-row.sm-ios-swipe:last-child,
+    .sm-ios-swipe-btn,
     .sm-ios-empty {
      corner-shape: squircle;
     }
@@ -1675,8 +1972,13 @@
    .o_main_navbar .somot-breadcrumb-app {
     transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
    }
+
+   &.sm-ios-title-collapsed .sm-ios-page .sm-ios-head > .sm-ios-head-actions {
+    animation: none;
+   }
   }
 
+  .o_action_manager .sm-luma-workspace.sm-ios-page,
   .sm-ios-page {
    .sm-ios-round,
    .sm-ios-btn {
@@ -1689,6 +1991,7 @@
    }
 
    .sm-ios-segment::before,
+   .sm-ios-seg + .sm-ios-seg::before,
    .sm-ios-group > svg {
     transition: none;
    }

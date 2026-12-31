@@ -1,5 +1,6 @@
 /** @odoo-module **/
-import { Component, onWillStart, useEffect, useRef, useState } from "@odoo/owl";
+import { MobileWorkspace } from "@somot_theme/mobile_workspace";
+import { useEffect, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { user } from "@web/core/user";
@@ -82,7 +83,7 @@ function defaultColumnsState() {
     return out;
 }
 
-export class SalesWorkspace extends Component {
+export class SalesWorkspace extends MobileWorkspace {
     static template = "somot_sales_workspace.Overview";
     static path = "sales-workspace";
     static displayName = "Sales Workspace";
@@ -96,7 +97,6 @@ export class SalesWorkspace extends Component {
         this.sheetDialog = useRef("so-sheet-dialog");
         this.searchInputRef = useRef("so-search-input");
         this.defaultViewApplied = false;
-        this.ruleSeq = 1;
 
         this.state = useState({
             busy: false,
@@ -198,31 +198,42 @@ export class SalesWorkspace extends Component {
             () => [this.state.selectedId],
         );
 
-        useEffect(
-            () => {
-                const onKey = (ev) => {
-                    if (ev.key === "Escape") {
-                        if (this.state.editingRuleId || this.state.filterPopoverOpen) {
-                            this.closeAllPopovers();
-                            return;
-                        }
-                    }
-                    if (ev.key !== "/" || ev.ctrlKey || ev.metaKey || ev.altKey || this.state.selectedId) return;
-                    const t = ev.target;
-                    if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
-                    const el = this.searchInputRef.el;
-                    if (!el) return;
-                    ev.preventDefault();
-                    el.focus();
-                    el.scrollIntoView({ behavior: "smooth", block: "center" });
-                };
-                window.addEventListener("keydown", onKey);
-                return () => window.removeEventListener("keydown", onKey);
-            },
-            () => [],
-        );
+        this.setupMobileWorkspace();
+    }
 
-        onWillStart(() => this.load());
+    get mobileLabels() {
+        return {
+            title: "Sales", noun: "sales orders", newRecord: "New sales order",
+            headingId: "sm-so-sheet-heading",
+            cards: "somot_sales_workspace.Cards", rules: "somot_sales_workspace.Rules",
+            quickDates: "somot_sales_workspace.QuickDates",
+        };
+    }
+
+    get mobileSortOptions() {
+        return [
+            { key: "dateOrder", label: "Order date" }, { key: "amountTotal", label: "Total" },
+            { key: "partnerName", label: "Customer" }, { key: "name", label: "SO reference" },
+        ];
+    }
+
+    get segments() {
+        return [
+            { key: "all", label: "All" }, { key: "quote", label: "Quote" },
+            { key: "to_deliver", label: "To deliver" }, { key: "done", label: "Done" },
+        ];
+    }
+
+    mobileStatus(row) {
+        const tone = value => value === "is-brand" ? "is-success" :
+            ["is-warn", "is-danger", "is-info", "is-success"].includes(value) ? value : "is-neutral";
+        const state = { label: row.stateLabel, tone: tone(row.stateTone) };
+        if (row.state !== "sale") return state;
+        if (row.isOverdue) return { label: "Overdue", tone: "is-danger" };
+        if (["pending", "started", "partial"].includes(row.deliveryStatus) && row.deliveryLabel) {
+            return { label: row.deliveryLabel, tone: tone(row.deliveryTone || "is-info") };
+        }
+        return row.invoiceLabel ? { label: row.invoiceLabel, tone: tone(row.invoiceTone) } : state;
     }
 
     closeAllPopovers() {
@@ -467,10 +478,6 @@ export class SalesWorkspace extends Component {
         return count;
     }
 
-    isRowSelected(id) {
-        return this.state.selectedIds.includes(id);
-    }
-
     lineProgressTag(ln, detail) {
         if (!detail || detail.state !== "sale") return "";
         const qty = Number(ln.qty || 0);
@@ -510,8 +517,7 @@ export class SalesWorkspace extends Component {
         return "All dates";
     }
 
-    async load() {
-        if (this.state.busy) return;
+    async loadOverview() {
         this.state.busy = true;
         this.state.error = "";
         try {
@@ -692,13 +698,6 @@ export class SalesWorkspace extends Component {
         }
     }
 
-    setStatusTab(tab) {
-        this.state.statusTab = this.state.statusTab === tab && tab !== "all" ? "all" : tab;
-        this.state.activeViewId = null;
-        this.state.activeViewEdited = false;
-        this.state.page = 1;
-    }
-
     toggleFilterPopover() {
         const next = !this.state.filterPopoverOpen;
         this.closeAllPopovers();
@@ -711,30 +710,6 @@ export class SalesWorkspace extends Component {
     openAttrPicker() {
         this.state.attrPickerOpen = true;
         this.state.attrQuery = "";
-    }
-
-    addRuleForAttr(fieldKey) {
-        const def = this.getAttrDef(fieldKey);
-        const ops = OPERATORS_BY_TYPE[def.type] || OPERATORS_BY_TYPE.text;
-        const id = `rule-${this.ruleSeq++}`;
-        const opts = def.type === "multiselect" ? this.getOptionsForField(fieldKey) : [];
-        const newRule = {
-            id,
-            field: def.key,
-            type: def.type,
-            op: ops[0].key,
-            values: opts.length ? [opts[0].value] : [],
-            value: "",
-        };
-        this.state.customRules = [...this.state.customRules, newRule];
-        this.state.attrPickerOpen = false;
-        this.state.attrQuery = "";
-        this._markEdited();
-        this.state.page = 1;
-        if (def.type === "multiselect" && !this.state.filterPopoverOpen) {
-            this.state.editingRuleId = id;
-            this.state.pillValQuery = "";
-        }
     }
 
     changeRuleField(ruleId, nextField) {
@@ -886,11 +861,6 @@ export class SalesWorkspace extends Component {
 
     resetColumns() {
         this.state.visibleCols = defaultColumnsState();
-    }
-
-    setQuery(val) {
-        this.state.query = val;
-        this.state.page = 1;
     }
 
     toggleSort(key) {
@@ -1147,28 +1117,7 @@ export class SalesWorkspace extends Component {
         });
 
         const isGrouped = this.state.groupBy.length > 0;
-        let displayItems = [];
-        let visibleRowIds = [];
-        let page = 1;
-        let pageCount = 1;
-        let firstRow = sorted.length ? 1 : 0;
-        let lastRow = sorted.length;
-
-        if (isGrouped) {
-            const decorated = sorted.map((o) => this._decorateRow(o));
-            displayItems = this._buildGroupedItems(decorated, this.state.groupBy);
-            visibleRowIds = displayItems.filter((it) => !it.isGroup).map((it) => it.id);
-        } else {
-            const pageSize = 15;
-            pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
-            page = Math.min(Math.max(1, this.state.page || 1), pageCount);
-            const start = (page - 1) * pageSize;
-            const pageSlice = sorted.slice(start, start + pageSize).map((o) => this._decorateRow(o));
-            displayItems = pageSlice;
-            visibleRowIds = pageSlice.map((it) => it.id);
-            firstRow = sorted.length ? start + 1 : 0;
-            lastRow = Math.min(start + pageSlice.length, sorted.length);
-        }
+        const { displayItems, visibleRowIds, page, pageCount, firstRow, lastRow } = this.tablePage(sorted, isGrouped);
 
         const filteredSum = sorted
             .filter((o) => o.state !== "cancel")
@@ -1195,41 +1144,6 @@ export class SalesWorkspace extends Component {
             activeFilterCount,
             hasAnyActive,
         };
-    }
-
-    get selectionSummary() {
-        const ids = new Set(this.state.selectedIds);
-        if (!ids.size) return null;
-        const selected = (this.state.orders || []).filter((o) => ids.has(o.id));
-        const total = selected.reduce((s, o) => s + Number(o.amountTotal || 0), 0);
-        const confirmable = selected.filter((o) => ["draft", "sent"].includes(o.state)).length;
-        return {
-            count: selected.length,
-            confirmable,
-            totalDisplay: this.fmtMoney(total, this.state.currency),
-            orders: selected,
-        };
-    }
-
-    toggleRowSelection(id) {
-        const cur = this.state.selectedIds;
-        this.state.selectedIds = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-    }
-
-    toggleSelectAllVisible() {
-        const vis = this.filteredTable.visibleRowIds;
-        if (!vis.length) return;
-        if (this.filteredTable.allVisibleSelected) {
-            const visSet = new Set(vis);
-            this.state.selectedIds = this.state.selectedIds.filter((id) => !visSet.has(id));
-        } else {
-            const merged = new Set([...this.state.selectedIds, ...vis]);
-            this.state.selectedIds = [...merged];
-        }
-    }
-
-    clearSelection() {
-        this.state.selectedIds = [];
     }
 
     async toggleStar(orderId) {

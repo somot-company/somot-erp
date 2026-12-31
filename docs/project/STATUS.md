@@ -1123,3 +1123,7 @@ The previous Draft hold is superseded by the owner: settle all old CWH batches i
 ## 2026-12-31 Phone palette, shapes and dropdowns
 
 Phones only (below 768px), desktop unchanged: cool grey page with white cards, tinted status pills, squircle corners where the browser supports `corner-shape`, floating round header buttons. 31 short menus open as an anchored popover; long lists, search pickers and calendars stay bottom sheets with grouped cards, a title and a close button (Odoo's sheet no longer wraps a second card). Verified offline: 20 popup samples at 320, 375 and 430px, Purchase page at 320 to 430px, desktop Purchase comparison at 768 and 1280px, libsass theme build. Three existing tests (`test_count_only_owl`, `test_cwh_demo`, `test_dashboard_review_fixes`) already failed before this work. Not verified: real Odoo, iPhone, dashboards with real data.
+
+## 2026-12-31 Sales phone workspace
+
+Phones only (below 768px): Sales now uses the Purchase phone pattern. The shared logic and templates live in `somot_theme/static/src/mobile_workspace.js` and `.xml`; each workspace supplies its labels, segments, sort options and status mapping. Both pages gain swipe-to-star/select (never a state change), filter and new buttons pinned in the top bar while scrolling, and a sticky status bar that sits directly under the header. Verified offline with Odoo stand-ins at 320-430px; desktop rendering of both pages at 768 and 1280px matched the previous version. Not verified: real Odoo, iPhone. Not deployed.

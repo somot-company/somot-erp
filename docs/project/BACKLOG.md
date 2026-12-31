@@ -953,3 +953,7 @@ The previous Draft hold is superseded by the owner: settle all old CWH batches i
 ## 2026-12-31 Phone palette, shapes and dropdowns
 
 Check on staging with an iPhone: popover position near screen edges, keyboard with search pickers, date picker above the filter sheet, each dashboard's card edges on the grey page. Next, if the owner agrees: grouped form sections, then Sales, Messages and Tasks lists. Owner acceptance pending.
+
+## 2026-12-31 Sales phone workspace
+
+After owner approval, install on staging and check on an iPhone: vertical scrolling over swipeable rows, swipe feel, pinned buttons, Sales filters with real data. Proposed next: Bills/Invoices and Petty Cash, one view at a time. Owner acceptance pending.
