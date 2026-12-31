@@ -6993,3 +6993,47 @@
  text-overflow: ellipsis !important;
  white-space: nowrap !important;
 }
+
+// Phones: keep the first column in view, stop units covering categories, clear the dock.
+@media (max-width: 767.98px) {
+ .somot-cash-overview.sf-v3-dashboard {
+  padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+
+  .sf-v3-expense-table,
+  .sf-op-tx-table {
+   > thead > tr > th:first-child,
+   > tbody > tr > td:first-child:not([colspan]) {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    width: 130px !important;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background-color: #ffffff;
+    box-shadow: 1px 0 0 #ECECEB;
+   }
+   > thead > tr > th:first-child { z-index: 5; background-color: #f7f7f7; }
+  }
+  // Fixed layout hands spare width to column one, so size every column here.
+  .sf-v3-table.sf-v3-expense-table {
+   width: 720px !important;
+   min-width: 720px !important;
+   > thead > tr > th:nth-child(2) { width: 140px; }
+   > thead > tr > th:nth-child(3) { width: 130px; }
+   > thead > tr > th:nth-child(4) { width: 107px; }
+   > thead > tr > th:nth-child(5) { width: 90px; }
+   > thead > tr > th:nth-child(6) { width: 123px; }
+  }
+  .sf-v3-expense-table > tbody > tr > td:nth-child(2):not([colspan]) {
+   overflow: hidden;
+   .sf-v3-bank-pill {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+   }
+  }
+ }
+}

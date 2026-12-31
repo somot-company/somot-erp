@@ -354,3 +354,12 @@
 
  }
 }
+
+// Dashboards scroll themselves, so keep their last rows clear of the fixed dock.
+// reui_luma_kit forces padding: 0 !important, hence the longer selector.
+@media (max-width: 767.98px) {
+  body.somot-shell-active .o_action_manager .sm-cwh-dashboard.sm-luma-workspace,
+  body.somot-shell-active .o_action_manager .sm-revenue-workspace.sm-luma-workspace {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

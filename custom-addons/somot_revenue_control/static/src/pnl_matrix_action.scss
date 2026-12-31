@@ -44,3 +44,24 @@
   max-width: 520px;
   border-radius: 16px;
 }
+
+// Phones: pinned, narrower line names; the header scrolls away; the dock covers nothing.
+@media (max-width: 767.98px) {
+  .sm-pnl-action-shell {
+    > * { flex-shrink: 0; }
+    &::after {
+      content: "";
+      display: block;
+      flex: 0 0 calc(70px + env(safe-area-inset-bottom, 0px));
+    }
+    header.sm-pnl-head { position: static; }
+    // The island writes the column width inline on <col>.
+    .sm-pnl-table col:first-child { width: 140px !important; min-width: 140px !important; }
+    .sm-pnl-table .sm-pnl-pin-left { position: sticky; }
+    .sm-pnl-table .is-line { padding-left: 8px; padding-right: 4px; }
+    .sm-pnl-table .sm-pnl-line-cell { padding-left: 0; padding-right: 0; gap: 4px; }
+    .sm-pnl-table .sm-pnl-line-cell:not(.is-depth-0) { padding-left: 8px; }
+    .sm-pnl-table .sm-pnl-row-ico { display: none; }
+    .sm-pnl-table .sm-pnl-line-name { white-space: normal; overflow-wrap: anywhere; font-size: 13px; }
+  }
+}

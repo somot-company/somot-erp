@@ -160,6 +160,12 @@ body.somot-shell-active .o_account_reconcile_oca:has(.sm-rec-scope-bar) {
   }
  }
 
+ // Phones: let the wrapped scope bar keep its height so the queue cannot cover it.
+ @media (max-width: 767.98px) {
+  > .sm-rec-scope-bar { flex: 0 0 auto; height: auto; }
+  > .o_account_reconcile_oca_selector.o_kanban_renderer { min-height: 0; }
+ }
+
  // --------------------------------------------------------------------------
  // 2. ROW 1: TOP WORKSPACE SCOPE BAR (52px · #FCFCFB)
  // --------------------------------------------------------------------------

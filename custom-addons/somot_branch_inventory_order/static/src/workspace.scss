@@ -1333,6 +1333,28 @@
   .sm-io-progress { width: 100%; justify-content: space-between; }
   .sm-io-step { min-width: 0; flex: 1; }
  }
+
+ // Phones: two full rows of actions, and the last content stays above the dock.
+ @media (max-width: 767.98px) {
+  .sm-io-controlbar { flex-wrap: wrap; gap: 8px; padding: 8px; }
+  .sm-io-cb-left,
+  .sm-io-cb-right { flex: 0 0 100%; min-width: 0; flex-wrap: nowrap; }
+  .sm-io-controlbar .sm-io-btn {
+   min-width: 0;
+   height: 40px;
+   min-height: 40px;
+   padding: 0 6px;
+   font-size: 13px;
+  }
+  .sm-io-cb-right .sm-io-btn-secondary,
+  .sm-io-cb-right .sm-io-btn-primary { flex: 1 1 auto; }
+  .sm-io-cb-right .sm-io-more-trigger { flex: 0 0 40px; width: 40px; padding: 0; }
+  &::after {
+   content: "";
+   display: block;
+   flex: 0 0 calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+ }
 }
 
 // Specificity lock vs legacy somot_theme rules (canvas, focus, table strict contract)

@@ -68,3 +68,17 @@ body.somot-shell-active .o_purchase_dashboard ~ .o_kanban_renderer {
  }
 }
 @media(prefers-reduced-motion:reduce){body.somot-shell-active .o_purchase_dashboard ~ .o_kanban_renderer .o_kanban_record{transition:none;}}
+
+// Phones: RFQ tiles in rows of three and two, with the empty-state helper below them.
+@media (max-width: 767.98px) {
+ body.somot-shell-active .o_purchase_dashboard .g-col-lg-11.grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  > .g-col-12 { grid-column: span 2; }
+  > .g-col-1 { display: none; }
+  > .g-col-1 ~ .g-col-12 { grid-column: span 3; }
+ }
+ body.somot-shell-active .o_purchase_dashboard ~ .o_kanban_renderer {
+  min-height: 0;
+  .o_view_nocontent { position: static; width: 100%; margin-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+ }
+}
