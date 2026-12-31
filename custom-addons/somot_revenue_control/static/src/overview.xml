@@ -1094,12 +1094,12 @@
       <t t-elif="sh.kind === 'sales'">
        <t t-set="sd" t-value="sheetSalesData"/>
        <t t-if="sd">
-        <!-- BAND 1: HERO NET SALES + GROSS -> NET -> SETTLEMENT BRIDGE -->
+        <!-- BAND 1: HERO NET SETTLEMENTS + GROSS -> NET -> SETTLEMENT BRIDGE -->
         <section class="sm-luma-sheet-frame" aria-label="Gross to net settlement bridge">
          <div class="sm-luma-sheet-panel sm-luma-sheet-hero-panel">
           <div class="sm-luma-sheet-hero-top">
            <div class="sm-luma-sheet-hero-val">
-            <span class="sm-luma-sheet-hero-eyebrow">Net sales</span>
+            <span class="sm-luma-sheet-hero-eyebrow">Net settlements</span>
             <strong class="is-brand" t-esc="sd.value"/>
            </div>
            <span t-att-class="'sm-luma-sheet-tag ' + sd.tagTone" t-esc="sd.tagLabel"/>

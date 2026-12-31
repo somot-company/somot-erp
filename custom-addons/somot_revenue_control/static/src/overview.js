@@ -629,16 +629,17 @@ export class RevenueOverview extends Component {
    : "—";
   const activePct = days.length ? Math.round((positive.length / days.length) * 100) : 0;
   const currencyRows = this.tableRows.filter((r) => r.currency_name === currency);
-  const settlementSum = currencyRows.reduce((s, r) => s + Number(r.expected || 0), 0);
-  const netDisplay = !this.state.demo && currencyRows.length
-   ? this.moneyLabel(this.format(settlementSum, currency))
-   : (p?.available
-    ? this.moneyLabel(p.netSalesDisplay)
-    : this.moneyLabel(this.format(currencyRows.reduce((s, r) => s + (r.net_sales || 0), 0), currency)));
+  // Value, change and average all use settlements (expected receipts). `trend` and `kpis` are daily net sales.
+  const settlementRows = this.state.demo ? this.channelBreakdown.rows : currencyRows;
+  const settlementSum = settlementRows.reduce((s, r) => s + Number(r.expected || 0), 0);
+  const hasPrior = currencyRows.length > 0 && currencyRows.every((r) => Number.isFinite(r.prior_expected));
+  const priorSum = hasPrior ? currencyRows.reduce((s, r) => s + r.prior_expected, 0) : 0;
+  const settlementChange = priorSum ? Math.round(((settlementSum - priorSum) / Math.abs(priorSum)) * 1000) / 10 : null;
   return {
    title: "Net Settlements",
-   value: netDisplay,
-   change: p?.available ? p.netSalesChange : null,
+   value: settlementRows.length ? this.moneyLabel(this.format(settlementSum, currency)) : "—",
+   change: this.state.demo ? p?.netSalesChange ?? null : settlementChange,
+   averageDisplay: settlementRows.length && days.length ? this.fmtMoney(settlementSum / days.length, currency) : "—",
    note: p?.available ? (p.provisional ? "Provisional" : "Comparison not available") : "Selected period",
    currency,
    trend: days,
@@ -1188,7 +1189,7 @@ export class RevenueOverview extends Component {
    { key: "costs", label: "Costs", amount: Math.max(0, Number(this.state.pnl?.totalExpenses || 0)), color: "#6366f1" },
    { key: "ebit", label: "Result", amount: Math.max(0, Number(this.state.pnl?.ebit || 0)), color: "#009B0F" },
   ]);
-  const salesSegs = toSegs(ch.rows.slice(0, 4).map((r) => ({ key: r.key, label: r.label, amount: r.netSales, color: r.color })));
+  const salesSegs = toSegs(ch.rows.slice(0, 4).map((r) => ({ key: r.key, label: r.label, amount: r.expected, color: r.color })));
   const dedSegs = toSegs(ded.groups.map((g) => ({ key: g.key, label: g.shortLabel, amount: g.amount, color: g.color })));
   const costSegs = toSegs(prof.groups.slice(0, 4).map((g) => ({ key: g.key, label: g.label.split(" ")[0], amount: g.amount, color: g.color })));
 
@@ -1223,7 +1224,7 @@ export class RevenueOverview extends Component {
     pill: ch.rows.length ? { label: `${ch.rows.length} channels`, tone: "" } : null,
     trend: trendPill(sales.change, false),
     segments: salesSegs,
-    footer: `Avg ${sales.kpis[0].value}/day · ${sales.kpis[2].value} active`,
+    footer: `Avg ${sales.averageDisplay}/day · ${sales.kpis[2].value} active`,
    },
    {
     key: "deductions",
@@ -1398,7 +1399,7 @@ export class RevenueOverview extends Component {
    return {
     kind: "sales",
     eyebrow: "Revenue & channel payout bridge",
-    title: "Net Sales",
+    title: "Net Settlements",
     subtitle: `${unitLbl} · ${period}`,
     returnTo: s.returnTo,
     showBasisSwitch: true,
@@ -1527,7 +1528,7 @@ export class RevenueOverview extends Component {
    tagTone: ebitAmt === null ? "is-warn" : prof.negative ? "is-danger" : "is-brand",
    allocSegments,
    footnote: prof.note || (this.state.includeDrafts ? "Live · includes pending sales and draft bills." : "Posted Company P&L for selected branches."),
-   salesDisplay: this.salesHeroCard.value,
+   salesDisplay: p?.available ? this.moneyLabel(p.netSalesDisplay) : "—",
    cogsDisplay: cs?.cogsTotal || "—",
    cogsHasAmount: cogsAmt !== null,
    cogsPct: pctOfSales(cogsAmt),
@@ -1560,7 +1561,7 @@ export class RevenueOverview extends Component {
   const payoutPct = pctGross(sumSettle);
 
   const allocSegments = this._buildSheetSegments(
-   ch.rows.map((r) => ({ key: r.key, label: r.label, amount: r.netSales, color: r.color })),
+   ch.rows.map((r) => ({ key: r.key, label: r.label, amount: r.expected, color: r.color })),
    ["#009B0F", "#0ea5e9", "#f43f5e", "#f59e0b"],
    4,
   );

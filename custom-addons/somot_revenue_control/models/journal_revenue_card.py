@@ -100,6 +100,14 @@ class RevenueOverviewCompany(models.Model):
             raise ValidationError(_('The start date must be on or before the end date.'))
         return start,end
 
+    @api.model
+    def _somot_previous_period(self, start, end):
+        """Previous whole month(s) for whole months, otherwise the same number of days before."""
+        whole_months=start.day==1 and end.day==calendar.monthrange(end.year,end.month)[1]
+        months=(end.year-start.year)*12+end.month-start.month+1
+        prev_start=start-relativedelta(months=months) if whole_months else start-timedelta(days=(end-start).days+1)
+        return prev_start,start-timedelta(days=1)
+
     def _somot_is_cwh(self):
         self.ensure_one()
         return 'central warehouse' in self.name.lower() or self.name.strip().lower()=='cwh'
@@ -275,9 +283,12 @@ class RevenueOverviewCompany(models.Model):
         start,end=self._somot_overview_dates(date_from,date_to)
         units=self._somot_revenue_overview_units()
         rev_ctx=self._somot_revenue_overview_context()
+        prev_start,prev_end=self._somot_previous_period(start,end)
         rows=[]
         for unit in units.sorted(lambda c:c.name):
             values=unit.with_context(rev_ctx)._somot_revenue_summary_values(exact_unit=True,date_from=start,date_to=end,include_daily=True,include_drafts=include_drafts)
+            # Same basis as `expected`, so the settlements card compares like with like.
+            values['prior_expected']=None if unit._somot_is_cwh() else unit.with_context(rev_ctx)._somot_revenue_summary_values(exact_unit=True,date_from=prev_start,date_to=prev_end,include_drafts=include_drafts)['expected']
             rows.append(dict(values,id=unit.id,name=unit.name,parent_path=unit.parent_path,is_restaurant_group=(not unit.parent_id and 'restaurant' in unit.name.lower()),currency_id=unit.currency_id.id,currency_name=unit.currency_id.name,is_cwh=False))
         return {'rows':rows,'period':str(start)+' - '+str(end),'dateFrom':str(start),'dateTo':str(end),'uiDemoAllowed':self.env.cr.dbname=='somot_uat_20261120'}
 
@@ -321,10 +332,7 @@ class RevenueOverviewCompany(models.Model):
         if not target_units:
             return dict(available=False,uiDemoAllowed=self.env.cr.dbname=='somot_uat_20261120',reason='Select operating units with the same reporting currency.')
         days=(end-start).days+1
-        whole_months=start.day==1 and end.day==calendar.monthrange(end.year,end.month)[1]
-        months=(end.year-start.year)*12+end.month-start.month+1
-        prev_start=start-relativedelta(months=months) if whole_months else start-timedelta(days=days)
-        prev_end=start-timedelta(days=1)
+        prev_start,prev_end=self._somot_previous_period(start,end)
         Report=self.env['somot.pnl.report'].with_context(report_ctx)
         consolidate=len(target_units.root_id)>1
         def extract(rep, trend=None):
