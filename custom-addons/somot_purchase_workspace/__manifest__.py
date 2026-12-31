@@ -18,10 +18,12 @@
         "web.assets_backend": [
             "somot_purchase_workspace/static/src/purchase_workspace.js",
             "somot_purchase_workspace/static/src/purchase_workspace.xml",
+            "somot_purchase_workspace/static/src/purchase_mobile.xml",
             "somot_purchase_workspace/static/src/purchase_workspace.scss",
             "somot_purchase_workspace/static/src/purchase_form_workbench.js",
             "somot_purchase_workspace/static/src/purchase_form_workbench.xml",
             "somot_purchase_workspace/static/src/purchase_form_luma.scss",
+            "somot_purchase_workspace/static/src/purchase_mobile.scss",
         ],
     },
     "installable": True,

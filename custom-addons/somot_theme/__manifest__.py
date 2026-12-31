@@ -103,6 +103,7 @@
                                    'somot_theme/static/src/scss/mobile_native.scss',
                                    'somot_theme/static/src/scss/mobile_apps.scss',
                                    'somot_theme/static/src/scss/mobile_form.scss',
+                                   'somot_theme/static/src/scss/mobile_ios.scss',
                                    'somot_theme/static/src/interaction_motion.js',
                                    'somot_theme/static/src/table_row_motion.js',
                                    'somot_theme/static/src/stage_transitions.js',

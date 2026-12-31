@@ -40,7 +40,7 @@
    }
 
    .sm-mobile-dock {
-    z-index: 1042;
+    z-index: 1032;
     background: #FFFFFF !important;
     border-bottom-left-radius: 28px !important;
     overflow: hidden;
@@ -71,7 +71,11 @@
    align-items: flex-start;
    background: #F4F4F1;
    color: #161816;
-   font: 600 16px/1.35 "Nunito", sans-serif;
+   font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+   font-size: 16px;
+   line-height: 21px;
+   font-weight: 400;
+   letter-spacing: 0;
    overflow: hidden;
    -webkit-tap-highlight-color: transparent;
 
@@ -92,7 +96,7 @@
     border: 0;
     background: transparent;
     color: inherit;
-    font-family: "Nunito", sans-serif;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
     text-align: start;
     -webkit-tap-highlight-color: transparent;
    }
@@ -120,8 +124,11 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     color: #161816;
-    font: 800 26px/1.18 "Nunito", sans-serif;
-    letter-spacing: -0.025em;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 26px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: 0;
 
     &:focus { outline: none; }
     &:focus-visible {
@@ -208,7 +215,11 @@
      border: 0 !important;
      background: transparent !important;
      color: #161816;
-     font: 500 16px/1.3 "Nunito", sans-serif;
+     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+     font-size: 16px;
+     line-height: 21px;
+     font-weight: 400;
+     letter-spacing: 0;
      box-shadow: none !important;
      outline: none !important;
      -webkit-appearance: none;
@@ -260,7 +271,11 @@
     border-radius: 12px;
     background: transparent;
     color: #5F5F5A;
-    font: 700 14px/1.3 "Nunito", sans-serif;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    letter-spacing: 0;
     cursor: pointer;
     transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -292,7 +307,10 @@
     border-radius: 999px;
     background: #E7E7E2;
     color: #5F5F5A;
-    font: 700 12px/1 "Nunito", sans-serif;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
    }
 
@@ -300,7 +318,11 @@
     margin: 0;
     padding: 4px 12px 2px;
     color: #5F5F5A;
-    font: 700 14px/1.3 "Nunito", sans-serif;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    letter-spacing: 0;
    }
 
    .sm-drawer-chev {
@@ -315,10 +337,10 @@
    .sm-drawer-card {
     display: flex;
     flex-direction: column;
-    border-radius: 20px;
+    border-radius: 14px;
     background: #FFFFFF;
     overflow: hidden;
-    box-shadow: 0 1px 2px rgba(22, 24, 22, 0.03), inset 0 0 0 1px rgba(22, 24, 22, 0.04);
+    box-shadow: none;
    }
 
    .sm-drawer-app {
@@ -331,9 +353,9 @@
      position: absolute;
      top: 0;
      left: var(--sm-drawer-text-inset);
-     right: 16px;
-     height: 1px;
-     background: rgba(22, 24, 22, 0.07);
+     right: 0;
+     height: 0.5px;
+     background: rgba(22, 24, 22, 0.12);
      pointer-events: none;
      z-index: 1;
     }
@@ -371,7 +393,7 @@
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
     &:active:not(:disabled) {
-     background: rgba(22, 24, 22, 0.045);
+     background: #ECECE8;
     }
 
     &:disabled {
@@ -406,7 +428,10 @@
     small {
      display: block;
      color: #5F5F5A;
-     font: 600 12px/1.25 "Nunito", sans-serif;
+     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+     font-size: 13px;
+     line-height: 18px;
+     font-weight: 400;
      overflow: hidden;
      white-space: nowrap;
      text-overflow: ellipsis;
@@ -420,8 +445,11 @@
     overflow: hidden;
     overflow-wrap: break-word;
     color: inherit;
-    font: 700 16px/1.3 "Nunito", sans-serif;
-    letter-spacing: -0.01em;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 16px;
+    line-height: 21px;
+    font-weight: 600;
+    letter-spacing: 0;
    }
 
    .sm-drawer-expand {
@@ -522,7 +550,10 @@
     padding: 8px 16px 8px var(--sm-drawer-text-inset);
     background: transparent;
     color: #3A3C3A;
-    font: 500 15px/1.3 "Nunito", sans-serif;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 400;
     cursor: pointer;
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -531,9 +562,9 @@
      position: absolute;
      top: 0;
      left: var(--sm-drawer-text-inset);
-     right: 16px;
-     height: 1px;
-     background: rgba(22, 24, 22, 0.05);
+     right: 0;
+     height: 0.5px;
+     background: rgba(22, 24, 22, 0.12);
      pointer-events: none;
     }
 
@@ -543,7 +574,7 @@
     }
 
     &:active:not(:disabled) {
-     background: rgba(22, 24, 22, 0.04);
+     background: #ECECE8;
     }
 
     &:disabled {
@@ -552,19 +583,22 @@
 
     &[aria-current="page"] {
      color: var(--sm-brand-dark, #007E0C);
-     font-weight: 700;
+     font-weight: 600;
     }
    }
 
    .sm-drawer-empty {
     margin: 0;
     padding: 28px 16px;
-    border-radius: 20px;
+    border-radius: 14px;
     background: #FFFFFF;
     color: #5F5F5A;
-    font: 600 15px/1.4 "Nunito", sans-serif;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
     text-align: center;
-    box-shadow: 0 1px 2px rgba(22, 24, 22, 0.03), inset 0 0 0 1px rgba(22, 24, 22, 0.04);
+    box-shadow: none;
    }
 
    // Sticky bottom footer: company switcher pill (left) + round 44px avatar (right) + soft top fade.
@@ -622,7 +656,11 @@
      border-radius: 999px !important;
      background: #FFFFFF !important;
      color: #161816 !important;
-     font: 700 14px/1.25 "Nunito", sans-serif !important;
+     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif) !important;
+     font-size: 14px !important;
+     line-height: 18px !important;
+     font-weight: 600 !important;
+     letter-spacing: 0 !important;
      box-shadow: 0 1px 3px rgba(22, 24, 22, 0.06), inset 0 0 0 1px rgba(22, 24, 22, 0.06) !important;
      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -666,7 +704,11 @@
      white-space: nowrap !important;
      text-overflow: ellipsis !important;
      color: #161816 !important;
-     font: 700 14px/1.25 "Nunito", sans-serif !important;
+     font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif) !important;
+     font-size: 14px !important;
+     line-height: 18px !important;
+     font-weight: 600 !important;
+     letter-spacing: 0 !important;
     }
    }
 
@@ -776,8 +818,11 @@
    border-radius: 10px;
    background: transparent;
    color: #161816;
-   font: 700 17px/1.25 "Nunito", sans-serif;
-   letter-spacing: -0.015em;
+   font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+   font-size: 17px;
+   line-height: 22px;
+   font-weight: 600;
+   letter-spacing: 0;
    text-align: start;
    -webkit-tap-highlight-color: transparent;
    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -800,7 +845,7 @@
     border-radius: 999px;
     background: #EFEFEB;
     color: #5F5F5A;
-    font-size: 10px;
+    font-size: 11px;
     transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
    }
   }
@@ -828,15 +873,19 @@
    padding: 0;
    width: 100%;
    max-width: none;
-   max-height: 82dvh;
+   max-height: 92dvh;
    border: 0;
-   border-radius: 24px 24px 0 0;
+   border-radius: 20px 20px 0 0;
    background: #F4F4F1;
    color: #161816;
-   font: 600 16px/1.35 "Nunito", sans-serif;
+   font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+   font-size: 16px;
+   line-height: 21px;
+   font-weight: 400;
+   letter-spacing: 0;
    overflow-y: auto;
    overscroll-behavior: contain;
-   box-shadow: 0 -10px 36px rgba(16, 18, 16, 0.16);
+   box-shadow: 0 -8px 32px rgba(16, 18, 16, 0.16);
    -webkit-tap-highlight-color: transparent;
 
    button {
@@ -844,7 +893,7 @@
     border: 0;
     background: #FFFFFF;
     color: inherit;
-    font-family: "Nunito", sans-serif;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
     text-align: start;
     -webkit-tap-highlight-color: transparent;
    }
@@ -856,18 +905,21 @@
    small {
     display: block;
     color: #5F5F5A;
-    font: 600 12px/1.25 "Nunito", sans-serif;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
    }
 
    &[open] {
-    animation: smNativeSheetUp 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: smNativeSheetUp 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
    }
 
    &::backdrop {
-    background: rgba(16, 18, 16, 0.38);
+    background: rgba(16, 18, 16, 0.36);
    }
 
    // Single child div fills the dialog so backdrop click closes cleanly.
@@ -905,8 +957,11 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     color: #161816;
-    font: 700 18px/1.25 "Nunito", sans-serif;
-    letter-spacing: -0.015em;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
+    letter-spacing: 0;
    }
 
    .sm-sheet-close {
@@ -952,10 +1007,10 @@
    .sm-sheet-group {
     display: flex;
     flex-direction: column;
-    border-radius: 20px;
+    border-radius: 14px;
     background: #FFFFFF;
     overflow: hidden;
-    box-shadow: 0 1px 2px rgba(22, 24, 22, 0.03), inset 0 0 0 1px rgba(22, 24, 22, 0.04);
+    box-shadow: none;
    }
 
    .sm-sheet-row {
@@ -967,27 +1022,30 @@
     width: 100%;
     min-height: 52px;
     margin: 0;
-    padding: 12px 18px;
+    padding: 12px 16px;
     border-radius: 0;
     background: #FFFFFF;
     color: #161816;
-    font: 700 16px/1.3 "Nunito", sans-serif;
-    letter-spacing: -0.01em;
+    font-family: var(--sm-ios-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif);
+    font-size: 16px;
+    line-height: 21px;
+    font-weight: 600;
+    letter-spacing: 0;
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 
     & + .sm-sheet-row::before {
      content: "";
      position: absolute;
      top: 0;
-     left: 18px;
-     right: 18px;
-     height: 1px;
-     background: rgba(22, 24, 22, 0.07);
+     left: 16px;
+     right: 0;
+     height: 0.5px;
+     background: rgba(22, 24, 22, 0.12);
      pointer-events: none;
     }
 
     &:active:not(:disabled) {
-     background: #F4F4F1;
+     background: #ECECE8;
     }
 
     &:disabled {
