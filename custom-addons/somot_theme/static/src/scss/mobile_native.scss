@@ -1,0 +1,316 @@
+// Phones only: compact dashboard headers and detail sheets that behave like native ones.
+// Everything here stays below 768px. This file loads before the workspace modules,
+// so selectors start at body.somot-shell-active to win over their own rules.
+@mixin sm-visually-hidden {
+ position: absolute !important;
+ width: 1px !important;
+ height: 1px !important;
+ margin: -1px !important;
+ padding: 0 !important;
+ overflow: hidden !important;
+ clip-path: inset(50%);
+ white-space: nowrap !important;
+}
+
+// Round 40px icon button; its text stays available to screen readers.
+@mixin sm-icon-button {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ flex: 0 0 40px;
+ width: 40px;
+ min-width: 40px;
+ height: 40px;
+ min-height: 40px;
+ margin: 0;
+ padding: 0;
+ border: 0;
+ border-radius: 999px;
+ background: #F1F1EF;
+ > span { @include sm-visually-hidden; }
+}
+
+// One row that scrolls sideways.
+@mixin sm-scroll-row {
+ display: flex;
+ flex-wrap: nowrap;
+ justify-content: flex-start;
+ min-width: 0;
+ overflow-x: auto;
+ overscroll-behavior-x: contain;
+ scrollbar-width: none;
+ &::-webkit-scrollbar { display: none; }
+}
+
+@keyframes smNativeSheetUp {
+ from { transform: translateY(100%); }
+ to { transform: translateY(0); }
+}
+
+@media (max-width: 767.98px) {
+ body.somot-shell-active {
+  // ---- Page header: one title row, one filter row that scrolls sideways ----
+  .sm-luma-workspace .sm-luma-header,
+  .somot-cash-overview.sf-v3-dashboard > .sf-v3-header {
+   flex-direction: column;
+   align-items: stretch;
+   flex-wrap: nowrap;
+   gap: 6px;
+   padding: 10px var(--sm-canvas-pad-x, 12px) 4px;
+  }
+  .sm-luma-workspace .sm-luma-header-left,
+  .somot-cash-overview.sf-v3-dashboard > .sf-v3-header .sf-v3-header-left {
+   flex-wrap: nowrap;
+   gap: 8px;
+   h1 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 22px;
+    line-height: 30px;
+   }
+   > .sm-luma-pill { flex: 0 0 auto; }
+  }
+  .sm-dash-header-fallback {
+   min-width: 0;
+   margin: 0 calc(var(--sm-canvas-pad-x, 12px) * -1);
+
+   .sm-hdr-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    padding: 2px 28px 6px var(--sm-canvas-pad-x, 12px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    // A soft right edge shows that more controls follow.
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    &::-webkit-scrollbar { display: none; }
+    > * { flex: 0 0 auto; }
+    // The title row already carries the status pill.
+    > .sm-hdr-sep,
+    > .sm-luma-pill { display: none; }
+
+    .sm-hdr-btn,
+    .sm-hdr-demo {
+     height: 40px !important;
+     min-height: 40px !important;
+     padding: 0 14px !important;
+     border-radius: 999px !important;
+     background: #F1F1EF !important;
+     font-size: 14px !important;
+    }
+    .sm-hdr-btn.is-icon {
+     width: 40px !important;
+     min-width: 40px !important;
+     padding: 0 !important;
+    }
+   }
+  }
+
+  // ---- Detail sheets: full width, from the bottom, clear of the clock and battery ----
+  dialog.sm-luma-sheet,
+  dialog.sm-luma-sheet.po-ws-wide-sheet,
+  dialog.sf-v3-expense-preview {
+   inset: calc(env(safe-area-inset-top, 0px) + 10px) 0 0 0;
+   width: 100%;
+   max-width: none;
+   height: auto;
+   max-height: none;
+   border: 0;
+   border-radius: 20px 20px 0 0;
+  }
+  dialog.sm-luma-sheet[open],
+  .somot-cash-overview.sf-v3-dashboard dialog.sf-v3-expense-preview[open] {
+   animation: smNativeSheetUp 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  dialog .sm-luma-sheet-head,
+  dialog.sf-v3-expense-preview .sf-v3-preview-header {
+   align-items: center;
+   gap: 12px;
+   min-height: 56px;
+   padding: 8px 16px;
+  }
+  dialog .sm-luma-sheet-head .sm-luma-sheet-title,
+  dialog.sf-v3-expense-preview .sf-v3-preview-header > div {
+   flex: 1 1 auto;
+   min-width: 0;
+   gap: 0;
+   // The sheet already announces this line as its accessible name.
+   > small { display: none; }
+   h3 { margin: 0; font-size: 18px; line-height: 24px; }
+   > p { margin: 0; font-size: 13px; line-height: 18px; }
+  }
+  dialog .sm-luma-sheet-head .sm-luma-sheet-title:has(> .sm-luma-sheet-back),
+  dialog.sf-v3-expense-preview .sf-v3-preview-header > div:has(> .sf-op-sheet-back) {
+   display: grid;
+   grid-template-columns: 40px minmax(0, 1fr);
+   align-items: center;
+   column-gap: 10px;
+   > :is(.sm-luma-sheet-back, .sf-op-sheet-back) { grid-column: 1; grid-row: 1 / span 2; }
+   > :is(h3, p) { grid-column: 2; }
+  }
+  dialog :is(.sm-luma-sheet-back, .sm-luma-sheet-close, .sf-v3-preview-close),
+  .somot-cash-overview.sf-v3-dashboard dialog .sf-op-sheet-back {
+   @include sm-icon-button;
+   // iOS draws this ring when the sheet moves focus here on opening.
+   @media (hover: none) { &:focus-visible { outline: 0; } }
+  }
+
+  dialog .sm-luma-sheet-body,
+  dialog.sf-v3-expense-preview .sf-v3-preview-content {
+   padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+   -webkit-overflow-scrolling: touch;
+  }
+  // Cash footers sit inside the scrolling body, which already clears the home bar.
+  dialog .sm-luma-sheet-foot {
+   padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  // Order detail: back and number on the left, four icon actions on the right.
+  dialog.sm-luma-sheet.po-ws-wide-sheet[open] {
+   .po-rcpt-topbar { padding: 8px 16px; }
+   .po-rcpt-topbar-left { flex: 1 1 auto; gap: 10px; }
+   .po-rcpt-crumb-sep { display: none; }
+   .po-rcpt-crumb-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+   .po-ws-sheet-head-btns {
+    gap: 6px;
+    > .sm-luma-secondary-btn { @include sm-icon-button; }
+    > .po-rcpt-star { flex: 0 0 40px; width: 40px; height: 40px; border: 0; background: #F1F1EF; font-size: 18px; }
+   }
+   .po-rcpt-body { padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+   .po-rcpt-card { padding: 0 0 12px; }
+  }
+
+  // ---- Other screens: long control rows scroll sideways instead of wrapping ----
+  .sm-pt-controlbar {
+   flex-wrap: nowrap;
+   padding: 8px 0;
+   .sm-pt-cb-right {
+    @include sm-scroll-row;
+    padding: 0 16px;
+    > * { flex: 0 0 auto; }
+   }
+   .pw-hdr-search { flex: 0 0 150px; }
+   // The main action stays in reach while the filters scroll under it.
+   .sm-pt-cb-right > .sm-pt-btn-primary {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    margin-left: auto !important;
+    box-shadow: 0 0 0 8px #FCFCFB, 14px 0 0 8px #FCFCFB !important;
+   }
+  }
+
+  // :not(#sm) only adds weight: this module loads later with equally specific rules.
+  .o_account_reconcile_oca:has(.sm-rec-scope-bar):not(#sm) {
+   // Title and statement balance, then the filters, then progress.
+   > .sm-rec-scope-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+   }
+   .sm-rec-scope-left,
+   .sm-rec-scope-right { display: contents; }
+   .sm-rec-brand { grid-area: 1 / 1; min-width: 0; }
+   .sm-rec-brand-ico { display: none; }
+   .sm-rec-balance-box { grid-area: 1 / 2; flex-direction: column; align-items: flex-end; gap: 0; }
+   .sm-rec-scope-controls { @include sm-scroll-row; grid-area: 2 / 1 / auto / span 2; > * { flex: 0 0 auto; } }
+   .sm-rec-progress-pill { grid-area: 3 / 1 / auto / span 2; justify-self: start; }
+   .sm-scope-pill { min-width: 0; }
+   .sm-bank-updating { position: static !important; }
+   .somot-workflow-pilot {
+    .sm-rec-mode-track,
+    .sm-desk-filters {
+     @include sm-scroll-row;
+     max-width: 100%;
+     > * { flex: 0 0 auto !important; }
+    }
+    .sm-desk-filters .sm-desk-query { flex: 0 0 190px !important; }
+   }
+  }
+
+  .sm-pnl-action-shell {
+   .sm-pnl-head { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+   .sm-pnl-head-left { flex-wrap: nowrap; min-width: 0; }
+   .sm-pnl-head-right { @include sm-scroll-row; > * { flex: 0 0 auto; } }
+   .sm-pnl-head-sep { display: none; }
+   // These menus open inside the scrolling row, which would cut them off.
+   .sm-pnl-head-right .sm-pnl-popover {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 60dvh;
+    overflow-y: auto;
+    z-index: 1080;
+   }
+  }
+
+  // ---- Other popups: same bottom sheet ----
+  .sm-pt-sheet-backdrop,
+  .pp-modal-backdrop,
+  .somot-entry-workspace.sm-io-luma .sm-io-print-backdrop {
+   display: flex;
+   align-items: flex-end;
+   justify-content: stretch;
+   padding: calc(env(safe-area-inset-top, 0px) + 10px) 0 0;
+  }
+  .sm-pt-sheet-backdrop .sm-pt-sheet,
+  .pp-modal-backdrop .pp-modal,
+  .somot-entry-workspace.sm-io-luma .sm-io-print-modal {
+   width: 100%;
+   max-width: none;
+   max-height: 100%;
+   border: 0;
+   border-radius: 20px 20px 0 0;
+   animation: smNativeSheetUp 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+  .somot-entry-workspace.sm-io-luma .sm-io-print-modal { height: 100%; }
+  .pp-modal-backdrop .pp-modal { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .sm-pt-sheet-backdrop .sm-pt-sheet {
+   .sm-pt-sheet-topbar { min-height: 56px; padding: 8px 16px; }
+   .sm-pt-sheet-topbar-left { flex: 1 1 auto; gap: 10px; }
+   .sm-pt-sheet-crumb-sep { display: none; }
+   .sm-pt-sheet-back,
+   .sm-pt-sheet-tool,
+   .sm-pt-sheet-close { @include sm-icon-button; }
+   .sm-pt-sheet-body { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  }
+
+  // Odoo's own dialogs. :not(#sm) again only adds weight, here against the radius rules.
+  .somot-soft-dialog:not(.somot-workspace-expanded) > .modal:not(:has(.o_command_palette)) {
+   align-items: flex-end;
+   padding: 0 !important;
+   > .modal-dialog:not(#sm) {
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 10px) !important;
+    > .modal-content {
+     max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 10px) !important;
+     padding-bottom: env(safe-area-inset-bottom, 0px);
+     border-radius: 20px 20px 0 0 !important;
+    }
+   }
+  }
+  // Full-screen work dialogs: keep their header and buttons clear of the clock and home bar.
+  .somot-workspace-expanded > .modal > .modal-dialog > .modal-content {
+   padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  }
+ }
+}
+
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+ body.somot-shell-active {
+  dialog.sm-luma-sheet[open],
+  .somot-cash-overview.sf-v3-dashboard dialog.sf-v3-expense-preview[open],
+  .sm-pt-sheet-backdrop .sm-pt-sheet,
+  .pp-modal-backdrop .pp-modal,
+  .somot-entry-workspace.sm-io-luma .sm-io-print-modal { animation: none; }
+ }
+}
