@@ -92,8 +92,8 @@
    <div class="sm-mobile-tab-native sm-mobile-messages"><button type="button" t-att-aria-label="messagesCounter ? 'Messages, ' + messagesCounter : 'Messages'" t-att-aria-current="messagesActive?'page':undefined" t-att-disabled="state.messagesOpening" t-on-click="openMessages"><span t-if="messagesCounter" class="badge" aria-hidden="true" t-esc="badgeText(messagesCounter)"/></button><span class="sm-mobile-tab-label">Messages</span></div>
    <div class="sm-mobile-tab-native sm-mobile-tasks" role="group" t-att-aria-label="tasksCounter ? 'Tasks, ' + tasksCounter : 'Tasks'" t-on-click.capture="onTasksClicked"><t t-if="activities" t-component="activities.Component" t-props="activities.props || {}"/><button t-else="" type="button" disabled="true" aria-label="Tasks unavailable"><i class="fa fa-clock-o" aria-hidden="true"/></button><span t-if="tasksCounter > 0" class="badge sm-mobile-tasks-badge" aria-hidden="true" style="pointer-events:none" t-esc="badgeText(tasksCounter)"/><span class="sm-mobile-tab-label">Tasks</span></div>
   </div>
-  <button type="button" class="sm-dock-search" aria-label="Search apps and pages" aria-controls="sm-mobile-apps-panel"
-   t-att-aria-expanded="mobile.appsOpen ? 'true' : 'false'" t-on-click="openSearch"><t t-call="somot_theme.DrawerSearchIcon"/></button>
+  <button type="button" class="sm-dock-menu" t-ref="apps-button" aria-label="Open menu" aria-controls="sm-mobile-apps-panel"
+   t-att-aria-expanded="mobile.appsOpen ? 'true' : 'false'" t-on-click="toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg></button>
  </nav>
 </t></t>
 <t t-name="somot_theme.MobileConversationWindow" t-inherit="mail.ChatWindow" t-inherit-mode="extension">

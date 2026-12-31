@@ -960,4 +960,4 @@ After owner approval, install on staging and check on an iPhone: vertical scroll
 
 ## 2026-12-31 Floating bottom menu
 
-Install on staging, then check on an iPhone: keyboard opens from the Search button, bar and card position above the home indicator, last row on Home and dashboards, chat window above the bar, bulk buttons while selecting. Owner acceptance pending.
+The owner accepted the bar on an iPhone. Install the Menu button change on staging, then check that it opens the drawer. Production rollout needs separate approval.

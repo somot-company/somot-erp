@@ -34,7 +34,7 @@ for(const key of keys)assert(xml.includes(key));assert(!xml.includes('messaging.
 assert(xml.includes('t-if="this.ui.isSmall" class="sm-mobile-header-menu"'));
 assert(xml.includes('this.toggleAppExpand(entry, ev)') && xml.includes('this.openMobileEntry(sub)'));
 const dock=xml.match(/<nav class="sm-mobile-dock[^]*?<\/nav>/)[0];
-assert.match(dock,/sm-dock-capsule[^]*sm-mobile-tasks[^]*<\/div>\s*<button type="button" class="sm-dock-search" aria-label="Search apps and pages" aria-controls="sm-mobile-apps-panel"[^]*t-att-aria-expanded[^]*t-on-click="openSearch"><t t-call="somot_theme.DrawerSearchIcon"/);
+assert.match(dock,/sm-dock-capsule[^]*sm-mobile-tasks[^]*<\/div>\s*<button type="button" class="sm-dock-menu" t-ref="apps-button" aria-label="Open menu" aria-controls="sm-mobile-apps-panel"[^]*t-att-aria-expanded[^]*t-on-click="toggle"><svg/);
 assert(!dock.includes('sm-mobile-apps"'));
 assert.match(dock,/t-on-click.capture="onTasksClicked"><t t-if="activities" t-component="activities.Component"/);
 assert.match(dock,/t-if="tasksCounter > 0" class="badge sm-mobile-tasks-badge"[^>]*pointer-events:none/);
@@ -124,38 +124,11 @@ sandbox.document.activeElement=sandbox.document.body;
 side.appsTitle={el:{focus(){focused='title';},closest(){return null;}}};
 side.drawerSearch={el:{focus(){focused='search';}}};
 const opener={focus(){focused='opener';}};
-let temporary,timeout;
-sandbox.document.createElement=tag=>{
- assert.equal(tag,'input');
- return {style:{},setAttribute(k,v){this[k]=v;},focus(){focused='temporary';sandbox.document.activeElement=this;},
-  remove(){temporary=null;if(sandbox.document.activeElement===this)sandbox.document.activeElement=sandbox.document.body;}};
-};
-sandbox.document.body.append=input=>{assert(!temporary);temporary=input;};
-const delay=sandbox.setTimeout,cancel=sandbox.clearTimeout;
-sandbox.setTimeout=(fn,ms)=>ms===800?(timeout=fn):delay(fn,ms);
-sandbox.clearTimeout=id=>{if(id===timeout)timeout=null;else cancel(id);};
-const search={focus(){focused='button';}};
-const tap=()=>menu.openSearch({currentTarget:search});
-side.drawerInput={el:{focus(){focused='input';sandbox.document.activeElement=this;},closest:()=>true}};
-ui.isSmall=false;tap();assert(!temporary && !menu.mobile.appsOpen);ui.isSmall=true;
-tap();assert.equal(focused,'temporary');assert.equal(temporary['aria-hidden'],'true');
-assert.match(temporary.style.cssText,/font-size:16px/);
-const first=temporary;
-tap();assert.equal(temporary,first);assert(menu.mobile.appsOpen);
-side.prepareDrawer();side.syncDrawer();assert(side.drawer.searching);assert.equal(focused,'temporary');
-side.focusDrawerInput();assert.equal(focused,'input');assert(!temporary && !timeout);
-callbacks.keydown({key:'Escape'});side.syncDrawer();assert.equal(focused,'button');timer();
-tap();callbacks.keydown({key:'Escape'});assert(!temporary && !timeout);assert.equal(focused,'button');
-tap();timeout();assert(!temporary);menu.mobile.close();
-tap();side.destroyDrawer();assert(!temporary && !timeout);
-// Early typing moves into the real field; closing before the first paint leaves no search mode behind.
-tap();side.prepareDrawer();temporary.value='pu';side.focusDrawerInput();assert.equal(side.drawer.query,'pu');
-callbacks.keydown({key:'Escape'});callbacks['SOMOT:MOBILE:APPS']({detail:{currentTarget:opener}});
-side.prepareDrawer();assert(!side.drawer.searching);assert.equal(side.drawer.query,'');
-// The second half of a double tap lands on the scrim and must not close the drawer.
+// The dock's Menu button opens the drawer without search; a double tap lands on the scrim and must not close it.
+ui.isSmall=false;menu.toggle({currentTarget:opener});assert(!menu.mobile.appsOpen);ui.isSmall=true;
+menu.toggle({currentTarget:opener});assert(menu.mobile.appsOpen);assert.equal(menu.mobile.opener,opener);
 menu.mobile.closeFromScrim();assert(menu.mobile.appsOpen);
 menu.mobile.openedAt-=400;menu.mobile.closeFromScrim();assert(!menu.mobile.appsOpen);
-sandbox.document.activeElement=sandbox.document.body;
 callbacks['SOMOT:MOBILE:APPS']({detail:{currentTarget:opener}});
 side.prepareDrawer();assert(!side.drawer.searching);side.syncDrawer();assert.equal(focused,'title');assert(page.has('inert'));assert(classes.has('sm-drawer-open'));
 sandbox.user.allowedCompanies.push(2);assert.equal(side.companyMenu,items[keys[2]]);
@@ -197,4 +170,4 @@ gesture.somotSwipeStart(touch(10,100));gesture.somotSwipeMove(touch(20,200));ges
 let chatClosed=0;const conversation=Object.assign({env:{services:{ui,'mail.store':mailStore}},props:{chatWindow:{close:async()=>chatClosed++}}},sandbox.MobileChat);mailStore.discuss.isActive=true;mailStore.discuss.thread={id:10};await conversation.somotBackToChats();assert.equal(chatClosed,1);assert.equal(mailStore.discuss.thread,undefined);assert.equal(mailStore.discuss.activeTab,'chat');ui.isSmall=false;await conversation.somotBackToChats();assert.equal(chatClosed,1);
 ui.isSmall=true;menu.toggle();side.syncDrawer();assert(page.has('inert'));
 side.destroyDrawer();assert(!page.size && !menu.mobile.appsOpen && !classes.has('sm-drawer-open'));
-tap();unmounts[0]();assert(!temporary && !timeout);assert(!classes.has('sm-mobile-root-page'));console.log('Mobile navigation: scoped drawer, swipe, timer, inert, breadcrumbs/native selection, Home, groups, search, pins, sections, back, keyboard and desktop exclusion passed');}).catch(error=>{console.error(error);process.exitCode=1;});
+unmounts[0]();assert(!classes.has('sm-mobile-root-page'));console.log('Mobile navigation: scoped drawer, swipe, timer, inert, breadcrumbs/native selection, Home, groups, search, pins, sections, back, keyboard and desktop exclusion passed');}).catch(error=>{console.error(error);process.exitCode=1;});
