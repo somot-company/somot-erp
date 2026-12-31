@@ -2,7 +2,7 @@
 <t t-name="somot_theme.SecondaryNavShell" t-inherit="web.WebClient" t-inherit-mode="extension"><xpath expr="//SoMotSidebar" position="after"><RevenueSecondaryNav/></xpath></t>
 <t t-name="somot_theme.SecondaryNavToggle" t-inherit="web.NavBar" t-inherit-mode="extension"><xpath expr="//button[hasclass('somot-shell-toggle')]" position="after"><button class="somot-secondary-toggle" type="button" aria-label="Toggle app navigation" aria-controls="somot-revenue-navigation" t-on-click="()=&gt;this.env.bus.trigger('SOMOT:SECONDARY:TOGGLE')"><i class="fa fa-outdent" aria-hidden="true"/></button><RevenueHeaderApps/><div t-if="!this.ui.isSmall" id="sm-header-dashboard-slot" class="sm-header-dashboard-slot"/></xpath></t>
 <t t-name="somot_theme.RevenueSecondaryNav">
- <t t-if="ui.isSmall and mobile.appsOpen" t-call="somot_theme.MobileApps"/>
+ <t t-if="ui.isSmall and (mobile.appsOpen or drawer.mounted)" t-call="somot_theme.MobileApps"/>
  <t t-if="active">
   <aside t-if="!ui.isSmall" id="somot-revenue-navigation"
    t-att-class="'somot-secondary-nav sm-unified-nav d-print-none' + (state.editing ? ' is-editing' : '') + (!state.open ? ' is-rail' : '')"
@@ -277,13 +277,19 @@
   <dialog t-ref="sections" id="sm-sections" class="sm-section-sheet"
    t-att-aria-label="currentApp.name" t-on-cancel="() => state.sectionsOpen = false"
    t-on-click.self="() => state.sectionsOpen = false">
-   <div>
-    <button type="button" aria-label="Close sections" t-on-click="() => state.sectionsOpen = false"><i class="fa fa-times" aria-hidden="true"/></button>
-    <button t-foreach="pages" t-as="page" t-key="page.id" type="button"
-     t-att-aria-current="isSectionCurrent(page) ? 'page' : undefined"
-     t-att-disabled="state.busy" t-on-click="() => this.selectSection(page)">
-     <span><small t-if="page.path" t-esc="page.path"/><t t-esc="page.name"/></span><i t-if="isSectionCurrent(page)" class="fa fa-check" aria-hidden="true"/>
-    </button>
+   <div class="sm-sheet-body">
+    <span class="sm-sheet-grabber" aria-hidden="true"/>
+    <header class="sm-sheet-header">
+     <h2 class="sm-sheet-title" t-esc="currentApp.name"/>
+     <button type="button" class="sm-sheet-close" aria-label="Close sections" t-on-click="() => state.sectionsOpen = false"><i class="fa fa-times" aria-hidden="true"/></button>
+    </header>
+    <div class="sm-sheet-group">
+     <button t-foreach="pages" t-as="page" t-key="page.id" type="button" class="sm-sheet-row"
+      t-att-aria-current="isSectionCurrent(page) ? 'page' : undefined"
+      t-att-disabled="state.busy" t-on-click="() => this.selectSection(page)">
+      <span class="sm-sheet-row-copy"><small t-if="page.path" t-esc="page.path"/><span class="sm-sheet-row-name" t-esc="page.name"/></span><i t-if="isSectionCurrent(page)" class="fa fa-check sm-sheet-row-check" aria-hidden="true"/>
+     </button>
+    </div>
    </div>
   </dialog>
   </t>

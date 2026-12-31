@@ -167,12 +167,19 @@ export class RevenueSecondaryNav extends Component {
   this.ui = useState(useService("ui"));
   this.mobile = useMobilePage(this.env.bus);
   this.appsTitle = useRef("apps-title");
+  this.drawer = useState({ mounted: false, searching: false, query: "", groupClosed: {}, expandedAppId: 0 });
+  this.drawerInput = useRef("drawer-input");
+  this.drawerSearch = useRef("drawer-search");
+  onWillRender(() => {
+   const opening = this.ui.isSmall && this.mobile.appsOpen;
+   if (opening && !this.drawerWasOpen) this.prepareDrawer();
+   this.drawerWasOpen = opening;
+  });
+  useEffect(() => this.syncDrawer(), () => [this.ui.isSmall, this.mobile.appsOpen]);
   useEffect(() => {
-   if (this.ui.isSmall && this.mobile.appsOpen) {
-    this.appsTitle.el?.focus({preventScroll: true});
-    return () => { this.state.query = ""; };
-   }
-  }, () => [this.ui.isSmall, this.mobile.appsOpen]);
+   if (this.drawer.searching) this.drawerInput.el?.focus();
+  }, () => [this.drawer.searching]);
+  onWillUnmount(() => this.destroyDrawer());
   this.searchInput = useRef("sidebar-search");
   this.preferences = {};
   try {
@@ -209,7 +216,7 @@ export class RevenueSecondaryNav extends Component {
   useBus(this.env.bus, "SOMOT:SECONDARY:TOGGLE", () => this.toggle());
   useBus(this.env.bus, "SOMOT:SECONDARY:CLOSE", () => { this.state.mobileOpen = false; });
   useExternalListener(window, "keydown", e => {
-   if (e.key === "Escape") {
+   if (e.key === "Escape" && !this.ui.isSmall) {
     this.state.mobileOpen = false;
     if (this.state.query) this.state.query = "";
     else if (this.state.editing) this.cancelEditMode();
@@ -275,25 +282,94 @@ export class RevenueSecondaryNav extends Component {
 
  get userMenu() { return systrayItem(this.env, "web.user_menu"); }
 
- get mobileGroups() {
-  const results = this.globalSearchResults;
-  if (results) {
-   return [{ key: "results", name: "Results", apps: [...results.apps, ...results.items] }];
+ // Keep drawer interactions separate from desktop edits and saved preferences.
+ get navigationState() {
+  return this.ui.isSmall ? this.drawer : this.state;
+ }
+
+ prepareDrawer() {
+  const id = this.currentApp?.id;
+  this.drawer.expandedAppId = id || 0;
+  const group = this.workspaceGroups.find(g => g.apps.some(app => app.id === id));
+  if (group) this.drawer.groupClosed[group.key] = false;
+ }
+
+ destroyDrawer() {
+  clearTimeout(this.drawerTimer);
+  this.releasePage();
+  this.mobile.appsOpen = false;
+  this.mobile.opener = null;
+ }
+
+ releasePage() {
+  document.body.classList.remove("sm-drawer-open");
+  for (const node of this.inertPage || []) node.removeAttribute("inert");
+  this.inertPage = null;
+ }
+
+ syncDrawer() {
+  clearTimeout(this.drawerTimer);
+  if (this.ui.isSmall && this.mobile.appsOpen) {
+   this.drawer.mounted = true;
+   this.inertPage = document.querySelectorAll(
+    ".o_navbar:not([inert]), .o_action_manager:not([inert]), .sm-mobile-dock:not([inert]), #somot-app-sidebar:not([inert])"
+   );
+   for (const node of this.inertPage) node.setAttribute("inert", "");
+   document.body.classList.add("sm-drawer-open");
+   this.appsTitle.el?.focus({preventScroll: true});
+   this.appsTitle.el?.closest("aside")?.querySelector(".sm-drawer-app.is-current .sm-drawer-row")?.scrollIntoView({block: "nearest"});
+   return;
   }
-  const pins = this.pinnedEntries;
-  const groups = this.workspaceGroups;
-  const visible = this.allApps.length <= 5
-   ? [{ key: "all", name: "All apps", apps: groups.flatMap(group => group.apps) }]
-   : groups;
-  return pins.length ? [{ key: "pins", name: "Pinned", apps: pins }, ...visible] : visible;
+  if (!this.drawer.mounted) return;
+  this.releasePage();
+  this.drawerTouch = null;
+  this.drawer.searching = false;
+  this.drawer.query = "";
+  const focused = document.activeElement;
+  if (this.ui.isSmall && (!focused || focused === document.body || focused.closest("#sm-mobile-apps-panel, .sm-drawer-scrim"))) {
+   this.mobile.opener?.focus({preventScroll: true});
+  }
+  this.mobile.opener = null;
+  if (!this.ui.isSmall) this.drawer.mounted = false;
+  else this.drawerTimer = setTimeout(() => { this.drawer.mounted = false; }, 260);
+ }
+
+ toggleDrawerSearch() {
+  this.drawer.searching = !this.drawer.searching;
+  if (!this.drawer.searching) {
+   this.drawer.query = "";
+   this.drawerSearch.el?.focus();
+  }
+ }
+
+ startDrawerSwipe(event) {
+  this.drawerTouch = event.touches.length === 1 && !event.target.closest("input") ? event.touches[0] : null;
+ }
+
+ moveDrawerSwipe(event) {
+  const start = this.drawerTouch;
+  if (!start) return;
+  const touch = event.touches[0];
+  if (event.touches.length !== 1 || Math.abs(touch.clientY - start.clientY) > 32) {
+   this.drawerTouch = null;
+  }
+ }
+
+ endDrawerSwipe(event) {
+  const start = this.drawerTouch;
+  this.drawerTouch = null;
+  const end = event.changedTouches[0];
+  if (start && end && start.clientX - end.clientX >= 64 && Math.abs(end.clientY - start.clientY) <= 32) {
+   this.mobile.appsOpen = false;
+  }
  }
 
  async openMobileEntry(entry) {
-  if (this.state.busy) return;
+  if (this.state.busy || !this.ui.isSmall) return;
+  this.mobile.appsOpen = false;
   if (entry.kind) await this.openPinnedEntry(entry);
   else if (entry.appId) await this.select(entry);
   else await this.openApp(entry);
-  this.mobile.appsOpen = false;
  }
 
  appKey(app) {
@@ -398,7 +474,7 @@ export class RevenueSecondaryNav extends Component {
   }
   const resolveApp = token => byKey.get(String(token)) || byId.get(String(token)) || null;
 
-  const source = this.state.editing
+  const source = this.navigationState.editing
    ? (this.state.draftGroups || [])
    : (Array.isArray(this.state.layoutGroups) && this.state.layoutGroups.length ? this.state.layoutGroups : null);
 
@@ -453,16 +529,16 @@ export class RevenueSecondaryNav extends Component {
   this.state.revision;
   const apps = this.allApps;
   const curAppId = this.currentApp?.id || 0;
-  const expId = this.state.expandedAppId;
+  const { expandedAppId, groupClosed, editing } = this.navigationState;
   const specs = this._buildEffectiveGroupSpecs(apps);
 
-  const visible = this.state.editing ? specs : specs.filter(g => g.apps.length > 0);
+  const visible = editing ? specs : specs.filter(g => g.apps.length > 0);
   return visible.map((g, idx) => {
-   const hasExplicit = Object.prototype.hasOwnProperty.call(this.state.groupClosed, g.key);
+   const hasExplicit = Object.prototype.hasOwnProperty.call(groupClosed, g.key);
    const containsActive = g.apps.some(a => a.id === curAppId);
-   const isClosed = this.state.editing
+   const isClosed = editing
     ? false
-    : (hasExplicit ? Boolean(this.state.groupClosed[g.key]) : (g.collapsed && !containsActive));
+    : (hasExplicit ? Boolean(groupClosed[g.key]) : (g.collapsed && !containsActive));
    return {
     key: g.key,
     name: g.name,
@@ -471,15 +547,15 @@ export class RevenueSecondaryNav extends Component {
     isFirst: idx === 0,
     isLast: idx === visible.length - 1,
     appCount: g.apps.length,
-    isDropZone: this.state.editing && this.state.dragType === "app" && this.state.dropGroupKey === g.key && !this.state.dropBeforeAppKey,
-    isGroupDropTarget: this.state.editing && this.state.dragType === "group" && this.state.dropGroupKey === g.key && this.state.dragGroupKey !== g.key,
+    isDropZone: editing && this.state.dragType === "app" && this.state.dropGroupKey === g.key && !this.state.dropBeforeAppKey,
+    isGroupDropTarget: editing && this.state.dragType === "group" && this.state.dropGroupKey === g.key && this.state.dragGroupKey !== g.key,
     apps: g.apps.map(app => {
      const akey = this.appKey(app);
      const pinKey = this.pinKeyForApp(app);
      const isCur = app.id === curAppId;
-     const submenus = this.state.editing ? [] : this.getAppSubmenus(app);
+     const submenus = editing ? [] : this.getAppSubmenus(app);
      const hasSubmenus = submenus.length > 1 || (submenus.length === 1 && submenus[0].id !== app.id);
-     const isExpanded = !this.state.editing && hasSubmenus && expId === app.id;
+     const isExpanded = !editing && hasSubmenus && expandedAppId === app.id;
      return {
       id: app.id,
       xmlid: app.xmlid || "",
@@ -492,8 +568,8 @@ export class RevenueSecondaryNav extends Component {
       submenus: isExpanded ? submenus : [],
       isPinned: this.isKeyPinned(pinKey, app.id),
       iconUrl: this.appIconUrl(app, isCur),
-      isDragging: this.state.editing && this.state.dragType === "app" && this.state.dragAppKey === akey,
-      isDropBefore: this.state.editing && this.state.dragType === "app" && this.state.dropGroupKey === g.key && this.state.dropBeforeAppKey === akey,
+      isDragging: editing && this.state.dragType === "app" && this.state.dragAppKey === akey,
+      isDropBefore: editing && this.state.dragType === "app" && this.state.dropGroupKey === g.key && this.state.dropBeforeAppKey === akey,
      };
     }),
    };
@@ -568,7 +644,7 @@ export class RevenueSecondaryNav extends Component {
 
  get globalSearchResults() {
   this.state.revision;
-  const q = String(this.state.query || "").trim().toLowerCase();
+  const q = String(this.navigationState.query || "").trim().toLowerCase();
   if (!q) return null;
   const apps = [];
   const items = [];
@@ -626,8 +702,8 @@ export class RevenueSecondaryNav extends Component {
   const cur = this.menu.getCurrentApp();
   if (cur?.id && cur.id !== this.lastActiveAppId) {
    this.lastActiveAppId = cur.id;
-   this.state.expandedAppId = cur.id;
-   this.state.query = "";
+   this.navigationState.expandedAppId = cur.id;
+   this.navigationState.query = "";
   }
   this.state.mobileOpen = false;
   this.state.revision++;
@@ -649,18 +725,18 @@ export class RevenueSecondaryNav extends Component {
  }
 
  toggleWorkspaceGroup(groupKey) {
-  if (this.state.editing) return;
+  if (this.navigationState.editing) return;
   const curGroup = this.workspaceGroups.find(g => g.key === groupKey);
-  const nextClosed = curGroup ? !curGroup.isClosed : !this.state.groupClosed[groupKey];
-  this.state.groupClosed = { ...this.state.groupClosed, [groupKey]: nextClosed };
-  this.saveLocal();
+  const nextClosed = curGroup ? !curGroup.isClosed : !this.navigationState.groupClosed[groupKey];
+  this.navigationState.groupClosed = { ...this.navigationState.groupClosed, [groupKey]: nextClosed };
+  if (!this.ui.isSmall) this.saveLocal();
  }
 
  toggleAppExpand(app, ev) {
   ev?.stopPropagation();
-  if (this.state.editing) return;
+  if (this.navigationState.editing) return;
   // Single-App Focus: expanding one app automatically collapses any other expanded app
-  this.state.expandedAppId = this.state.expandedAppId === app.id ? 0 : app.id;
+  this.navigationState.expandedAppId = this.navigationState.expandedAppId === app.id ? 0 : app.id;
  }
 
  isCurrent(item) {
@@ -670,21 +746,21 @@ export class RevenueSecondaryNav extends Component {
  }
 
  async openApp(app) {
-  if (this.state.busy || this.state.editing) return;
+  if (this.state.busy || this.navigationState.editing) return;
   const tree = this.menu.getMenuAsTree(app.id);
   const target = tree ? firstActionMenu(tree) : null;
   // Auto-collapse previous app and expand this one
-  this.state.expandedAppId = app.id;
+  this.navigationState.expandedAppId = app.id;
   if (!target) return;
   await this.select({ id: target.id, name: target.name || app.name, actionID: target.actionID, appId: app.id });
  }
 
  async openPinnedEntry(entry) {
-  if (this.state.busy || this.state.editing) return;
+  if (this.state.busy || this.navigationState.editing) return;
   if (entry.kind === "app") {
    await this.openApp(entry.app);
   } else {
-   this.state.expandedAppId = entry.appId;
+   this.navigationState.expandedAppId = entry.appId;
    await this.select(entry.item);
   }
  }
@@ -694,12 +770,13 @@ export class RevenueSecondaryNav extends Component {
   if (/financial overview|central ware|revenue overview/i.test(item?.name || "") && window.innerWidth >= 768) {
    document.body.classList.add("somot-dashboard-immersive");
   }
+  const navigation = this.navigationState;
   this.state.busy = true;
   try {
    await this.menu.selectMenu(item.id);
    this.state.selected = item.id;
    if (item.appId) {
-    this.state.expandedAppId = item.appId;
+    navigation.expandedAppId = item.appId;
     this.lastActiveAppId = item.appId;
    }
    this.env.bus.trigger("SOMOT:NAV:SELECTED", {
@@ -708,7 +785,7 @@ export class RevenueSecondaryNav extends Component {
     jsId: this.action.currentController?.jsId,
    });
    this.state.mobileOpen = false;
-   this.state.query = "";
+   navigation.query = "";
    this.state.revision++;
   } finally {
    this.state.busy = false;

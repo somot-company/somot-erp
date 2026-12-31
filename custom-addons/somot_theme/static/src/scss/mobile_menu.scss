@@ -2,210 +2,667 @@
 @media screen and (max-width: 767.98px) {
 
  html:has(body.somot-shell-active) {
-  height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
-  background:#f8f9fa !important;
+  height: var(--sm-mobile-viewport-height, 100dvh);
+  overflow: hidden;
+  background: #F4F4F1 !important;
  }
- html:has(body.somot-workspace-home) {background:#07150d !important;}
+ html:has(body.somot-workspace-home) { background: #07150d !important; }
 
  body.somot-shell-active {
-  position:relative;margin:0;min-height:0;
-  height:var(--sm-mobile-viewport-height,100dvh) !important;max-height:var(--sm-mobile-viewport-height,100dvh);overflow:hidden;
-  --sm-mobile-dock-gap: max(8px, env(safe-area-inset-bottom, 0px));
-  --sm-mobile-dock-height:calc(62px + var(--sm-mobile-dock-gap));
-  --sm-mobile-safe-top:0px;
-  --sm-header-height:calc(56px + var(--sm-mobile-safe-top));
-  .o_main_navbar {height:var(--sm-header-height) !important;min-height:var(--sm-header-height) !important;padding-top:var(--sm-mobile-safe-top) !important;padding-inline:8px !important;gap:6px !important;}
-  >.o_navbar {position:relative;z-index:1031;flex:0 0 var(--sm-header-height);height:var(--sm-header-height);min-height:var(--sm-header-height);}
-  &.somot-revenue-nav-active {
-   --sm-header-height:calc(56px + var(--sm-mobile-safe-top));
-   .o_main_navbar {height:var(--sm-header-height) !important;min-height:var(--sm-header-height) !important;box-sizing:border-box;}
-  }
-  .o_main_navbar .o_menu_toggle,.o_main_navbar .somot-shell-toggle,.o_main_navbar .somot-secondary-toggle {display:none !important;}
-  .o_main_navbar .somot-header-apps {order:-90;flex:1 1 auto;min-width:0;}
-  .o_main_navbar .somot-header-trail {display:flex;justify-content:flex-start;width:100%;}
-  .o_main_navbar .somot-breadcrumb-app {display:flex !important;align-items:center;gap:8px;min-width:0;color:#183b30;font:800 16px "Nunito",sans-serif;}
-  .o_main_navbar .somot-breadcrumb-app>span:last-child {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-  .o_main_navbar .somot-breadcrumb-app-icon {display:block !important;flex:0 0 26px;width:26px;height:26px;background:var(--sm-brand-green, #009B0F);mask-image:var(--somot-breadcrumb-icon);mask-size:contain;mask-repeat:no-repeat;mask-position:center;-webkit-mask-image:var(--somot-breadcrumb-icon);-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;}
-  .o_main_navbar .somot-header-breadcrumbs,.o_main_navbar .somot-header-menu-group,.o_main_navbar .somot-header-trail-separator,.o_main_navbar .somot-mobile-app-name {display:none !important;}
+  position: relative;
+  margin: 0;
+  min-height: 0;
+  height: var(--sm-mobile-viewport-height, 100dvh) !important;
+  max-height: var(--sm-mobile-viewport-height, 100dvh);
+  overflow: hidden;
+  --sm-mobile-dock-gap: #{"max(8px, env(safe-area-inset-bottom, 0px))"};
+  --sm-mobile-dock-height: calc(56px + var(--sm-mobile-dock-gap));
+  --sm-mobile-safe-top: 0px;
+  --sm-header-height: calc(52px + var(--sm-mobile-safe-top));
+  --sm-drawer-width: #{"min(82vw, 340px)"};
+  --sm-m-canvas: #F4F4F1;
+  --sm-m-surface: #FFFFFF;
+  --sm-m-bar: rgba(255, 255, 255, 0.94);
+  --sm-m-ink: #161816;
+  --sm-m-ink-muted: #5F5F5A;
+  --sm-m-icon-muted: #63635E;
+  --sm-m-border: rgba(22, 24, 22, 0.08);
+  --sm-m-brand: var(--sm-brand-green, #009B0F);
+  --sm-m-brand-ink: var(--sm-brand-dark, #007E0C);
 
-  .o_main_navbar .somot-header-trail {min-width:0;max-width:100%;}
-  .o_main_navbar .somot-header-breadcrumbs {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-  .o_main_navbar > .sm-mobile-header-back {order:-100;margin-inline:0 !important;align-self:center;}
-  .sm-mobile-header-back {display:flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:40px;border:0;border-radius:50%;background:transparent;color:#183b30;font-size:28px;}
-  .o_action_manager {box-sizing:border-box;padding-top:0 !important;padding-bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;scroll-padding-bottom:var(--sm-mobile-dock-height);}
+  // Unified translucent iOS top navigation bar.
+  > .o_navbar {
+   position: relative;
+   z-index: 1031;
+   flex: 0 0 var(--sm-header-height);
+   height: var(--sm-header-height);
+   min-height: var(--sm-header-height);
+   background: var(--sm-m-bar) !important;
+   border: 0 !important;
+   border-bottom: 1px solid var(--sm-m-border) !important;
+   border-radius: 0 !important;
+   box-shadow: none !important;
+   -webkit-backdrop-filter: saturate(180%) blur(16px);
+   backdrop-filter: saturate(180%) blur(16px);
+   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .o_main_navbar {
+   height: var(--sm-header-height) !important;
+   min-height: var(--sm-header-height) !important;
+   padding-top: var(--sm-mobile-safe-top) !important;
+   padding-inline: 6px 12px !important;
+   gap: 4px !important;
+   box-sizing: border-box;
+   --sm-text: #161816;
+   --NavBar-entry-color: #161816;
+   --NavBar-brand-color: #161816;
+   background: transparent !important;
+   color: #161816 !important;
+   border: 0 !important;
+   box-shadow: none !important;
+  }
+  &.somot-revenue-nav-active {
+   --sm-header-height: calc(52px + var(--sm-mobile-safe-top));
+   > .o_navbar {
+    background: var(--sm-m-bar) !important;
+    border-bottom: 1px solid var(--sm-m-border) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+   }
+   .o_main_navbar {
+    height: var(--sm-header-height) !important;
+    min-height: var(--sm-header-height) !important;
+    background: transparent !important;
+    color: #161816 !important;
+    box-sizing: border-box;
+   }
+  }
+
+  .o_main_navbar .o_menu_toggle,
+  .o_main_navbar .somot-shell-toggle,
+  .o_main_navbar .somot-secondary-toggle { display: none !important; }
+  .o_main_navbar .somot-header-apps {
+   order: -90;
+   flex: 1 1 auto;
+   min-width: 0;
+   max-width: none !important;
+   width: auto !important;
+   margin-inline: 0 auto !important;
+  }
+  .o_main_navbar .somot-header-trail {
+   display: flex;
+   justify-content: flex-start;
+   align-items: center !important;
+   gap: 0 !important;
+   width: 100%;
+   min-width: 0;
+   max-width: 100%;
+  }
+  .o_main_navbar .somot-breadcrumb-app {
+   display: flex !important;
+   align-items: center !important;
+   gap: 8px;
+   min-width: 0;
+   max-width: 100%;
+   line-height: 24px;
+   color: #161816;
+   font: 700 17px/1.25 "Nunito", sans-serif;
+  }
+  .o_main_navbar .somot-breadcrumb-app > span:last-child {
+   overflow: hidden;
+   white-space: nowrap;
+   text-overflow: ellipsis;
+  }
+  .o_main_navbar .somot-breadcrumb-app-icon {
+   display: block !important;
+   flex: 0 0 24px;
+   width: 24px;
+   height: 24px;
+   align-self: center;
+   background: var(--sm-m-brand);
+   mask-image: var(--somot-breadcrumb-icon);
+   mask-size: contain;
+   mask-repeat: no-repeat;
+   mask-position: center;
+   -webkit-mask-image: var(--somot-breadcrumb-icon);
+   -webkit-mask-size: contain;
+   -webkit-mask-repeat: no-repeat;
+   -webkit-mask-position: center;
+  }
+  .o_main_navbar .o_menu_brand,
+  .o_main_navbar .o_navbar_breadcrumbs,
+  .o_main_navbar .somot-header-page-fallback,
+  .o_main_navbar .somot-header-breadcrumbs,
+  .o_main_navbar .somot-header-menu-group,
+  .o_main_navbar .somot-header-trail-separator,
+  .o_main_navbar .somot-mobile-app-name { display: none !important; }
+
+  .o_main_navbar > .sm-mobile-header-back,
+  .o_main_navbar > .sm-mobile-header-menu {
+   order: -100;
+   margin-inline: 0 !important;
+   align-self: center;
+  }
+  .o_main_navbar > .sm-mobile-header-menu {
+   margin-inline: 4px 2px !important;
+  }
+  .sm-mobile-header-back {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 44px;
+   width: 44px;
+   min-width: 44px;
+   height: 44px;
+   min-height: 44px;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: #161816 !important;
+   font-size: 24px;
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+   &:active {
+    background: #ECECE8;
+    transform: scale(0.95);
+   }
+   &:focus-visible {
+    outline: 2px solid var(--sm-m-brand);
+    outline-offset: -2px;
+   }
+  }
+  .sm-mobile-header-menu {
+   display: none;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 44px;
+   width: 44px;
+   min-width: 44px;
+   height: 44px;
+   min-height: 44px;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: #F2F2EE;
+   color: #161816 !important;
+   box-shadow: inset 0 0 0 1px rgba(22, 24, 22, 0.06);
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+   svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+   }
+   &:active {
+    background: #E6E6E1;
+    transform: scale(0.94);
+   }
+   &:focus-visible {
+    outline: 2px solid var(--sm-m-brand);
+    outline-offset: -2px;
+   }
+  }
+  &.sm-mobile-root-page {
+   .sm-mobile-header-back { display: none !important; }
+   .sm-mobile-header-menu { display: inline-flex; }
+  }
+
+  .sm-mobile-discuss-more {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 44px;
+   width: 44px;
+   min-width: 44px;
+   height: 44px;
+   min-height: 44px;
+   padding: 0;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: #161816 !important;
+   font-size: 18px;
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+   &:active {
+    background: #ECECE8;
+    transform: scale(0.95);
+   }
+   &:focus-visible {
+    outline: 2px solid var(--sm-m-brand);
+    outline-offset: -2px;
+   }
+  }
+  .sm-mobile-discuss-options {
+   max-width: calc(100vw - 24px);
+   max-height: calc(100dvh - var(--sm-header-height) - 24px);
+   overflow-y: auto;
+  }
+  .sm-mobile-discuss-options .dropdown-item {
+   font-family: "Nunito", sans-serif;
+   font-size: 16px;
+   font-weight: 600;
+  }
+  .sm-mobile-app-identity {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   flex: 0 1 auto;
+   min-width: 0;
+   max-width: 100%;
+   > span { color: #161816 !important; }
+  }
+
+  .o_action_manager {
+   box-sizing: border-box;
+   padding-top: 0 !important;
+   padding-bottom: calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset, 0px)) !important;
+   scroll-padding-bottom: var(--sm-mobile-dock-height);
+   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &.somot-workspace-home .o_action_manager {
+   padding-top: 0 !important;
+   margin-top: 0 !important;
+  }
+
+  // Unified native iPhone bottom tab bar: one icon family, identical optical size and baseline.
   .sm-mobile-dock {
-   position:fixed;inset-inline:0;bottom:0;z-index:1042;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-   height:var(--sm-mobile-dock-height);box-sizing:border-box;background:#fff;border-top:1px solid #e3e9e5;
-   padding:0 env(safe-area-inset-right, 0px) var(--sm-mobile-dock-gap) env(safe-area-inset-left, 0px);
-   font:700 11px/16px "Nunito",sans-serif;
-   button {border:0;background:transparent;min-height:44px;font:inherit;}
-   button:focus-visible {outline:2px solid #005640;outline-offset:-3px;}
+   position: fixed;
+   inset-inline: 0;
+   bottom: 0;
+   z-index: 1042;
+   display: grid;
+   grid-template-columns: repeat(4, minmax(0, 1fr));
+   height: var(--sm-mobile-dock-height);
+   box-sizing: border-box;
+   background: var(--sm-m-bar);
+   -webkit-backdrop-filter: saturate(180%) blur(16px);
+   backdrop-filter: saturate(180%) blur(16px);
+   border-top: 1px solid var(--sm-m-border);
+   padding: 4px env(safe-area-inset-right, 0px) var(--sm-mobile-dock-gap) env(safe-area-inset-left, 0px);
+   font: 600 11px/13px "Nunito", sans-serif;
+   -webkit-tap-highlight-color: transparent;
+   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+
+   button {
+    border: 0;
+    background: transparent;
+    min-height: 44px;
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+   }
+   button:focus-visible {
+    outline: 2px solid var(--sm-m-brand);
+    outline-offset: -3px;
+    border-radius: 12px;
+   }
   }
-  .sm-mobile-home {--sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/bold/home.png");}
-  .sm-mobile-tab,.sm-mobile-tab-native {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;}
+
+  .sm-mobile-tab,
   .sm-mobile-tab-native {
-   button {position:absolute;inset:0;width:100% !important;height:100% !important;display:flex !important;justify-content:center;align-items:center;padding:0 0 20px !important;background:transparent !important;}
-   button > i {display:none;}
-   .sm-mobile-tab-label {margin-top:30px;pointer-events:none;}
-   .badge {position:absolute !important;top:1px !important;right:calc(50% - 24px) !important;left:auto !important;min-width:16px;height:16px;padding:1px 4px !important;display:inline-flex;align-items:center;justify-content:center;border:1px solid #fff;border-radius:999px;background:#d93645 !important;color:white !important;font-size:10px !important;line-height:1;font-weight:800;}
+   position: relative;
+   display: block;
+   height: 50px;
+   min-height: 44px;
+   min-width: 0;
+   margin: 0;
+   padding: 0;
+   background: transparent !important;
   }
+
+  .sm-mobile-tab-native {
+   > div,
+   .o-mail-ActivityMenu {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+   }
+   button {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+   }
+   button > i { display: none !important; }
+   .badge {
+    position: absolute !important;
+    top: 2px !important;
+    left: calc(50% + 4px) !important;
+    right: auto !important;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #FFFFFF;
+    border-radius: 999px;
+    background: #DC2626 !important;
+    color: #FFFFFF !important;
+    font: 700 10px/1 "Nunito", sans-serif !important;
+    font-variant-numeric: tabular-nums;
+   }
+  }
+
+  .sm-mobile-dock .sm-mobile-tab::before,
+  .sm-mobile-dock .sm-mobile-tab-native button::before {
+   content: "";
+   position: absolute;
+   top: 5px;
+   left: 50%;
+   transform: translateX(-50%);
+   display: block;
+   width: 24px;
+   height: 24px;
+   background: var(--sm-m-icon-muted) !important;
+   filter: none !important;
+   mask: var(--sm-nav-icon) center / 22px 22px no-repeat;
+   -webkit-mask: var(--sm-nav-icon) center / 22px 22px no-repeat;
+   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sm-mobile-dock .sm-mobile-apps::before {
+   mask-size: 20px 20px;
+   -webkit-mask-size: 20px 20px;
+  }
+  .sm-mobile-dock .sm-mobile-tab:active::before,
+  .sm-mobile-dock .sm-mobile-tab-native button:active::before {
+   transform: translateX(-50%) scale(0.92);
+  }
+
+  .sm-mobile-dock .sm-mobile-tab > span,
+  .sm-mobile-dock .sm-mobile-tab-native > .sm-mobile-tab-label {
+   position: absolute;
+   left: 2px;
+   right: 2px;
+   bottom: 4px;
+   margin: 0 !important;
+   text-align: center;
+   color: var(--sm-m-ink-muted) !important;
+   font: 600 11px/13px "Nunito", sans-serif;
+   letter-spacing: 0.005em;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   pointer-events: none;
+   transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  // Unified SF-style outline icons at rest; bold/filled in brand green when active.
+  .sm-mobile-home { --sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/regular/home.png"); }
+  .sm-mobile-home.is-active { --sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/bold/home.png"); }
+  .sm-mobile-messages { --sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/regular/chat.png"); }
+  .sm-mobile-messages:has(button[aria-current="page"]) { --sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/bold/chat.png"); }
+  .sm-mobile-tasks { --sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/regular/clock.png"); }
+  .sm-mobile-tasks:has(button[aria-expanded="true"]) { --sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/bold/clock.png"); }
+  .sm-mobile-apps { --sm-nav-icon: url("/somot_theme/static/src/img/iconsax/twotone/category.svg"); }
+  .sm-mobile-apps.is-active { --sm-nav-icon: url("/somot_theme/static/src/img/iconsax/bold/category.svg"); }
+
+  .sm-mobile-dock .sm-mobile-tab.is-active { background: transparent !important; }
+  .sm-mobile-dock .sm-mobile-tab.is-active::before,
+  .sm-mobile-dock .sm-mobile-tab-native button[aria-current="page"]::before,
+  .sm-mobile-dock .sm-mobile-tab-native button[aria-expanded="true"]::before {
+   background: var(--sm-m-brand) !important;
+  }
+  .sm-mobile-dock .sm-mobile-tab.is-active > span,
+  .sm-mobile-dock .sm-mobile-tab-native:has(button[aria-current="page"]) > .sm-mobile-tab-label,
+  .sm-mobile-dock .sm-mobile-tab-native:has(button[aria-expanded="true"]) > .sm-mobile-tab-label {
+   color: var(--sm-m-brand-ink) !important;
+   font-weight: 700;
+  }
+
   // App sub-navigation belongs above content; only the global dock stays below.
   .o-mail-MessagingMenu-navbar {
-   order:-1;position:relative;flex-shrink:0;min-height:44px;
-   padding:0 8px !important;margin:0 !important;gap:0 !important;
-   background:#fff !important;border-top:0 !important;border-bottom:0 !important;
+   order: -1;
+   position: relative;
+   flex-shrink: 0;
+   min-height: 44px;
+   align-items: center;
+   padding: 4px 12px 8px !important;
+   margin: 0 !important;
+   gap: 6px !important;
+   background: #FFFFFF !important;
+   border-top: 0 !important;
+   border-bottom: 1px solid var(--sm-m-border) !important;
+   border-radius: 0 !important;
+   box-shadow: none !important;
    .o-mail-MessagingMenu-tab {
-    flex-direction:row !important;justify-content:center;gap:4px;
-    width:auto !important;min-width:0;min-height:44px;padding:10px 6px !important;
-    margin:0;border-radius:0 !important;background:transparent !important;
-    border:0 !important;outline:0;
-    &::before,&::after {display:none !important;}
-    color:#6b7c74 !important;box-shadow:none !important;
-    >.o-mail-MessagingMenu-tabIcon {display:none !important;}
-    >span.o-xsmaller {font-family:"Nunito",sans-serif;font-size:14px;font-weight:700;line-height:20px;}
-    &.active {color:var(--sm-brand-green, #009B0F) !important;box-shadow:none !important;}
-    .o-mail-MessagingMenu-tabCounter,.o-mail-MessagingMenu-tabUnread {position:static !important;transform:none !important;}
+    flex-direction: row !important;
+    justify-content: center;
+    gap: 4px;
+    width: auto !important;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 12px !important;
+    margin: 0;
+    border-radius: 999px !important;
+    background: transparent !important;
+    border: 0 !important;
+    outline: 0;
+    color: var(--sm-m-ink-muted) !important;
+    box-shadow: none !important;
+    &::before, &::after { display: none !important; }
+    > .o-mail-MessagingMenu-tabIcon { display: none !important; }
+    > span.o-xsmaller { font-family: "Nunito", sans-serif; font-size: 14px; font-weight: 700; line-height: 20px; }
+    &.active {
+     background: var(--sm-m-brand) !important;
+     color: #FFFFFF !important;
+     font-weight: 700;
+     box-shadow: none !important;
+    }
+    .o-mail-MessagingMenu-tabCounter,
+    .o-mail-MessagingMenu-tabUnread { position: static !important; transform: none !important; }
    }
   }
-  // Apply the same text-only treatment to native app notebook tabs on mobile.
+  .o-mail-MessagingMenu-header { background: #F4F4F1; }
+  .o_action_manager:has(.o-mail-Discuss) { padding-top: 0 !important; }
+  .o_action_manager .o-mail-Discuss .o-mail-MessagingMenu { max-height: none; min-height: 0; }
+
+  // Apply the same clean text-only treatment to native app notebook tabs on mobile.
   .o_action_manager .o_notebook_headers {
-   .nav-tabs {gap:0;border-bottom:0 !important;flex-wrap:nowrap;overflow-x:auto;}
+   .nav-tabs { gap: 4px; border-bottom: 1px solid var(--sm-m-border) !important; flex-wrap: nowrap; overflow-x: auto; }
    .nav-link {
-    white-space:nowrap;border:0 !important;border-radius:0 !important;
-    background:transparent !important;color:#6b7c74 !important;
-    font-family:"Nunito",sans-serif;font-size:14px;font-weight:700;
-    padding:10px 12px;box-shadow:none !important;
-    >i,>img,>svg {display:none !important;}
-    &.active {color:var(--sm-brand-green, #009B0F) !important;box-shadow:none !important;}
+    white-space: nowrap;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--sm-m-ink-muted) !important;
+    font-family: "Nunito", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 10px 12px;
+    box-shadow: none !important;
+    > i, > img, > svg { display: none !important; }
+    &.active {
+     color: var(--sm-m-brand-ink) !important;
+     font-weight: 700;
+     box-shadow: inset 0 -2px 0 var(--sm-m-brand) !important;
+    }
    }
   }
-  .o_main_navbar .somot-header-apps {max-width:none !important;width:auto !important;margin-inline:0 auto !important;}
-  .o_main_navbar .somot-header-trail {align-items:center !important;gap:0 !important;}
-  .o_main_navbar .somot-breadcrumb-app {align-items:center !important;line-height:28px;max-width:100%;}
-  .o_main_navbar .somot-breadcrumb-app-icon {width:28px;height:28px;flex-basis:28px;align-self:center;}
-  .o_main_navbar .somot-breadcrumb-app>span:last-child {white-space:normal;line-height:20px;}
-  .o_main_navbar .o_menu_brand,.o_main_navbar .somot-header-page-fallback,.o_main_navbar .somot-header-breadcrumbs,.o_main_navbar .somot-header-menu-group {display:none !important;}
-  .o_main_navbar .o_navbar_breadcrumbs {display:none !important;}
-  .sm-mobile-discuss-more {display:flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--sm-brand-green, #009B0F);font-size:20px;}
-  .sm-mobile-discuss-options {max-width:calc(100vw - 24px);max-height:calc(100dvh - var(--sm-header-height) - 24px);overflow-y:auto;}
-  .sm-mobile-discuss-options .dropdown-item {font-family:"Nunito",sans-serif;font-size:16px;font-weight:700;}
-  .sm-mobile-app-identity {display:flex;align-items:center;gap:6px;flex:1;min-width:0;width:100%;}
-  .o-mail-systrayFullscreenDropdownMenu {position:fixed !important;top:calc(var(--sm-header-height)) !important;bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;left:0 !important;right:0 !important;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-dock-height)) !important;height:auto !important;transform:none !important;border-radius:18px 18px 0 0 !important;}
+
+  .o-mail-systrayFullscreenDropdownMenu {
+   position: fixed !important;
+   top: calc(var(--sm-header-height)) !important;
+   bottom: calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset, 0px)) !important;
+   left: 0 !important;
+   right: 0 !important;
+   max-height: calc(100dvh - var(--sm-header-height) - var(--sm-mobile-dock-height)) !important;
+   height: auto !important;
+   transform: none !important;
+   border-radius: 20px 20px 0 0 !important;
+  }
   // Chat windows are portalled outside the action manager: reserve the dock here too.
   .o-mail-ChatWindow.o-mobile {
-   top:calc(var(--sm-header-height)) !important;bottom:calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset,0px)) !important;
-   height:auto !important;max-height:calc(100dvh - var(--sm-header-height) - var(--sm-mobile-dock-height)) !important;
-   min-height:0;width:100% !important;
-   >.overflow-auto {min-height:0;}
-   .o-mail-Composer {flex-shrink:0;padding-bottom:10px !important;}
+   top: calc(var(--sm-header-height)) !important;
+   bottom: calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset, 0px)) !important;
+   height: auto !important;
+   max-height: calc(100dvh - var(--sm-header-height) - var(--sm-mobile-dock-height)) !important;
+   min-height: 0;
+   width: 100% !important;
+   > .overflow-auto { min-height: 0; }
+   .o-mail-Composer { flex-shrink: 0; padding-bottom: 10px !important; }
   }
+
   // Mobile uses the full width; desktop's outer rounded canvas stays desktop-only.
   &:not(.somot-workspace-home) {
-   >.o_action_manager {margin:0 !important;width:100% !important;max-width:none !important;padding-inline:0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;}
-   .o_action_manager>.o_action,.o_action_manager .o_view_controller,.o_action_manager .o_content {margin-inline:0 !important;border-radius:0 !important;box-shadow:none !important;}
-   .o_action_manager .o_form_sheet_bg {padding-inline:0 !important;border:0 !important;}
-   .o_action_manager .o_form_sheet {margin:0 !important;width:100% !important;max-width:none !important;min-width:0 !important;border-radius:0 !important;box-shadow:none !important;padding-inline:12px !important;}
-   .o_action_manager .o_control_panel {margin:0 !important;border-radius:0 !important;box-shadow:none !important;padding-inline:8px !important;}
+   > .o_action_manager {
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding-inline: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background-color: #F4F4F1 !important;
+   }
+   .o_action_manager > .o_action,
+   .o_action_manager .o_view_controller,
+   .o_action_manager .o_content {
+    margin-inline: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+   }
+   .o_action_manager .o_form_sheet_bg { padding-inline: 0 !important; border: 0 !important; }
+   .o_action_manager .o_form_sheet { margin: 0 !important; width: 100% !important; max-width: none !important; min-width: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding-inline: 12px !important; }
+   .o_action_manager .o_control_panel { margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding-inline: 8px !important; }
   }
-  &,&.somot-revenue-nav-active {
-   .o_main_navbar {--sm-text:#fff;--NavBar-entry-color:#fff;--NavBar-brand-color:#fff;background:var(--sm-brand-green, #009B0F) !important;color:#fff !important;}
-  }
-  .sm-mobile-header-back,.sm-mobile-app-identity>span,.sm-mobile-discuss-more {color:#fff !important;}
-  .o-mail-MessagingMenu-navbar {background:var(--sm-brand-green, #009B0F) !important;}
-  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab {color:#ffffffc9 !important;}
-  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab.active {color:#fed350 !important;font-weight:800;}
-  // Soft edges at the boundaries of the two green navigation areas.
-  >.o_navbar {border-radius:0 0 18px 18px;box-shadow:0 3px 10px #173b3012;overflow:hidden;}
-  .o_action_manager {padding-top:6px !important;padding-bottom:var(--sm-mobile-dock-height) !important;}
-  .o-mail-MessagingMenu-navbar {border-radius:0 0 18px 18px;box-shadow:0 3px 10px #173b3012;margin-bottom:6px !important;}
-  .o-mail-MessagingMenu-navbar {background:#fff !important;box-shadow:none;align-items:center;}
-  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab {min-height:34px;padding:6px 10px !important;border-radius:999px !important;color:var(--sm-brand-green, #009B0F) !important;}
-  .o-mail-MessagingMenu-navbar .o-mail-MessagingMenu-tab.active {background:var(--sm-brand-green, #009B0F) !important;color:#fff !important;font-weight:800;}
-  &,&.somot-revenue-nav-active {
-   .o_main_navbar {--sm-text:#183b30;--NavBar-entry-color:#183b30;--NavBar-brand-color:#183b30;background:#f8f9fa !important;color:#183b30 !important;}
-  }
-  .sm-mobile-header-back,.sm-mobile-app-identity>span,.sm-mobile-discuss-more {color:#183b30 !important;}
-  &.somot-workspace-home .o_action_manager {padding-top:0 !important;margin-top:0 !important;}
-  .o_action_manager .o-mail-Discuss .o-mail-MessagingMenu {max-height:none;min-height:0;}
-  &,&.somot-revenue-nav-active {
-   >.o_navbar {background:transparent !important;box-shadow:none !important;border:0 !important;border-radius:0 !important;}
-   .o_main_navbar {background:transparent !important;box-shadow:none !important;border:0 !important;}
-  }
-  .sm-mobile-header-back,.sm-mobile-discuss-more {color:var(--sm-brand-green, #009B0F) !important;}
-  .sm-mobile-dock .sm-mobile-tab::before,.sm-mobile-dock .sm-mobile-tab-native button::before {
-   content:"";display:block;width:26px;height:26px;background:#26332e !important;filter:none !important;
-   mask:var(--sm-nav-icon) center / contain no-repeat;-webkit-mask:var(--sm-nav-icon) center / contain no-repeat;
-  }
-  .sm-mobile-dock .sm-mobile-tab,.sm-mobile-dock .sm-mobile-tab>span,.sm-mobile-dock .sm-mobile-tab-label {color:#26332e !important;}
-  .sm-mobile-dock .sm-mobile-tab.is-active {background:transparent !important;}
-  .sm-mobile-dock .sm-mobile-tab.is-active::before,.sm-mobile-dock .sm-mobile-tab-native button[aria-current="page"]::before,.sm-mobile-dock .sm-mobile-tab-native button[aria-expanded="true"]::before {background:var(--sm-brand-green, #009B0F) !important;}
-  .sm-mobile-dock .sm-mobile-tab.is-active>span,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-current="page"]) .sm-mobile-tab-label,.sm-mobile-dock .sm-mobile-tab-native:has(button[aria-expanded="true"]) .sm-mobile-tab-label {color:var(--sm-brand-green, #009B0F) !important;font-weight:800;}
-  .sm-mobile-messages { --sm-nav-icon: url("/somot_theme/static/src/img/nav-puffy-filled/messages.png");}
-  .sm-mobile-tasks { --sm-nav-icon: url("/somot_theme/static/src/img/nav-puffy-filled/tasks.png");}
-  .sm-mobile-apps { --sm-nav-icon: url("/somot_theme/static/src/img/nav-puffy-filled/apps.png");}
-  // A single light header surface, continued by its app/message tabs.
-  &,&.somot-revenue-nav-active {
-   >.o_navbar {background:#f8f9fa !important;border-radius:0 !important;box-shadow:none !important;}
-   .o_main_navbar {background:#f8f9fa !important;}
-  }
-  .o-mail-MessagingMenu-navbar {margin:0 !important;background:#f8f9fa !important;border-radius:0 0 16px 16px;box-shadow:none !important;}
-  .o-mail-MessagingMenu-header {background:#f8f9fa;}
-  .o_action_manager:has(.o-mail-Discuss) {padding-top:0 !important;}
+
   // Compact chat list: circular avatar, one title line, one preview line.
   .o-mail-MessagingMenu-list .o-mail-NotificationItem {
-   box-sizing:border-box;height:72px;min-height:72px;padding:12px 14px !important;gap:12px !important;
-   align-items:center !important;text-align:left;
-   .o-mail-NotificationItem-avatarContainer {width:48px;height:48px;aspect-ratio:1;margin:0;align-self:center !important;}
-   .o-mail-NotificationItem-avatarContainer>img {width:48px;height:48px;border-radius:50% !important;object-fit:cover;}
-   >.d-flex.flex-column {min-width:0;flex:1 1 0;align-self:center !important;padding:0 !important;overflow:hidden !important;}
-   .o-mail-NotificationItem-line {min-width:0;align-items:center;line-height:20px;}
-   .o-mail-NotificationItem-line:first-child {margin-bottom:2px;}
-   .o-mail-NotificationItem-name {display:block !important;min-width:0;flex:0 1 auto;overflow:hidden;white-space:nowrap !important;text-overflow:ellipsis;font:700 16px/22px "Nunito",sans-serif;}
-   .o-mail-NotificationItem-date {font:500 12px/20px "Nunito",sans-serif;margin-inline:8px 0 !important;align-self:center !important;}
-   .o-mail-NotificationItem-text {display:block !important;flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap !important;text-overflow:ellipsis;font:500 14px/20px "Nunito",sans-serif;}
+   box-sizing: border-box;
+   height: 72px;
+   min-height: 72px;
+   padding: 12px 14px !important;
+   gap: 12px !important;
+   align-items: center !important;
+   text-align: left;
+   .o-mail-NotificationItem-avatarContainer { width: 48px; height: 48px; aspect-ratio: 1; margin: 0; align-self: center !important; }
+   .o-mail-NotificationItem-avatarContainer > img { width: 48px; height: 48px; border-radius: 50% !important; object-fit: cover; }
+   > .d-flex.flex-column { min-width: 0; flex: 1 1 0; align-self: center !important; padding: 0 !important; overflow: hidden !important; }
+   .o-mail-NotificationItem-line { min-width: 0; align-items: center; line-height: 20px; }
+   .o-mail-NotificationItem-line:first-child { margin-bottom: 2px; }
+   .o-mail-NotificationItem-name { display: block !important; min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap !important; text-overflow: ellipsis; font: 700 16px/22px "Nunito", sans-serif; }
+   .o-mail-NotificationItem-date { font: 500 12px/20px "Nunito", sans-serif; margin-inline: 8px 0 !important; align-self: center !important; }
+   .o-mail-NotificationItem-text { display: block !important; flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap !important; text-overflow: ellipsis; font: 500 14px/20px "Nunito", sans-serif; }
   }
+
   // Conversation takes the full mobile canvas; only its own header remains.
-  &:has(.o-mail-ChatWindow.o-mobile),&:has(.o-mail-DiscussContent .sm-conversation-back) {
-   --sm-mobile-dock-height:0px;--sm-header-height:0px;
-   >.o_navbar,.sm-mobile-dock,.sm-mobile-apps-panel {display:none !important;}
-   .o_action_manager {padding:0 !important;}
-   .o-mail-ChatWindow.o-mobile,.o-mail-DiscussContent:has(.sm-conversation-back) {
-    position:fixed !important;inset:var(--sm-mobile-conversation-top,0px) 0 auto !important;width:100% !important;height:var(--sm-mobile-conversation-height,var(--sm-mobile-viewport-height,100dvh)) !important;max-height:none !important;
-    transition:none !important;contain:layout;
-    display:flex !important;flex-direction:column;overflow:hidden !important;overscroll-behavior:none;
-    margin:0 !important;border:0 !important;border-radius:0 !important;z-index:1044;
+  &:has(.o-mail-ChatWindow.o-mobile),
+  &:has(.o-mail-DiscussContent .sm-conversation-back) {
+   --sm-mobile-dock-height: 0px;
+   --sm-header-height: 0px;
+   > .o_navbar,
+   .sm-mobile-dock,
+   .sm-drawer,
+   .sm-drawer-scrim { display: none !important; }
+   .o_action_manager { padding: 0 !important; }
+   .o-mail-ChatWindow.o-mobile,
+   .o-mail-DiscussContent:has(.sm-conversation-back) {
+    position: fixed !important;
+    inset: var(--sm-mobile-conversation-top, 0px) 0 auto !important;
+    width: 100% !important;
+    height: var(--sm-mobile-conversation-height, var(--sm-mobile-viewport-height, 100dvh)) !important;
+    max-height: none !important;
+    transition: none !important;
+    contain: layout;
+    display: flex !important;
+    flex-direction: column;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    z-index: 1044;
    }
-   .o-mail-ChatWindow-header,.o-mail-DiscussContent-header {padding-top:env(safe-area-inset-top,0px) !important;min-height:calc(52px + env(safe-area-inset-top,0px));}
+   .o-mail-ChatWindow-header,
+   .o-mail-DiscussContent-header {
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    min-height: calc(52px + env(safe-area-inset-top, 0px));
+   }
    // Only Thread scrolls. Native h-100/overflow-auto on the content wrapper
    // otherwise lets iOS scroll the composer and header out of the viewport.
-   .o-mail-ChatWindow.o-mobile>[t-ref],
-   .o-mail-ChatWindow.o-mobile>.overflow-auto {height:auto !important;flex:1 1 0;min-height:0;overflow:hidden !important;}
-   .o-mail-DiscussContent-main,.o-mail-DiscussContent-core {min-height:0;overflow:hidden !important;}
-   .o-mail-DiscussContent-core>.d-flex.flex-column {min-height:0;overflow:hidden;}
-   .o-mail-Thread {flex:1 1 0 !important;min-height:0;overscroll-behavior-y:contain;}
-   .o-mail-Composer {flex:0 0 auto !important;min-height:0;}
-   .o-mail-ChatWindow-header,.o-mail-DiscussContent-header {flex:0 0 auto !important;position:relative;z-index:2;}
-   .o-mail-Composer-input {font-size:16px !important;}
-   .sm-conversation-back {order:-100;flex:0 0 40px;width:40px;height:44px;padding:0;border:0;background:transparent;color:var(--sm-brand-green, #009B0F);font-size:30px;display:flex;align-items:center;justify-content:center;}
-   .o-mail-Composer {padding-bottom: #{"max(8px, env(safe-area-inset-bottom, 0px))"} !important;}
-   &.somot-mobile-keyboard .o-mail-Composer {padding-bottom:8px !important;}
+   .o-mail-ChatWindow.o-mobile > [t-ref],
+   .o-mail-ChatWindow.o-mobile > .overflow-auto { height: auto !important; flex: 1 1 0; min-height: 0; overflow: hidden !important; }
+   .o-mail-DiscussContent-main,
+   .o-mail-DiscussContent-core { min-height: 0; overflow: hidden !important; }
+   .o-mail-DiscussContent-core > .d-flex.flex-column { min-height: 0; overflow: hidden; }
+   .o-mail-Thread { flex: 1 1 0 !important; min-height: 0; overscroll-behavior-y: contain; }
+   .o-mail-Composer { flex: 0 0 auto !important; min-height: 0; }
+   .o-mail-ChatWindow-header,
+   .o-mail-DiscussContent-header { flex: 0 0 auto !important; position: relative; z-index: 2; }
+   .o-mail-Composer-input { font-size: 16px !important; }
+   .sm-conversation-back {
+    order: -100;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sm-m-ink);
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+   }
+   .o-mail-Composer { padding-bottom: #{"max(8px, env(safe-area-inset-bottom, 0px))"} !important; }
+   &.somot-mobile-keyboard .o-mail-Composer { padding-bottom: 8px !important; }
   }
-  &:has(.o_dialog:not(.o_inactive_modal)) {.sm-mobile-dock,.sm-mobile-apps-panel {display:none;}}
-  &.somot-mobile-keyboard {--sm-mobile-dock-height:0px;.sm-mobile-dock {display:none !important;}}
+  &:has(.o_dialog:not(.o_inactive_modal)) {
+   .sm-mobile-dock,
+   .sm-drawer,
+   .sm-drawer-scrim { display: none; }
+  }
+  &.somot-mobile-keyboard {
+   --sm-mobile-dock-height: 0px;
+   .sm-mobile-dock { display: none !important; }
+  }
+ }
+}
+
+@media screen and (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+ body.somot-shell-active {
+  > .o_navbar,
+  .o_action_manager,
+  .sm-mobile-dock {
+   transition: none;
+  }
+  .sm-mobile-header-back,
+  .sm-mobile-header-menu,
+  .sm-mobile-discuss-more,
+  .sm-mobile-dock .sm-mobile-tab::before,
+  .sm-mobile-dock .sm-mobile-tab-native button::before {
+   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sm-mobile-header-back:active,
+  .sm-mobile-header-menu:active,
+  .sm-mobile-discuss-more:active { transform: none; }
+  .sm-mobile-dock .sm-mobile-tab:active::before,
+  .sm-mobile-dock .sm-mobile-tab-native button:active::before { transform: translateX(-50%); }
  }
 }
 
 // Installed iPhone/iPad app: keep controls safe without painting a status-bar overlay.
-@media screen and (max-width: 767.98px) and (display-mode:standalone) {
+@media screen and (max-width: 767.98px) and (display-mode: standalone) {
  body.somot-shell-active {
-  --sm-mobile-safe-top:env(safe-area-inset-top, 0px);
-  .sm-mobile-dock {position:absolute;bottom:0;}
+  --sm-mobile-safe-top: env(safe-area-inset-top, 0px);
+  .sm-mobile-dock { position: absolute; bottom: 0; }
   &.somot-workspace-home .sw-home-top {
-   padding-top:calc(18px + env(safe-area-inset-top,0px));
-   min-height:calc(80px + env(safe-area-inset-top,0px));
+   padding-top: calc(18px + env(safe-area-inset-top, 0px));
+   min-height: calc(80px + env(safe-area-inset-top, 0px));
   }
-
-
  }
 }
 

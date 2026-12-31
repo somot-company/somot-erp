@@ -1,95 +1,1086 @@
 @media (max-width: 767.98px) {
-  body.somot-shell-active {
-    .sm-mobile-apps-panel, .sm-section-sheet {
-      background: #f8f9fa;
-      color: #183b30;
-      font: 700 15px/1.4 "Nunito", sans-serif;
-      overflow-y: auto;
-      overscroll-behavior: contain;
+ @keyframes smDrawerScrimIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+ }
+ @keyframes smDrawerScrimOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+ }
 
-      button {
-        min-height: 44px;
-        border: 0;
-        background: white;
-        color: inherit;
-        text-align: start;
-      }
-      button[aria-current="page"] {
-        color: var(--sm-brand-green, #009B0F);
-        box-shadow: inset 0 0 0 1px currentColor;
-      }
-      button:focus-visible { outline: 2px solid #005640; outline-offset: -2px; }
-    }
+ body.somot-shell-active {
+  --sm-drawer-width: #{"min(82vw, 340px)"};
 
-    .sm-mobile-apps-panel {
-      position: fixed;
-      inset: 0 0 var(--sm-mobile-dock-height);
-      z-index: 1041;
-      padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
-               24px calc(16px + env(safe-area-inset-left, 0px));
+  // ---- Page card layering & slide while drawer is mounted (open or closing) ----
+  &:has(.sm-drawer),
+  &.somot-revenue-nav-active:has(.sm-drawer) {
+   --sm-m-bar: #FFFFFF;
 
-      h1 { font-size: 24px; font-weight: 800; }
-      h2 { margin: 20px 0 8px; font-size: 16px; font-weight: 800; }
-      input { width: 100%; min-height: 44px; padding: 8px 12px; font-size: 16px; border: 1px solid #dce5df; border-radius: 12px; }
-      .sm-mobile-account-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-top: 8px;
-        padding: 4px 12px;
-        border-radius: 12px;
-        background: white;
+   > .o_navbar {
+    z-index: 1031;
+    background: #FFFFFF !important;
+    border-top-left-radius: 28px !important;
+    overflow: hidden;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: -1px 0 0 rgba(22, 24, 22, 0.09) !important;
+   }
 
-        .o_switch_company_menu, .o_user_menu { display: block !important; }
-        .oe_topbar_name { display: inline-block !important; max-width: 42vw; }
-        button { min-width: 44px; }
-        .o_user_avatar { width: 36px; height: 36px; border-radius: 50%; }
-      }
-    }
+   > .o_action_manager {
+    position: relative;
+    z-index: 1030;
+    background-color: #F4F4F1 !important;
+    border-bottom-left-radius: 28px !important;
+    overflow: hidden !important;
+    box-shadow: -1px 0 0 rgba(22, 24, 22, 0.09) !important;
+   }
 
-    .sm-mobile-apps-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+   &.somot-workspace-home > .o_action_manager {
+    background-color: #07150d !important;
+   }
 
-      button { display: flex; align-items: center; gap: 10px; padding: 14px 10px; border-radius: 14px; overflow-wrap: anywhere; }
-      img { width: 28px; height: 28px; flex-shrink: 0; }
-    }
-    .sm-mobile-apps-grid small, .sm-section-sheet small { display: block; color: #53695f; }
-
-    .o_main_navbar .sm-mobile-app-identity {
-      min-height: 44px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      font: 800 16px/22px "Nunito", sans-serif;
-      span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-      i { font-size: 12px; }
-    }
-
-    .sm-section-sheet {
-      position: fixed;
-      inset: auto 0 0;
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: none;
-      max-height: 80dvh;
-      border: 0;
-      border-radius: 20px 20px 0 0;
-      &::backdrop { background: #173b3066; }
-      > div { padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
-      button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 14px; border-radius: 10px; margin-bottom: 4px; }
-      button:first-child { width: 44px; margin-inline-start: auto; background: transparent; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .sm-section-sheet, .sm-mobile-apps-panel, .sm-mobile-dock { animation: none; transition: none; scroll-behavior: auto; }
-    }
+   .sm-mobile-dock {
+    z-index: 1042;
+    background: #FFFFFF !important;
+    border-bottom-left-radius: 28px !important;
+    overflow: hidden;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: -1px 0 0 rgba(22, 24, 22, 0.09) !important;
+   }
   }
+
+  // Only transform while open; closed state leaves transform: none so fixed children keep viewport positioning.
+  &.sm-drawer-open {
+   > .o_navbar,
+   > .o_action_manager,
+   .sm-mobile-dock {
+    transform: translateX(var(--sm-drawer-width));
+    pointer-events: none;
+   }
+  }
+
+  // ---- Side Drawer (sits behind the page card; full-screen canvas behind rounded corners) ----
+  .sm-drawer {
+   --sm-drawer-text-inset: 52px;
+   position: fixed;
+   inset: 0;
+   z-index: 1020;
+   display: flex;
+   flex-direction: column;
+   align-items: flex-start;
+   background: #F4F4F1;
+   color: #161816;
+   font: 600 16px/1.35 "Nunito", sans-serif;
+   overflow: hidden;
+   -webkit-tap-highlight-color: transparent;
+
+   &.is-closing {
+    pointer-events: none;
+   }
+
+   > .sm-drawer-head,
+   > .sm-drawer-scroll,
+   > .sm-drawer-foot {
+    width: var(--sm-drawer-width);
+    max-width: 100%;
+    box-sizing: border-box;
+   }
+
+   button {
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: "Nunito", sans-serif;
+    text-align: start;
+    -webkit-tap-highlight-color: transparent;
+   }
+
+   button:focus-visible {
+    outline: 2px solid var(--sm-brand-green, #009B0F);
+    outline-offset: -2px;
+   }
+
+   // Header: large bold brand title + 44px round soft-surface search trigger.
+   .sm-drawer-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 10px calc(16px + env(safe-area-inset-left, 0px));
+   }
+
+   .sm-drawer-title {
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #161816;
+    font: 800 26px/1.18 "Nunito", sans-serif;
+    letter-spacing: -0.025em;
+
+    &:focus { outline: none; }
+    &:focus-visible {
+     outline: 2px solid var(--sm-brand-green, #009B0F);
+     outline-offset: 4px;
+     border-radius: 8px;
+    }
+   }
+
+   .sm-drawer-search-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #161816;
+    box-shadow: 0 1px 3px rgba(22, 24, 22, 0.06), inset 0 0 0 1px rgba(22, 24, 22, 0.06);
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    svg {
+     width: 20px;
+     height: 20px;
+     flex: 0 0 20px;
+    }
+
+    &:active {
+     background: #E9E9E5;
+     transform: scale(0.94);
+    }
+
+    &[aria-expanded="true"] {
+     background: #EDF7EE;
+     color: var(--sm-brand-dark, #007E0C);
+     box-shadow: inset 0 0 0 1px rgba(0, 155, 15, 0.16);
+    }
+
+    &:focus-visible {
+     outline-offset: 2px;
+    }
+   }
+
+   // Expandable search bar (16px input to prevent iOS zoom).
+   .sm-drawer-search {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: calc(var(--sm-drawer-width) - 32px - env(safe-area-inset-left, 0px));
+    max-width: calc(100% - 32px);
+    min-height: 44px;
+    margin: 2px 16px 12px calc(16px + env(safe-area-inset-left, 0px));
+    padding: 0 14px;
+    border: 1px solid rgba(22, 24, 22, 0.08);
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(22, 24, 22, 0.03);
+    box-sizing: border-box;
+    transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:focus-within {
+     border-color: var(--sm-brand-green, #009B0F);
+     box-shadow: 0 0 0 3px rgba(0, 155, 15, 0.14);
+    }
+
+    svg {
+     width: 18px;
+     height: 18px;
+     flex: 0 0 18px;
+     color: #5F5F5A;
+     pointer-events: none;
+    }
+
+    input {
+     flex: 1 1 auto;
+     min-width: 0;
+     min-height: 42px;
+     padding: 8px 0;
+     border: 0 !important;
+     background: transparent !important;
+     color: #161816;
+     font: 500 16px/1.3 "Nunito", sans-serif;
+     box-shadow: none !important;
+     outline: none !important;
+     -webkit-appearance: none;
+     appearance: none;
+
+     &::placeholder {
+      color: #5F5F5A;
+      opacity: 1;
+     }
+    }
+   }
+
+   // Scrollable groups & cards.
+   .sm-drawer-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 6px 16px 28px calc(16px + env(safe-area-inset-left, 0px));
+
+    &::-webkit-scrollbar { display: none; }
+   }
+
+   .sm-drawer-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+
+    &.is-closed .sm-drawer-card {
+     display: none;
+    }
+   }
+
+   .sm-drawer-group-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin: -6px 0 -2px;
+    padding: 10px 6px 4px 12px;
+    border-radius: 12px;
+    background: transparent;
+    color: #5F5F5A;
+    font: 700 14px/1.3 "Nunito", sans-serif;
+    cursor: pointer;
+    transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:active {
+     color: #161816;
+    }
+
+    &[aria-expanded="true"] .sm-drawer-chev {
+     transform: rotate(90deg);
+    }
+   }
+
+   .sm-drawer-group-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+   }
+
+   .sm-drawer-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #E7E7E2;
+    color: #5F5F5A;
+    font: 700 12px/1 "Nunito", sans-serif;
+    font-variant-numeric: tabular-nums;
+   }
+
+   .sm-drawer-group-label {
+    margin: 0;
+    padding: 4px 12px 2px;
+    color: #5F5F5A;
+    font: 700 14px/1.3 "Nunito", sans-serif;
+   }
+
+   .sm-drawer-chev {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    color: #8A8A84;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+   }
+
+   // White inset-grouped card (iOS Settings / Reference 3).
+   .sm-drawer-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    background: #FFFFFF;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(22, 24, 22, 0.03), inset 0 0 0 1px rgba(22, 24, 22, 0.04);
+   }
+
+   .sm-drawer-app {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    & + .sm-drawer-app::before {
+     content: "";
+     position: absolute;
+     top: 0;
+     left: var(--sm-drawer-text-inset);
+     right: 16px;
+     height: 1px;
+     background: rgba(22, 24, 22, 0.07);
+     pointer-events: none;
+     z-index: 1;
+    }
+
+    &.is-current::before,
+    &.is-current + .sm-drawer-app::before,
+    &:has(> .sm-drawer-row > .sm-drawer-app-main[aria-current="page"])::before,
+    &:has(> .sm-drawer-row > .sm-drawer-app-main[aria-current="page"]) + .sm-drawer-app::before {
+     opacity: 0;
+    }
+   }
+
+   .sm-drawer-row {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:has(.sm-drawer-expand) .sm-drawer-app-main {
+     padding-inline-end: 6px;
+    }
+   }
+
+   .sm-drawer-app-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 52px;
+    padding: 10px 16px;
+    background: transparent;
+    color: #161816;
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:active:not(:disabled) {
+     background: rgba(22, 24, 22, 0.045);
+    }
+
+    &:disabled {
+     opacity: 0.55;
+    }
+   }
+
+   .sm-drawer-icon {
+    display: inline-block;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    color: #2B2D2B;
+    background: currentColor;
+    -webkit-mask-image: var(--sm-drawer-icon);
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-image: var(--sm-drawer-icon);
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+   }
+
+   .sm-drawer-label {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1 1 auto;
+
+    small {
+     display: block;
+     color: #5F5F5A;
+     font: 600 12px/1.25 "Nunito", sans-serif;
+     overflow: hidden;
+     white-space: nowrap;
+     text-overflow: ellipsis;
+    }
+   }
+
+   .sm-drawer-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    color: inherit;
+    font: 700 16px/1.3 "Nunito", sans-serif;
+    letter-spacing: -0.01em;
+   }
+
+   .sm-drawer-expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin-inline-end: 6px;
+    padding: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #8A8A84;
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    .sm-drawer-chev {
+     width: 17px;
+     height: 17px;
+     color: currentColor;
+    }
+
+    &:active {
+     background: rgba(22, 24, 22, 0.06);
+     color: #161816;
+    }
+
+    &[aria-expanded="true"] {
+     color: #5F5F5A;
+
+     .sm-drawer-chev {
+      transform: rotate(90deg);
+     }
+    }
+   }
+
+   // Current app: concentric soft highlight pill inside the 20px card, brand green icon + accessible green text.
+   .sm-drawer-app.is-current > .sm-drawer-row,
+   .sm-drawer-row:has(> .sm-drawer-app-main[aria-current="page"]) {
+    margin: 4px 6px;
+    min-height: 48px;
+    border-radius: 14px;
+    background: #EDF7EE;
+
+    .sm-drawer-app-main {
+     min-height: 48px;
+     padding-inline: 10px;
+     color: var(--sm-brand-dark, #007E0C);
+
+     &:active:not(:disabled) {
+      background: rgba(0, 155, 15, 0.08);
+      border-radius: 14px;
+     }
+    }
+
+    &:has(.sm-drawer-expand) .sm-drawer-app-main {
+     padding-inline-end: 6px;
+    }
+
+    .sm-drawer-icon {
+     color: var(--sm-brand-green, #009B0F);
+    }
+
+    .sm-drawer-expand {
+     margin-inline-end: 0;
+     color: var(--sm-brand-dark, #007E0C);
+    }
+   }
+
+   // Submenus indented to the exact text column, 44px touch targets, lighter weight.
+   .sm-drawer-sub {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 6px;
+   }
+
+   .sm-drawer-app:not(.is-current) .sm-drawer-sub::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--sm-drawer-text-inset);
+    right: 16px;
+    height: 1px;
+    background: rgba(22, 24, 22, 0.05);
+    pointer-events: none;
+   }
+
+   .sm-drawer-sub-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 16px 8px var(--sm-drawer-text-inset);
+    background: transparent;
+    color: #3A3C3A;
+    font: 500 15px/1.3 "Nunito", sans-serif;
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    & + .sm-drawer-sub-item::before {
+     content: "";
+     position: absolute;
+     top: 0;
+     left: var(--sm-drawer-text-inset);
+     right: 16px;
+     height: 1px;
+     background: rgba(22, 24, 22, 0.05);
+     pointer-events: none;
+    }
+
+    .sm-drawer-name {
+     font: inherit;
+     letter-spacing: 0;
+    }
+
+    &:active:not(:disabled) {
+     background: rgba(22, 24, 22, 0.04);
+    }
+
+    &:disabled {
+     opacity: 0.55;
+    }
+
+    &[aria-current="page"] {
+     color: var(--sm-brand-dark, #007E0C);
+     font-weight: 700;
+    }
+   }
+
+   .sm-drawer-empty {
+    margin: 0;
+    padding: 28px 16px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    color: #5F5F5A;
+    font: 600 15px/1.4 "Nunito", sans-serif;
+    text-align: center;
+    box-shadow: 0 1px 2px rgba(22, 24, 22, 0.03), inset 0 0 0 1px rgba(22, 24, 22, 0.04);
+   }
+
+   // Sticky bottom footer: company switcher pill (left) + round 44px avatar (right) + soft top fade.
+   .sm-drawer-foot {
+    position: relative;
+    flex: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px #{"max(12px, env(safe-area-inset-bottom, 0px))"} calc(16px + env(safe-area-inset-left, 0px));
+    background: #F4F4F1;
+
+    &::before {
+     content: "";
+     position: absolute;
+     left: 0;
+     right: 0;
+     bottom: 100%;
+     height: 28px;
+     background: linear-gradient(to top, #F4F4F1 0%, rgba(244, 244, 241, 0) 100%);
+     pointer-events: none;
+    }
+   }
+
+   .sm-drawer-company {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+
+    .o_switch_company_menu,
+    .o_switch_company_menu > div {
+     display: flex !important;
+     align-items: center;
+     min-width: 0;
+     max-width: 100%;
+     flex: 0 1 auto;
+    }
+
+    button,
+    .dropdown-toggle {
+     display: inline-flex !important;
+     align-items: center !important;
+     justify-content: flex-start !important;
+     gap: 8px !important;
+     min-width: 44px;
+     max-width: 100% !important;
+     min-height: 44px !important;
+     height: 44px !important;
+     margin: 0 !important;
+     padding: 0 14px !important;
+     border: 0 !important;
+     border-radius: 999px !important;
+     background: #FFFFFF !important;
+     color: #161816 !important;
+     font: 700 14px/1.25 "Nunito", sans-serif !important;
+     box-shadow: 0 1px 3px rgba(22, 24, 22, 0.06), inset 0 0 0 1px rgba(22, 24, 22, 0.06) !important;
+     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+     .fa,
+     > i {
+      flex: 0 0 auto;
+      color: var(--sm-brand-green, #009B0F) !important;
+      font-size: 14px;
+     }
+
+     &::after {
+      content: "" !important;
+      display: inline-block !important;
+      flex: 0 0 6px;
+      width: 6px !important;
+      height: 6px !important;
+      margin-left: 2px !important;
+      border: 0 !important;
+      border-right: 1.75px solid #6F6F6B !important;
+      border-bottom: 1.75px solid #6F6F6B !important;
+      transform: translateY(-1px) rotate(45deg);
+     }
+
+     &:active {
+      background: #EAEAE6 !important;
+      transform: scale(0.98);
+     }
+
+     &:focus-visible {
+      outline: 2px solid var(--sm-brand-green, #009B0F) !important;
+      outline-offset: 2px !important;
+     }
+    }
+
+    .oe_topbar_name {
+     display: block !important;
+     flex: 1 1 auto;
+     min-width: 0 !important;
+     max-width: 100% !important;
+     overflow: hidden !important;
+     white-space: nowrap !important;
+     text-overflow: ellipsis !important;
+     color: #161816 !important;
+     font: 700 14px/1.25 "Nunito", sans-serif !important;
+    }
+   }
+
+   .sm-drawer-user {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+
+    .o_user_menu {
+     display: flex !important;
+     align-items: center;
+    }
+
+    button,
+    .dropdown-toggle {
+     display: inline-flex !important;
+     align-items: center !important;
+     justify-content: center !important;
+     flex: 0 0 44px;
+     width: 44px !important;
+     min-width: 44px !important;
+     height: 44px !important;
+     min-height: 44px !important;
+     margin: 0 !important;
+     padding: 3px !important;
+     border: 0 !important;
+     border-radius: 999px !important;
+     background: #FFFFFF !important;
+     box-shadow: 0 1px 3px rgba(22, 24, 22, 0.06), inset 0 0 0 1px rgba(22, 24, 22, 0.06) !important;
+     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+     &::after {
+      display: none !important;
+     }
+
+     &:active {
+      background: #EAEAE6 !important;
+      transform: scale(0.94);
+     }
+
+     &:focus-visible {
+      outline: 2px solid var(--sm-brand-green, #009B0F) !important;
+      outline-offset: 2px !important;
+     }
+    }
+
+    .oe_topbar_name {
+     display: none !important;
+    }
+
+    .o_user_avatar {
+     display: block !important;
+     width: 38px !important;
+     height: 38px !important;
+     min-width: 38px;
+     max-width: 38px;
+     flex: 0 0 38px;
+     margin: 0 !important;
+     border-radius: 999px !important;
+     background: #ECECE8;
+     object-fit: cover;
+    }
+   }
+  }
+
+  // Scrim covers only the visible slid-over page slice and dims it softly as one rounded card.
+  .sm-drawer-scrim {
+   position: fixed;
+   top: 0;
+   bottom: 0;
+   left: var(--sm-drawer-width);
+   right: 0;
+   width: auto !important;
+   height: auto !important;
+   min-width: 0 !important;
+   min-height: 0 !important;
+   max-width: none !important;
+   z-index: 1043;
+   margin: 0;
+   padding: 0;
+   border: 0;
+   border-radius: 28px 0 0 28px;
+   background: rgba(16, 18, 16, 0.14);
+   box-shadow: inset 1px 0 0 rgba(22, 24, 22, 0.08), -10px 0 28px rgba(16, 18, 16, 0.09);
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   animation: smDrawerScrimIn 200ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+
+   &:focus { outline: none; }
+  }
+
+  &:not(.sm-drawer-open) .sm-drawer-scrim,
+  .sm-drawer.is-closing + .sm-drawer-scrim {
+   pointer-events: none;
+   animation: smDrawerScrimOut 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  // ---- Top bar title menu trigger (SwiftUI ToolbarTitleMenu style) ----
+  .o_main_navbar .sm-mobile-app-identity {
+   display: inline-flex;
+   align-items: center;
+   gap: 7px;
+   min-height: 44px;
+   max-width: 100%;
+   padding: 0 8px 0 4px;
+   border: 0;
+   border-radius: 10px;
+   background: transparent;
+   color: #161816;
+   font: 700 17px/1.25 "Nunito", sans-serif;
+   letter-spacing: -0.015em;
+   text-align: start;
+   -webkit-tap-highlight-color: transparent;
+   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+   span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #161816 !important;
+   }
+
+   i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #EFEFEB;
+    color: #5F5F5A;
+    font-size: 10px;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+   }
+  }
+  .o_main_navbar button.sm-mobile-app-identity {
+   &:active {
+    background: #F0F0EC;
+    transform: scale(0.98);
+   }
+   &[aria-expanded="true"] i {
+    transform: rotate(180deg);
+    background: #EDF7EE;
+    color: var(--sm-brand-dark, #007E0C);
+   }
+   &:focus-visible {
+    outline: 2px solid var(--sm-brand-green, #009B0F);
+    outline-offset: -2px;
+   }
+  }
+
+  // ---- Section picker bottom sheet (matching drawer card & inset-separator row language) ----
+  .sm-section-sheet {
+   position: fixed;
+   inset: auto 0 0;
+   margin: 0;
+   padding: 0;
+   width: 100%;
+   max-width: none;
+   max-height: 82dvh;
+   border: 0;
+   border-radius: 24px 24px 0 0;
+   background: #F4F4F1;
+   color: #161816;
+   font: 600 16px/1.35 "Nunito", sans-serif;
+   overflow-y: auto;
+   overscroll-behavior: contain;
+   box-shadow: 0 -10px 36px rgba(16, 18, 16, 0.16);
+   -webkit-tap-highlight-color: transparent;
+
+   button {
+    min-height: 44px;
+    border: 0;
+    background: #FFFFFF;
+    color: inherit;
+    font-family: "Nunito", sans-serif;
+    text-align: start;
+    -webkit-tap-highlight-color: transparent;
+   }
+   button:focus-visible {
+    outline: 2px solid var(--sm-brand-green, #009B0F);
+    outline-offset: -2px;
+   }
+
+   small {
+    display: block;
+    color: #5F5F5A;
+    font: 600 12px/1.25 "Nunito", sans-serif;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+   }
+
+   &[open] {
+    animation: smNativeSheetUp 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+   }
+
+   &::backdrop {
+    background: rgba(16, 18, 16, 0.38);
+   }
+
+   // Single child div fills the dialog so backdrop click closes cleanly.
+   > div {
+    width: 100%;
+    min-height: 100%;
+    box-sizing: border-box;
+    padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+   }
+
+   .sm-sheet-grabber {
+    display: block;
+    width: 36px;
+    height: 5px;
+    margin: 0 auto 10px;
+    border-radius: 999px;
+    background: rgba(22, 24, 22, 0.18);
+   }
+
+   .sm-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    margin: 0 0 10px;
+    padding: 0 4px;
+   }
+
+   .sm-sheet-title {
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #161816;
+    font: 700 18px/1.25 "Nunito", sans-serif;
+    letter-spacing: -0.015em;
+   }
+
+   .sm-sheet-close {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin-inline-end: -6px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #5F5F5A;
+    font-size: 14px;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    &::before {
+     content: "";
+     position: absolute;
+     width: 32px;
+     height: 32px;
+     border-radius: 999px;
+     background: #E6E6E2;
+     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    > i {
+     position: relative;
+     z-index: 1;
+    }
+
+    &:active {
+     transform: scale(0.94);
+     &::before { background: #DCDCD6; }
+    }
+   }
+
+   .sm-sheet-group {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    background: #FFFFFF;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(22, 24, 22, 0.03), inset 0 0 0 1px rgba(22, 24, 22, 0.04);
+   }
+
+   .sm-sheet-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 12px 18px;
+    border-radius: 0;
+    background: #FFFFFF;
+    color: #161816;
+    font: 700 16px/1.3 "Nunito", sans-serif;
+    letter-spacing: -0.01em;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    & + .sm-sheet-row::before {
+     content: "";
+     position: absolute;
+     top: 0;
+     left: 18px;
+     right: 18px;
+     height: 1px;
+     background: rgba(22, 24, 22, 0.07);
+     pointer-events: none;
+    }
+
+    &:active:not(:disabled) {
+     background: #F4F4F1;
+    }
+
+    &:disabled {
+     opacity: 0.55;
+    }
+
+    .sm-sheet-row-copy {
+     display: flex;
+     flex-direction: column;
+     gap: 1px;
+     min-width: 0;
+     flex: 1 1 auto;
+    }
+
+    .sm-sheet-row-name {
+     overflow-wrap: break-word;
+    }
+
+    .sm-sheet-row-check {
+     flex: 0 0 auto;
+     color: var(--sm-brand-green, #009B0F);
+     font-size: 14px;
+    }
+
+    &[aria-current="page"] {
+     background: #EDF7EE;
+     color: var(--sm-brand-dark, #007E0C);
+     font-weight: 700;
+     box-shadow: none;
+
+     &::before,
+     & + .sm-sheet-row::before {
+      opacity: 0;
+     }
+
+     &:active:not(:disabled) {
+      background: #E1F3E3;
+     }
+    }
+   }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+   > .o_navbar,
+   > .o_action_manager,
+   .sm-mobile-dock,
+   .sm-section-sheet,
+   .sm-drawer,
+   .sm-drawer-scrim {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto;
+   }
+   .sm-drawer .sm-drawer-chev,
+   .o_main_navbar .sm-mobile-app-identity i {
+    transition: none;
+   }
+   .sm-drawer .sm-drawer-search-btn,
+   .sm-drawer .sm-drawer-company button,
+   .sm-drawer .sm-drawer-company .dropdown-toggle,
+   .sm-drawer .sm-drawer-user button,
+   .sm-drawer .sm-drawer-user .dropdown-toggle,
+   .sm-section-sheet .sm-sheet-close,
+   .o_main_navbar .sm-mobile-app-identity {
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    &:active { transform: none; }
+   }
+  }
+ }
 }
 
-// The company menu is 328px wide on desktop, which does not fit a 320px phone.
+// Narrow phones (320-359px): keep company switcher dropdown within viewport and drawer title crisp.
 @media (max-width: 359.98px) {
-  body.somot-shell-active .o_switch_company_menu_dropdown.o_switch_company_menu_dropdown { min-width: 0 !important; }
+ body.somot-shell-active {
+  .o_switch_company_menu_dropdown.o_switch_company_menu_dropdown { min-width: 0 !important; }
+  .sm-drawer {
+   .sm-drawer-title {
+    font-size: 23px;
+   }
+   .sm-drawer-head {
+    padding-inline: calc(14px + env(safe-area-inset-left, 0px)) 14px;
+   }
+   .sm-drawer-search {
+    width: calc(var(--sm-drawer-width) - 28px - env(safe-area-inset-left, 0px));
+    max-width: calc(100% - 28px);
+    margin-inline: calc(14px + env(safe-area-inset-left, 0px)) 14px;
+   }
+   .sm-drawer-scroll {
+    padding-inline: calc(14px + env(safe-area-inset-left, 0px)) 14px;
+   }
+   .sm-drawer-foot {
+    padding-inline: calc(14px + env(safe-area-inset-left, 0px)) 14px;
+   }
+  }
+ }
 }

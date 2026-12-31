@@ -27,6 +27,7 @@ export class SoMotMobileMenu extends Component {
             this.state.revision++;
             this.scheduleViewport();
         });
+        useBus(this.env.bus, "SOMOT:MOBILE:APPS", ({detail}) => this.toggle(detail));
         useBus(this.env.bus, "SOMOT:MOBILE:BACK", () => this.back());
         useExternalListener(document, "keydown", (event) => {if (event.key === "Escape") {this.mobile.appsOpen = false;}});
         this.updateKeyboard = () => {
@@ -49,21 +50,17 @@ export class SoMotMobileMenu extends Component {
         useEffect(() => {document.body.classList.toggle("somot-mobile-keyboard", this.ui.isSmall && this.state.keyboardOpen);}, () => [this.ui.isSmall, this.state.keyboardOpen]);
         useEffect(() => {
             if (!this.ui.isSmall) this.mobile.appsOpen = false;
-            if (!this.mobile.appsOpen) return;
-            return () => {
-                // Return focus only on dismissal; a page opened from Apps keeps its own focus.
-                const focused = document.activeElement;
-                if (!focused || focused === document.body || focused.closest("#sm-mobile-apps-panel")) {
-                    this.appsButton.el?.focus({preventScroll: true});
-                }
-            };
-        }, () => [this.ui.isSmall, this.mobile.appsOpen]);
+            const crumbs = this.action.currentController?.config?.breadcrumbs;
+            document.body.classList.toggle("sm-mobile-root-page",
+                this.ui.isSmall && Array.isArray(crumbs) && crumbs.length <= 1);
+        }, () => [this.ui.isSmall, this.state.revision]);
         useExternalListener(window, "resize", () => this.scheduleViewport());
         useExternalListener(window, "pageshow", this.updateKeyboard);
         onWillUnmount(() => {
             this.viewport?.removeEventListener("resize", this.updateKeyboard);
             this.viewport?.removeEventListener("scroll", this.updateKeyboard);
-            document.body.classList.remove("somot-mobile-keyboard");
+            this.mobile.appsOpen = false;
+            document.body.classList.remove("somot-mobile-keyboard", "sm-mobile-root-page");
             if (this.viewportFrame !== null) cancelAnimationFrame(this.viewportFrame);
             document.body.style.removeProperty("--sm-mobile-conversation-height");
             document.body.style.removeProperty("--sm-mobile-conversation-top");
@@ -181,10 +178,11 @@ export class SoMotMobileMenu extends Component {
         this.state.dockSelection = null;
         return this.action.doAction("somot_workspace_home.action_workspace", {clearBreadcrumbs: true});
     }
-    toggle() {
+    toggle(event) {
         if (!this.ui.isSmall) return;
         const open = !this.mobile.appsOpen;
         this.closePanels();
+        if (open) this.mobile.opener = event?.currentTarget || this.appsButton.el;
         this.panelPage = this.pageKey;
         this.state.dockSelection = null;
         this.mobile.appsOpen = open;

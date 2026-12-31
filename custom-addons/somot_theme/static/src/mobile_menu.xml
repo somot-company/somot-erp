@@ -3,31 +3,85 @@
 <t t-name="somot_theme.MobileNativeMenu" t-inherit="web.NavBar" t-inherit-mode="extension">
  <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="attributes"><attribute name="t-if">!this.ui.isSmall</attribute></xpath>
  <xpath expr="//div[hasclass('o_menu_systray')]//ErrorHandler" position="attributes"><attribute name="t-if">!this.ui.isSmall or !['mail.messaging_menu','mail.activity_menu','SwitchCompanyMenu','web.user_menu','burger_menu'].includes(item.key)</attribute></xpath>
- <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="before"><button t-if="this.ui.isSmall" class="sm-mobile-header-back" type="button" aria-label="Back" t-on-click="()=&gt;this.env.bus.trigger('SOMOT:MOBILE:BACK')"><i class="fa fa-angle-left" aria-hidden="true"/></button></xpath>
+ <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="before">
+  <button t-if="this.ui.isSmall" class="sm-mobile-header-menu" type="button" aria-label="Open menu" aria-controls="sm-mobile-apps-panel"
+   t-on-click="(event) => this.env.bus.trigger('SOMOT:MOBILE:APPS', event)">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg>
+  </button>
+  <button t-if="this.ui.isSmall" class="sm-mobile-header-back" type="button" aria-label="Back" t-on-click="()=&gt;this.env.bus.trigger('SOMOT:MOBILE:BACK')"><i class="fa fa-angle-left" aria-hidden="true"/></button></xpath>
 </t>
 <t t-name="somot_theme.MobileApps">
- <section class="sm-mobile-apps-panel d-print-none" id="sm-mobile-apps-panel" aria-labelledby="sm-apps-heading">
-  <h1 id="sm-apps-heading" t-ref="apps-title" tabindex="-1">Apps</h1>
-  <input type="search" t-model="state.query" aria-label="Search apps and pages" placeholder="Search apps and pages"/>
-  <div t-if="companyMenu" class="sm-mobile-account-row">
-   <span>Company / Branch</span><t t-component="companyMenu.Component" t-props="companyMenu.props || {}"/>
+ <aside class="sm-drawer" id="sm-mobile-apps-panel" role="dialog" aria-modal="true" aria-labelledby="sm-apps-heading"
+  t-att-class="{'is-closing': !mobile.appsOpen}" t-att-inert="mobile.appsOpen ? undefined : 'inert'"
+  t-on-touchstart="startDrawerSwipe" t-on-touchmove="moveDrawerSwipe" t-on-touchend="endDrawerSwipe" t-on-touchcancel="() => this.drawerTouch = null">
+  <header class="sm-drawer-head">
+   <h1 id="sm-apps-heading" class="sm-drawer-title" t-ref="apps-title" tabindex="-1">So Mot ERP</h1>
+   <button type="button" class="sm-drawer-search-btn" t-ref="drawer-search" t-att-aria-expanded="drawer.searching ? 'true' : 'false'"
+    aria-label="Search apps and pages" t-on-click="toggleDrawerSearch"><t t-call="somot_theme.DrawerSearchIcon"/></button>
+  </header>
+  <div t-if="drawer.searching" class="sm-drawer-search">
+   <t t-call="somot_theme.DrawerSearchIcon"/>
+   <input type="search" t-ref="drawer-input" t-model="drawer.query" aria-label="Search apps and pages" placeholder="Search apps and pages"/>
   </div>
-  <div t-if="userMenu" class="sm-mobile-account-row">
-   <span>Profile &amp; Settings</span><t t-component="userMenu.Component" t-props="userMenu.props || {}"/>
-  </div>
-  <section t-foreach="mobileGroups" t-as="group" t-key="group_index">
-   <h2 t-esc="group.name"/>
-   <p t-if="!group.apps.length" role="status">No matching apps or pages</p>
-   <div class="sm-mobile-apps-grid">
-    <button t-foreach="group.apps" t-as="entry" t-key="entry.pinKey" type="button"
-     t-att-aria-current="entry.isCurrent ? 'page' : undefined" t-att-disabled="state.busy"
-     t-on-click="() => this.openMobileEntry(entry)">
-     <img t-att-src="entry.iconUrl" alt=""/>
-     <span><small t-if="entry.subLabel or entry.appName" t-esc="entry.subLabel || entry.appName"/><t t-esc="entry.name"/></span>
+  <nav class="sm-drawer-scroll">
+   <t t-set="results" t-value="globalSearchResults"/>
+   <t t-if="results">
+    <section t-if="results.hasAny" class="sm-drawer-group">
+     <h2 class="sm-drawer-group-label">Results</h2>
+     <t t-call="somot_theme.DrawerCard"><t t-set="entries" t-value="results.apps.concat(results.items)"/></t>
+    </section>
+    <p t-else="" class="sm-drawer-empty" role="status">No matching apps or pages</p>
+   </t>
+   <t t-else="">
+    <t t-set="pins" t-value="pinnedEntries"/>
+    <section t-if="pins.length" class="sm-drawer-group">
+     <h2 class="sm-drawer-group-label">Pinned</h2>
+     <t t-call="somot_theme.DrawerCard"><t t-set="entries" t-value="pins"/></t>
+    </section>
+    <t t-set="groups" t-value="workspaceGroups"/>
+    <section t-foreach="groups" t-as="group" t-key="group.key" class="sm-drawer-group" t-att-class="{'is-closed': group.isClosed}">
+     <button type="button" class="sm-drawer-group-btn" t-att-aria-expanded="group.isClosed ? 'false' : 'true'" t-on-click="() => this.toggleWorkspaceGroup(group.key)">
+      <span class="sm-drawer-group-name" t-esc="group.name"/>
+      <span t-if="group.isClosed" class="sm-drawer-count" t-esc="group.appCount"/>
+      <t t-call="somot_theme.DrawerChevron"/>
+     </button>
+     <t t-if="!group.isClosed" t-call="somot_theme.DrawerCard"><t t-set="entries" t-value="group.apps"/></t>
+    </section>
+    <p t-if="!groups.length" class="sm-drawer-empty" role="status">No apps available</p>
+   </t>
+  </nav>
+  <footer class="sm-drawer-foot">
+   <div t-if="companyMenu" class="sm-drawer-company"><t t-component="companyMenu.Component" t-props="companyMenu.props || {}"/></div>
+   <div t-if="userMenu" class="sm-drawer-user"><t t-component="userMenu.Component" t-props="userMenu.props || {}"/></div>
+  </footer>
+ </aside>
+ <button type="button" class="sm-drawer-scrim" aria-label="Close menu" tabindex="-1" t-att-disabled="!mobile.appsOpen" t-on-click="() => mobile.appsOpen = false"/>
+</t>
+<t t-name="somot_theme.DrawerSearchIcon">
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+</t>
+<t t-name="somot_theme.DrawerChevron">
+ <svg class="sm-drawer-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+</t>
+<t t-name="somot_theme.DrawerCard">
+ <div class="sm-drawer-card">
+  <div t-foreach="entries" t-as="entry" t-key="entry.pinKey" class="sm-drawer-app" t-att-class="{'is-current': entry.isCurrent, 'is-expanded': entry.isExpanded}">
+   <div class="sm-drawer-row">
+    <button type="button" class="sm-drawer-app-main" t-att-aria-current="entry.isCurrent ? 'page' : undefined" t-att-disabled="state.busy" t-on-click="() => this.openMobileEntry(entry)">
+     <span class="sm-drawer-icon" aria-hidden="true" t-attf-style="--sm-drawer-icon:url({{entry.iconUrl}})"/>
+     <span class="sm-drawer-label"><small t-if="entry.subLabel or entry.appName" t-esc="entry.subLabel || entry.appName"/><span class="sm-drawer-name" t-esc="entry.name"/></span>
+    </button>
+    <button t-if="entry.hasSubmenus" type="button" class="sm-drawer-expand" t-att-aria-expanded="entry.isExpanded ? 'true' : 'false'"
+     t-att-aria-label="(entry.isExpanded ? 'Collapse ' : 'Expand ') + entry.name" t-on-click="(ev) => this.toggleAppExpand(entry, ev)">
+     <t t-call="somot_theme.DrawerChevron"/>
     </button>
    </div>
-  </section>
- </section>
+   <div t-if="entry.isExpanded" class="sm-drawer-sub">
+    <button t-foreach="entry.submenus" t-as="sub" t-key="sub.id" type="button" class="sm-drawer-sub-item" t-att-disabled="state.busy"
+     t-att-aria-current="sub.isCurrent ? 'page' : undefined" t-on-click="() => this.openMobileEntry(sub)"><span class="sm-drawer-name" t-esc="sub.name"/></button>
+   </div>
+  </div>
+ </div>
 </t>
 <t t-name="somot_theme.MobileMenu"><t t-if="ui.isSmall">
  <nav class="sm-mobile-dock d-print-none" t-ref="mobile-dock" aria-label="Mobile navigation">
