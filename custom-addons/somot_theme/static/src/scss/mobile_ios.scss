@@ -23,6 +23,17 @@
   to { opacity: 1; }
  }
 
+ @keyframes smIosBulkIn {
+  from {
+   opacity: 0;
+   transform: translateY(10px) scale(0.94);
+  }
+  to {
+   opacity: 1;
+   transform: translateY(0) scale(1);
+  }
+ }
+
  body.somot-shell-active {
   // ---- Canonical phone typography & colour tokens (single source of truth) ----
   --sm-ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
@@ -68,6 +79,7 @@
   // Glass & elevation
   --sm-ios-glass: rgba(250, 250, 252, 0.82);
   --sm-ios-glass-dock: rgba(255, 255, 255, 0.84);
+  --sm-ios-shadow-dock: 0 10px 28px rgba(11, 11, 12, 0.13), 0 0 0 0.5px rgba(60, 60, 67, 0.08);
   --sm-ios-shadow-btn: 0 4px 16px rgba(11, 11, 12, 0.08), 0 1px 3px rgba(11, 11, 12, 0.05);
   --sm-ios-shadow-brand-btn: 0 4px 16px rgba(0, 126, 12, 0.24), 0 1px 3px rgba(0, 126, 12, 0.14);
   --sm-ios-shadow-pop: 0 16px 42px rgba(11, 11, 12, 0.14), 0 3px 10px rgba(11, 11, 12, 0.06);
@@ -76,6 +88,7 @@
 
   // Shape radii (enlarged ~1.5x inside @supports (corner-shape: squircle))
   --sm-ios-r-card: 24px;
+  --sm-ios-r-bulk: 30px;
   --sm-ios-r-sheet: 32px;
   --sm-ios-r-popover: 28px;
   --sm-ios-r-field: 14px;
@@ -270,20 +283,37 @@
    }
   }
 
-  // ---- Selection mode replaces the bottom dock with .sm-ios-bulk ----
+  // ---- Selection mode fades and sinks the dock while .sm-ios-bulk grows in its place ----
   &.sm-ios-selecting {
-   --sm-mobile-dock-height: 0px;
-
    .sm-mobile-dock {
-    display: none !important;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px) scale(0.96);
+    pointer-events: none !important;
+    transition:
+     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+     opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+     visibility 0ms linear 260ms;
+
+    > * {
+     pointer-events: none !important;
+    }
    }
 
+   .o_action_manager .sm-luma-workspace.sm-ios-page:not(#sm),
    .sm-ios-page:not(#sm) {
-    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(136px + var(--sm-mobile-dock-bottom)) !important;
+    scroll-padding-bottom: calc(136px + var(--sm-mobile-dock-bottom));
    }
   }
 
   // ---- iOS page canvas & neutralisation of desktop .sm-luma-workspace framing ----
+  .o_action_manager .sm-luma-workspace.sm-ios-page:not(#sm),
+  .sm-ios-page:not(#sm) {
+   padding-bottom: calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset, 0px) + 12px) !important;
+   scroll-padding-bottom: var(--sm-mobile-dock-height);
+  }
+
   .o_action_manager .sm-luma-workspace.sm-ios-page,
   .sm-ios-page {
    display: flex !important;
@@ -292,7 +322,8 @@
    height: 100% !important;
    min-height: 0;
    margin: 0 !important;
-   padding: 0 0 calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+   padding-top: 0 !important;
+   padding-inline: 0 !important;
    border: 0 !important;
    border-radius: 0 !important;
    box-shadow: none !important;
@@ -1425,28 +1456,32 @@
    }
   }
 
-  // ---- Selection / bulk bar (replaces dock while selecting; white glass) ----
+  // ---- Floating glass selection / bulk card (grows out of the dock's place) ----
   // Portalled to body: iOS Safari clips fixed elements to the scrolling page.
   > .sm-ios-bulk {
    position: fixed;
-   left: 0;
-   right: 0;
-   bottom: 0;
+   left: calc(12px + env(safe-area-inset-left, 0px));
+   right: calc(12px + env(safe-area-inset-right, 0px));
+   bottom: var(--sm-mobile-dock-bottom);
    z-index: 1033;
    display: flex;
    flex-wrap: wrap;
    align-items: center;
    justify-content: space-between;
-   gap: 8px 10px;
-   min-height: calc(56px + #{"max(8px, env(safe-area-inset-bottom, 0px))"});
-   padding: 8px 16px #{"max(10px, env(safe-area-inset-bottom, 0px))"};
-   border-top: 0.5px solid var(--sm-ios-hairline);
+   gap: 6px 10px;
+   padding: 6px 16px 12px;
+   border: 0.5px solid rgba(255, 255, 255, 0.78);
+   border-radius: var(--sm-ios-r-bulk);
    background: var(--sm-ios-glass-dock);
-   -webkit-backdrop-filter: saturate(180%) blur(20px);
-   backdrop-filter: saturate(180%) blur(20px);
+   -webkit-backdrop-filter: blur(24px) saturate(180%);
+   backdrop-filter: blur(24px) saturate(180%);
+   box-shadow: var(--sm-ios-shadow-dock);
+   overflow: hidden;
    box-sizing: border-box;
    font-family: var(--sm-ios-font);
    letter-spacing: 0;
+   transform-origin: center bottom;
+   animation: smIosBulkIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
    .sm-ios-text-btn {
     display: inline-flex;
@@ -1481,6 +1516,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     min-height: 44px;
 
     .sm-ios-text-btn { min-height: 44px; margin: 0; padding: 0 0 0 16px; }
@@ -1489,6 +1525,9 @@
    .sm-ios-bulk-info {
     flex: 1 1 auto;
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--sm-ios-text);
     font-size: 13px;
     line-height: 18px;
@@ -1501,12 +1540,13 @@
     align-items: center;
     gap: 8px;
     flex: 0 0 auto;
-    // Edge-to-edge strip: every action stays reachable by swiping on narrow phones.
+    // Edge-to-edge strip clipped cleanly inside the floating card.
     width: calc(100% + 32px);
     margin: 0 -16px;
     padding: 0 16px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
 
     &::-webkit-scrollbar { display: none; }
@@ -1973,6 +2013,7 @@
  @supports (corner-shape: squircle) {
   body.somot-shell-active {
    --sm-ios-r-card: 36px;
+   --sm-ios-r-bulk: 44px;
    --sm-ios-r-sheet: 48px;
    --sm-ios-r-popover: 42px;
    --sm-ios-r-field: 21px;
@@ -1996,6 +2037,7 @@
     }
    }
 
+   > .sm-ios-bulk,
    > .sm-ios-sheet,
    > .sm-ios-sheet .sm-ios-card {
     corner-shape: squircle;
@@ -2006,6 +2048,11 @@
 
 @media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
  body.somot-shell-active {
+  &.sm-ios-selecting .sm-mobile-dock {
+   transform: none;
+   transition: none;
+  }
+
   &.sm-ios-large-title {
    &:not(:has(.sm-drawer)) > .o_navbar {
     transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -2037,10 +2084,26 @@
     transition: none;
    }
   }
+
+  > .sm-ios-bulk .sm-ios-btn {
+   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+   &:active:not(:disabled) {
+    transform: none;
+   }
+  }
  }
 
+ body.somot-shell-active > .sm-ios-bulk,
  body.somot-shell-active > .sm-ios-scrim,
  body.somot-shell-active > .sm-ios-sheet {
   animation: none;
+ }
+}
+
+@media (max-width: 767.98px) and (display-mode: standalone) {
+ body.somot-shell-active > .sm-ios-bulk {
+  position: absolute;
+  bottom: var(--sm-mobile-dock-bottom);
  }
 }

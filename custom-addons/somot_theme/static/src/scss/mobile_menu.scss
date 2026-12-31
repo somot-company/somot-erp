@@ -15,8 +15,8 @@
   height: var(--sm-mobile-viewport-height, 100dvh) !important;
   max-height: var(--sm-mobile-viewport-height, 100dvh);
   overflow: hidden;
-  --sm-mobile-dock-gap: #{"max(8px, env(safe-area-inset-bottom, 0px))"};
-  --sm-mobile-dock-height: calc(58px + var(--sm-mobile-dock-gap));
+  --sm-mobile-dock-bottom: #{"max(16px, env(safe-area-inset-bottom, 0px) - 12px)"};
+  --sm-mobile-dock-height: calc(70px + var(--sm-mobile-dock-bottom));
   --sm-mobile-safe-top: 0px;
   --sm-header-height: calc(54px + var(--sm-mobile-safe-top));
   --sm-drawer-width: #{"min(82vw, 340px)"};
@@ -269,34 +269,92 @@
    scroll-padding-bottom: var(--sm-mobile-dock-height);
    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+  // Pages with their own scroller let content scroll under the floating dock;
+  // reserved bottom space moves onto the scroller itself.
+  .o_action_manager:has(.sm-luma-workspace),
+  .o_action_manager:has(.sm-ios-page),
+  .o_action_manager:has(.somot-cash-overview.sf-v3-dashboard),
+  &.somot-workspace-home .o_action_manager {
+   padding-bottom: 0 !important;
+   scroll-padding-bottom: 0;
+  }
   &.somot-workspace-home .o_action_manager {
    padding-top: 0 !important;
    margin-top: 0 !important;
   }
 
-  // Unified white glass bottom tab bar with soft grey pill behind active tab.
+  // Soft bottom fade behind the floating bar in the page colour (outside scrollers, never blocks taps).
+  &::after {
+   content: "";
+   position: fixed;
+   left: 0;
+   right: 0;
+   bottom: 0;
+   height: calc(82px + var(--sm-mobile-dock-bottom));
+   z-index: 1031;
+   pointer-events: none;
+   background: linear-gradient(
+    to top,
+    rgba(242, 242, 247, 0.94) 0%,
+    rgba(242, 242, 247, 0.72) 52%,
+    rgba(242, 242, 247, 0) 100%
+   );
+   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  // Home is dark around a white panel, where any fade looks dirty: use clearer glass instead.
+  &.somot-workspace-home::after { display: none; }
+  &.somot-workspace-home :is(.sm-dock-capsule, .sm-dock-search) { background: rgba(255, 255, 255, 0.93); border-color: rgba(60, 60, 67, 0.12); }
+  &:has(.o_action_manager .sm-phone-form)::after { display: none !important; }
+
+  // Floating glass bottom capsule (Home / Messages / Tasks) + separate round Search button.
   .sm-mobile-dock {
    position: fixed;
-   inset-inline: 0;
-   bottom: 0;
+   left: calc(16px + env(safe-area-inset-left, 0px));
+   right: calc(16px + env(safe-area-inset-right, 0px));
+   bottom: var(--sm-mobile-dock-bottom);
    z-index: 1032;
-   display: grid;
-   grid-template-columns: repeat(4, minmax(0, 1fr));
-   height: var(--sm-mobile-dock-height);
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   height: 62px;
    box-sizing: border-box;
-   background: var(--sm-ios-glass-dock);
-   -webkit-backdrop-filter: saturate(180%) blur(20px);
-   backdrop-filter: saturate(180%) blur(20px);
-   border-top: 0.5px solid var(--sm-ios-hairline);
-   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.72);
-   padding: 4px env(safe-area-inset-right, 0px) var(--sm-mobile-dock-gap) env(safe-area-inset-left, 0px);
+   padding: 0;
+   border: 0;
+   background: transparent;
+   box-shadow: none;
+   pointer-events: none;
    font-family: var(--sm-ios-font);
    font-size: 10.5px;
    line-height: 13px;
    font-weight: 500;
    letter-spacing: 0;
+   opacity: 1;
+   visibility: visible;
    -webkit-tap-highlight-color: transparent;
-   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+   transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 0ms;
+
+   &[inert] > * { pointer-events: none; }
+  }
+
+  .sm-dock-capsule {
+   flex: 1 1 auto;
+   min-width: 0;
+   display: grid;
+   grid-template-columns: repeat(3, minmax(0, 1fr));
+   align-items: stretch;
+   height: 62px;
+   padding: 2px;
+   box-sizing: border-box;
+   border: 0.5px solid rgba(255, 255, 255, 0.78);
+   border-radius: 999px;
+   background: var(--sm-ios-glass-dock, rgba(255, 255, 255, 0.84));
+   -webkit-backdrop-filter: blur(24px) saturate(180%);
+   backdrop-filter: blur(24px) saturate(180%);
+   box-shadow: var(--sm-ios-shadow-dock, 0 10px 28px rgba(11, 11, 12, 0.13), 0 0 0 0.5px rgba(60, 60, 67, 0.08));
+   pointer-events: auto;
 
    button {
     border: 0;
@@ -312,12 +370,58 @@
    }
   }
 
+  .sm-dock-search {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex: 0 0 62px;
+   width: 62px;
+   min-width: 62px;
+   height: 62px;
+   min-height: 62px;
+   margin: 0;
+   padding: 0;
+   box-sizing: border-box;
+   border: 0.5px solid rgba(255, 255, 255, 0.78);
+   border-radius: 999px;
+   background: var(--sm-ios-glass-dock, rgba(255, 255, 255, 0.84));
+   color: var(--sm-ios-text, #0B0B0C);
+   -webkit-backdrop-filter: blur(24px) saturate(180%);
+   backdrop-filter: blur(24px) saturate(180%);
+   box-shadow: var(--sm-ios-shadow-dock, 0 10px 28px rgba(11, 11, 12, 0.13), 0 0 0 0.5px rgba(60, 60, 67, 0.08));
+   pointer-events: auto;
+   cursor: pointer;
+   -webkit-tap-highlight-color: transparent;
+   transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+
+   svg {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+   }
+   &:active {
+    background: var(--sm-ios-pressed, #E5E5EA);
+    transform: scale(0.94);
+   }
+   &[aria-expanded="true"] {
+    background: var(--sm-ios-brand-tint, #E3F4E5);
+    color: var(--sm-ios-success-text, #006E0A);
+   }
+   &:focus-visible {
+    outline: 2px solid var(--sm-ios-brand);
+    outline-offset: 2px;
+   }
+  }
+
   .sm-mobile-tab,
   .sm-mobile-tab-native {
    position: relative;
    isolation: isolate;
    display: block;
-   height: 50px;
+   height: 100%;
    min-height: 44px;
    min-width: 0;
    margin: 0;
@@ -325,16 +429,16 @@
    background: transparent !important;
   }
 
-  // Soft grey capsule pill behind the active tab.
+  // Soft green pill filling the capsule height minus 4px behind the active tab.
   .sm-mobile-dock .sm-mobile-tab.is-active::after,
   .sm-mobile-dock .sm-mobile-tab-native:has(button[aria-current="page"])::after,
   .sm-mobile-dock .sm-mobile-tab-native:has(button[aria-expanded="true"])::after {
    content: "";
    position: absolute;
-   inset: 2px 6px;
+   inset: 0;
    z-index: 0;
    border-radius: 999px;
-   background: var(--sm-ios-fill);
+   background: var(--sm-ios-brand-tint, #E3F4E5);
    pointer-events: none;
   }
 
@@ -365,48 +469,52 @@
    button > i { display: none !important; }
    .badge {
     position: absolute !important;
-    top: 2px !important;
-    left: calc(50% + 4px) !important;
+    top: 5px !important;
+    left: calc(50% + 3px) !important;
     right: auto !important;
-    z-index: 2;
+    bottom: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    z-index: 3;
     min-width: 17px;
     height: 17px;
-    padding: 0 5px !important;
+    padding: 0 3.5px !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid var(--sm-ios-surface);
+    box-sizing: border-box;
+    border: 1.5px solid var(--sm-ios-surface, #FFFFFF);
     border-radius: 999px;
-    background: var(--sm-ios-danger-text) !important;
+    background: var(--sm-ios-danger-text, #C41C24) !important;
     color: #FFFFFF !important;
     font-family: var(--sm-ios-font) !important;
-    font-size: 10.5px !important;
+    font-size: 10px !important;
     line-height: 1 !important;
     font-weight: 600 !important;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
    }
   }
+  // Hide Odoo's native ActivityMenu badge; our direct-child .sm-mobile-tasks-badge renders capped "99+".
+  .sm-mobile-tasks .badge:not(.sm-mobile-tasks-badge) { display: none !important; }
 
   .sm-mobile-dock .sm-mobile-tab::before,
   .sm-mobile-dock .sm-mobile-tab-native button::before {
    content: "";
    position: absolute;
-   top: 5px;
+   top: 9px;
    left: 50%;
    z-index: 1;
    transform: translateX(-50%);
    display: block;
-   width: 24px;
-   height: 24px;
-   background: var(--sm-ios-secondary) !important;
+   width: 22px;
+   height: 22px;
+   background: var(--sm-ios-neutral-text, #54545C) !important;
    filter: none !important;
    mask: var(--sm-nav-icon) center / 22px 22px no-repeat;
    -webkit-mask: var(--sm-nav-icon) center / 22px 22px no-repeat;
    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .sm-mobile-dock .sm-mobile-apps::before {
-   mask-size: 20px 20px;
-   -webkit-mask-size: 20px 20px;
   }
   .sm-mobile-dock .sm-mobile-tab:active::before,
   .sm-mobile-dock .sm-mobile-tab-native button:active::before {
@@ -418,11 +526,11 @@
    position: absolute;
    left: 4px;
    right: 4px;
-   bottom: 5px;
-   z-index: 1;
+   bottom: 8px;
+   z-index: 2;
    margin: 0 !important;
    text-align: center;
-   color: var(--sm-ios-secondary) !important;
+   color: var(--sm-ios-neutral-text, #54545C) !important;
    font-family: var(--sm-ios-font);
    font-size: 10.5px;
    line-height: 13px;
@@ -442,8 +550,6 @@
   .sm-mobile-messages:has(button[aria-current="page"]) { --sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/bold/chat.png"); }
   .sm-mobile-tasks { --sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/regular/clock.png"); }
   .sm-mobile-tasks:has(button[aria-expanded="true"]) { --sm-nav-icon: url("/somot_theme/static/src/img/sf-nav/bold/clock.png"); }
-  .sm-mobile-apps { --sm-nav-icon: url("/somot_theme/static/src/img/iconsax/twotone/category.svg"); }
-  .sm-mobile-apps.is-active { --sm-nav-icon: url("/somot_theme/static/src/img/iconsax/bold/category.svg"); }
 
   .sm-mobile-dock .sm-mobile-tab.is-active { background: transparent !important; }
   .sm-mobile-dock .sm-mobile-tab.is-active::before,
@@ -451,7 +557,7 @@
   .sm-mobile-dock .sm-mobile-tab-native button[aria-expanded="true"]::before {
    background: var(--sm-ios-brand) !important;
   }
-  // Use --sm-ios-success-text (#006E0A) inside --sm-ios-fill (#E9E9EE) pill for 5.37:1 AA contrast.
+  // Use --sm-ios-success-text (#006E0A) inside the active pill for >5.5:1 AA contrast.
   .sm-mobile-dock .sm-mobile-tab.is-active > span,
   .sm-mobile-dock .sm-mobile-tab-native:has(button[aria-current="page"]) > .sm-mobile-tab-label,
   .sm-mobile-dock .sm-mobile-tab-native:has(button[aria-expanded="true"]) > .sm-mobile-tab-label {
@@ -663,15 +769,32 @@
    .o-mail-Composer { padding-bottom: #{"max(8px, env(safe-area-inset-bottom, 0px))"} !important; }
    &.somot-mobile-keyboard .o-mail-Composer { padding-bottom: 8px !important; }
   }
+  &:has(.o-mail-ChatWindow.o-mobile)::after,
+  &:has(.o-mail-DiscussContent .sm-conversation-back)::after {
+   display: none !important;
+  }
   &:has(.o_dialog:not(.o_inactive_modal)) {
    .sm-mobile-dock,
    .sm-drawer,
    .sm-drawer-scrim { display: none; }
   }
+  &:has(.o_dialog:not(.o_inactive_modal))::after {
+   display: none;
+  }
   &.somot-mobile-keyboard {
    --sm-mobile-dock-height: 0px;
    .sm-mobile-dock { display: none !important; }
   }
+  &.somot-mobile-keyboard::after {
+   display: none !important;
+  }
+ }
+}
+
+// Keep "99+" strictly inside the curved right end of the capsule on 320px phones.
+@media screen and (max-width: 359.98px) {
+ body.somot-shell-active .sm-mobile-tasks > .sm-mobile-tasks-badge {
+  left: calc(50% + 2px) !important;
  }
 }
 
@@ -679,19 +802,22 @@
  body.somot-shell-active {
   > .o_navbar,
   .o_action_manager,
-  .sm-mobile-dock {
+  .sm-mobile-dock,
+  &::after {
    transition: none;
   }
   .sm-mobile-header-back,
   .sm-mobile-header-menu,
   .sm-mobile-discuss-more,
+  .sm-dock-search,
   .sm-mobile-dock .sm-mobile-tab::before,
   .sm-mobile-dock .sm-mobile-tab-native button::before {
    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .sm-mobile-header-back:active,
   .sm-mobile-header-menu:active,
-  .sm-mobile-discuss-more:active { transform: none; }
+  .sm-mobile-discuss-more:active,
+  .sm-dock-search:active { transform: none; }
   .sm-mobile-dock .sm-mobile-tab:active::before,
   .sm-mobile-dock .sm-mobile-tab-native button:active::before { transform: translateX(-50%); }
  }
@@ -701,7 +827,8 @@
 @media screen and (max-width: 767.98px) and (display-mode: standalone) {
  body.somot-shell-active {
   --sm-mobile-safe-top: env(safe-area-inset-top, 0px);
-  .sm-mobile-dock { position: absolute; bottom: 0; }
+  &::after { position: absolute; bottom: 0; }
+  .sm-mobile-dock { position: absolute; bottom: var(--sm-mobile-dock-bottom); }
   &.somot-workspace-home .sw-home-top {
    padding-top: calc(18px + env(safe-area-inset-top, 0px));
    min-height: calc(80px + env(safe-area-inset-top, 0px));
@@ -709,11 +836,17 @@
  }
 }
 
-// Dashboards scroll themselves, so keep their last rows clear of the fixed dock.
-// reui_luma_kit forces padding: 0 !important, hence the longer selector.
-@media (max-width: 767.98px) {
- body.somot-shell-active .o_action_manager .sm-cwh-dashboard.sm-luma-workspace,
- body.somot-shell-active .o_action_manager .sm-revenue-workspace.sm-luma-workspace {
-  padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+// Workspaces and Home scroll themselves under the floating dock, so keep their last rows clear.
+// reui_luma_kit forces padding: 0 !important on .sm-luma-workspace, hence :not(#sm).
+@media screen and (max-width: 767.98px) {
+ body.somot-shell-active .o_action_manager .somot-cash-overview.sf-v3-dashboard:not(#sm),
+ body.somot-shell-active .o_action_manager .sm-luma-workspace:not(#sm) {
+  padding-bottom: calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset, 0px)) !important;
+  scroll-padding-bottom: var(--sm-mobile-dock-height);
+ }
+ body.somot-shell-active.somot-workspace-home .o_action_manager .sw-home {
+  box-sizing: border-box;
+  padding-bottom: calc(var(--sm-mobile-dock-height) + var(--sm-mobile-bottom-offset, 0px)) !important;
+  scroll-padding-bottom: var(--sm-mobile-dock-height);
  }
 }

@@ -55,7 +55,7 @@
    <div t-if="userMenu" class="sm-drawer-user"><t t-component="userMenu.Component" t-props="userMenu.props || {}"/></div>
   </footer>
  </aside>
- <button type="button" class="sm-drawer-scrim" aria-label="Close menu" tabindex="-1" t-att-disabled="!mobile.appsOpen" t-on-click="() => mobile.appsOpen = false"/>
+ <button type="button" class="sm-drawer-scrim" aria-label="Close menu" tabindex="-1" t-att-disabled="!mobile.appsOpen" t-on-click="() => mobile.closeFromScrim()"/>
 </t>
 <t t-name="somot_theme.DrawerSearchIcon">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
@@ -86,13 +86,14 @@
 <t t-name="somot_theme.MobileMenu"><t t-if="ui.isSmall">
  <nav class="sm-mobile-dock d-print-none" t-ref="mobile-dock" aria-label="Mobile navigation">
 
-  <button type="button" class="sm-mobile-tab sm-mobile-home" t-att-class="{'is-active': homeActive}"
-   t-att-aria-current="homeActive ? 'page' : undefined" t-on-click="openHome"><span>Home</span></button>
-  <div class="sm-mobile-tab-native sm-mobile-messages"><button type="button" aria-label="Messages" t-att-aria-current="messagesActive?'page':undefined" t-att-disabled="state.messagesOpening" t-on-click="openMessages"><span t-if="messagesCounter" class="badge" t-esc="messagesCounter"/></button><span class="sm-mobile-tab-label">Messages</span></div>
-  <div class="sm-mobile-tab-native sm-mobile-tasks" t-on-click.capture="onTasksClicked"><t t-if="activities" t-component="activities.Component" t-props="activities.props || {}"/><button t-else="" type="button" disabled="true" aria-label="Tasks unavailable"><i class="fa fa-clock-o" aria-hidden="true"/></button><span class="sm-mobile-tab-label">Tasks</span></div>
-  <button type="button" class="sm-mobile-tab sm-mobile-apps" t-ref="apps-button"
-   t-att-class="{'is-active': mobile.appsOpen}" aria-controls="sm-mobile-apps-panel"
-   t-att-aria-expanded="mobile.appsOpen ? 'true' : 'false'" t-on-click="toggle"><span>Apps</span></button>
+  <div class="sm-dock-capsule">
+   <button type="button" class="sm-mobile-tab sm-mobile-home" t-att-class="{'is-active': homeActive}"
+    t-att-aria-current="homeActive ? 'page' : undefined" t-on-click="openHome"><span>Home</span></button>
+   <div class="sm-mobile-tab-native sm-mobile-messages"><button type="button" t-att-aria-label="messagesCounter ? 'Messages, ' + messagesCounter : 'Messages'" t-att-aria-current="messagesActive?'page':undefined" t-att-disabled="state.messagesOpening" t-on-click="openMessages"><span t-if="messagesCounter" class="badge" aria-hidden="true" t-esc="badgeText(messagesCounter)"/></button><span class="sm-mobile-tab-label">Messages</span></div>
+   <div class="sm-mobile-tab-native sm-mobile-tasks" role="group" t-att-aria-label="tasksCounter ? 'Tasks, ' + tasksCounter : 'Tasks'" t-on-click.capture="onTasksClicked"><t t-if="activities" t-component="activities.Component" t-props="activities.props || {}"/><button t-else="" type="button" disabled="true" aria-label="Tasks unavailable"><i class="fa fa-clock-o" aria-hidden="true"/></button><span t-if="tasksCounter > 0" class="badge sm-mobile-tasks-badge" aria-hidden="true" style="pointer-events:none" t-esc="badgeText(tasksCounter)"/><span class="sm-mobile-tab-label">Tasks</span></div>
+  </div>
+  <button type="button" class="sm-dock-search" aria-label="Search apps and pages" aria-controls="sm-mobile-apps-panel"
+   t-att-aria-expanded="mobile.appsOpen ? 'true' : 'false'" t-on-click="openSearch"><t t-call="somot_theme.DrawerSearchIcon"/></button>
  </nav>
 </t></t>
 <t t-name="somot_theme.MobileConversationWindow" t-inherit="mail.ChatWindow" t-inherit-mode="extension">

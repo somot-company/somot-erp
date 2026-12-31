@@ -1127,3 +1127,11 @@ Phones only (below 768px), desktop unchanged: cool grey page with white cards, t
 ## 2026-12-31 Sales phone workspace
 
 Phones only (below 768px): Sales now uses the Purchase phone pattern. The shared logic and templates live in `somot_theme/static/src/mobile_workspace.js` and `.xml`; each workspace supplies its labels, segments, sort options and status mapping. Both pages gain swipe-to-star/select (never a state change), filter and new buttons pinned in the top bar while scrolling, and a sticky status bar that sits directly under the header. Verified offline with Odoo stand-ins at 320-430px; desktop rendering of both pages at 768 and 1280px matched the previous version. Not verified: real Odoo, iPhone. Not deployed.
+
+## 2026-12-31 Phone bulk action bar and floating bottom menu
+
+Staging has the Sales phone workspace (`6937b0e`) and the bulk action bar fix (`943dc6a`); both ended `RESULT: DEPLOYED`. The bar now sits outside the scrolling page because iOS Safari clips fixed elements inside it.
+
+Phones only (below 768px), not deployed yet: the bottom menu is a floating glass capsule (Home, Messages, Tasks) with a separate round Search button that opens the drawer with its search field focused; the top-left menu button still opens the drawer. Counts above 99 show 99+. Content scrolls under the bar on Home, Purchase, Sales and the dashboards; other pages keep the reserved space. While selecting orders the bar fades out and a floating card with the bulk actions grows in its place.
+
+Verified on a local preview: Purchase and Sales at 320-430px (tap targets, last row above the bar, drawer search, selection), both pages unchanged at 768 and 1280px, Node tests for menu, Purchase and Sales, `check_source.py`, theme SCSS build. Home, dashboards and native lists were checked with stand-in content. Not verified: real iPhone behaviour, including the keyboard opening from the Search button. `test_count_only_owl`, `test_dashboard_money`, `test_cwh_demo`, `test_dashboard_review_fixes` and `test_sidebar_render_mode` do not run locally, as before.

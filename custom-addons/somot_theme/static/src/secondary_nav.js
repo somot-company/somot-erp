@@ -118,7 +118,38 @@ function appIconSlug(app) {
 // The dock and sidebar are siblings in the same WebClient.
 const mobilePages = new WeakMap();
 export function useMobilePage(bus) {
- if (!mobilePages.has(bus)) mobilePages.set(bus, { appsOpen: false });
+ if (!mobilePages.has(bus)) mobilePages.set(bus, {
+  appsOpen: false,
+  close() {
+   this.appsOpen = false;
+   this.clearKeyboard?.();
+   if (this.startSearch) {
+    this.startSearch = false;
+    this.opener?.focus({preventScroll: true});
+    this.opener = null;
+   }
+  },
+  closeFromScrim() {
+   // The scrim slides in under the Search button: a double tap must not close the drawer.
+   if (Date.now() - (this.openedAt || 0) > 350) this.close();
+  },
+  primeKeyboard() {
+   // iOS requires an editable focus target during the original tap.
+   const input = document.createElement("input");
+   input.tabIndex = -1;
+   input.setAttribute("aria-hidden", "true");
+   input.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;font-size:16px;opacity:0;pointer-events:none";
+   document.body.append(input);
+   const timer = setTimeout(() => this.clearKeyboard?.(), 800);
+   this.clearKeyboard = () => {
+    clearTimeout(timer);
+    input.remove();
+    this.clearKeyboard = null;
+    return input.value;
+   };
+   input.focus({preventScroll: true});
+  },
+ });
  return useState(mobilePages.get(bus));
 }
 
@@ -177,8 +208,8 @@ export class RevenueSecondaryNav extends Component {
   });
   useEffect(() => this.syncDrawer(), () => [this.ui.isSmall, this.mobile.appsOpen]);
   useEffect(() => {
-   if (this.drawer.searching) this.drawerInput.el?.focus();
-  }, () => [this.drawer.searching]);
+   if (this.mobile.appsOpen && this.drawer.searching) this.focusDrawerInput();
+  }, () => [this.drawer.searching, this.mobile.appsOpen]);
   onWillUnmount(() => this.destroyDrawer());
   this.searchInput = useRef("sidebar-search");
   this.preferences = {};
@@ -287,7 +318,18 @@ export class RevenueSecondaryNav extends Component {
   return this.ui.isSmall ? this.drawer : this.state;
  }
 
+ focusDrawerInput() {
+  const input = this.drawerInput.el;
+  input?.focus({preventScroll: true});
+  if (!input || document.activeElement !== input) return;
+  const typed = this.mobile.clearKeyboard?.();
+  if (typed) this.drawer.query = typed;
+ }
+
  prepareDrawer() {
+  this.drawer.searching = Boolean(this.mobile.startSearch);
+  this.drawer.query = "";
+  this.mobile.startSearch = false;
   const id = this.currentApp?.id;
   this.drawer.expandedAppId = id || 0;
   const group = this.workspaceGroups.find(g => g.apps.some(app => app.id === id));
@@ -297,7 +339,7 @@ export class RevenueSecondaryNav extends Component {
  destroyDrawer() {
   clearTimeout(this.drawerTimer);
   this.releasePage();
-  this.mobile.appsOpen = false;
+  this.mobile.close();
   this.mobile.opener = null;
  }
 
@@ -316,6 +358,7 @@ export class RevenueSecondaryNav extends Component {
    );
    for (const node of this.inertPage) node.setAttribute("inert", "");
    document.body.classList.add("sm-drawer-open");
+   if (this.drawer.searching) return;
    this.appsTitle.el?.focus({preventScroll: true});
    this.appsTitle.el?.closest("aside")?.querySelector(".sm-drawer-app.is-current .sm-drawer-row")?.scrollIntoView({block: "nearest"});
    return;
@@ -360,13 +403,13 @@ export class RevenueSecondaryNav extends Component {
   this.drawerTouch = null;
   const end = event.changedTouches[0];
   if (start && end && start.clientX - end.clientX >= 64 && Math.abs(end.clientY - start.clientY) <= 32) {
-   this.mobile.appsOpen = false;
+   this.mobile.close();
   }
  }
 
  async openMobileEntry(entry) {
   if (this.state.busy || !this.ui.isSmall) return;
-  this.mobile.appsOpen = false;
+  this.mobile.close();
   if (entry.kind) await this.openPinnedEntry(entry);
   else if (entry.appId) await this.select(entry);
   else await this.openApp(entry);

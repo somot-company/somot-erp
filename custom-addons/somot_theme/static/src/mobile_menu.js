@@ -17,19 +17,18 @@ export class SoMotMobileMenu extends Component {
         this.menu = useService("menu");
         this.mailStore = useState(useService("mail.store"));
         this.mobile = useMobilePage(this.env.bus);
-        this.appsButton = useRef("apps-button");
         this.dock = useRef("mobile-dock");
         this.viewportFrame = null;
         this.state = useState({revision: 0, keyboardOpen: false, messagesOpening: false, dockSelection: null});
         useBus(this.env.bus, "SOMOT:SHELL:STATE", () => this.state.revision++);
         useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
-            if (this.panelPage !== this.pageKey) {this.mobile.appsOpen = false; this.state.dockSelection = null;}
+            if (this.panelPage !== this.pageKey) {this.mobile.close(); this.state.dockSelection = null;}
             this.state.revision++;
             this.scheduleViewport();
         });
         useBus(this.env.bus, "SOMOT:MOBILE:APPS", ({detail}) => this.toggle(detail));
         useBus(this.env.bus, "SOMOT:MOBILE:BACK", () => this.back());
-        useExternalListener(document, "keydown", (event) => {if (event.key === "Escape") {this.mobile.appsOpen = false;}});
+        useExternalListener(document, "keydown", (event) => {if (event.key === "Escape") {this.mobile.close();}});
         this.updateKeyboard = () => {
             const viewport = window.visualViewport;
             const focused = document.activeElement?.matches?.("input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]");
@@ -49,7 +48,7 @@ export class SoMotMobileMenu extends Component {
         });
         useEffect(() => {document.body.classList.toggle("somot-mobile-keyboard", this.ui.isSmall && this.state.keyboardOpen);}, () => [this.ui.isSmall, this.state.keyboardOpen]);
         useEffect(() => {
-            if (!this.ui.isSmall) this.mobile.appsOpen = false;
+            if (!this.ui.isSmall) this.mobile.close();
             const crumbs = this.action.currentController?.config?.breadcrumbs;
             document.body.classList.toggle("sm-mobile-root-page",
                 this.ui.isSmall && Array.isArray(crumbs) && crumbs.length <= 1);
@@ -59,7 +58,7 @@ export class SoMotMobileMenu extends Component {
         onWillUnmount(() => {
             this.viewport?.removeEventListener("resize", this.updateKeyboard);
             this.viewport?.removeEventListener("scroll", this.updateKeyboard);
-            this.mobile.appsOpen = false;
+            this.mobile.close();
             document.body.classList.remove("somot-mobile-keyboard", "sm-mobile-root-page");
             if (this.viewportFrame !== null) cancelAnimationFrame(this.viewportFrame);
             document.body.style.removeProperty("--sm-mobile-conversation-height");
@@ -126,6 +125,8 @@ export class SoMotMobileMenu extends Component {
 
     }
     get messagesCounter() {return this.mailStore.globalCounter || 0;}
+    get tasksCounter() {return this.mailStore.activityCounter || 0;}
+    badgeText(count) {return count > 99 ? "99+" : count;}
     get isDiscussActive() {return Boolean(this.mailStore.discuss.isActive);}
     get messagesActive() {return this.isDiscussActive && !this.mobile.appsOpen && (!this.state.dockSelection || this.state.dockSelection === "messages");}
     onTasksClicked() {this.closePanels(); this.state.dockSelection = "tasks";}
@@ -164,7 +165,7 @@ export class SoMotMobileMenu extends Component {
     }
     get controls() {return this.usesAppNavigation ? "somot-revenue-navigation" : "somot-app-sidebar";}
     closePanels() {
-        this.mobile.appsOpen = false;
+        this.mobile.close();
         if (this.expanded) this.env.bus.trigger(this.usesAppNavigation ? "SOMOT:SECONDARY:CLOSE" : "SOMOT:SHELL:TOGGLE");
     }
     get homeActive() {
@@ -178,14 +179,22 @@ export class SoMotMobileMenu extends Component {
         this.state.dockSelection = null;
         return this.action.doAction("somot_workspace_home.action_workspace", {clearBreadcrumbs: true});
     }
-    toggle(event) {
+    openSearch(event) {
+        if (!this.ui.isSmall || this.mobile.appsOpen) return;
+        this.toggle(event, true);
+    }
+    toggle(event, search = false) {
         if (!this.ui.isSmall) return;
         const open = !this.mobile.appsOpen;
         this.closePanels();
-        if (open) this.mobile.opener = event?.currentTarget || this.appsButton.el;
+        if (!open) return;
+        this.mobile.opener = event?.currentTarget;
+        this.mobile.startSearch = search;
+        if (search) this.mobile.primeKeyboard();
         this.panelPage = this.pageKey;
         this.state.dockSelection = null;
-        this.mobile.appsOpen = open;
+        this.mobile.openedAt = Date.now();
+        this.mobile.appsOpen = true;
     }
     back() {
         if (!this.ui.isSmall) return;

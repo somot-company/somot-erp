@@ -33,14 +33,33 @@ const xml=fs.readFileSync(path.join(base,'mobile_menu.xml'),'utf8');assert(xml.i
 for(const key of keys)assert(xml.includes(key));assert(!xml.includes('messaging.Component'));assert(xml.includes('activities.Component'));for(const part of ['sm-mobile-header-menu','sm-drawer-scrim','sm-drawer-expand','sm-drawer-sub-item','sm-drawer-company','companyMenu.Component','userMenu.Component','is-closing']) assert(xml.includes(part));
 assert(xml.includes('t-if="this.ui.isSmall" class="sm-mobile-header-menu"'));
 assert(xml.includes('this.toggleAppExpand(entry, ev)') && xml.includes('this.openMobileEntry(sub)'));
-assert(xml.includes('<span>Apps</span>'));
+const dock=xml.match(/<nav class="sm-mobile-dock[^]*?<\/nav>/)[0];
+assert.match(dock,/sm-dock-capsule[^]*sm-mobile-tasks[^]*<\/div>\s*<button type="button" class="sm-dock-search" aria-label="Search apps and pages" aria-controls="sm-mobile-apps-panel"[^]*t-att-aria-expanded[^]*t-on-click="openSearch"><t t-call="somot_theme.DrawerSearchIcon"/);
+assert(!dock.includes('sm-mobile-apps"'));
+assert.match(dock,/t-on-click.capture="onTasksClicked"><t t-if="activities" t-component="activities.Component"/);
+assert.match(dock,/t-if="tasksCounter > 0" class="badge sm-mobile-tasks-badge"[^>]*pointer-events:none/);
+for(const [label,key] of [['Messages','messagesCounter'],['Tasks','tasksCounter']]){
+ assert(dock.includes("'" + label + ", ' + " + key));
+ assert(dock.includes('t-esc="badgeText('+key+')"'));
+}
+assert.equal(menu.tasksCounter,0);
+for(const count of [0,1,99,100,1234]){
+ mailStore.activityCounter=mailStore.globalCounter=count;
+ for(const value of [menu.messagesCounter,menu.tasksCounter]){
+  assert.equal(value,count);
+  assert.equal(menu.badgeText(value),count>99?'99+':count);
+ }
+}
+mailStore.globalCounter=3;
+mailStore.activityCounter=0;
+assert(!menu.homeActive && !menu.messagesActive);
 // Owl only accepts these template event modifiers; unsupported ones blank the client.
 for(const event of xml.matchAll(/\bt-on-[\w-]+((?:\.[\w-]+)*)=/g))for(const modifier of event[1].split('.').filter(Boolean))assert(['stop','capture','prevent','self','synthetic'].includes(modifier),`Unsupported Owl event modifier: ${modifier}`);
 const css=fs.readFileSync(path.join(base,'scss/mobile_menu.scss'),'utf8').replace(/(:|,)[ \t]+/g,'$1').replace('(max-width:767','(max-width: 767');assert(css.includes('@media screen and (max-width: 767.98px)'));assert(css.includes('safe-area-inset-bottom'));assert(css.includes('safe-area-inset-right'));assert(css.includes('padding-bottom:var(--sm-mobile-dock-height)'));
 assert(!xml.includes('rail') && !xml.includes('account-sheet'));
 const tabs=[...xml.matchAll(/<span(?: class="sm-mobile-tab-label")?>(Home|Messages|Tasks|Apps)<\/span>/g)].map(m=>m[1]);
-assert.deepEqual(tabs,['Home','Messages','Tasks','Apps']);
-assert(css.includes('repeat(4,') && css.includes('min-height:44px'));
+assert.deepEqual(tabs,['Home','Messages','Tasks']);
+assert(css.includes('min-height:44px'));
 const headerXml=fs.readFileSync(path.join(base,'secondary_nav.xml'),'utf8');
 assert(!headerXml.includes('sm-mobile-subnav'));assert(headerXml.includes('pages.length &gt; 1'));
 assert.equal(selected.length,0);
@@ -105,8 +124,40 @@ sandbox.document.activeElement=sandbox.document.body;
 side.appsTitle={el:{focus(){focused='title';},closest(){return null;}}};
 side.drawerSearch={el:{focus(){focused='search';}}};
 const opener={focus(){focused='opener';}};
+let temporary,timeout;
+sandbox.document.createElement=tag=>{
+ assert.equal(tag,'input');
+ return {style:{},setAttribute(k,v){this[k]=v;},focus(){focused='temporary';sandbox.document.activeElement=this;},
+  remove(){temporary=null;if(sandbox.document.activeElement===this)sandbox.document.activeElement=sandbox.document.body;}};
+};
+sandbox.document.body.append=input=>{assert(!temporary);temporary=input;};
+const delay=sandbox.setTimeout,cancel=sandbox.clearTimeout;
+sandbox.setTimeout=(fn,ms)=>ms===800?(timeout=fn):delay(fn,ms);
+sandbox.clearTimeout=id=>{if(id===timeout)timeout=null;else cancel(id);};
+const search={focus(){focused='button';}};
+const tap=()=>menu.openSearch({currentTarget:search});
+side.drawerInput={el:{focus(){focused='input';sandbox.document.activeElement=this;},closest:()=>true}};
+ui.isSmall=false;tap();assert(!temporary && !menu.mobile.appsOpen);ui.isSmall=true;
+tap();assert.equal(focused,'temporary');assert.equal(temporary['aria-hidden'],'true');
+assert.match(temporary.style.cssText,/font-size:16px/);
+const first=temporary;
+tap();assert.equal(temporary,first);assert(menu.mobile.appsOpen);
+side.prepareDrawer();side.syncDrawer();assert(side.drawer.searching);assert.equal(focused,'temporary');
+side.focusDrawerInput();assert.equal(focused,'input');assert(!temporary && !timeout);
+callbacks.keydown({key:'Escape'});side.syncDrawer();assert.equal(focused,'button');timer();
+tap();callbacks.keydown({key:'Escape'});assert(!temporary && !timeout);assert.equal(focused,'button');
+tap();timeout();assert(!temporary);menu.mobile.close();
+tap();side.destroyDrawer();assert(!temporary && !timeout);
+// Early typing moves into the real field; closing before the first paint leaves no search mode behind.
+tap();side.prepareDrawer();temporary.value='pu';side.focusDrawerInput();assert.equal(side.drawer.query,'pu');
+callbacks.keydown({key:'Escape'});callbacks['SOMOT:MOBILE:APPS']({detail:{currentTarget:opener}});
+side.prepareDrawer();assert(!side.drawer.searching);assert.equal(side.drawer.query,'');
+// The second half of a double tap lands on the scrim and must not close the drawer.
+menu.mobile.closeFromScrim();assert(menu.mobile.appsOpen);
+menu.mobile.openedAt-=400;menu.mobile.closeFromScrim();assert(!menu.mobile.appsOpen);
+sandbox.document.activeElement=sandbox.document.body;
 callbacks['SOMOT:MOBILE:APPS']({detail:{currentTarget:opener}});
-side.syncDrawer();assert.equal(focused,'title');assert(page.has('inert'));assert(classes.has('sm-drawer-open'));
+side.prepareDrawer();assert(!side.drawer.searching);side.syncDrawer();assert.equal(focused,'title');assert(page.has('inert'));assert(classes.has('sm-drawer-open'));
 sandbox.user.allowedCompanies.push(2);assert.equal(side.companyMenu,items[keys[2]]);
 side.toggleDrawerSearch();side.drawer.query='test';side.toggleDrawerSearch();assert.equal(side.drawer.query,'');
 side.toggleDrawerSearch();side.drawer.query='test';
@@ -146,4 +197,4 @@ gesture.somotSwipeStart(touch(10,100));gesture.somotSwipeMove(touch(20,200));ges
 let chatClosed=0;const conversation=Object.assign({env:{services:{ui,'mail.store':mailStore}},props:{chatWindow:{close:async()=>chatClosed++}}},sandbox.MobileChat);mailStore.discuss.isActive=true;mailStore.discuss.thread={id:10};await conversation.somotBackToChats();assert.equal(chatClosed,1);assert.equal(mailStore.discuss.thread,undefined);assert.equal(mailStore.discuss.activeTab,'chat');ui.isSmall=false;await conversation.somotBackToChats();assert.equal(chatClosed,1);
 ui.isSmall=true;menu.toggle();side.syncDrawer();assert(page.has('inert'));
 side.destroyDrawer();assert(!page.size && !menu.mobile.appsOpen && !classes.has('sm-drawer-open'));
-unmounts[0]();assert(!classes.has('sm-mobile-root-page'));console.log('Mobile navigation: scoped drawer, swipe, timer, inert, breadcrumbs/native selection, Home, groups, search, pins, sections, back, keyboard and desktop exclusion passed');}).catch(error=>{console.error(error);process.exitCode=1;});
+tap();unmounts[0]();assert(!temporary && !timeout);assert(!classes.has('sm-mobile-root-page'));console.log('Mobile navigation: scoped drawer, swipe, timer, inert, breadcrumbs/native selection, Home, groups, search, pins, sections, back, keyboard and desktop exclusion passed');}).catch(error=>{console.error(error);process.exitCode=1;});

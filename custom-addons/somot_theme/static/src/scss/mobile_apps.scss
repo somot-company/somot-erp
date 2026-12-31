@@ -42,13 +42,22 @@
 
    .sm-mobile-dock {
     z-index: 1032;
-    background: var(--sm-ios-surface) !important;
-    border-bottom-left-radius: var(--sm-ios-r-popover) !important;
-    overflow: hidden;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: -1px 0 0 var(--sm-ios-outline) !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    overflow: visible;
+    box-shadow: none !important;
+
+    .sm-dock-capsule,
+    .sm-dock-search {
+     background: rgba(255, 255, 255, 0.94);
+     -webkit-backdrop-filter: none;
+     backdrop-filter: none;
+    }
    }
+  }
+
+  &:has(.sm-drawer)::after {
+   border-bottom-left-radius: var(--sm-ios-r-popover);
   }
 
   // Only transform while open; closed state leaves transform: none so fixed children keep viewport positioning.
@@ -59,6 +68,12 @@
     transform: translateX(var(--sm-drawer-width));
     pointer-events: none;
    }
+   .sm-mobile-dock > * {
+    pointer-events: none;
+   }
+  }
+  &.sm-drawer-open::after {
+   transform: translateX(var(--sm-drawer-width));
   }
 
   // ---- Side Drawer (sits behind the page card; full-screen cool grey canvas) ----
@@ -1116,6 +1131,10 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto;
+   }
+   &::after {
+    animation: none !important;
+    transition: none !important;
    }
    .sm-drawer .sm-drawer-chev,
    .o_main_navbar .sm-mobile-app-identity i {

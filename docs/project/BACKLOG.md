@@ -957,3 +957,7 @@ Check on staging with an iPhone: popover position near screen edges, keyboard wi
 ## 2026-12-31 Sales phone workspace
 
 After owner approval, install on staging and check on an iPhone: vertical scrolling over swipeable rows, swipe feel, pinned buttons, Sales filters with real data. Proposed next: Bills/Invoices and Petty Cash, one view at a time. Owner acceptance pending.
+
+## 2026-12-31 Floating bottom menu
+
+Install on staging, then check on an iPhone: keyboard opens from the Search button, bar and card position above the home indicator, last row on Home and dashboards, chat window above the bar, bulk buttons while selecting. Owner acceptance pending.
