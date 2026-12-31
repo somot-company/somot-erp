@@ -1,6 +1,6 @@
 // Navigation-only tokens and styles. Do not target content panels, forms or tables.
 body.somot-shell-active{
- --sm-primary:#009b0f;--sm-accent:#fed350;--sm-bg:#F5F7F6;--sm-border:#E4EBE6;
+ --sm-primary:var(--sm-brand-green, #009B0F);--sm-accent:#fed350;--sm-bg:#F5F7F6;--sm-border:#E4EBE6;
  --sm-text:#24332b;--sm-muted:#7b8981;--sm-active:#eaf2e9;--sm-surface:#fff;
  --sm-font:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
  --sm-sidebar-width:232px;--sm-header-height:64px;--sm-secondary-height:42px;
@@ -229,9 +229,53 @@ body.somot-shell-active {
 /* Locally hosted Icons8 Pulsar Gradient assets: see img/pulsar/SOURCES.json. */
 .somot-shell-sidebar .somot-shell-glass-icon{width:32px;height:32px;min-width:32px;object-fit:contain;flex-shrink:0;}
 .somot-shell-sidebar .somot-icons-credit{display:block;text-align:center;font-size:10px;line-height:16px;color:#738279;margin:4px 0 7px;text-decoration:none;flex-shrink:0;}
-.somot-shell-sidebar .somot-icons-credit:hover{text-decoration:underline;color:#009b0f;}
+.somot-shell-sidebar .somot-icons-credit:hover{text-decoration:underline;color:var(--sm-brand-green, #009B0F);}
 .somot-shell-collapsed .somot-icons-credit{font-size:8px;}
 .somot-account-revenue-card .somot-card-gross .somot-card-metric-icon,.somot-account-revenue-card .somot-card-net .somot-card-metric-icon{background:transparent!important;}
 .somot-account-revenue-card .somot-card-metric-icon i{display:none;}
 .somot-account-revenue-card .somot-card-metric-icon::before{content:"";display:block;width:48px;height:48px;background:center/contain no-repeat url('/somot_theme/static/src/img/pulsar/banknotes.png');}
 .somot-account-revenue-card .somot-card-gross .somot-card-metric-icon::before{background-image:url('/somot_theme/static/src/img/pulsar/bar-chart.png');}
+
+// Admin-configurable application sidebar; users only see the pin affordance.
+.somot-sidebar-customize{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 24px);margin:6px 12px 12px;padding:9px 12px;border:1px solid #dfe8e1;border-radius:999px;background:#fff;color:#315b45;font:700 12px/18px "Nunito",sans-serif;cursor:pointer;transition:background .2s,color .2s;}
+.somot-sidebar-customize:hover{background:#e8f2ec;color:var(--sm-brand-green,#009B0F);}
+.somot-sidebar-customize .fa{font-size:13px;}
+.somot-app-group .somot-shell-link{position:relative;}
+.somot-app-pin{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:auto;border:0;border-radius:999px;color:#95a89b;background:transparent;opacity:0;font-size:13px;line-height:1;cursor:pointer;transition:opacity .2s,color .2s,background .2s;}
+.somot-shell-link:hover .somot-app-pin,.somot-app-pin.is-pinned{opacity:1;}
+.somot-app-pin.is-pinned{color:#168d45;background:#e4f1e6;}
+.somot-app-pin:hover{color:#0b7b39;background:#d7eadb;}
+.somot-sidebar-editor-backdrop{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:24px;background:#142e1c3d;backdrop-filter:blur(12px);}
+.somot-sidebar-editor{width:720px;max-width:100%;max-height:calc(100dvh - 48px);display:flex;flex-direction:column;overflow:hidden;border-radius:24px;background:#fcfcfb;color:#183247;box-shadow:0 24px 70px #12322538;}
+.somot-sidebar-editor>header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:24px 28px 18px;border-bottom:1px solid #e7ece8;}
+.somot-sidebar-editor>header small{color:#2b8a55;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;}
+.somot-sidebar-editor>header h2{margin:4px 0 5px;font-size:20px;font-weight:800;}
+.somot-sidebar-editor>header p{margin:0;color:#71817b;font-size:12px;}
+.somot-sidebar-editor>header>button{width:34px;height:34px;border:0;border-radius:999px;color:#527563;background:#eef3ef;font-size:22px;line-height:1;cursor:pointer;}
+.somot-sidebar-editor-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;overflow:auto;padding:20px 28px;}
+.somot-sidebar-edit-group{min-height:100px;padding:13px;border:1px solid #e2e9e4;border-radius:16px;background:#f5f7f4;}
+.somot-sidebar-edit-group>input{width:100%;margin-bottom:9px;padding:0;border:0;outline:0;color:#1d513d;background:transparent;font:900 11px/18px "Nunito",sans-serif;letter-spacing:.08em;text-transform:uppercase;}
+.somot-sidebar-edit-items{display:flex;flex-direction:column;gap:5px;min-height:42px;}
+.somot-sidebar-edit-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;color:#304b43;background:#fff;font-size:12px;font-weight:700;cursor:grab;user-select:none;}
+.somot-sidebar-edit-item>span:first-child{color:#9ab0a7;font-size:15px;}
+.somot-sidebar-editor>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 28px 20px;border-top:1px solid #e7ece8;}
+.somot-sidebar-editor>footer button{min-height:36px;padding:8px 14px;border:0;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;}
+.somot-sidebar-reset,.somot-sidebar-cancel{color:#587168;background:#eef3ef;}.somot-sidebar-save{color:#fff;background:#1d9a49;}
+@media(max-width:720px){.somot-sidebar-editor-groups{grid-template-columns:1fr;}}
+
+/* Expanded sidebar brief: never fall back to icon-only navigation. */
+@media (min-width: 768px) {
+  body.somot-shell-active { --sm-sidebar-width: 288px !important; }
+  body.somot-shell-active .somot-shell-sidebar {
+    width: 288px !important;
+    transform: none !important;
+    display: flex !important;
+    visibility: visible !important;
+  }
+  body.somot-shell-active .somot-shell-logo { display: block !important; }
+  body.somot-shell-active .somot-shell-mark { display: none !important; }
+  body.somot-shell-active .somot-shell-label,
+  body.somot-shell-active .somot-app-group h2,
+  body.somot-shell-active .somot-shell-footer > div { display: block !important; }
+  body.somot-shell-active .somot-shell-link { justify-content: flex-start !important; padding: 10px 12px !important; }
+}

@@ -1,0 +1,433 @@
+<templates xml:space="preserve">
+<t t-name="somot_cwh_dashboard.ProductionPlan">
+<div class="o_action pp-app">
+  <header t-if="state.tab === 'today' or state.tab === 'boms'" class="sm-pt-controlbar" role="toolbar" t-att-aria-label="workspaceTitle + ' controls'">
+    <div class="sm-pt-cb-left">
+      <button type="button" class="sm-pt-btn sm-pt-btn-icon sm-pt-sidebar-btn" t-on-click="toggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3"/>
+          <line x1="9" y1="4" x2="9" y2="20"/>
+        </svg>
+      </button>
+      <button type="button" class="sm-pt-btn sm-pt-back-btn" t-on-click="goBack" t-att-title="previousPageName ? 'Back to ' + previousPageName : 'Back'" aria-label="Back">
+        <i class="fa fa-arrow-left" aria-hidden="true"/>
+        <span class="sm-pt-back-lbl" t-esc="previousPageName || 'Back'"/>
+      </button>
+    </div>
+    <div t-if="state.tab === 'today'" class="sm-pt-cb-right">
+      <label class="pw-hdr-search">
+        <span class="pw-hdr-search-ico" aria-hidden="true"><i class="oi oi-search" aria-hidden="true"/></span>
+        <input class="pw-hdr-search-input" aria-label="Search production" placeholder="Search production…" t-model="state.query"/>
+        <button t-if="state.query" type="button" class="pw-hdr-search-clear" aria-label="Clear search" t-on-click.stop.prevent="clearQuery"><i class="oi oi-close" aria-hidden="true"/></button>
+      </label>
+      <SomotCalendarPicker
+        mode="'single'"
+        futurePresets="true"
+        value="state.day"
+        placeholder="'Planning date'"
+        ariaLabel="'Planning date'"
+        title="'Select planning date'"
+        triggerClass="'sm-pt-btn pp-hdr-date-btn'"
+        position="'bottom-end'"
+        onChange="(iso) => this.setDay(iso)"/>
+      <button type="button" class="sm-pt-btn sm-pt-btn-icon" title="Refresh manufacturing data" aria-label="Refresh manufacturing data" t-on-click="load"><i class="fa fa-refresh" aria-hidden="true"/></button>
+      <button type="button" class="sm-pt-btn sm-pt-btn-primary" t-on-click="()=>this.newProduction()">
+        <i class="fa fa-plus" aria-hidden="true"/>
+        <span>New production</span>
+      </button>
+    </div>
+    <div t-elif="state.tab === 'boms'" class="sm-pt-cb-right">
+      <button t-if="state.uiDemoAllowed" type="button" t-att-class="'sm-pt-btn' + (state.demo ? ' is-active' : '')" t-on-click="toggleDemo" title="Toggle live UAT or preview data">
+        <i t-att-class="state.demo ? 'fa fa-eye' : 'fa fa-database'" aria-hidden="true"/>
+        <span t-esc="state.demo ? 'Preview' : 'Live UAT'"/>
+      </button>
+      <button type="button" class="sm-pt-btn sm-pt-btn-icon" title="Refresh recipes" aria-label="Refresh recipes" t-on-click="load"><i class="fa fa-refresh" aria-hidden="true"/></button>
+      <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+        <button type="button" class="sm-pt-btn sm-pt-btn-icon o-dropdown-toggle-custo" aria-label="More BOM actions" title="Import &amp; Export">
+          <i class="fa fa-ellipsis-h" aria-hidden="true"/>
+        </button>
+        <t t-set-slot="content">
+          <DropdownItem t-if="!state.demo and state.data?.can_create_bom" onSelected="importBoms">Import BOMs</DropdownItem>
+          <DropdownItem t-if="libraryFiltered.length" onSelected="exportLibrary">Export recipes (CSV)</DropdownItem>
+        </t>
+      </Dropdown>
+      <button t-if="!state.demo and state.data?.can_create_bom" type="button" class="sm-pt-btn sm-pt-btn-primary" t-on-click="newBom">
+        <i class="fa fa-plus" aria-hidden="true"/>
+        <span>New BOM</span>
+      </button>
+    </div>
+  </header>
+  <div t-att-class="'pp-content '+(state.tab==='today'?'is-today-split':(state.tab==='schedule'?'is-schedule-luma':''))">
+   <div t-if="state.error" class="alert alert-danger" role="alert"><t t-esc="state.error"/><button t-on-click="load">Retry</button></div>
+   <div t-if="state.busy" class="pp-empty" role="status">Loading manufacturing…</div>
+   <section t-elif="state.tab==='boms'" class="pp-bom-gallery" aria-label="BOM Library">
+    <div class="bl-toolbar">
+     <nav class="bl-groups" aria-label="Recipe groups"><button type="button" t-foreach="libraryGroups" t-as="g" t-key="g.key" t-att-class="state.libraryGroup===g.key?'is-active':''" t-att-aria-pressed="state.libraryGroup===g.key?'true':'false'" t-on-click="()=>this.selectLibraryGroup(g.key)"><span class="bl-group-lbl" t-esc="g.label"/><span class="bl-group-cnt" t-esc="g.count"/></button></nav>
+     <div class="bl-tools">
+      <label class="bl-search"><i class="oi oi-search" aria-hidden="true"/><input type="search" aria-label="Search recipes" placeholder="Search recipes…" t-att-value="state.query" t-on-input="searchLibrary"/></label>
+      <div class="bl-layout" role="group" aria-label="Recipe layout"><button type="button" aria-label="Grid view" title="Grid view" t-att-aria-pressed="state.libraryLayout==='grid'?'true':'false'" t-on-click="()=>state.libraryLayout='grid'"><i class="fa fa-th-large" aria-hidden="true"/></button><button type="button" aria-label="List view" title="List view" t-att-aria-pressed="state.libraryLayout==='list'?'true':'false'" t-on-click="()=>state.libraryLayout='list'"><i class="fa fa-bars" aria-hidden="true"/></button></div>
+     </div>
+    </div>
+    <div t-if="libraryItems.length and state.libraryLayout==='list'" class="bl-list-frame">
+     <div class="bl-list-head" aria-hidden="true">
+      <span>Recipe</span>
+      <span>Category</span>
+      <span>Batch Output</span>
+      <span>Ingredients</span>
+      <span class="bl-list-head-act">Actions</span>
+     </div>
+     <article t-foreach="libraryItems" t-as="b" t-key="b.key || b.id" class="bl-list-row">
+      <button type="button" class="bl-list-main" t-on-click="()=>this.openBom(b)" t-att-aria-label="'Open recipe: '+shortName(b.name)">
+       <span class="bl-list-recipe">
+        <span class="bl-list-thumb"><img t-att-src="libraryImage(b)" alt="" loading="lazy"/></span>
+        <strong t-att-title="b.name" t-esc="shortName(b.name)"/>
+       </span>
+       <span class="bl-cat-pill" t-esc="libraryGroupLabel(b)"/>
+       <span class="bl-list-val" t-esc="measure(b.batch||b.qty,b.unit,b.name)"/>
+       <span class="bl-list-sub"><t t-esc="b.components.length"/> items</span>
+      </button>
+      <div class="bl-list-actions">
+       <button type="button" class="bl-view-detail" t-on-click="()=>this.openBom(b)">Details</button>
+       <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+        <button type="button" class="bl-more o-dropdown-toggle-custo" t-att-aria-label="'Actions: '+shortName(b.name)"><i class="fa fa-ellipsis-h" aria-hidden="true"/></button>
+        <t t-set-slot="content">
+         <DropdownItem onSelected="()=>this.openBom(b)">Recipe details</DropdownItem>
+         <DropdownItem onSelected="()=>this.newProduction(b)">Plan production</DropdownItem>
+         <DropdownItem t-if="!state.demo" onSelected="()=>this.openNativeBom(b)">Open Full Recipe</DropdownItem>
+        </t>
+       </Dropdown>
+      </div>
+     </article>
+    </div>
+    <div t-elif="libraryItems.length" class="bl-products">
+     <article t-foreach="libraryItems" t-as="b" t-key="b.key || b.id" class="bl-card">
+      <button type="button" class="bl-card-main" t-on-click="()=>this.openBom(b)" t-att-aria-label="'Open recipe: '+shortName(b.name)">
+       <div class="bl-image">
+        <span class="bl-cat-pill" t-esc="libraryGroupLabel(b)"/>
+        <img t-att-src="libraryImage(b)" alt="" loading="lazy"/>
+       </div>
+       <h2 t-att-title="b.name" t-esc="shortName(b.name)"/>
+       <span class="bl-batch"><t t-esc="measure(b.batch||b.qty,b.unit,b.name)"/> · <t t-esc="b.components.length"/> ingredients</span>
+      </button>
+      <footer class="bl-card-footer">
+       <button type="button" class="bl-view-detail" t-att-aria-label="'View detail: '+shortName(b.name)" t-on-click="()=>this.openBom(b)"><span>Details</span><i class="fa fa-arrow-right" aria-hidden="true"/></button>
+       <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+        <button type="button" class="bl-more o-dropdown-toggle-custo" t-att-aria-label="'Actions: '+shortName(b.name)"><i class="fa fa-ellipsis-h" aria-hidden="true"/></button>
+        <t t-set-slot="content">
+         <DropdownItem onSelected="()=>this.openBom(b)">Recipe details</DropdownItem>
+         <DropdownItem onSelected="()=>this.newProduction(b)">Plan production</DropdownItem>
+         <DropdownItem t-if="!state.demo" onSelected="()=>this.openNativeBom(b)">Open Full Recipe</DropdownItem>
+        </t>
+       </Dropdown>
+      </footer>
+     </article>
+    </div>
+    <div t-if="!libraryFiltered.length" class="bl-empty"><img t-att-src="icon('search')" alt=""/><h2>No recipes found</h2><p>Try another group or search term.</p><button type="button" class="bl-button" t-on-click="clearLibrary">Clear filters</button></div>
+    <footer t-if="libraryFiltered.length" class="bl-pagination"><p>Showing <t t-esc="libraryRange"/> of <t t-esc="libraryFiltered.length"/> recipes</p><nav aria-label="Recipe pages"><button type="button" aria-label="Previous page" t-att-disabled="libraryPageIndex===0" t-on-click="()=>state.libraryPage=libraryPageIndex-1"><i class="fa fa-angle-left" aria-hidden="true"/></button><button type="button" t-foreach="libraryPages" t-as="page" t-key="page" t-att-class="page===libraryPageIndex?'is-active':''" t-att-aria-current="page===libraryPageIndex?'page':undefined" t-on-click="()=>state.libraryPage=page"><t t-esc="page+1"/></button><button type="button" aria-label="Next page" t-att-disabled="libraryPageIndex+1===libraryPageCount" t-on-click="()=>state.libraryPage=libraryPageIndex+1"><i class="fa fa-angle-right" aria-hidden="true"/></button></nav><SomotSelect value="state.librarySize" options="librarySizeOptions" ariaLabel="'Recipes per page'" triggerClass="'bl-page-size-btn'" position="'top-end'" searchable="false" onChange="(val)=>this.setLibrarySize(val)"/></footer>
+   </section>
+   <section t-elif="state.tab==='today'" class="pw-personal pp-today-personal" aria-label="Today’s production workspace" t-att-class="{'pm-detail-open': state.detailOpen}">
+    <div class="pm-layout" t-att-class="{'is-loading': state.busy}">
+     <section class="pm-list-pane" aria-label="Production tasks">
+      <div class="pm-stats" aria-label="Production summary">
+       <button type="button" t-foreach="productionStats" t-as="stat" t-key="stat.key" t-att-class="'pm-stat pm-stat-'+stat.key+(state.stageFilter===stat.filter?' is-active':'')" t-att-aria-pressed="state.stageFilter===stat.filter?'true':'false'" t-on-click="()=>this.setStageFilter(stat.filter)">
+        <div><strong t-esc="statNumber(stat.value)"/><span t-esc="stat.label"/></div>
+        <img t-att-src="'/somot_cwh_dashboard/static/src/img/task-summary/'+stat.key+'.svg'" alt=""/>
+       </button>
+      </div>
+      <div class="pm-table-card">
+       <header class="pm-list-heading">
+        <h2>Today’s production</h2>
+        <div t-if="state.uiDemoAllowed" class="pw-cp-owner" role="group" aria-label="Production data source">
+         <button type="button" class="pw-owner-option" t-att-aria-pressed="!state.demo?'true':'false'" t-on-click="()=>this.setDemoMode(false)" t-att-disabled="state.busy"><i class="fa fa-database" aria-hidden="true"/>Real UAT</button>
+         <button type="button" class="pw-owner-option" t-att-aria-pressed="state.demo?'true':'false'" t-on-click="()=>this.setDemoMode(true)" t-att-disabled="state.busy"><i class="fa fa-eye" aria-hidden="true"/>Preview</button>
+        </div>
+       </header>
+       <div class="pm-work-list" tabindex="0" aria-label="Scrollable production list">
+        <button type="button" t-foreach="rows" t-as="r" t-key="r.id" class="pm-work-row" t-att-class="{'is-selected': selected?.id===r.id, 'stage-done': r.stage==='done'}" t-att-aria-pressed="selected?.id===r.id?'true':'false'" t-on-click="()=>this.choose(r)">
+         <span class="pm-role"><img t-att-src="icon('factory')" alt=""/></span>
+         <span class="pm-identity">
+          <strong t-att-title="r.name" t-esc="shortName(r.name)"/>
+          <span t-att-title="measureHint(r.qty,r.unit,r.name)"><t t-esc="r.reference"/> · <t t-esc="measure(r.qty,r.unit,r.name)"/> · <t t-esc="r.owner"/></span>
+         </span>
+         <span class="pm-task-time" t-att-class="{'is-overdue': r.stage==='waiting'}"><t t-esc="stageLabel(r)"/> · <t t-esc="clock(r.due)"/></span>
+         <img class="pm-chevron" t-att-src="icon('arrow')" alt=""/>
+        </button>
+        <div t-if="!rows.length" class="pm-empty"><p>No production planned for this filter.</p><button t-if="state.stageFilter!=='all'" type="button" t-on-click="()=>this.setStageFilter('all')">Show all production</button><button t-else="" type="button" t-on-click="()=>this.newProduction()">+ New production</button></div>
+       </div>
+      </div>
+     </section>
+     <aside class="pm-next-step pp-selected-panel" aria-label="Selected task detail">
+      <button type="button" class="pm-mobile-back" t-on-click="()=>state.detailOpen=false"><i class="fa fa-angle-left" aria-hidden="true"/> Back to tasks</button>
+      <h2>Selected task</h2>
+      <t t-if="selected">
+       <div class="pm-selected-hero">
+        <div class="pm-selected-copy">
+         <span t-att-class="'pm-selected-type' + (selected.stage === 'waiting' ? ' is-warning' : '')" t-esc="stageLabel(selected)"/>
+         <h3 t-esc="shortName(selected.name)"/>
+         <p class="pm-next-reference" t-att-title="measureHint(selected.qty,selected.unit,selected.name)"><t t-esc="measure(selected.qty,selected.unit,selected.name)"/> · <t t-esc="selected.reference"/></p>
+        </div>
+        <img class="pm-next-image" t-att-src="selectedIllustration(selected)" alt=""/>
+       </div>
+       <section class="pm-document pp-doc-slip" aria-label="Production batch detail">
+        <header class="pm-document-heading">
+         <span>Material readiness</span>
+         <span t-if="materialSummary.total" t-att-class="'pp-readiness-pill '+(materialSummary.short?'is-short':'is-ok')"><t t-esc="materialSummary.short?materialSummary.short+' short · '+materialSummary.ready+' ready':'All '+materialSummary.total+' ready'"/></span>
+        </header>
+        <dl class="pm-document-facts">
+         <div><dt><img t-att-src="icon('user')" alt=""/><span>Owner</span></dt><dd t-esc="selected.owner"/></div>
+         <div><dt><img t-att-src="icon('calendar')" alt=""/><span>Due</span></dt><dd t-esc="clock(selected.due)"/></div>
+        </dl>
+        <div class="pp-doc-materials">
+         <div t-foreach="materials" t-as="c" t-key="c.id" t-att-class="'pp-material '+(c.short?'short':'')">
+          <div><strong t-esc="shortName(c.name)"/><small t-if="c.short">Needs warehouse review</small></div>
+          <span t-att-title="measureHint(c.qty,c.unit,c.name)"><t t-esc="measure(c.qty,c.unit,c.name)"/></span>
+          <img t-att-src="icon(c.short?'clock':'checked')" alt=""/>
+         </div>
+         <p t-if="!materials.length" class="pp-doc-empty">Confirm the manufacturing order to see its component moves.</p>
+        </div>
+        <div class="pp-doc-links" t-if="selectedBom or (!state.demo and selected.pickings.length)">
+         <button t-if="selectedBom" type="button" class="pp-doc-link" t-on-click="()=>this.openBom(selectedBom)"><img t-att-src="icon('open-box')" alt=""/><span>BOM · <t t-esc="measure(selectedBom.batch || selectedBom.qty,selectedBom.unit,selectedBom.name)"/></span><img t-att-src="icon('arrow')" alt=""/></button>
+         <button t-if="!state.demo" t-foreach="selected.pickings" t-as="p" t-key="p.id" type="button" class="pp-doc-link" t-on-click="()=>this.openRecord('stock.picking',p.id)"><img t-att-src="icon('supplier')" alt=""/><span t-esc="p.name"/><small t-esc="p.state"/><img t-att-src="icon('arrow')" alt=""/></button>
+        </div>
+       </section>
+       <ol class="pp-steps pp-steps-compact"><li t-att-class="['progress','done'].includes(selected.stage)?'complete':selected.stage==='waiting'?'warning':'current'">Pick materials</li><li t-att-class="selected.stage==='progress'?'current':selected.stage==='done'?'complete':''">Produce</li><li t-att-class="selected.stage==='done'?'complete':''">Stock</li></ol>
+       <button type="button" class="pm-open-record" t-on-click="openSelected"><span>Open production order</span><i class="fa fa-arrow-right" aria-hidden="true"/></button>
+      </t>
+      <p t-else="" class="pm-hint">Select a production batch to inspect ingredients and open its order.</p>
+     </aside>
+    </div>
+   </section>
+   <div t-else="" class="pp-workspace pp-schedule-view is-luma-island">
+    <ProductionScheduleIsland
+     viewMode="state.scheduleView"
+     activeDay="state.day"
+     dateFrom="state.dateFrom || state.day"
+     dateTo="state.dateTo || state.day"
+     companyName="state.data?.company?.name || 'Central Warehouse'"
+     rows="scheduleRows"
+     boms="scheduleBoms"
+     owners="scheduleOwners"
+     selectedId="state.selected"
+     busy="state.busy"
+     demo="state.demo"
+     uiDemoAllowed="state.uiDemoAllowed"
+     revision="state.scheduleRev"
+     onViewModeChange="onScheduleViewMode"
+     onNavigateDay="onScheduleNavigateDay"
+     onSelectBatch="onScheduleSelectBatch"
+     onReschedule="onScheduleReschedule"
+     onMoveStage="onScheduleMoveStage"
+     onCreateBatchPlan="onScheduleCreateBatchPlan"
+     onCopyPeriod="onScheduleCopyPeriod"
+     onConfirmRange="onScheduleConfirmRange"
+     onNewProduction="() =&gt; this.newProduction()"
+     onRefresh="onScheduleRefresh"
+     onToggleDemo="onScheduleToggleDemo"
+     previousPageName="previousPageName"
+     onToggleSidebar="toggleSidebar"
+     onBack="goBack"/>
+    <div t-if="state.detailOpen and selected" class="sm-pt-sheet-backdrop" t-on-click.self="closeScheduleDetail">
+     <aside class="sm-pt-sheet is-compact" role="dialog" aria-modal="true" aria-label="Selected production batch" t-ref="scheduleDetail" t-on-keydown="scheduleDetailKeydown">
+      <header class="sm-pt-sheet-topbar">
+       <div class="sm-pt-sheet-topbar-left">
+        <button type="button" class="sm-pt-sheet-back" t-on-click="closeScheduleDetail">
+         <i class="fa fa-angle-left" aria-hidden="true"/>
+         <span>Schedule</span>
+        </button>
+        <span class="sm-pt-sheet-crumb-sep" aria-hidden="true">/</span>
+        <strong class="sm-pt-sheet-crumb-name" t-esc="selected.reference"/>
+       </div>
+       <div class="sm-pt-sheet-topbar-right">
+        <button type="button" class="sm-pt-sheet-tool" t-on-click="editSelected">
+         <i class="fa fa-sliders" aria-hidden="true"/>
+         <span>Edit Timing</span>
+        </button>
+        <button type="button" class="sm-pt-sheet-tool" t-on-click="openSelected">
+         <i class="fa fa-external-link" aria-hidden="true"/>
+         <span>Full Form</span>
+        </button>
+        <button type="button" class="sm-pt-sheet-close" aria-label="Close production detail" t-on-click="closeScheduleDetail">
+         <i class="fa fa-times" aria-hidden="true"/>
+        </button>
+       </div>
+      </header>
+
+      <div class="sm-pt-sheet-body">
+       <div class="sm-pt-sheet-split">
+        <!-- LEFT COLUMN: BORDERLESS EDITORIAL PRODUCTION BATCH SHEET -->
+        <article class="sm-pt-sheet-main">
+         <div class="sm-pt-sheet-head">
+          <div class="sm-pt-sheet-head-top">
+           <span t-att-class="'sm-pt-sheet-status ' + (selected.stage === 'done' ? 'tone-success' : selected.stage === 'progress' ? 'tone-brand' : selected.stage === 'waiting' ? 'tone-warning' : selected.stage === 'ready' ? 'tone-info' : '')" t-esc="stageLabel(selected)"/>
+           <span class="sm-pt-sheet-date">Due <t t-esc="clock(selected.due)"/></span>
+          </div>
+          <div class="sm-pt-sheet-title-row">
+           <h2 t-esc="shortName(selected.name)"/>
+           <div class="sm-pt-sheet-owner-chip">
+            <span class="sm-pt-sheet-avatar" aria-hidden="true"><t t-esc="(selected.owner || 'U').slice(0, 1)"/></span>
+            <div class="sm-pt-sheet-owner-copy">
+             <small>Responsible</small>
+             <strong t-esc="selected.owner || 'Unassigned'"/>
+            </div>
+           </div>
+          </div>
+          <p class="sm-pt-sheet-ref-line">
+           <span>Order</span>
+           <b t-esc="selected.reference"/>
+          </p>
+         </div>
+
+         <div class="sm-pt-sheet-meta-grid">
+          <div class="sm-pt-sheet-meta-col">
+           <h4>Planned Output</h4>
+           <strong t-att-title="measureHint(selected.qty,selected.unit,selected.name)" t-esc="measure(selected.qty,selected.unit,selected.name)"/>
+           <p>Batch target</p>
+          </div>
+          <div class="sm-pt-sheet-meta-col">
+           <h4>Produced</h4>
+           <strong t-esc="measure(selected.produced,selected.unit,selected.name)"/>
+           <p>of <t t-esc="measure(selected.qty,selected.unit,selected.name)"/></p>
+          </div>
+          <div class="sm-pt-sheet-meta-col">
+           <h4>Route</h4>
+           <strong t-esc="selected.destination || 'CWHN/Stock'"/>
+           <p t-esc="selected.source || 'CWHN/Pre-Production'"/>
+          </div>
+         </div>
+
+         <section class="sm-pt-sheet-section">
+          <div class="sm-pt-sheet-sec-head">
+           <h3>Production Progress</h3>
+           <span><t t-esc="measure(selected.produced,selected.unit,selected.name)"/> / <t t-esc="measure(selected.qty,selected.unit,selected.name)"/></span>
+          </div>
+          <div class="sm-pt-sheet-progress">
+           <progress t-att-value="selected.produced" t-att-max="selected.qty"/>
+          </div>
+         </section>
+
+         <section class="sm-pt-sheet-section">
+          <div class="sm-pt-sheet-sec-head">
+           <h3>Material Readiness</h3>
+           <span t-if="materialSummary.total" t-esc="materialSummary.short ? (materialSummary.short + ' short · ' + materialSummary.ready + ' ready') : ('All ' + materialSummary.total + ' ready')"/>
+          </div>
+          <div t-if="materials.length" class="sm-pt-sheet-lines">
+           <div t-foreach="materials" t-as="c" t-key="c.id" t-att-class="'sm-pt-sheet-line sm-pt-sheet-line-noimg' + (c.short ? ' is-short' : '')">
+            <div class="sm-pt-sheet-line-main">
+             <strong t-esc="shortName(c.name)"/>
+             <small t-if="c.short">Needs warehouse review</small>
+            </div>
+            <div class="sm-pt-sheet-line-qty">
+             <strong t-att-title="measureHint(c.qty,c.unit,c.name)" t-esc="measure(c.qty,c.unit,c.name)"/>
+            </div>
+            <img t-att-src="icon(c.short?'clock':'checked')" alt="" style="width:16px;height:16px;"/>
+           </div>
+          </div>
+          <p t-else="" class="sm-pt-sheet-note">Confirm the manufacturing order to inspect component availability.</p>
+         </section>
+        </article>
+
+        <!-- RIGHT RAIL: PRODUCTION JOURNEY + LINKED DOCUMENTS (Matches Purchase Workspace Order Journey 1:1) -->
+        <aside class="sm-pt-sheet-rail" aria-label="Production journey and actions">
+         <div class="sm-pt-sheet-card">
+          <div class="sm-pt-sheet-card-title">
+           <i class="fa fa-clock-o" aria-hidden="true"/>
+           <span>Production Journey</span>
+          </div>
+
+          <ol class="sm-pt-journey">
+           <li t-att-class="'sm-pt-journey-step ' + (['progress','done'].includes(selected.stage) ? 'is-complete' : selected.stage==='waiting' ? 'is-warning' : 'is-current')">
+            <div class="sm-pt-journey-track">
+             <span class="sm-pt-journey-dot"><i t-if="['progress','done'].includes(selected.stage)" class="fa fa-check" aria-hidden="true"/><i t-elif="selected.stage==='waiting'" class="fa fa-exclamation" aria-hidden="true"/></span>
+             <span class="sm-pt-journey-line"/>
+            </div>
+            <div class="sm-pt-journey-copy">
+             <strong>Pick materials</strong>
+             <span t-if="selected.stage==='waiting'">Shortage — warehouse review</span>
+             <span t-else="">Warehouse → Pre-Production</span>
+            </div>
+           </li>
+           <li t-att-class="'sm-pt-journey-step ' + (selected.stage==='done' ? 'is-complete' : selected.stage==='progress' ? 'is-current' : '')">
+            <div class="sm-pt-journey-track">
+             <span class="sm-pt-journey-dot"><i t-if="selected.stage==='done'" class="fa fa-check" aria-hidden="true"/></span>
+             <span class="sm-pt-journey-line"/>
+            </div>
+            <div class="sm-pt-journey-copy">
+             <strong>Produce</strong>
+             <span>Record actual consumption &amp; output</span>
+            </div>
+           </li>
+           <li t-att-class="'sm-pt-journey-step ' + (selected.stage==='done' ? 'is-complete' : '')">
+            <div class="sm-pt-journey-track">
+             <span class="sm-pt-journey-dot"><i t-if="selected.stage==='done'" class="fa fa-check" aria-hidden="true"/></span>
+            </div>
+            <div class="sm-pt-journey-copy">
+             <strong>Stock</strong>
+             <span>Receive finished goods to CWHN/Stock</span>
+            </div>
+           </li>
+          </ol>
+
+          <div class="sm-pt-sheet-next">
+           <span t-att-class="'sm-pt-sheet-kicker ' + (selected.stage === 'waiting' ? 'is-danger' : selected.stage === 'done' ? 'is-brand' : '')" t-esc="stageLabel(selected)"/>
+           <p class="sm-pt-sheet-note" t-esc="selected.stage === 'waiting' ? 'One or more ingredients are short. Coordinate with warehouse before starting.' : selected.stage === 'done' ? 'Production batch completed and received to stock.' : 'Open the manufacturing order to record consumption and complete output.'"/>
+           <div class="sm-pt-sheet-btn-stack">
+            <button type="button" class="sm-pt-sheet-cta is-primary" t-on-click="openSelected">
+             <span>Open Production Order</span>
+             <i class="fa fa-arrow-right" aria-hidden="true"/>
+            </button>
+            <button type="button" class="sm-pt-sheet-cta" t-on-click="editSelected">Edit assignment &amp; timing</button>
+           </div>
+          </div>
+         </div>
+
+         <div t-if="selectedBom or (!state.demo and selected.pickings.length)" class="sm-pt-sheet-card">
+          <div class="sm-pt-sheet-card-title">
+           <i class="fa fa-file-text-o" aria-hidden="true"/>
+           <span>Linked Documents</span>
+          </div>
+          <div class="sm-pt-sheet-btn-stack">
+           <button t-if="selectedBom" type="button" class="sm-pt-sheet-doc-link" t-on-click="()=>this.openBom(selectedBom)">
+            <img t-att-src="icon('open-box')" alt=""/>
+            <span>BOM · <t t-esc="measure(selectedBom.batch || selectedBom.qty,selectedBom.unit,selectedBom.name)"/></span>
+            <i class="fa fa-angle-right" aria-hidden="true"/>
+           </button>
+           <button t-if="!state.demo" t-foreach="selected.pickings" t-as="p" t-key="p.id" type="button" class="sm-pt-sheet-doc-link" t-on-click="()=>this.openRecord('stock.picking',p.id)">
+            <img t-att-src="icon('supplier')" alt=""/>
+            <span t-esc="p.name"/>
+            <small t-esc="p.state"/>
+           </button>
+          </div>
+         </div>
+        </aside>
+       </div>
+      </div>
+     </aside>
+    </div>
+   </div>
+   <p t-if="state.data?.truncated" class="pp-limit">Showing the first 250 orders. Narrow the planning date or open Manufacturing for the full list.</p>
+  </div>
+   <div t-if="state.recipeDetail" class="pp-modal-backdrop" t-on-click.self="()=>state.recipeDetail=null">
+    <section class="pp-modal bl-recipe-dialog" role="dialog" aria-modal="true" aria-label="Recipe details">
+     <button type="button" class="pp-modal-close" aria-label="Close recipe" t-on-click="()=>state.recipeDetail=null">×</button>
+     <header><img t-att-src="libraryImage(state.recipeDetail)" alt=""/><div><span class="bl-recipe-group" t-esc="libraryGroupLabel(state.recipeDetail)"/><h2 t-esc="shortName(state.recipeDetail.name)"/><p t-esc="state.recipeDetail.name"/></div></header>
+     <div class="bl-recipe-output"><span>Batch output</span><strong t-esc="measure(state.recipeDetail.batch || state.recipeDetail.qty,state.recipeDetail.unit,state.recipeDetail.name)"/></div>
+     <h3>Ingredients <small t-esc="state.recipeDetail.components.length"/></h3>
+     <div class="pp-detail-material" t-foreach="state.recipeDetail.components" t-as="c" t-key="c_index"><span t-esc="c.name"/><strong t-esc="measure(c.qty,c.unit,c.name)"/></div>
+     <div class="bl-recipe-actions"><button t-if="!state.demo" type="button" class="pp-neutral" t-on-click="()=>this.openNativeBom(state.recipeDetail)"><i class="fa fa-external-link me-2" aria-hidden="true"/>Open Full Recipe</button><button type="button" class="pp-new" t-on-click="()=>this.planRecipe(state.recipeDetail)">Plan production</button></div>
+    </section>
+   </div>
+ <div t-if="state.modal || state.detail" class="pp-modal-backdrop" t-on-click="()=>{state.modal=false;state.detail=false;}">
+  <section class="pp-modal" role="dialog" aria-modal="true" t-att-aria-label="state.modal?'New preview production':'Preview production order'" t-on-click.stop="()=>{}">
+   <button class="pp-modal-close" aria-label="Close dialog" t-on-click="()=>{state.modal=false;state.detail=false;}">×</button>
+   <t t-if="state.modal"><span class="pp-eyebrow">Design preview · no database writes</span><h2>Plan a production batch</h2><p>Choose a BOM, quantity, owner and finish time.</p>
+    <form t-on-submit="createPreview"><div class="pp-time-field"><span>Recipe</span><SomotSelect value="state.form.bom" options="previewBomOptions" searchable="true" ariaLabel="'Recipe'" triggerClass="'pp-time-trigger'" onChange="(val)=>this.state.form.bom=val"/></div>
+     <div class="pp-form-grid"><label>Planned quantity<input required="required" type="number" min="0.0001" step="any" t-model="state.form.qty"/></label><div class="pp-time-field"><span>Responsible</span><SomotSelect value="state.form.owner" options="previewOwnerOptions" searchable="false" ariaLabel="'Responsible'" triggerClass="'pp-time-trigger'" onChange="(val)=>this.state.form.owner=val"/></div><div class="pp-time-field"><span>Starts</span><SomotCalendarPicker mode="'time'" value="state.form.start" title="'Start time'" ariaLabel="'Start time'" triggerClass="'pp-time-trigger sm-rc-inline-trigger'" position="'bottom-start'" onChange="(t) => this.state.form.start = t"/></div><div class="pp-time-field"><span>Deadline</span><SomotCalendarPicker mode="'time'" value="state.form.due" title="'Deadline time'" ariaLabel="'Deadline time'" triggerClass="'pp-time-trigger sm-rc-inline-trigger'" position="'bottom-end'" onChange="(t) => this.state.form.due = t"/></div></div>
+     <p t-if="previewBom">BOM batch: <t t-esc="measure(previewBom.batch,previewBom.unit,previewBom.name)"/> · <t t-esc="previewBom.components.length"/> ingredients. Quantities scale automatically.</p><button class="pp-new" type="submit">Create preview plan</button>
+    </form>
+   </t>
+   <t t-elif="selected"><span class="pp-eyebrow">Design preview · no stock movement</span><h2 t-esc="shortName(selected.name)"/><p><t t-esc="selected.reference"/> · <t t-esc="stageLabel(selected)"/></p><div class="pp-form-grid"><div class="pp-time-field"><span>Responsible</span><SomotSelect value="selected.owner" options="previewOwnerOptions" searchable="false" ariaLabel="'Responsible'" triggerClass="'pp-time-trigger'" onChange="(val)=>this.setPreviewOwner(val)"/></div><label>Planned output<strong t-esc="measure(selected.qty,selected.unit,selected.name)"/></label></div><h3>Required materials</h3><div class="pp-detail-material" t-foreach="materials" t-as="c" t-key="c.id"><span t-esc="shortName(c.name)"/><strong t-att-title="measureHint(c.qty,c.unit,c.name)" t-esc="measure(c.qty,c.unit,c.name)"/></div><button class="pp-new" t-att-disabled="selected.stage==='done'" t-on-click="advancePreview" t-esc="advanceLabel"/></t>
+  </section>
+ </div>
+</div>
+</t>
+</templates>

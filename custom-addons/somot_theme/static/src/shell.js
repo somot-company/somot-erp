@@ -18,9 +18,9 @@ export function isSystemApp(app){return /base\.(menu_administration|menu_managem
 export class SoMotSidebar extends Component {
  static template="somot_theme.Sidebar";static props={};
  setup(){
-  this.menu=useService("menu");this.action=useService("action");this.pwa=useService("pwa");this.ui=useState(useService("ui"));
+  this.menu=useService("menu");this.action=useService("action");this.pwa=useService("pwa");this.orm=useService("orm");this.ui=useState(useService("ui"));
   let collapsed=false;try{collapsed=browser.localStorage.getItem("somot.sidebar.collapsed")==="1";}catch{}
-  this.state=useState({collapsed,mobileOpen:false,query:"",appId:0,revision:0,busy:false,tooltip:null});
+  this.state=useState({collapsed,mobileOpen:false,query:"",appId:0,revision:0,busy:false,tooltip:null,layoutGroups:null,pinnedAppIds:[],editing:false,draggingAppId:null,isAdmin:false});
   this.userName=user.name||"";
   useBus(this.env.bus,"MENUS:APP-CHANGED",()=>this.syncNavigation());
   useBus(this.env.bus,"ACTION_MANAGER:UI-UPDATED",()=>this.syncNavigation());
@@ -28,6 +28,7 @@ export class SoMotSidebar extends Component {
   useExternalListener(window,"keydown",event=>{if(event.key==="Escape"){this.state.mobileOpen=false;this.state.tooltip=null;}});
   useEffect(()=>{if(!this.ui.isSmall)this.state.mobileOpen=false;},()=>[this.ui.isSmall]);
   onMounted(()=>{document.body.classList.add("somot-shell-active");this.syncNavigation();});
+  this.loadSidebarPreferences();
   useEffect(()=>{
    document.body.classList.toggle("somot-shell-collapsed",this.state.collapsed);
    document.body.classList.toggle("somot-shell-mobile-open",this.state.mobileOpen);
@@ -36,6 +37,8 @@ export class SoMotSidebar extends Component {
   onWillUnmount(()=>document.body.classList.remove("somot-shell-active","somot-shell-collapsed","somot-shell-mobile-open"));
  }
  get apps(){this.state.revision;const apps=this.menu.getApps();return this.pwa.isScopedApp?apps.filter(app=>app.id===this.currentApp?.id):apps;}
+ get isAdmin(){this.state.revision;return this.state.isAdmin;}
+ get pinnedApps(){this.state.revision;const ids=new Set(this.state.pinnedAppIds||[]);return this.apps.filter(app=>ids.has(app.id));}
  get groups(){
   const groups=[{name:"Main Menu",apps:[]},{name:"Finance",apps:[]},{name:"Operations",apps:[]},{name:"System",apps:[]}];
   for(const app of this.apps){
@@ -47,12 +50,31 @@ export class SoMotSidebar extends Component {
    else if(/discuss|mail\.|dashboard|spreadsheet|revenue/.test(key))index=0;
    groups[index].apps.push(app);
   }
-  return groups.filter(group=>group.apps.length);
+  const available=groups.filter(group=>group.apps.length);
+  return this.applySavedLayout(available);
  }
  get currentApp(){this.state.revision;return this.menu.getCurrentApp();}
  get initials(){return this.userName.trim().split(/\s+/).slice(0,2).map(s=>s[0]||"").join("").toUpperCase();}
  get tooltipStyle(){return this.state.tooltip?`left:${this.state.tooltip.x}px;top:${this.state.tooltip.y}px`:"";}
  syncNavigation(){const app=this.menu.getCurrentApp();if(this.state.appId!==(app?.id||0)){this.state.query="";this.state.appId=app?.id||0;}this.state.tooltip=null;this.state.mobileOpen=false;this.state.revision++;}
+ async loadSidebarPreferences(){
+  try{const data=await this.orm.call("somot.sidebar.layout","get_navigation_state",[]);this.state.layoutGroups=Array.isArray(data?.groups)?data.groups:null;this.state.pinnedAppIds=Array.isArray(data?.pinned_app_ids)?data.pinned_app_ids:[];this.state.isAdmin=Boolean(data?.is_admin);this.state.revision++;}catch(error){console.warn("SO MOT sidebar preferences unavailable; using defaults",error);}
+ }
+ applySavedLayout(groups){
+  const saved=this.state.layoutGroups;if(!Array.isArray(saved)||!saved.length)return groups;
+  const byKey=new Map(groups.map(group=>[String(group.key),group]));const byName=new Map(groups.map(group=>[group.name.toLowerCase(),group]));const used=new Set();const result=[];
+  for(const spec of saved){const group=byKey.get(String(spec.key))||byName.get(String(spec.name||"").toLowerCase());if(!group||used.has(group.key))continue;used.add(group.key);const order=Array.isArray(spec.app_ids)?new Map(spec.app_ids.map((id,index)=>[Number(id),index])):new Map();group.apps.sort((a,b)=>(order.get(a.id)??9999)-(order.get(b.id)??9999));result.push(group);}
+  groups.forEach(group=>{if(!used.has(group.key))result.push(group);});return result;
+ }
+ isPinned(app){return (this.state.pinnedAppIds||[]).includes(app.id);}
+ async togglePin(app,event){event?.stopPropagation();const ids=new Set(this.state.pinnedAppIds||[]);ids.has(app.id)?ids.delete(app.id):ids.add(app.id);this.state.pinnedAppIds=[...ids];try{await this.orm.call("somot.sidebar.layout","save_user_pins",[this.state.pinnedAppIds]);}catch(error){console.warn("Could not save sidebar pin",error);}this.state.revision++;}
+ openSidebarEditor(){if(this.isAdmin)this.state.editing=true;}
+ closeSidebarEditor(){this.state.editing=false;this.state.draggingAppId=null;}
+ beginSidebarDrag(app,event){if(!this.isAdmin)return;this.state.draggingAppId=app.id;event.dataTransfer?.setData("text/plain",String(app.id));}
+ dropSidebarApp(group,event){if(!this.isAdmin)return;event.preventDefault();const appId=Number(this.state.draggingAppId||event.dataTransfer?.getData("text/plain"));if(!appId)return;const groups=this.groups.map(item=>({key:item.key,name:item.name,app_ids:item.apps.map(app=>app.id)}));const source=groups.find(item=>item.app_ids.includes(appId));const target=groups.find(item=>item.key===group.key);if(!source||!target)return;source.app_ids=source.app_ids.filter(id=>id!==appId);const beforeId=Number(event.target.closest?.('[data-sidebar-edit-app]')?.dataset.sidebarEditApp);const beforeIndex=beforeId?target.app_ids.indexOf(beforeId):-1;beforeIndex>=0?target.app_ids.splice(beforeIndex,0,appId):target.app_ids.push(appId);this.state.layoutGroups=groups;this.state.revision++;}
+ renameSidebarGroup(group,event){if(!this.isAdmin)return;const groups=this.groups.map(item=>({key:String(item.key),name:item.key===group.key?event.target.value:item.name,app_ids:item.apps.map(app=>app.id)}));this.state.layoutGroups=groups;this.state.revision++;}
+ async saveSidebarLayout(){if(!this.isAdmin)return;const groups=this.groups.map(group=>({key:String(group.key),name:group.name,app_ids:group.apps.map(app=>app.id)}));try{await this.orm.call("somot.sidebar.layout","save_default_layout",[groups]);this.state.layoutGroups=groups;window.dispatchEvent(new CustomEvent("somot:sidebar-layout-saved"));}catch(error){console.error("Could not save default sidebar layout",error);}this.closeSidebarEditor();this.state.revision++;}
+ resetSidebarLayout(){if(!this.isAdmin)return;this.state.layoutGroups=null;this.closeSidebarEditor();this.state.revision++;}
  toggle(){this.state.tooltip=null;if(this.ui.isSmall){this.state.mobileOpen=!this.state.mobileOpen;return;}this.state.collapsed=!this.state.collapsed;try{browser.localStorage.setItem("somot.sidebar.collapsed",this.state.collapsed?"1":"0");}catch{}}
  appMatches(app){return !this.state.query.trim()||app.name.toLowerCase().includes(this.state.query.trim().toLowerCase());}
  appActive(app){return this.currentApp?.id===app.id;}
@@ -61,7 +83,8 @@ export class SoMotSidebar extends Component {
  iconImage(app){
   const key=((app.xmlid||"")+" "+(app.name||"")).toLowerCase();
   let name;
-  if(/petty|expense/.test(key)) name="banknotes";
+  if(/menu_pantry_today_root|pantry today/.test(key)) name="open-box";
+  else if(/petty|expense/.test(key)) name="banknotes";
   else if(/revenue/.test(key)) name="bar-chart";
   else if(/account|invoic/.test(key)) name="billing";
   else if(/purchase/.test(key)) name="purchase-order";

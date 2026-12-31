@@ -38,6 +38,7 @@ class Fund(models.Model):
     book_balance=fields.Monetary(compute='_balances',string='Posted Fund Balance')
     pending=fields.Monetary(compute='_balances',string='Spent — Awaiting Settlement / Recovery')
     available=fields.Monetary(compute='_balances',string='Expected Cash on Hand')
+    allow_overspend=fields.Boolean(string='Allow Overspend (Employee Advance)',default=False,help='When enabled (e.g. Central Warehouse), staff may submit expenses exceeding the current cash fund for later settlement/reimbursement.')
 
     @api.constrains('company_id','employee_id','account_id','journal_id','limit')
     def _check_config(self):
@@ -92,8 +93,18 @@ class Fund(models.Model):
     def write(self,values):
         if 'opening_move_id' in values and self.env.context.get('petty_internal') is not TOKEN:raise AccessError('Opening entry audit is assigned by Record Existing Opening Balance.')
         if {'opening_balance','opening_date','opening_note','opening_counterpart_id'} & values.keys() and self.filtered('opening_move_id'):raise UserError('Posted opening balance setup is locked.')
-        if {'company_id','employee_id','account_id','journal_id'} & values.keys() and any(b.state!='draft' or b.expense_ids or b.retention_move_id for f in self for b in f.batch_ids):raise UserError('Fund accounting configuration is locked after activity.')
-        return super().write(values)
+        has_activity = any(b.state!='draft' or b.expense_ids or b.retention_move_id for f in self for b in f.batch_ids)
+        if {'company_id','account_id','journal_id'} & values.keys() and has_activity:raise UserError('Fund accounting configuration is locked after activity.')
+        old_custodians = {}
+        if 'employee_id' in values and has_activity:
+            if not self.env.su and not self.env.user.has_group('somot_petty_cash.group_fund_admin'):
+                raise UserError('Only Fund Administrators can reassign custodian after activity.')
+            old_custodians = {f.id: f.employee_id.name for f in self}
+        res = super().write(values)
+        for f in self:
+            if f.id in old_custodians and old_custodians[f.id] != f.employee_id.name:
+                f.message_post(body='Custodian reassigned from %s to %s.' % (old_custodians[f.id] or '-', f.employee_id.name or '-'))
+        return res
 
 
 class Batch(models.Model):
@@ -241,18 +252,36 @@ class Batch(models.Model):
         return {'type':'ir.actions.act_window','name':'Petty Cash Worksheet','res_model':self._name,'res_id':self.id,'view_mode':'form','views':[(self.env.ref('somot_petty_cash.worksheet_form').id,'form')],'target':'current','context':dict(self.env.context,form_view_initial_mode='edit')}
 
     @api.model
+    def _new_worksheet_action(self, fund):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Petty Cash Worksheet',
+            'res_model': self._name,
+            'res_id': False,
+            'view_mode': 'form',
+            'views': [(self.env.ref('somot_petty_cash.worksheet_form').id, 'form')],
+            'target': 'current',
+            'context': dict(
+                self.env.context,
+                default_fund_id=fund.id,
+                default_kind='expenses',
+                form_view_initial_mode='edit',
+            ),
+        }
+
+    @api.model
     def action_open_worksheet(self):
         fund=self.env['somot.petty.fund'].search([('active','=',True),('company_id','=',self.env.company.id)],order='id',limit=1) or self.env['somot.petty.fund'].search([('active','=',True)],order='id',limit=1)
         if not fund:return self.env['ir.actions.actions']._for_xml_id('somot_petty_cash.action_funds')
         batch=self.search([('fund_id','=',fund.id),('kind','=','expenses'),('state','in',['draft','returned'])],order='id desc',limit=1)
-        if not batch:batch=self.create({'fund_id':fund.id})
-        return batch._worksheet_action()
+        if batch:
+            return batch._worksheet_action()
+        return self._new_worksheet_action(fund)
 
     def action_new_worksheet(self):
         self.ensure_one();self.check_access('write')
         if self.state in ('draft','returned') and not self.expense_ids:return self._worksheet_action()
-        batch=self.create({'fund_id':self.fund_id.id})
-        return batch._worksheet_action()
+        return self._new_worksheet_action(self.fund_id)
 
     def action_batch_history(self):
         self.ensure_one()
@@ -282,15 +311,28 @@ class Batch(models.Model):
                 for e in b.expense_ids:
                     if e.company_id!=b.company_id or e.employee_id!=b.employee_id or e.currency_id!=b.currency_id or e.payment_mode!='company_account':raise UserError('Expenses must use this branch, custodian, PHP and company-paid mode.')
                     if e.total_amount<=0 or not e.product_id or not e.product_id.petty_expense_category:raise UserError('Each expense needs a category and a positive amount.')
+                    today = fields.Date.context_today(b)
+                    if e.date and e.date > today:
+                        raise UserError('%s: expense date (%s) cannot be in the future.' % (e.name or 'Expense line', e.date))
+                    if b.fund_id.opening_date and e.date and e.date < b.fund_id.opening_date:
+                        raise UserError('%s: expense date (%s) is before fund opening date (%s).' % (e.name or 'Expense line', e.date, b.fund_id.opening_date))
                     if not e.attachment_ids and not e.petty_no_receipt:
-                        raise UserError('%s: attach a receipt or tick No Receipt.' % e.name)
+                        raise UserError('%s: attach a receipt image or tick No Receipt and enter a clear reason.' % e.name)
+                    if not e.attachment_ids and e.petty_no_receipt:
+                        reason_txt = ((e.description or '') + ' ' + (e.name or '')).strip()
+                        if len(reason_txt) < 6:
+                            raise UserError('%s: No Receipt requires a clear description/reason.' % (e.name or 'Expense line'))
                     if e.tax_ids:raise UserError('Pilot: tax-bearing purchases require a Vendor Bill. Do not remove taxes just to bypass this check.')
                     if e.account_move_id or e.approval_state:raise UserError('An expense already approved/posted outside petty cash cannot be reused.')
                     if e.account_id!=e.product_id.with_company(b.company_id).product_tmpl_id.get_product_accounts()['expense']:raise UserError('Expense account must match the selected petty cash category.')
                     if e.account_id.account_type not in ('expense','expense_direct_cost','expense_depreciation') or not e.account_id.somot_pnl_category:raise UserError('Choose a mapped P&L expense category.')
                 b.fund_id.invalidate_recordset(['book_balance','pending','available'])
                 cash_spent=sum(e._petty_cash_amount() for e in b.expense_ids)
-                if cash_spent>b.fund_id.available+cash_spent+.005:raise UserError('Expenses exceed the expected cash available. Check prior batches or initial funding.')
+                is_cwh_overspend_ok = bool(b.fund_id.allow_overspend or getattr(b.fund_id, 'replenishment_method', '') == 'ho_bank')
+                if b.fund_id.available < -0.005:
+                    if not is_cwh_overspend_ok:
+                        raise UserError('Expenses exceed available branch petty cash by ₱{:,.2f}. Reduce the batch or request fund replenishment first.'.format(abs(b.fund_id.available)))
+                    b.message_post(body='Overspend notice: batch exceeds current cash fund by ₱{:,.2f} (permitted for CWH — to be settled via employee advance / replenishment).'.format(abs(b.fund_id.available)))
             internal(b).write({'state':'submitted','submitted_by':self.env.user.id,'receipt_duplicate_note':False})
             b.message_post(body='Submitted for treasury review. Pending expenses reduce expected cash on hand; no P&L entry yet.')
         return True
@@ -358,7 +400,7 @@ class Batch(models.Model):
         for b in self:
             b.check_access('write');lock(b,'somot_petty_batch');lock(b.fund_id,'somot_petty_fund')
             if b.state!='submitted':raise UserError('Approve a submitted batch only.')
-            if b.kind=='expenses' and b.submitted_by==self.env.user and not self.env.su:raise UserError('A different treasurer must approve this batch.')
+            if b.kind=='expenses' and not self.env.su and (b.submitted_by==self.env.user or (b.employee_id.user_id and b.employee_id.user_id==self.env.user)):raise UserError('A different treasurer must approve this batch (custodian/submitter cannot self-approve).')
             if b.kind=='expenses':
                 if b._receipt_duplicates() and not (b.receipt_duplicate_note or '').strip():raise UserError('Shared receipt images detected. Enter Treasury Shared Receipt Confirmation explaining the itemization or why these are separate expenses before approval.')
                 if b.expense_ids.filtered(lambda e:e.petty_decision=='pending'):raise UserError('Accept or refuse every expense first.')

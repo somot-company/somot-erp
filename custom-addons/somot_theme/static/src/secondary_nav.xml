@@ -1,8 +1,280 @@
 <templates xml:space="preserve">
 <t t-name="somot_theme.SecondaryNavShell" t-inherit="web.WebClient" t-inherit-mode="extension"><xpath expr="//SoMotSidebar" position="after"><RevenueSecondaryNav/></xpath></t>
-<t t-name="somot_theme.SecondaryNavToggle" t-inherit="web.NavBar" t-inherit-mode="extension"><xpath expr="//button[hasclass('somot-shell-toggle')]" position="after"><button class="somot-secondary-toggle" type="button" aria-label="Toggle app navigation" aria-controls="somot-revenue-navigation" t-on-click="()=&gt;this.env.bus.trigger('SOMOT:SECONDARY:TOGGLE')"><i class="fa fa-outdent" aria-hidden="true"/></button><RevenueHeaderApps/></xpath></t>
-<t t-name="somot_theme.RevenueSecondaryNav"><t t-if="active"><nav t-if="ui.isSmall and showMobileSections and mobileItems.length&gt;1" class="sm-mobile-subnav" aria-label="Application sections"><button t-foreach="mobileItems" t-as="item" t-key="item.id" type="button" t-att-class="isCurrent(item)?'is-active':''" t-att-aria-current="isCurrent(item)?'page':undefined" t-att-disabled="state.busy" t-att-title="item.group+' / '+item.name" t-on-click="()=&gt;this.select(item)"><span t-esc="item.name"/></button></nav><aside t-if="!ui.isSmall" id="somot-revenue-navigation" class="somot-secondary-nav d-print-none" aria-label="Application navigation"><img class="somot-secondary-top-logo" src="/somot_theme/static/src/img/logo.png" alt="Số Một Vietnamese Cuisine"/><header><button type="button" class="somot-app-title-switch" t-on-click="(event)=&gt;this.env.bus.trigger('SOMOT:APPS:OPEN',{anchor:event.currentTarget.getBoundingClientRect()})" aria-label="Switch application"><img t-if="app3dIcon" class="somot-sidebar-app-3d" t-att-src="app3dIcon" alt=""/><span class="somot-app-title-copy"><strong t-esc="title"/><small t-esc="appDescription"/></span><i class="fa fa-angle-right" aria-hidden="true"/></button></header><div class="somot-secondary-search"><i class="fa fa-search" aria-hidden="true"/><input type="search" placeholder="Find a menu…" aria-label="Find a menu" t-model="state.query"/></div><nav><section t-foreach="groups" t-as="group" t-key="group.key"><button type="button" class="somot-secondary-group" t-on-click="()=&gt;this.toggleGroup(group.key)" t-att-aria-expanded="state.query || !state.closed[group.key] ? 'true':'false'"><span class="somot-group-label" t-esc="group.name"/><i t-att-class="'fa '+(state.closed[group.key] &amp;&amp; !state.query?'fa-angle-right':'fa-angle-down')"/></button><div t-if="state.query || !state.closed[group.key]"><button t-foreach="group.items" t-as="item" t-key="item.id" type="button" t-att-class="'somot-secondary-link '+(isCurrent(item)?'is-current':'')" t-att-aria-current="isCurrent(item)?'page':undefined" t-att-disabled="state.busy" t-on-click="()=&gt;this.select(item)" t-att-title="item.path?item.path+' / '+item.name:item.name"><span class="somot-item-icon" aria-hidden="true" t-att-style="'--somot-item-icon:url('+itemIcon(item,group)+')'"/><span class="somot-item-label" t-esc="item.name"/></button></div></section><p t-if="!groups.length" class="somot-secondary-empty">No matching menus</p></nav><footer>So Mot Workspace</footer></aside><button t-if="ui.isSmall &amp;&amp; state.mobileOpen" type="button" class="somot-secondary-backdrop" t-on-click="toggle" aria-label="Close app navigation"/></t></t>
-<t t-name="somot_theme.RevenueHeaderApps"><div t-if="active" class="somot-header-apps" t-ref="header-apps"><div t-if="ui.isSmall" class="sm-mobile-app-identity"><img t-if="breadcrumbAppIcon" t-att-src="breadcrumbAppIcon" alt=""/><span t-esc="currentApp.name"/></div><Dropdown t-if="showDiscussOptions and discussItems.length" position="'bottom-end'" menuClass="'somot-nav-dropdown sm-mobile-discuss-options'"><button type="button" class="sm-mobile-discuss-more" aria-label="Discuss options"><i class="fa fa-ellipsis-h" aria-hidden="true"/></button><t t-set-slot="content"><DropdownItem t-foreach="discussItems" t-as="item" t-key="item.id" onSelected="()=&gt;this.selectDiscussItem(item)"><span t-esc="item.name"/></DropdownItem></t></Dropdown><div t-if="!ui.isSmall" class="somot-header-trail"><button type="button" class="somot-sidebar-collapse-btn" t-att-class="{'is-collapsed': !state.sidebarOpen}" t-att-aria-expanded="state.sidebarOpen ? 'true' : 'false'" aria-controls="somot-revenue-navigation" t-att-title="state.sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" t-att-aria-label="state.sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" t-on-click="toggleSidebar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/><path t-if="state.sidebarOpen" d="M13 7.8 10.8 10l2.2 2.2"/><path t-else="" d="M11 7.8 13.2 10 11 12.2"/></svg></button><span class="somot-breadcrumb-app"><span t-if="breadcrumbAppIcon" class="somot-breadcrumb-app-icon" t-att-style="'--somot-breadcrumb-icon:url('+breadcrumbAppIcon+')'" aria-hidden="true"/><svg t-else="" viewBox="0 0 24 24" aria-hidden="true"><path t-att-d="breadcrumbAppIconPath"/></svg><span t-esc="currentApp.name"/></span><i class="fa fa-angle-right somot-header-trail-separator" aria-hidden="true"/><span t-if="breadcrumbGroup" class="somot-header-menu-group" t-att-title="breadcrumbGroup" t-esc="breadcrumbGroup"/><i t-if="breadcrumbGroup" class="fa fa-angle-right somot-header-trail-separator" aria-hidden="true"/><div class="somot-header-breadcrumbs"><span class="somot-header-page-fallback" t-esc="currentActionName"/></div></div><t t-if="state.open" t-portal="'body'"><section class="somot-app-picker somot-app-launcher somot-app-popover" role="dialog" aria-modal="false" aria-labelledby="somot-app-launcher-title" t-att-style="pickerStyle"><header><strong id="somot-app-launcher-title">Applications</strong><button type="button" t-on-click="()=&gt;state.open=false" aria-label="Close applications">×</button></header><div class="somot-app-picker-grid"><button t-foreach="filteredApps" t-as="app" t-key="app.id" t-att-class="isCurrent(app)?'is-current':''" t-on-click="()=&gt;this.select(app)" t-att-disabled="state.busy"><img class="somot-picker-3d-icon" t-att-src="pickerIcon(app)" alt=""/><span class="somot-picker-app-copy"><strong t-esc="app.name"/><small t-esc="pickerDescription(app)"/></span></button></div><p t-if="!filteredApps.length">No matching applications</p></section></t></div></t><t t-name="somot_theme.HeaderBreadcrumbs" t-inherit="web.ControlPanel" t-inherit-mode="extension"><xpath expr="//Breadcrumbs[@t-portal]" position="attributes"><attribute name="t-if">!env.services.ui.isSmall</attribute></xpath><xpath expr="//Breadcrumbs[not(@t-portal)]" position="replace"><div class="somot-desktop-breadcrumb-fallback d-contents"/><t t-if="env.inDialog"><Breadcrumbs breadcrumbs="breadcrumbs">
+<t t-name="somot_theme.SecondaryNavToggle" t-inherit="web.NavBar" t-inherit-mode="extension"><xpath expr="//button[hasclass('somot-shell-toggle')]" position="after"><button class="somot-secondary-toggle" type="button" aria-label="Toggle app navigation" aria-controls="somot-revenue-navigation" t-on-click="()=&gt;this.env.bus.trigger('SOMOT:SECONDARY:TOGGLE')"><i class="fa fa-outdent" aria-hidden="true"/></button><RevenueHeaderApps/><div t-if="!this.ui.isSmall" id="sm-header-dashboard-slot" class="sm-header-dashboard-slot"/></xpath></t>
+<t t-name="somot_theme.RevenueSecondaryNav">
+ <t t-if="active">
+  <nav t-if="ui.isSmall and showMobileSections and mobileItems.length &gt; 1" class="sm-mobile-subnav" aria-label="Application sections">
+   <button t-foreach="mobileItems" t-as="item" t-key="item.id" type="button"
+    t-att-class="isCurrent(item) ? 'is-active' : ''"
+    t-att-aria-current="isCurrent(item) ? 'page' : undefined"
+    t-att-disabled="state.busy"
+    t-att-title="item.group + ' / ' + item.name"
+    t-on-click="() =&gt; this.select(item)">
+    <span t-esc="item.name"/>
+   </button>
+  </nav>
+
+  <aside t-if="!ui.isSmall" id="somot-revenue-navigation"
+   t-att-class="'somot-secondary-nav sm-unified-nav d-print-none' + (state.editing ? ' is-editing' : '') + (!state.open ? ' is-rail' : '')"
+   aria-label="Workspace navigation">
+
+   <!-- Top Centered Logo -->
+   <img class="somot-secondary-top-logo" src="/somot_theme/static/src/img/logo.png" alt="Số Một Vietnamese Cuisine"/>
+
+   <!-- COLLAPSED 64px ICON RAIL -->
+   <t t-if="!state.open">
+    <nav class="sm-unav-rail" aria-label="Applications rail">
+     <button t-foreach="collapsedRailApps" t-as="rapp" t-key="rapp.id" type="button"
+      t-att-class="'sm-unav-rail-btn' + (rapp.isCurrent ? ' is-current' : '')"
+      t-att-data-tooltip="rapp.name"
+      t-att-aria-label="rapp.name"
+      t-att-disabled="state.busy"
+      t-on-click="() =&gt; this.openApp(rapp)">
+      <span class="somot-item-icon" aria-hidden="true" t-att-style="'--somot-item-icon:url(' + rapp.iconUrl + ')'"/>
+     </button>
+    </nav>
+   </t>
+
+   <!-- EXPANDED ALL-APPS WORKSPACE SIDEBAR -->
+   <t t-else="">
+    <!-- Admin Edit Mode Action Bar -->
+    <div t-if="state.editing" class="sm-unav-edit-bar" role="region" aria-label="Edit sidebar layout">
+     <div class="sm-unav-edit-head">
+      <strong>Arrange default layout</strong>
+      <span>Drag apps across groups</span>
+     </div>
+     <div class="sm-unav-edit-actions">
+      <button type="button" class="sm-unav-ebtn" t-on-click="addDraftGroup" title="Add new group">
+       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+       <span>Group</span>
+      </button>
+      <button type="button" class="sm-unav-ebtn" t-on-click="resetEditLayout" t-att-disabled="state.savingLayout" title="Reset to built-in default groups">Reset</button>
+      <button type="button" class="sm-unav-ebtn" t-on-click="cancelEditMode" t-att-disabled="state.savingLayout">Cancel</button>
+      <button type="button" class="sm-unav-ebtn is-primary" t-on-click="saveEditLayout" t-att-disabled="state.savingLayout">
+       <t t-esc="state.savingLayout ? 'Saving…' : 'Save'"/>
+      </button>
+     </div>
+    </div>
+
+    <!-- Global Search across ALL Apps & Submenus -->
+    <div t-else="" class="somot-secondary-search sm-unav-search">
+     <svg class="sm-unav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 4.7 4.7"/></svg>
+     <input t-ref="sidebar-search" type="search" placeholder="Find app or menu…" aria-label="Find app or menu" t-model="state.query"/>
+     <button t-if="state.query" type="button" class="sm-unav-search-clear" aria-label="Clear search" t-on-click="() =&gt; { this.state.query = ''; }">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
+     </button>
+     <kbd t-else="" class="sm-unav-kbd" aria-hidden="true">/</kbd>
+    </div>
+
+    <!-- SCROLLABLE NAVIGATION BODY -->
+    <nav class="sm-unav-scroll" aria-label="All applications and menus">
+
+     <!-- VIEW 1: GLOBAL SEARCH RESULTS -->
+     <t t-set="sr" t-value="globalSearchResults"/>
+     <t t-if="sr">
+      <section t-if="sr.apps.length" class="sm-unav-section">
+       <div class="sm-unav-sec-label">Applications</div>
+       <div class="sm-unav-list">
+        <div t-foreach="sr.apps" t-as="app" t-key="app.id" t-att-class="'sm-unav-app-row' + (app.isCurrent ? ' is-current' : '')">
+         <button type="button" class="sm-unav-app-main" t-att-disabled="state.busy" t-on-click="() =&gt; this.openApp(app)">
+          <span class="somot-item-icon" aria-hidden="true" t-att-style="'--somot-item-icon:url(' + app.iconUrl + ')'"/>
+          <span class="somot-item-label" t-esc="app.name"/>
+         </button>
+         <button type="button" t-att-class="'sm-unav-pin-btn' + (app.isPinned ? ' is-pinned' : '')"
+          t-att-title="app.isPinned ? 'Unpin' : 'Pin to top'"
+          t-on-click="(ev) =&gt; this.togglePin(app.pinKey, app.id, ev)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z"/></svg>
+         </button>
+        </div>
+       </div>
+      </section>
+
+      <section t-if="sr.items.length" class="sm-unav-section">
+       <div class="sm-unav-sec-label">Menus</div>
+       <div class="sm-unav-list">
+        <div t-foreach="sr.items" t-as="item" t-key="item.id" t-att-class="'sm-unav-sub-row' + (item.isCurrent ? ' is-current' : '')">
+         <button type="button" class="sm-unav-sub-main" t-att-disabled="state.busy" t-on-click="() =&gt; this.select(item)" t-att-title="item.appName + (item.path ? ' / ' + item.path : '') + ' / ' + item.name">
+          <span class="somot-item-icon" aria-hidden="true" t-att-style="'--somot-item-icon:url(' + item.iconUrl + ')'"/>
+          <span class="sm-unav-sub-copy">
+           <span class="somot-item-label" t-esc="item.name"/>
+           <small class="sm-unav-sub-app" t-esc="item.appName"/>
+          </span>
+         </button>
+         <button type="button" t-att-class="'sm-unav-pin-btn' + (item.isPinned ? ' is-pinned' : '')"
+          t-att-title="item.isPinned ? 'Unpin' : 'Pin to top'"
+          t-on-click="(ev) =&gt; this.togglePin(item.pinKey, null, ev)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z"/></svg>
+         </button>
+        </div>
+       </div>
+      </section>
+
+      <p t-if="!sr.hasAny" class="somot-secondary-empty">No matching apps or menus</p>
+     </t>
+
+     <!-- VIEW 2: ADMIN DRAG & DROP EDITOR -->
+     <t t-elif="state.editing">
+      <section t-foreach="workspaceGroups" t-as="group" t-key="group.key"
+       t-att-class="'sm-unav-edit-group' + (group.isDropZone ? ' is-drop-zone' : '') + (group.isGroupDropTarget ? ' is-group-drop' : '')"
+       t-on-dragover="(ev) =&gt; this.onGroupDragOver(group.key, ev)"
+       t-on-drop="(ev) =&gt; this.onGroupDrop(group.key, ev)">
+       <div class="sm-unav-edit-ghead" draggable="true"
+        t-on-dragstart="(ev) =&gt; this.onGroupDragStart(group.key, ev)"
+        t-on-dragend="onDragEnd">
+        <span class="sm-unav-grip" title="Drag group to reorder" aria-hidden="true">
+         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+        </span>
+        <input type="text" class="sm-unav-gname-input" t-att-value="group.name"
+         aria-label="Group name"
+         t-on-input="(ev) =&gt; this.renameDraftGroup(group.key, ev)"/>
+        <div class="sm-unav-ghead-btns">
+         <button type="button" t-att-class="'sm-unav-gbtn' + (group.collapsed ? ' is-active' : '')"
+          t-att-title="group.collapsed ? 'Collapsed by default (click to expand by default)' : 'Expanded by default (click to collapse by default)'"
+          t-on-click="() =&gt; this.toggleDraftGroupCollapsed(group.key)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l8 6 8-6"/></svg>
+         </button>
+         <button type="button" class="sm-unav-gbtn" t-att-disabled="group.isFirst" title="Move group up" t-on-click="() =&gt; this.moveDraftGroup(group.key, -1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+         </button>
+         <button type="button" class="sm-unav-gbtn" t-att-disabled="group.isLast" title="Move group down" t-on-click="() =&gt; this.moveDraftGroup(group.key, 1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+         </button>
+         <button t-if="workspaceGroups.length &gt; 1" type="button" class="sm-unav-gbtn is-danger" title="Delete group (moves apps safely)" t-on-click="() =&gt; this.deleteDraftGroup(group.key)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg>
+         </button>
+        </div>
+       </div>
+
+       <div class="sm-unav-edit-apps">
+        <div t-foreach="group.apps" t-as="app" t-key="app.key"
+         draggable="true"
+         t-att-class="'sm-unav-edit-app' + (app.isDragging ? ' is-dragging' : '') + (app.isDropBefore ? ' is-drop-before' : '')"
+         t-on-dragstart="(ev) =&gt; this.onAppDragStart(app.key, ev)"
+         t-on-dragover="(ev) =&gt; this.onAppDragOver(group.key, app.key, ev)"
+         t-on-drop="(ev) =&gt; this.onAppDrop(group.key, app.key, ev)"
+         t-on-dragend="onDragEnd">
+         <span class="sm-unav-grip" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+         </span>
+         <span class="somot-item-icon" aria-hidden="true" t-att-style="'--somot-item-icon:url(' + app.iconUrl + ')'"/>
+         <span class="somot-item-label" t-esc="app.name"/>
+        </div>
+        <div t-if="!group.apps.length" class="sm-unav-empty-drop">Drop an app here</div>
+       </div>
+      </section>
+     </t>
+
+     <!-- VIEW 3: NORMAL UNIFIED ALL-APPS SIDEBAR -->
+     <t t-else="">
+      <!-- TẦNG 1: USER PINNED SHORTCUTS (Apps + Submenus, auto-hidden when empty) -->
+      <t t-set="pins" t-value="pinnedEntries"/>
+      <section t-if="pins.length" class="sm-unav-section sm-unav-pinned" aria-label="Pinned shortcuts">
+       <div class="sm-unav-sec-label">
+        <span>Pinned</span>
+        <span class="sm-unav-count" t-esc="pins.length"/>
+       </div>
+       <div class="sm-unav-list">
+        <div t-foreach="pins" t-as="entry" t-key="entry.pinKey"
+         t-att-class="'sm-unav-pin-row' + (entry.isCurrent ? ' is-current' : '')">
+         <button type="button" class="sm-unav-sub-main" t-att-disabled="state.busy"
+          t-att-title="entry.subLabel ? (entry.subLabel + ' / ' + entry.name) : entry.name"
+          t-on-click="() =&gt; this.openPinnedEntry(entry)">
+          <span class="somot-item-icon" aria-hidden="true" t-att-style="'--somot-item-icon:url(' + entry.iconUrl + ')'"/>
+          <span class="sm-unav-sub-copy">
+           <span class="somot-item-label" t-esc="entry.name"/>
+           <small t-if="entry.subLabel" class="sm-unav-sub-app" t-esc="entry.subLabel"/>
+          </span>
+         </button>
+         <button type="button" class="sm-unav-pin-btn is-pinned" title="Unpin"
+          t-on-click="(ev) =&gt; this.togglePin(entry.pinKey, entry.kind === 'app' ? entry.id : null, ev)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z"/></svg>
+         </button>
+        </div>
+       </div>
+      </section>
+
+      <!-- TẦNG 2: WORKSPACE GROUPS (All authorized Apps + Single-App Focus flat submenus) -->
+      <section t-foreach="workspaceGroups" t-as="group" t-key="group.key" class="sm-unav-section sm-unav-group">
+       <button type="button" class="sm-unav-group-btn"
+        t-att-aria-expanded="!group.isClosed ? 'true' : 'false'"
+        t-on-click="() =&gt; this.toggleWorkspaceGroup(group.key)">
+        <span class="sm-unav-group-title" t-esc="group.name"/>
+        <span class="sm-unav-group-right">
+         <span t-if="group.isClosed" class="sm-unav-count" t-esc="group.appCount"/>
+         <svg t-att-class="'sm-unav-chev' + (!group.isClosed ? ' is-open' : '')" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
+        </span>
+       </button>
+
+       <div t-if="!group.isClosed" class="sm-unav-group-apps">
+        <div t-foreach="group.apps" t-as="app" t-key="app.id" t-att-class="'sm-unav-app-block' + (app.isExpanded ? ' is-expanded' : '')">
+         <div t-att-class="'sm-unav-app-row' + (app.isCurrent ? ' is-current' : '') + (app.isExpanded ? ' is-open' : '')">
+          <button type="button" class="sm-unav-app-main"
+           t-att-aria-current="app.isCurrent ? 'page' : undefined"
+           t-att-disabled="state.busy"
+           t-att-title="app.name"
+           t-on-click="() =&gt; this.openApp(app)">
+           <span class="somot-item-icon" aria-hidden="true" t-att-style="'--somot-item-icon:url(' + app.iconUrl + ')'"/>
+           <span class="somot-item-label" t-esc="app.name"/>
+          </button>
+          <div class="sm-unav-row-tools">
+           <button type="button" t-att-class="'sm-unav-pin-btn' + (app.isPinned ? ' is-pinned' : '')"
+            t-att-title="app.isPinned ? 'Unpin app' : 'Pin app to top'"
+            t-on-click="(ev) =&gt; this.togglePin(app.pinKey, app.id, ev)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z"/></svg>
+           </button>
+           <button t-if="app.hasSubmenus" type="button" class="sm-unav-expand-btn"
+            t-att-aria-expanded="app.isExpanded ? 'true' : 'false'"
+            t-att-title="app.isExpanded ? 'Collapse menus' : 'Show menus'"
+            t-on-click="(ev) =&gt; this.toggleAppExpand(app, ev)">
+            <svg t-att-class="'sm-unav-chev' + (app.isExpanded ? ' is-open' : '')" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg>
+           </button>
+          </div>
+         </div>
+
+         <!-- Flat 1-level compact submenus for the ONE expanded App -->
+         <div t-if="app.isExpanded and app.submenus.length" class="sm-unav-sublist" role="list">
+          <div t-foreach="app.submenus" t-as="item" t-key="item.id" role="listitem"
+           t-att-class="'sm-unav-sub-row' + (item.isCurrent ? ' is-current' : '')">
+           <button type="button" class="sm-unav-sub-main"
+            t-att-aria-current="item.isCurrent ? 'page' : undefined"
+            t-att-disabled="state.busy"
+            t-att-title="item.path ? (item.path + ' / ' + item.name) : item.name"
+            t-on-click="() =&gt; this.select(item)">
+            <span class="somot-item-icon" aria-hidden="true" t-att-style="'--somot-item-icon:url(' + item.iconUrl + ')'"/>
+            <span class="somot-item-label" t-esc="item.name"/>
+           </button>
+           <button type="button" t-att-class="'sm-unav-pin-btn' + (item.isPinned ? ' is-pinned' : '')"
+            t-att-title="item.isPinned ? 'Unpin menu' : 'Pin menu to top'"
+            t-on-click="(ev) =&gt; this.togglePin(item.pinKey, null, ev)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z"/></svg>
+           </button>
+          </div>
+         </div>
+        </div>
+       </div>
+      </section>
+     </t>
+    </nav>
+   </t>
+
+   <!-- Sidebar Footer: Demo switch + Admin Edit Layout trigger -->
+   <footer class="sm-sidebar-footer">
+    <div id="sm-sidebar-demo" class="sm-sidebar-demo" aria-label="Dashboard preview controls">
+     <SidebarDemoControl/>
+    </div>
+    <div t-if="state.open and state.saveNotice" class="sm-unav-notice" role="status" t-esc="state.saveNotice"/>
+    <button t-if="state.open and state.isAdmin and !state.editing" type="button" class="sm-unav-arrange-btn"
+     t-on-click="enterEditMode" title="Arrange default application groups for all users">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#FCFCFB"/><circle cx="15" cy="12" r="2" fill="#FCFCFB"/><circle cx="11" cy="17" r="2" fill="#FCFCFB"/></svg>
+     <span>Edit layout for all users</span>
+    </button>
+   </footer>
+  </aside>
+
+  <button t-if="ui.isSmall and state.mobileOpen" type="button" class="somot-secondary-backdrop" t-on-click="toggle" aria-label="Close app navigation"/>
+ </t>
+</t>
+<t t-name="somot_theme.RevenueHeaderApps"><div t-if="active" class="somot-header-apps" t-ref="header-apps"><div t-if="ui.isSmall" class="sm-mobile-app-identity"><img t-if="breadcrumbAppIcon" t-att-src="breadcrumbAppIcon" alt=""/><span t-esc="currentApp.name"/></div><Dropdown t-if="showDiscussOptions and discussItems.length" position="'bottom-end'" menuClass="'somot-nav-dropdown sm-mobile-discuss-options'"><button type="button" class="sm-mobile-discuss-more" aria-label="Discuss options"><i class="fa fa-ellipsis-h" aria-hidden="true"/></button><t t-set-slot="content"><DropdownItem t-foreach="discussItems" t-as="item" t-key="item.id" onSelected="()=&gt;this.selectDiscussItem(item)"><span t-esc="item.name"/></DropdownItem></t></Dropdown><div t-if="!ui.isSmall" class="somot-header-trail"><button type="button" class="somot-sidebar-collapse-btn" t-att-class="{'is-collapsed': !state.sidebarOpen}" t-att-aria-expanded="state.sidebarOpen ? 'true' : 'false'" aria-controls="somot-revenue-navigation" t-att-title="state.sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" t-att-aria-label="state.sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" t-on-click="toggleSidebar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/><path t-if="state.sidebarOpen" d="M13 7.8 10.8 10l2.2 2.2"/><path t-else="" d="M11 7.8 13.2 10 11 12.2"/></svg></button><button type="button" class="somot-breadcrumb-app" t-on-click="(event)=&gt;this.env.bus.trigger('SOMOT:APPS:OPEN',{anchor:event.currentTarget.getBoundingClientRect(),fromHeader:true})" title="Switch application" aria-label="Switch application"><span t-esc="currentApp.name"/></button><i class="fa fa-angle-right somot-header-trail-separator" aria-hidden="true"/><span t-if="breadcrumbGroup" class="somot-header-menu-group" t-att-title="breadcrumbGroup" t-esc="breadcrumbGroup"/><i t-if="breadcrumbGroup" class="fa fa-angle-right somot-header-trail-separator" aria-hidden="true"/><div class="somot-header-breadcrumbs"><span class="somot-header-page-fallback" t-esc="currentActionName"/></div></div><t t-if="state.open" t-portal="'body'"><section class="somot-app-picker somot-app-launcher somot-app-popover" role="dialog" aria-modal="false" aria-labelledby="somot-app-launcher-title" t-att-style="pickerStyle"><header><strong id="somot-app-launcher-title">Applications</strong><button type="button" t-on-click="()=&gt;state.open=false" aria-label="Close applications">×</button></header><div class="somot-app-picker-grid"><button t-foreach="filteredApps" t-as="app" t-key="app.id" t-att-class="isCurrent(app)?'is-current':''" t-on-click="()=&gt;this.select(app)" t-att-disabled="state.busy"><img class="somot-picker-3d-icon" t-att-src="pickerIcon(app)" alt=""/><span class="somot-picker-app-copy"><strong t-esc="app.name"/><small t-esc="pickerDescription(app)"/></span></button></div><p t-if="!filteredApps.length">No matching applications</p></section></t></div></t><t t-name="somot_theme.HeaderBreadcrumbs" t-inherit="web.ControlPanel" t-inherit-mode="extension"><xpath expr="//Breadcrumbs[@t-portal]" position="attributes"><attribute name="t-if">!env.services.ui.isSmall</attribute></xpath><xpath expr="//Breadcrumbs[not(@t-portal)]" position="replace"><div class="somot-desktop-breadcrumb-fallback d-contents"/><t t-if="env.inDialog"><Breadcrumbs breadcrumbs="breadcrumbs">
                             <t t-set-slot="breadcrumb-status-indicator">
                                 <t t-slot="control-panel-status-indicator"/>
                             </t>
@@ -10,6 +282,13 @@
                                 <t t-slot="control-panel-additional-actions"/>
                             </t>
                         </Breadcrumbs>
+                    </t><t t-elif="env.somotFocusForm and !env.services.ui.isSmall">
+                        <t t-if="somotFocusPortal?.statusTarget" t-portal="somotFocusPortal.statusTarget">
+                            <t t-slot="control-panel-status-indicator"/>
+                        </t>
+                        <t t-if="somotFocusPortal?.gearTarget" t-portal="somotFocusPortal.gearTarget">
+                            <t t-slot="control-panel-additional-actions"/>
+                        </t>
                     </t><t t-else=""><Breadcrumbs t-if="!env.services.ui.isSmall" breadcrumbs="breadcrumbs" t-portal="'.somot-header-breadcrumbs, .somot-desktop-breadcrumb-fallback'">
                             <t t-set-slot="breadcrumb-status-indicator">
                                 <t t-slot="control-panel-status-indicator"/>

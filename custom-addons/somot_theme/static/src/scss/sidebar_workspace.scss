@@ -1,0 +1,894 @@
+// ReUI workspace-switcher composition, rendered with native Odoo services.
+@media (min-width:768px) {
+ body.somot-shell-active.somot-revenue-nav-active.somot-revenue-nav-open {
+  --sm-sidebar-width:260px !important;
+  #somot-revenue-navigation {
+   width:260px !important;background:#FCFCFB !important;border-right:1px solid #E5E8E6 !important;
+   padding:16px 12px 12px !important;gap:12px;
+   >.somot-secondary-top-logo {width:132px !important;height:58px !important;flex-basis:58px !important;align-self:center !important;margin:2px auto 4px !important;}
+   >header {padding:0 !important;}
+   .somot-app-title-switch {padding:10px 8px !important;}
+   .somot-app-title-copy small {display:none !important;}
+   .somot-secondary-search {margin:0 !important;border:1px solid #E5E8E6;border-radius:999px !important;background:#f4f4f2 !important;}
+   >nav {padding:0 !important;}
+   section>div {border:0 !important;margin:0 !important;padding:0 !important;}
+   .somot-secondary-group {font-size:11px !important;letter-spacing:.06em !important;color:#7b847e !important;min-height:32px !important;}
+   .somot-sidebar-apps-trigger {flex:0 0 auto !important;margin:0 !important;cursor:pointer;}
+   .somot-secondary-link {border-radius:10px !important;padding:9px 12px !important;min-height:40px !important;}
+   .somot-secondary-link.is-current {background:#e7f2e8 !important;color:var(--sm-brand-green, #009B0F) !important;}
+   >footer.sm-sidebar-footer {padding:12px 0 0 !important;border-top:1px solid #E5E8E6 !important;display:flex;flex-direction:column;gap:8px;}
+  }
+ }
+ .sm-sidebar-company,.sm-sidebar-account,.sm-sidebar-communications {flex-shrink:0;min-width:0;}
+ .sm-sidebar-company .sm-workspace-service,.sm-sidebar-account .sm-workspace-service {width:100%;}
+ #sm-sidebar-company .o_switch_company_menu {display:block !important;width:100%;}
+ #sm-sidebar-company button {display:flex !important;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 12px !important;background:#f4f4f2 !important;color:#253e2e !important;border:1px solid #E5E8E6 !important;border-radius:12px !important;text-align:left;font:700 14px "Nunito",sans-serif !important;}
+ #sm-sidebar-company button:before {content:"";width:20px;height:20px;flex:none;background:currentColor;mask:url('/somot_theme/static/src/img/iconsax/twotone/building.svg') center/contain no-repeat;}
+ #sm-sidebar-company .oe_topbar_name {display:block !important;flex:1;max-width:none !important;color:inherit !important;}
+ #sm-sidebar-company button:after {content:"⌄";margin-left:auto;}
+ #sm-sidebar-company .fa-building {display:none !important;}
+ #sm-sidebar-communications {display:flex;flex-direction:column;gap:4px;}
+ #sm-sidebar-communications .sm-workspace-service {display:flex;align-items:center;width:100%;min-height:40px;border-radius:10px;}
+ #sm-sidebar-communications .sm-workspace-service:hover {background:#f0f1ee;}
+ #sm-sidebar-communications .sm-workspace-service>div {width:100%;}
+ #sm-sidebar-communications button {display:flex !important;align-items:center;gap:10px;width:100%;padding:10px 12px !important;min-height:40px;border:0 !important;border-radius:10px !important;background:transparent !important;color:#355b43 !important;font:600 15px "Nunito",sans-serif !important;}
+ #sm-sidebar-communications .sm-workspace-service-mail-messaging_menu button:after {content:"Messages";}
+ #sm-sidebar-communications .sm-workspace-service-mail-activity_menu button:after {content:"Activities";}
+ #sm-sidebar-communications .badge {position:static !important;order:3;margin-left:auto;}
+ #sm-sidebar-account .o_user_menu {display:block !important;width:100%;}
+ #sm-sidebar-account button {display:flex !important;align-items:center;gap:10px;width:100%;padding:10px !important;min-height:56px;border:0 !important;background:#f4f4f2 !important;color:#253e2e !important;border-radius:12px !important;}
+ #sm-sidebar-account .oe_topbar_name {display:block !important;font:700 14px/20px "Nunito",sans-serif !important;max-width:170px !important;margin:0 !important;color:inherit !important;}
+ #sm-sidebar-account .oe_topbar_name mark {display:none !important;}
+ #sm-sidebar-account .o_avatar {width:32px !important;height:32px !important;}
+ #sm-sidebar-account button:after {content:"⌃";margin-left:auto;}
+ .o_menu_systray>.sm-workspace-service {display:flex;align-items:center;}
+}
+
+@media(min-width:768px) {
+ body.somot-shell-active.somot-revenue-nav-active:not(.somot-revenue-nav-open) {
+  --sm-sidebar-width:64px !important;
+  #somot-revenue-navigation {
+   display:flex !important;width:64px !important;padding:16px 6px 12px !important;background:#FCFCFB !important;border-right:1px solid #E5E8E6 !important;gap:12px;
+   >.somot-secondary-top-logo,.somot-secondary-search,.somot-app-title-copy,.somot-app-title-switch>.fa,.somot-secondary-group,.somot-item-label,.somot-workspace-home-link {display:none !important;}
+   >header {padding:0 !important;min-height:44px !important;}
+   .somot-app-title-switch {padding:6px !important;justify-content:center;}
+   .somot-sidebar-app-3d {width:28px !important;height:28px !important;flex-basis:28px !important;}
+   >nav {padding:0 !important;}
+   section>div {border:0 !important;margin:0 !important;padding:0 !important;}
+   .somot-secondary-link {padding:10px !important;justify-content:center;border-radius:10px !important;}
+   .somot-secondary-link.is-current {background:#e7f2e8 !important;}
+   >footer {padding:8px 0 !important;}
+  }
+  #sm-sidebar-company button {padding:10px !important;justify-content:center;}
+  #sm-sidebar-company .oe_topbar_name,#sm-sidebar-company button:after,#sm-sidebar-account .oe_topbar_name,#sm-sidebar-account button:after,#sm-sidebar-communications button:after {display:none !important;}
+  #sm-sidebar-communications button {padding:10px !important;justify-content:center;position:relative;}
+  #sm-sidebar-communications .badge {position:absolute !important;top:0 !important;right:0 !important;font-size:10px;}
+  #sm-sidebar-account button {padding:8px !important;justify-content:center;}
+ }
+}
+
+// Native sidebar flyouts open in the content lane, leaving navigation visible.
+@media(min-width:768px) {
+ .o_popover.sm-sidebar-flyout {
+  margin-left:20px !important;
+  max-width:calc(100vw - var(--sm-sidebar-width,260px) - 32px) !important;
+  max-height:calc(100dvh - 32px) !important;
+  border:1px solid #E5E8E6 !important;border-radius:16px !important;
+  background:#FCFCFB !important;
+  box-shadow:0 8px 28px rgba(22,40,28,.10) !important;
+  overflow:auto;
+ }
+ .sm-sidebar-flyout-company {min-width:unquote("min(336px,calc(100vw - var(--sm-sidebar-width,260px) - 32px))") !important;overflow:hidden !important;display:flex !important;flex-direction:column !important;}
+ .sm-sidebar-flyout-account {min-width:unquote("min(280px,calc(100vw - var(--sm-sidebar-width,260px) - 32px))") !important;}
+ #sm-sidebar-company button {font-size:14px !important;min-height:48px;}
+ #sm-sidebar-communications button {gap:12px !important;}
+ #sm-sidebar-communications button[aria-expanded="true"] {background:#e7f2e8 !important;color:var(--sm-brand-green, #009B0F) !important;}
+ #sm-sidebar-account button[aria-expanded="true"] {background:#e7f2e8 !important;}
+}
+
+// Quiet identity: company context and app heading are text rows, not cards.
+@media(min-width:768px) {
+ body.somot-shell-active.somot-revenue-nav-active #somot-revenue-navigation {
+  #sm-sidebar-company button,
+  >header .somot-app-title-switch,
+  >header .somot-app-title-switch:hover {
+   background:transparent !important;border:0 !important;box-shadow:none !important;
+  }
+  #sm-sidebar-company button {min-height:36px !important;padding:6px 8px !important;font-weight:600 !important;}
+  >header .somot-app-title-switch {min-height:40px !important;padding:8px !important;border-radius:8px !important;}
+  >header .somot-app-title-switch strong {font-size:16px !important;font-weight:700 !important;line-height:24px !important;}
+  >header .somot-app-title-switch:focus-visible,#sm-sidebar-company button:focus-visible {outline:2px solid var(--sm-brand-green, #009B0F) !important;outline-offset:2px;}
+ }
+ body.somot-revenue-nav-open #somot-revenue-navigation {
+  #sm-sidebar-company {padding-bottom:10px;border-bottom:1px solid #E5E8E6;}
+  #sm-sidebar-company button:before {display:none;}
+  >header .somot-app-title-switch {gap:8px !important;}
+  >header .somot-app-title-switch>.fa {color:#78837b;font-size:12px;}
+ }
+ body.somot-revenue-nav-active:not(.somot-revenue-nav-open) #somot-revenue-navigation {
+  >header .somot-app-title-switch:before {
+   content:"";width:22px;height:22px;background:#355b43;mask:url('/somot_theme/static/src/img/iconsax/twotone/category.svg') center/contain no-repeat;
+  }
+  .somot-sidebar-apps-trigger {
+   display:flex !important;align-items:center !important;justify-content:center !important;
+   width:100% !important;min-height:40px !important;padding:10px !important;border-radius:10px !important;
+   .somot-group-label,>i {display:none !important;}
+   &:before {
+    content:"";display:block;width:20px;height:20px;background:#555450;
+    mask:url('/somot_theme/static/src/img/iconsax/twotone/category.svg') center/contain no-repeat;
+    -webkit-mask:url('/somot_theme/static/src/img/iconsax/twotone/category.svg') center/contain no-repeat;
+   }
+   &:hover {background:rgba(55,53,47,.05) !important;}
+  }
+ }
+}
+
+@media(min-width:768px) {
+ #somot-revenue-navigation .sm-sidebar-demo:empty {display:none;}
+ #somot-revenue-navigation .sm-sidebar-demo {display:flex;align-items:center;min-height:40px;padding:4px 0;}
+ #somot-revenue-navigation .sm-sidebar-demo .sm-hdr-demo {
+  display:inline-flex;align-items:center;gap:10px;padding:8px;border:0;background:transparent;box-shadow:none;color:#69736b;border-radius:10px;cursor:pointer;font:600 14px/20px "Nunito",sans-serif;
+ }
+ #somot-revenue-navigation .sm-sidebar-demo .sm-hdr-demo.is-on {color:var(--sm-brand-green, #009B0F);}
+ #somot-revenue-navigation .sm-sidebar-demo .sm-hdr-demo-track {display:inline-flex;align-items:center;width:30px;height:18px;padding:2px;border-radius:999px;background:#d5d9d4;flex:none;}
+ #somot-revenue-navigation .sm-sidebar-demo .sm-hdr-demo-track i {display:block;width:14px;height:14px;border-radius:50%;background:#fff;transform:translateX(0);}
+ #somot-revenue-navigation .sm-sidebar-demo .is-on .sm-hdr-demo-track {background:var(--sm-brand-green, #009B0F);}
+ #somot-revenue-navigation .sm-sidebar-demo .is-on .sm-hdr-demo-track i {transform:translateX(12px);}
+ #somot-revenue-navigation .sm-sidebar-demo .sm-hdr-demo:focus-visible {outline:2px solid var(--sm-brand-green, #009B0F);outline-offset:2px;}
+ body:not(.somot-revenue-nav-open) #somot-revenue-navigation .sm-sidebar-demo .sm-hdr-demo {padding:8px 4px;}
+ body:not(.somot-revenue-nav-open) #somot-revenue-navigation .sm-sidebar-demo .sm-hdr-demo>span:last-child {display:none;}
+}
+
+// Empty native registry placeholders must not consume flex gaps.
+@media(min-width:768px) {
+ body.somot-shell-active.somot-revenue-nav-active .o_main_navbar {
+  column-gap:8px !important;
+  .o_menu_systray {gap:8px !important;align-items:center !important;margin-inline-start:0 !important;padding:0 !important;}
+  .o_menu_systray>div:empty {display:none !important;}
+  .o_menu_systray>.d-flex:has(>.d-md-none) {display:none !important;}
+  .o_menu_systray>div:has(>.d-none) {display:none !important;}
+  .o_menu_systray .o-dropdown.dropdown-toggle {margin:0 !important;min-width:34px !important;height:34px !important;}
+  .o_menu_systray .o_user_menu {margin:0 !important;padding:0 !important;}
+  .somot-header-apps .sm-hdr-bar {column-gap:6px !important;}
+  .somot-header-apps .sm-hdr-bar .is-icon {width:34px !important;min-width:34px !important;height:34px !important;padding:0 !important;}
+ }
+}
+
+// === UNIFIED ALL-APPS WORKSPACE SIDEBAR (Pinned + Smart Groups + Single-App Focus + Admin Drag & Drop) ===
+@media (min-width: 768px) {
+ body.somot-shell-active.somot-revenue-nav-active.somot-revenue-nav-open {
+  --sm-sidebar-width: 264px !important;
+ }
+
+ body.somot-shell-active.somot-revenue-nav-active #somot-revenue-navigation.sm-unified-nav {
+  width: 264px !important;
+  background: #FCFCFB !important;
+  border-right: 1px solid #ECECE9 !important;
+  padding: 14px 12px 10px !important;
+  gap: 10px !important;
+  color: #161816 !important;
+  font-family: "Nunito", sans-serif !important;
+
+  &.is-rail {
+   width: 64px !important;
+   padding: 14px 8px 10px !important;
+   align-items: center;
+  }
+
+  > .somot-secondary-top-logo {
+   width: 128px !important;
+   height: 54px !important;
+   flex: 0 0 54px !important;
+   align-self: center !important;
+   margin: 0 auto 2px !important;
+  }
+
+  // Global Search Pill
+  .sm-unav-search {
+   display: flex !important;
+   align-items: center !important;
+   gap: 8px !important;
+   height: 36px !important;
+   margin: 0 !important;
+   padding: 0 10px 0 12px !important;
+   border: 1px solid #E6E6E3 !important;
+   border-radius: 999px !important;
+   background: #FFFFFF !important;
+   color: #6F6F6B !important;
+   transition: border-color 150ms ease;
+
+   &:focus-within {
+    border-color: #C8C8C4 !important;
+    box-shadow: none !important;
+   }
+
+   .sm-unav-ico {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    color: #6F6F6B;
+   }
+
+   input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-family: "Nunito", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    color: #161816 !important;
+    outline: none;
+
+    &::placeholder { color: #8A8A85; }
+   }
+
+   .sm-unav-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid #E5E5E2;
+    border-radius: 6px;
+    background: #F8F8F8;
+    color: #6F6F6B;
+    font-family: "Nunito", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+   }
+
+   .sm-unav-search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #6F6F6B;
+    cursor: pointer;
+
+    svg { width: 13px; height: 13px; }
+    &:hover { background: #F4F4F2; color: #161816; }
+   }
+  }
+
+  // Collapsed 64px Icon Rail
+  .sm-unav-rail {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 4px;
+   flex: 1 1 auto;
+   min-height: 0;
+   width: 100%;
+   overflow-y: auto;
+   overflow-x: hidden;
+   padding: 4px 0 !important;
+  }
+
+  .sm-unav-rail-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 42px;
+   height: 42px;
+   flex: 0 0 42px;
+   padding: 0;
+   border: 0;
+   border-radius: 12px;
+   background: transparent;
+   color: #555450;
+   cursor: pointer;
+   transition: background-color 140ms ease, color 140ms ease;
+
+   .somot-item-icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    mask: var(--somot-item-icon) center/contain no-repeat;
+    -webkit-mask: var(--somot-item-icon) center/contain no-repeat;
+   }
+
+   &:hover {
+    background: #F4F4F2;
+    color: #161816;
+   }
+
+   &.is-current {
+    background: #EDF7EE;
+    color: #009B0F;
+   }
+  }
+
+  // Scrollable Nav Body
+  > nav.sm-unav-scroll {
+   flex: 1 1 auto !important;
+   min-height: 0 !important;
+   overflow-y: auto !important;
+   overflow-x: hidden !important;
+   padding: 2px 0 8px !important;
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+  }
+
+  // Sections & Group Headers
+  .sm-unav-section {
+   margin: 0 !important;
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+
+   > div {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+   }
+  }
+
+  .sm-unav-pinned {
+   padding-bottom: 8px;
+   border-bottom: 1px solid #EFEFED;
+  }
+
+  .sm-unav-sec-label,
+  .sm-unav-group-btn {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   width: 100%;
+   min-height: 30px;
+   padding: 4px 8px;
+   border: 0;
+   border-radius: 8px;
+   background: transparent;
+   font-family: "Nunito", sans-serif;
+   font-size: 13px;
+   font-weight: 700;
+   line-height: 18px;
+   color: #6F6F6B;
+   text-align: left;
+  }
+
+  .sm-unav-group-btn {
+   cursor: pointer;
+   transition: background-color 140ms ease, color 140ms ease;
+
+   &:hover {
+    background: #F4F4F2;
+    color: #161816;
+   }
+  }
+
+  .sm-unav-group-title {
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+  }
+
+  .sm-unav-group-right {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   flex: 0 0 auto;
+  }
+
+  .sm-unav-count {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-width: 20px;
+   height: 18px;
+   padding: 0 6px;
+   border-radius: 999px;
+   background: #EFEFED;
+   color: #555551;
+   font-size: 13px;
+   font-weight: 700;
+   line-height: 1;
+  }
+
+  .sm-unav-chev {
+   width: 14px;
+   height: 14px;
+   color: #8A8A85;
+   transition: transform 150ms ease, color 150ms ease;
+
+   &.is-open {
+    transform: rotate(90deg);
+    color: #555551;
+   }
+  }
+
+  .sm-unav-group-apps,
+  .sm-unav-list {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+  }
+
+  .sm-unav-app-block {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+  }
+
+  // App Row & Pinned Row & Submenu Row
+  .sm-unav-app-row,
+  .sm-unav-pin-row,
+  .sm-unav-sub-row {
+   display: flex;
+   align-items: center;
+   gap: 2px;
+   width: 100%;
+   border-radius: 10px;
+   background: transparent;
+   transition: background-color 140ms ease;
+
+   &:hover {
+    background: #F4F4F2;
+
+    .sm-unav-pin-btn {
+     opacity: 1;
+    }
+   }
+  }
+
+  .sm-unav-app-row.is-current {
+   background: #F4F4F2;
+
+   .sm-unav-app-main {
+    color: #161816;
+    font-weight: 700;
+   }
+
+   .somot-item-icon {
+    color: #009B0F;
+    opacity: 1;
+   }
+  }
+
+  .sm-unav-pin-row.is-current,
+  .sm-unav-sub-row.is-current {
+   background: #EDF7EE;
+
+   .sm-unav-sub-main {
+    color: #009B0F;
+    font-weight: 700;
+   }
+
+   .somot-item-icon {
+    color: #009B0F;
+    opacity: 1;
+   }
+  }
+
+  .sm-unav-app-main,
+  .sm-unav-sub-main {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+   flex: 1 1 auto;
+   min-width: 0;
+   border: 0;
+   background: transparent;
+   color: #2C2C2A;
+   font-family: "Nunito", sans-serif;
+   font-size: 13px;
+   font-weight: 500;
+   line-height: 18px;
+   text-align: left;
+   cursor: pointer;
+
+   .somot-item-icon {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    background: currentColor;
+    mask: var(--somot-item-icon) center/contain no-repeat;
+    -webkit-mask: var(--somot-item-icon) center/contain no-repeat;
+    opacity: 0.85;
+   }
+
+   .somot-item-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+   }
+  }
+
+  .sm-unav-app-main {
+   min-height: 36px;
+   padding: 7px 6px 7px 10px;
+   font-weight: 700;
+   color: #161816;
+  }
+
+  .sm-unav-sub-main {
+   min-height: 34px;
+   padding: 6px 6px 6px 10px;
+
+   .somot-item-icon {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+   }
+  }
+
+  .sm-unav-sub-copy {
+   display: flex;
+   flex-direction: column;
+   min-width: 0;
+   flex: 1 1 auto;
+  }
+
+  .sm-unav-sub-app {
+   font-size: 13px;
+   font-weight: 500;
+   line-height: 16px;
+   color: #8A8A85;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+  }
+
+  .sm-unav-row-tools {
+   display: inline-flex;
+   align-items: center;
+   gap: 2px;
+   padding-right: 4px;
+   flex: 0 0 auto;
+  }
+
+  .sm-unav-pin-btn,
+  .sm-unav-expand-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 26px;
+   height: 26px;
+   padding: 0;
+   border: 0;
+   border-radius: 7px;
+   background: transparent;
+   color: #8A8A85;
+   cursor: pointer;
+   flex: 0 0 26px;
+   transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
+
+   svg { width: 14px; height: 14px; }
+
+   &:hover {
+    background: #E8E8E5;
+    color: #161816;
+   }
+  }
+
+  .sm-unav-pin-btn {
+   opacity: 0;
+   margin-right: 2px;
+
+   &:focus-visible { opacity: 1; }
+
+   &.is-pinned {
+    opacity: 1;
+    color: #009B0F;
+
+    &:hover {
+     background: #EDF7EE;
+     color: #007A0C;
+    }
+   }
+  }
+
+  // Flat 1-level Submenus inside the ONE expanded App (clean vertical tree guide)
+  .sm-unav-sublist {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+   margin: 2px 0 6px 18px !important;
+   padding-left: 10px !important;
+   border-left: 1px solid #E5E5E2 !important;
+  }
+
+  // === ADMIN DRAG & DROP EDITOR ===
+  .sm-unav-edit-bar {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+   padding: 10px;
+   border-radius: 14px;
+   background: #F8F8F8;
+   border: 1px solid #E6E6E3;
+  }
+
+  .sm-unav-edit-head {
+   display: flex;
+   flex-direction: column;
+   gap: 1px;
+
+   strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: #161816;
+    line-height: 18px;
+   }
+
+   span {
+    font-size: 13px;
+    font-weight: 500;
+    color: #6F6F6B;
+    line-height: 17px;
+   }
+  }
+
+  .sm-unav-edit-actions {
+   display: flex;
+   align-items: center;
+   flex-wrap: wrap;
+   gap: 6px;
+  }
+
+  .sm-unav-ebtn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 4px;
+   height: 28px;
+   padding: 0 9px;
+   border: 1px solid #E5E5E2;
+   border-radius: 999px;
+   background: #FFFFFF;
+   color: #161816;
+   font-family: "Nunito", sans-serif;
+   font-size: 13px;
+   font-weight: 700;
+   cursor: pointer;
+   transition: background-color 140ms ease, border-color 140ms ease;
+
+   svg { width: 13px; height: 13px; }
+
+   &:hover:not(:disabled) {
+    background: #F4F4F2;
+    border-color: #D4D4D0;
+   }
+
+   &.is-primary {
+    margin-left: auto;
+    border-color: #009B0F;
+    background: #009B0F;
+    color: #FFFFFF;
+
+    &:hover:not(:disabled) {
+     background: #00820D;
+     border-color: #00820D;
+    }
+   }
+
+   &:disabled { opacity: 0.5; cursor: default; }
+  }
+
+  .sm-unav-edit-group {
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+   padding: 8px;
+   margin: 0 !important;
+   border-radius: 14px;
+   background: #F8F8F8;
+   border: 1px solid #ECECE9;
+   transition: border-color 140ms ease, background-color 140ms ease;
+
+   &.is-drop-zone {
+    border: 1px dashed #009B0F;
+    background: #F3FAF4;
+   }
+
+   &.is-group-drop {
+    border-top: 2px solid #009B0F;
+   }
+  }
+
+  .sm-unav-edit-ghead {
+   display: flex;
+   align-items: center;
+   gap: 4px;
+   cursor: grab;
+  }
+
+  .sm-unav-grip {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 18px;
+   height: 20px;
+   flex: 0 0 18px;
+   color: #9B9A97;
+
+   svg { width: 14px; height: 14px; }
+  }
+
+  .sm-unav-gname-input {
+   flex: 1 1 auto;
+   min-width: 0;
+   height: 28px;
+   padding: 0 8px;
+   border: 1px solid transparent;
+   border-radius: 8px;
+   background: transparent;
+   font-family: "Nunito", sans-serif;
+   font-size: 13px;
+   font-weight: 700;
+   color: #161816;
+   outline: none;
+
+   &:hover { background: #EFEFED; }
+   &:focus { background: #FFFFFF; border-color: #C8C8C4; }
+  }
+
+  .sm-unav-ghead-btns {
+   display: inline-flex;
+   align-items: center;
+   gap: 2px;
+   flex: 0 0 auto;
+  }
+
+  .sm-unav-gbtn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 24px;
+   height: 24px;
+   padding: 0;
+   border: 0;
+   border-radius: 7px;
+   background: transparent;
+   color: #6F6F6B;
+   cursor: pointer;
+
+   svg { width: 13px; height: 13px; }
+   &:hover:not(:disabled) { background: #E8E8E5; color: #161816; }
+   &:disabled { opacity: 0.35; cursor: default; }
+
+   &.is-active {
+    background: #EDF7EE;
+    color: #009B0F;
+    svg { transform: rotate(-90deg); }
+   }
+
+   &.is-danger:hover:not(:disabled) {
+    background: #FEE2E2;
+    color: #DC2626;
+   }
+  }
+
+  .sm-unav-edit-apps {
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+   padding: 0 !important;
+   margin: 0 !important;
+   border: 0 !important;
+  }
+
+  .sm-unav-edit-app {
+   position: relative;
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   min-height: 36px;
+   padding: 6px 10px 6px 6px;
+   border-radius: 10px;
+   border: 1px solid #ECECE9;
+   background: #FFFFFF;
+   color: #161816;
+   font-size: 13px;
+   font-weight: 700;
+   cursor: grab;
+   transition: opacity 140ms ease, border-color 140ms ease;
+
+   .somot-item-icon {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    background: currentColor;
+    mask: var(--somot-item-icon) center/contain no-repeat;
+    -webkit-mask: var(--somot-item-icon) center/contain no-repeat;
+    opacity: 0.85;
+   }
+
+   .somot-item-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+   }
+
+   &:hover { border-color: #D4D4D0; }
+
+   &.is-dragging {
+    opacity: 0.42;
+   }
+
+   &.is-drop-before::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: -4px;
+    height: 2px;
+    border-radius: 2px;
+    background: #009B0F;
+   }
+  }
+
+  .sm-unav-empty-drop {
+   padding: 10px 8px;
+   border: 1px dashed #D4D4D0;
+   border-radius: 10px;
+   text-align: center;
+   font-size: 13px;
+   font-weight: 500;
+   color: #8A8A85;
+  }
+
+  // Footer: Demo control + Admin Edit Layout button
+  > footer.sm-sidebar-footer {
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+   padding: 10px 0 0 !important;
+   border-top: 1px solid #ECECE9 !important;
+   background: #FCFCFB !important;
+  }
+
+  .sm-unav-notice {
+   padding: 5px 10px;
+   border-radius: 8px;
+   background: #EDF7EE;
+   color: #009B0F;
+   font-size: 13px;
+   font-weight: 700;
+   text-align: center;
+  }
+
+  .sm-unav-arrange-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+   width: 100%;
+   height: 34px;
+   padding: 0 12px;
+   border: 1px solid #E6E6E3;
+   border-radius: 999px;
+   background: #FFFFFF;
+   color: #2C2C2A;
+   font-family: "Nunito", sans-serif;
+   font-size: 13px;
+   font-weight: 700;
+   cursor: pointer;
+   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+
+   svg { width: 15px; height: 15px; }
+
+   &:hover {
+    background: #F4F4F2;
+    border-color: #D4D4D0;
+    color: #161816;
+   }
+  }
+ }
+}

@@ -1,0 +1,62 @@
+<odoo>
+  <record id="availability_access" model="ir.model.access">
+    <field name="name">Manage branch availability</field>
+    <field name="model_id" ref="model_somot_branch_availability"/>
+    <field name="group_id" ref="base.group_system"/>
+    <field name="perm_read" eval="True"/><field name="perm_write" eval="True"/>
+    <field name="perm_create" eval="True"/><field name="perm_unlink" eval="True"/>
+  </record>
+  <record id="branch_product_form" model="ir.ui.view">
+    <field name="name">product.template.branch.availability</field>
+    <field name="model">product.template</field>
+    <field name="inherit_id" ref="product.product_template_form_view"/>
+    <field name="arch" type="xml">
+      <xpath expr="//sheet/notebook" position="inside">
+        <page string="Branch Availability" name="branch_availability" groups="base.group_system">
+          <p>Leave both lists empty for normal access. Add a branch to both lists to hide the product from daily work. Monthly closing and past documents stay available.</p>
+          <group>
+            <field name="somot_no_count_ids" widget="many2many_tags" options="{'no_create': True}"/>
+            <field name="somot_no_order_ids" widget="many2many_tags" options="{'no_create': True}"/>
+          </group>
+        </page>
+      </xpath>
+    </field>
+  </record>
+  <record id="branch_availability_form" model="ir.ui.view">
+    <field name="name">somot.branch.availability.form</field>
+    <field name="model">somot.branch.availability</field>
+    <field name="arch" type="xml">
+      <form>
+        <group>
+          <field name="product_ids" widget="many2many_tags" readonly="1" force_save="1"/>
+          <field name="branch_ids" widget="many2many_tags" options="{'no_create': True}"/>
+          <field name="inventory" widget="radio" options="{'horizontal': True}"/>
+          <field name="ordering" widget="radio" options="{'horizontal': True}"/>
+        </group>
+        <p>Disable both to hide products from daily work. Other branches keep their settings.</p>
+        <footer><button name="action_apply" type="object" string="Apply" class="btn-primary"/><button special="cancel" string="Cancel"/></footer>
+      </form>
+    </field>
+  </record>
+  <record id="manage_branch_availability" model="ir.actions.act_window">
+    <field name="name">Manage Branch Availability</field>
+    <field name="res_model">somot.branch.availability</field>
+    <field name="binding_model_id" ref="product.model_product_template"/>
+    <field name="binding_view_types">list,kanban,form</field>
+    <field name="group_ids" eval="[(4,ref('base.group_system'))]"/>
+    <field name="view_mode">form</field><field name="target">new</field>
+  </record>
+  <record id="branch_purchase_form" model="ir.ui.view">
+    <field name="name">purchase.order.branch.availability</field>
+    <field name="model">purchase.order</field>
+    <field name="inherit_id" ref="purchase.purchase_order_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='order_line']/list//field[@name='product_id']" position="attributes">
+        <attribute name="domain" add="[('somot_no_order_ids', 'not in', [parent.company_id])]" separator=" + "/>
+      </xpath>
+      <xpath expr="//field[@name='order_line']/form//field[@name='product_id']" position="attributes">
+        <attribute name="domain" add="[('somot_no_order_ids', 'not in', [parent.company_id])]" separator=" + "/>
+      </xpath>
+    </field>
+  </record>
+</odoo>

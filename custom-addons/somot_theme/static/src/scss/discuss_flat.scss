@@ -24,7 +24,7 @@
   .o-mail-Composer{padding:8px 16px 14px !important;background:transparent;}
   .o-mail-Composer-inputContainer{background:#F8F8F7 !important;border:1px solid #E5E5E2 !important;border-radius:18px !important;box-shadow:none !important;overflow:hidden;}
   .o-mail-Composer-input,.o-mail-Composer-input:focus{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;}
-  .o-mail-Composer-inputContainer:focus-within{border-color:#009B0F !important;}
+  .o-mail-Composer-inputContainer:focus-within{border-color:var(--sm-brand-green, #009B0F) !important;}
   .o-mail-Composer-footer{background:transparent;border:0;}
   .btn{box-shadow:none !important;border-radius:999px !important;}
   .btn-light:not(.o-simulateDarkTheme),.btn-secondary:not(.o-simulateDarkTheme){background:#F4F4F2;border-color:transparent;}

@@ -38,17 +38,17 @@ body.somot-shell-active .o_purchase_dashboard {
   background:#F4F4F2 !important;color:#37352F !important;
   font-size:14px;font-weight:600;line-height:20px;box-shadow:none !important;
   .fs-2 {font-size:25px !important;line-height:30px;font-weight:800;color:inherit;}
-  &.bg-info-subtle {background:#F4F4F2 !important;color:#009b0f !important;}
+  &.bg-info-subtle {background:#F4F4F2 !important;color:var(--sm-brand-green, #009B0F) !important;}
   &.bg-warning-subtle,&.btn-warning {background:#FFF5DA !important;color:#855A0E !important;}
   &.bg-danger-subtle,&.btn-danger {background:#FCECED !important;color:#A83146 !important;}
   &:where(a):hover {background:#EAEAE7 !important;text-decoration:none;}
   &.bg-warning-subtle:hover {background:#FFEBB8 !important;}
   &.bg-danger-subtle:hover {background:#F8DCE0 !important;}
-  &:focus-visible {outline:2px solid #009B0F;outline-offset:2px;}
+  &:focus-visible {outline:2px solid var(--sm-brand-green, #009B0F);outline-offset:2px;}
   &.o_purchase_dashboard_card_top {border-radius:16px 16px 5px 5px !important;}
   &.o_purchase_dashboard_card_bottom {border-radius:5px 5px 16px 16px !important;min-height:42px;}
  }
- [filter_name^="waiting_rfqs"]>.purchase-dashboard-card {background:#F4F4F2 !important;color:#009b0f !important;}
+ [filter_name^="waiting_rfqs"]>.purchase-dashboard-card {background:#F4F4F2 !important;color:var(--sm-brand-green, #009B0F) !important;}
  .o_no_hover {background:#F4F4F2 !important;border-radius:16px !important;font-weight:500;}
 }
 // Native purchase dashboard and its Kanban are siblings; scope away from other apps.
@@ -61,7 +61,7 @@ body.somot-shell-active .o_purchase_dashboard ~ .o_kanban_renderer {
   padding:16px !important;
   transition:background-color .15s,border-color .15s;
   &:hover {background:#FAF9F7 !important;border-color:#D4D4D0 !important;box-shadow:none !important;}
-  [name="partner_id"],[name="amount_total"] {color:#009b0f !important;}
+  [name="partner_id"],[name="amount_total"] {color:var(--sm-brand-green, #009B0F) !important;}
   [name="partner_id"] {font-size:16px !important;}
   footer {margin-top:14px;gap:8px;}
   [name="name"] {color:#6F6F6B;font-weight:600;}

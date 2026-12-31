@@ -1,0 +1,20 @@
+<templates xml:space="preserve">
+<t t-name="somot_theme.CompactNativeBreadcrumbs" t-inherit="web.Breadcrumbs" t-inherit-mode="extension">
+ <xpath expr="//t[@t-set='currentBreadcrumbs']" position="before">
+  <t t-set="compactPath" t-value="props.breadcrumbs.length > 3 or (props.breadcrumbs.length > 2 and props.breadcrumbs.map(b => b.name || '').join(' ').length > 80)"/>
+ </xpath>
+ <xpath expr="//t[@t-set='visiblePathBreadcrumbs']" position="attributes">
+  <attribute name="t-value">compactPath ? props.breadcrumbs.slice(-2, -1) : props.breadcrumbs.slice(0, -1)</attribute>
+ </xpath>
+ <xpath expr="//t[@t-set='collapsedBreadcrumbs']" position="attributes">
+  <attribute name="t-value">compactPath ? props.breadcrumbs.slice(0, -2) : []</attribute>
+ </xpath>
+ <xpath expr="//Dropdown/button" position="attributes">
+  <attribute name="class">sm-breadcrumb-overflow</attribute>
+  <attribute name="type">button</attribute>
+  <attribute name="aria-label">Earlier pages</attribute>
+  <attribute name="data-tooltip">Earlier pages</attribute>
+ </xpath>
+ <xpath expr="//Dropdown/button/i" position="replace"><span aria-hidden="true">…</span></xpath>
+</t>
+</templates>

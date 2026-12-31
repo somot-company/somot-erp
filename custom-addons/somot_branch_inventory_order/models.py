@@ -17,8 +17,78 @@ class Category(models.Model):
 
 class Product(models.Model):
     _inherit = 'product.template'
+
+    def _somot_skip_product_validation(self):
+        return bool(
+            self.env.context.get('install_mode')
+            or self.env.context.get('import_file')
+            or self.env.context.get('somot_skip_product_check')
+        )
+
+    @api.constrains('categ_id', 'uom_id')
+    def _check_somot_required_product_fields(self):
+        if self._somot_skip_product_validation():
+            return
+        for rec in self:
+            if not rec.active or rec.type != 'consu':
+                continue
+            missing = []
+            if not rec.categ_id:
+                missing.append(_('Category'))
+            if not rec.uom_id:
+                missing.append(_('Unit of Measure'))
+            if missing:
+                raise ValidationError(
+                    _("Cannot save product '%(name)s'. Please enter required fields: %(fields)s.")
+                    % {'name': rec.name or _('New Product'), 'fields': ', '.join(missing)}
+                )
+
+    def _check_somot_required_cost(self):
+        if self._somot_skip_product_validation():
+            return
+        self.invalidate_recordset(['standard_price'])
+        for rec in self:
+            if not rec.active or rec.type != 'consu':
+                continue
+            if getattr(rec, 'somot_count_only', False):
+                continue
+            if (rec.standard_price or 0.0) <= 0.0:
+                raise ValidationError(
+                    _("Cannot save product '%(name)s'. Please enter required fields: Cost (must be greater than 0).")
+                    % {'name': rec.name or _('New Product')}
+                )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._check_somot_required_cost()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if {'standard_price', 'type', 'active', 'somot_count_only'} & set(vals):
+            self._check_somot_required_cost()
+        return res
+
+
     somot_order_supplier_id = fields.Many2one('res.partner', string='Order supplier override', help='Leave empty to order from the branch default supplier (CWH).')
     somot_count_frequency = fields.Selection(FREQUENCIES, string='Count frequency override', help='Leave empty to follow the product category.')
+
+
+class ProductVariant(models.Model):
+    _inherit = 'product.product'
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'standard_price' in vals and not self.env['product.template']._somot_skip_product_validation():
+            for prod in self:
+                if prod.active and prod.type == 'consu' and not getattr(prod.product_tmpl_id, 'somot_count_only', False):
+                    if (prod.standard_price or 0.0) <= 0.0:
+                        raise ValidationError(
+                            _("Cannot save product '%(name)s'. Please enter required fields: Cost (must be greater than 0).")
+                            % {'name': prod.display_name or _('Product')}
+                        )
+        return res
 
 class Sheet(models.Model):
     _name = 'somot.inventory.sheet'
@@ -82,8 +152,8 @@ class Sheet(models.Model):
 
     def _load_products(self):
         self._lock_draft()
-        goods=self.env['product.product'].with_company(self.company_id).search([
-            ('type','=','consu'),('active','=',True),('company_id','in',[False,self.company_id.id]),'|','|',('purchase_ok','=',True),('sale_ok','=',True),('somot_count_only','=',True)])
+        goods=self._available_goods(self.company_id)
+
         ranks={'daily':1,'weekly':2,'monthly':3}
         goods=goods.filtered(lambda p:ranks[p.somot_count_frequency or p.categ_id.somot_count_frequency or 'monthly']<=ranks[self.scope])
         existing=set(self.line_ids.product_id.ids)
@@ -104,16 +174,24 @@ class Sheet(models.Model):
             sheet=self.browse(int(sheet_id)).exists()
             if not sheet:raise UserError(_('Worksheet not found.'))
             sheet.check_access('read')
-            goods=self.env['product.product'].search([('type','=','consu'),('active','=',True),('company_id','in',[False,sheet.company_id.id]),'|','|',('purchase_ok','=',True),('sale_ok','=',True),('somot_count_only','=',True)])
-            data['categories']=[{'id':cat.id,'name':cat.name,'full_name':cat.complete_name} for cat in goods.categ_id.sorted('complete_name')]
+            goods=self._available_goods(sheet.company_id)
+            cat_counts={}
+            for p in goods:
+                cat_counts[p.categ_id.id]=cat_counts.get(p.categ_id.id,0)+1
+            data['categories']=[{'id':cat.id,'name':cat.name,'full_name':cat.complete_name,'count':cat_counts.get(cat.id,0)} for cat in goods.categ_id.sorted('complete_name')]
             # Never use sudo: history and related purchase links retain native company rules.
             previous=self.env['somot.inventory.line'].search([('sheet_id.company_id','=',sheet.company_id.id),('sheet_id.warehouse_id','=',sheet.warehouse_id.id),('sheet_id.state','=','submitted'),('sheet_id.date','<',sheet.date),('counted','=',True)],order='id desc')
             lookup={}
             for line in sorted(previous,key=lambda l:(l.sheet_id.date,l.sheet_id.submitted_at or l.sheet_id.create_date,l.id),reverse=True):lookup.setdefault(line.product_id.id,line)
             lines=[]
+            daily = sheet.state == "draft" and not sheet._is_closing_count()
             for line in sheet.line_ids.sorted(lambda l:(l.product_id.categ_id.complete_name,l.product_id.display_name)):
+                no_count = daily and sheet.company_id in line.product_id.somot_no_count_ids
+                no_order = daily and sheet.company_id in line.product_id.somot_no_order_ids
+                if no_count and (no_order or line.product_id.somot_count_only) and not (line.counted or line.order_qty or line.count_qty):
+                    continue
                 old=lookup.get(line.product_id.id)
-                lines.append({'id':line.id,'product_id':line.product_id.id,'code':line.product_id.default_code or '', 'name':line.product_id.display_name,'category':line.product_id.categ_id.complete_name,'supplier':(line.product_id.somot_order_supplier_id or sheet.supplier_id).display_name,'uom':line.uom_id.display_name,'required_count':line.required_count,'counted':line.counted,'count_qty':line.count_qty,'order_qty':line.order_qty,'count_only':line.product_id.somot_count_only,'previous_qty':old.count_qty if old else False,'previous_uom':old.uom_id.display_name if old else '', 'previous_date':str(old.sheet_id.date) if old else ''})
+                lines.append({'id':line.id,'product_id':line.product_id.id,'code':line.product_id.default_code or '', 'name':line.product_id.display_name,'category':line.product_id.categ_id.complete_name,'supplier':(line.product_id.somot_order_supplier_id or sheet.supplier_id).display_name,'uom':line.uom_id.display_name,'required_count':line.required_count,'counted':line.counted,'count_qty':line.count_qty,'order_qty':line.order_qty,'count_disabled':no_count,'count_only':line.product_id.somot_count_only or no_order,'previous_qty':old.count_qty if old else False,'previous_uom':old.uom_id.display_name if old else '', 'previous_date':str(old.sheet_id.date) if old else ''})
             data['sheet']={'id':sheet.id,'name':sheet.name,'company_id':sheet.company_id.id,'branch':sheet.company_id.name,'warehouse_id':sheet.warehouse_id.id,'warehouse':sheet.warehouse_id.name,'date':str(sheet.date),'scope':sheet.scope,'state':sheet.state,'note':sheet.note or '', 'supplier':sheet.supplier_id.name,'purchase_id':sheet.purchase_id.id,'purchase_name':sheet.purchase_id.name or '', 'purchases':[{'id':o.id,'name':o.name,'supplier':o.partner_id.name,'state':o.state} for o in sheet.purchase_ids], 'lines':lines}
             okay,reason=sheet._check_reset_to_draft()
             data['sheet']['can_reset']=okay
@@ -134,17 +212,83 @@ class Sheet(models.Model):
         if warehouse.company_id!=company:raise AccessError(_('Warehouse does not belong to this branch.'))
         if scope not in dict(FREQUENCIES):raise ValidationError(_('Invalid count scope.'))
         if mode not in ('new','continue'):raise ValidationError(_('Choose New Worksheet or Continue Draft.'))
+        domain=[('company_id','=',company.id),('warehouse_id','=',warehouse.id),('date','=',date),('state','=','draft')]
+        domain.extend(self._workspace_draft_filter(scope))
+        if company.somot_inventory_closing_only:
+            domain.extend([('scope','=','monthly'),('supplier_id','=',False)])
+        existing=self.search(domain,order='id desc',limit=1)
         if mode=='continue':
-            domain=[('company_id','=',company.id),('warehouse_id','=',warehouse.id),('date','=',date),('state','=','draft')]
-            domain.extend(self._workspace_draft_filter(scope))
-            if company.somot_inventory_closing_only:
-                domain.extend([('scope','=','monthly'),('supplier_id','=',False)])
-            sheet=self.search(domain,order='id desc',limit=1)
-            if not sheet:raise UserError(_('No draft worksheet exists for this branch, warehouse and date. Use Create New Worksheet.'))
+            if not existing:raise UserError(_('No draft worksheet exists for this branch, warehouse and date. Use Create New Worksheet.'))
+            sheet=existing
+        elif existing:
+            sheet=existing
         else:
             supplier_id = False if company.somot_inventory_closing_only else company.somot_inventory_supplier_id.id
             sheet=self.with_company(company).create({'company_id':company.id,'warehouse_id':warehouse.id,'date':date,'scope':scope,'supplier_id':supplier_id})
         return self.get_workspace(sheet.id)
+
+    @api.model
+    def get_print_template(self, company_id, warehouse_id=False, date=False, scope='daily', include_all=False):
+        """Read-only product list for A4 physical count sheet printing before or during counting."""
+        self.check_access('read')
+        company = self.env['res.company'].browse(int(company_id)).exists()
+        allowed = self._workspace_companies()
+        if company not in allowed:
+            raise AccessError(_('This branch is not in your active company scope.'))
+        warehouse = self.env['stock.warehouse'].browse(int(warehouse_id)).exists() if warehouse_id else self.env['stock.warehouse'].search([('company_id', '=', company.id)], limit=1)
+        if warehouse:
+            warehouse.check_access('read')
+            if warehouse.company_id != company:
+                raise AccessError(_('Warehouse does not belong to this branch.'))
+        scope = scope if scope in dict(FREQUENCIES) else 'daily'
+        target_date = fields.Date.to_date(date) if date else fields.Date.context_today(self)
+        goods = self._available_goods(company, monthly=scope == 'monthly')
+        if not include_all:
+            ranks = {'daily': 1, 'weekly': 2, 'monthly': 3}
+            filtered = goods.filtered(lambda p: ranks[p.somot_count_frequency or p.categ_id.somot_count_frequency or 'monthly'] <= ranks[scope])
+            if filtered:
+                goods = filtered
+        # Latest submitted physical counts for optional reference column
+        lookup = {}
+        if warehouse:
+            previous = self.env['somot.inventory.line'].search([
+                ('sheet_id.company_id', '=', company.id),
+                ('sheet_id.warehouse_id', '=', warehouse.id),
+                ('sheet_id.state', '=', 'submitted'),
+                ('sheet_id.date', '<=', target_date),
+                ('counted', '=', True),
+            ], order='id desc')
+            for line in sorted(previous, key=lambda l: (l.sheet_id.date, l.sheet_id.submitted_at or l.sheet_id.create_date, l.id), reverse=True):
+                lookup.setdefault(line.product_id.id, line)
+            goods_wh = goods.with_company(company).with_context(warehouse_id=warehouse.id)
+        else:
+            goods_wh = goods.with_company(company)
+        onhand_map = {p.id: p.qty_available for p in goods_wh}
+        lines = []
+        for product in goods.sorted(lambda p: (p.categ_id.complete_name or '', p.display_name or '')):
+            old = lookup.get(product.id)
+            lines.append({
+                'id': product.id,
+                'product_id': product.id,
+                'code': product.default_code or '',
+                'name': product.display_name or product.name or '',
+                'category': product.categ_id.complete_name or 'Uncategorized',
+                'uom': product.uom_id.display_name or '',
+                'count_only': product.somot_count_only or company in product.somot_no_order_ids,
+                'count_disabled': scope != 'monthly' and company in product.somot_no_count_ids,
+                'previous_qty': old.count_qty if old else False,
+                'previous_uom': old.uom_id.display_name if old else '',
+                'on_hand_qty': onhand_map.get(product.id, 0.0),
+            })
+        categories = sorted({row['category'] for row in lines})
+        return {
+            'branch': company.name,
+            'warehouse': warehouse.name if warehouse else '',
+            'date': str(target_date),
+            'scope': scope,
+            'categories': categories,
+            'lines': lines,
+        }
 
     @api.model
     def _workspace_draft_filter(self, scope):
@@ -161,12 +305,12 @@ class Sheet(models.Model):
             return ''.join(c for c in unicodedata.normalize('NFKD',value or '').casefold().replace('đ','d') if not unicodedata.combining(c))
         words=normalize(str(query)[:150]).split()
         if not words:return []
-        products=self.env['product.product'].search([('type','=','consu'),('active','=',True),('company_id','in',[False,company.id]),'|','|',('purchase_ok','=',True),('sale_ok','=',True),('somot_count_only','=',True)])
+        products=self._available_goods(company)
         matches=[]
         for product in products:
             key=normalize('%s %s %s' % (product.default_code or '',product.display_name,product.barcode or ''))
             if all(word in key for word in words):
-                matches.append({'id':product.id,'name':product.display_name,'code':product.default_code or '', 'category':product.categ_id.complete_name,'uom':product.uom_id.display_name})
+                matches.append({'count_disabled':company in product.somot_no_count_ids,'count_only':product.somot_count_only or company in product.somot_no_order_ids,'id':product.id,'name':product.display_name,'code':product.default_code or '', 'category':product.categ_id.complete_name,'uom':product.uom_id.display_name})
                 if len(matches)>=20:break
         return matches
 
@@ -188,7 +332,21 @@ class Sheet(models.Model):
         category=self.env['product.category'].browse(int(category_id)).exists()
         if not category:raise UserError(_('Product group not found.'))
         category.check_access('read')
-        goods=self.env['product.product'].search([('type','=','consu'),('active','=',True),('company_id','in',[False,self.company_id.id]),('categ_id','=',category.id),'|','|',('purchase_ok','=',True),('sale_ok','=',True),('somot_count_only','=',True)])
+        goods=self._available_goods(self.company_id, category.id)
+        for offset in range(0,len(goods),100):self.add_products(goods[offset:offset+100].ids)
+        return True
+
+    def add_groups_products(self, category_ids=None):
+        """Load available products for one, multiple, or all (empty list) product categories into a draft worksheet."""
+        self._lock_draft()
+        goods=self._available_goods(self.company_id)
+        if category_ids:
+            ids=[int(cid) for cid in category_ids]
+            categories=self.env['product.category'].browse(ids).exists()
+            if not categories:raise UserError(_('Product group not found.'))
+            categories.check_access('read')
+            allowed_cat_ids=set(categories.ids)
+            goods=goods.filtered(lambda p:p.categ_id.id in allowed_cat_ids)
         for offset in range(0,len(goods),100):self.add_products(goods[offset:offset+100].ids)
         return True
 

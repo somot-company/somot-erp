@@ -69,6 +69,66 @@ class Batch(models.Model):
     cwh_purchase_total = fields.Monetary(compute="_purchase_panel")
     cwh_claim_ids = fields.One2many("somot.cwh.claim","batch_id",readonly=True)
 
+    def _purchase_matches(self):
+        self.ensure_one()
+        if not self._origin.id or not self.company_id or not cwh(self.company_id):
+            return [], []
+        orders = self.env["purchase.order"].sudo().search([
+            ("company_id","=",self.company_id.id), ("cwh_batch_id","!=",False),
+            ("cwh_employee_paid","=",True), ("state","=","purchase"),
+            ("cwh_batch_id.state","not in",["reversed","merged"])])
+        expenses = self.env["hr.expense"].sudo().search([
+            ("company_id","=",self.company_id.id), ("petty_batch_id","!=",False),
+            ("petty_batch_id.state","not in",["reversed","merged"]), ("petty_decision","!=","refuse")])
+        bills = orders.invoice_ids.filtered(lambda b:b.state!="cancel" and b.move_type=="in_invoice")
+        images = {}
+        for model, ids in (("account.move", bills.ids), ("purchase.order", orders.ids)):
+            for a in self.env["ir.attachment"].sudo().search([
+                    ("res_model","=",model), ("res_id","in",ids), ("type","=","binary"), ("checksum","!=",False)]):
+                images.setdefault((model,a.res_id),set()).add(a.checksum)
+        exact, hints = set(), set()
+        current = expenses.filtered(lambda e:e.petty_batch_id.id==self._origin.id)
+        for po in orders:
+            candidates = expenses if po.cwh_batch_id.id==self._origin.id else current
+            if not candidates:
+                continue
+            docs = po.invoice_ids & bills
+            fingerprints = set(images.get(("purchase.order",po.id),()))
+            for bill in docs:
+                fingerprints.update(images.get(("account.move",bill.id),()))
+            for e in candidates:
+                receipts = set((e.petty_receipt_ids | e.attachment_ids).mapped("checksum")) - {False}
+                same = bool(receipts & fingerprints)
+                if not same:
+                    if (not e.date or e.date!=po.cwh_paid_date
+                            or e.currency_id!=po.currency_id or not e.total_amount
+                            or e.cwh_payer_id and e.cwh_payer_id!=po.cwh_employee_id
+                            or e.vendor_id and e.vendor_id.commercial_partner_id!=po.partner_id.commercial_partner_id
+                            or not any(not po.currency_id.compare_amounts(e.total_amount,n)
+                                       for n in (docs.mapped("amount_total") or [po.amount_total]))):
+                        continue
+                (exact if same else hints).add("%s (%s) / %s # %s (%s) - %s %.2f" % (
+                    po.name,po.cwh_batch_id.name,e.name,e.id,e.petty_batch_id.name,e.date,e.total_amount))
+        if not self.env.su and not self.env.user.has_group("somot_petty_cash.group_treasurer"):
+            return (["Receipt shared with a purchase"] if exact else [],["Check with Treasury"] if hints else [])
+        return sorted(exact),sorted(hints)
+
+    def _receipt_duplicates(self):
+        return super()._receipt_duplicates() + self._purchase_matches()[0]
+
+    @api.depends("expense_ids.petty_receipt_ids","expense_ids.attachment_ids","expense_ids.total_amount",
+                 "expense_ids.date","expense_ids.petty_decision","cwh_po_ids.invoice_ids","cwh_po_ids.cwh_paid_date")
+    def _receipt_duplicate_warning(self):
+        for b in self:
+            duplicates = super(Batch,b)._receipt_duplicates()
+            images, hints = b._purchase_matches()
+            messages = []
+            if duplicates or images:
+                messages.extend(["Shared receipt - Treasury review required"]+duplicates+images)
+            if hints:
+                messages.extend(["Possible PO match - compare before paying (advisory only)"]+hints)
+            b.receipt_duplicate_warning = chr(10).join(messages) or False
+
     def _has_purchase_requests(self):
         return bool(self.sudo().cwh_po_ids)
 
@@ -219,6 +279,8 @@ class Batch(models.Model):
         for batch in self:
             batch.check_access("write")
             lock(batch, "somot_petty_batch")
+            if not (batch.receipt_duplicate_note or "").strip() and batch._purchase_matches()[0]:
+                raise UserError("Shared PO and Petty Cash receipt. Review the matching lines and record the decision before approving.")
             if not batch._has_purchase_requests():
                 continue
             if batch.state != "submitted" or not batch.cwh_review or (batch.submitted_by==self.env.user and not self.env.su):

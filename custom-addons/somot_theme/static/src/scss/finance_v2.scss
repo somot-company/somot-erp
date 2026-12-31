@@ -1,7 +1,7 @@
 // So Mot finance workspace v2. Presentation only; no data or action changes.
 body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  --sf-ink:#1F1F1D;--sf-muted:#6F6F6B;--sf-line:#F4F4F2;--sf-surface:#fff;
- --sf-blue:#3263c9;--sf-rose:#c84c69;--sf-green:#009B0F;
+ --sf-blue:#3263c9;--sf-rose:#c84c69;--sf-green:var(--sm-brand-green, #009B0F);
  background:var(--somot-workspace-bg, #fff)!important;color:var(--sf-ink);padding:22px!important;
  border-radius:24px;box-sizing:border-box;min-width:0;
  .sf-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:0!important;}
@@ -26,7 +26,7 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
   min-width:0;min-height:164px!important;border:0!important;border-radius:20px!important;
   box-shadow:none!important;overflow:visible;
  }
- .sf-reference-layout .sf-top-financials>.sf-bank-hero {background:radial-gradient(ellipse at 0 0,#009B0F 0,transparent 75%),#1F1F1D!important;color:white;}
+ .sf-reference-layout .sf-top-financials>.sf-bank-hero {background:radial-gradient(ellipse at 0 0,var(--sm-brand-green, #009B0F) 0,transparent 75%),#1F1F1D!important;color:white;}
  .sf-reference-layout .sf-financial-stack .sf-sales {background:#fff!important;}
  .sf-reference-layout .sf-financial-stack .sf-costs {background:#fff!important;}
  .sf-reference-layout .sf-financial-stack .sf-result {background:#fff!important;}
@@ -89,7 +89,7 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  .sf-flow-tabs button.active {background:#fff!important;color:#1F1F1D!important;box-shadow:0 1px 5px #163a2510;}
  .sf-flow-period {font-size:13px;color:#6F6F6B;strong {font-size:20px;color:#1F1F1D;font-weight:800;}}
  .sf-flow-line {stroke-width:2.5!important;vector-effect:non-scaling-stroke;stroke-linecap:round;}
- .sf-flow-line.positive {stroke:#009B0F!important;}
+ .sf-flow-line.positive {stroke:var(--sm-brand-green, #009B0F)!important;}
  .sf-flow-line.negative {stroke:#d35f80!important;}
  .sf-flow-dates,.sf-flow-axis,.sf-flow-foot {font-size:13px!important;color:#787774;}
  .sf-reference-aux {display:grid!important;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr)!important;gap:20px!important;align-items:stretch;margin:0 0 20px!important;}
@@ -101,8 +101,8 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  .sc-summary-table {min-width:500px!important;}
  .sc-summary-table th:first-child,.sc-summary-table td:first-child {width:auto!important;}
  .sc-summary-table tbody td {padding:17px 12px!important;white-space:nowrap;}
- .sc-summary-table .sc-net-column {background:#F7F7F5!important;color:#009B0F!important;}
- .sc-summary-table .sc-net-column strong {color:#009B0F!important;}
+ .sc-summary-table .sc-net-column {background:#F7F7F5!important;color:var(--sm-brand-green, #009B0F)!important;}
+ .sc-summary-table .sc-net-column strong {color:var(--sm-brand-green, #009B0F)!important;}
  .sf-needs-title {margin:0 0 12px;}
  .sf-attention-tabs {display:flex;gap:4px;background:#F7F7F5;border:0!important;padding:3px;border-radius:999px;align-self:flex-start;margin:0 0 10px;}
  .sf-attention-tabs button {font-size:14px!important;min-height:30px!important;line-height:20px!important;padding:5px 12px!important;border:0!important;border-radius:999px!important;}
@@ -131,7 +131,7 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  .sf-expense-unit,.sf-expense-basis,.sf-expense-card-foot {font-size:13px!important;line-height:18px!important;color:#6F6F6B!important;}
  .sf-expense-status {font-size:12px!important;line-height:18px;padding:2px 6px;}
  .sf-expense-empty {min-height:116px!important;padding:20px 10px!important;background:transparent!important;strong {font-size:15px;}}
- button:focus-visible,select:focus-visible {outline:2px solid #009b0f!important;outline-offset:3px;}
+ button:focus-visible,select:focus-visible {outline:2px solid var(--sm-brand-green, #009B0F)!important;outline-offset:3px;}
  @media(prefers-reduced-motion:no-preference){.sf-bank-action,.sf-expense-card {transition:background .15s,box-shadow .15s;}.sf-expense-card:hover:not(:disabled){box-shadow:0 5px 14px #20462c12;}}
 }
 @container finance-overview (max-width:1200px) {
@@ -305,9 +305,9 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  .sf-flow-svg .sf-flow-line.positive {stroke:url(#somot-income-line)!important;}
  .sf-flow-svg .sf-flow-line.negative {stroke:url(#somot-outflow-line)!important;}
  .sf-flow-svg .sf-flow-line {stroke-width:2.5!important;stroke-linecap:round;stroke-linejoin:round;fill:none;}
- .sf-flow-point.positive {background:#009B0F!important;}
+ .sf-flow-point.positive {background:var(--sm-brand-green, #009B0F)!important;}
  .sf-flow-point.negative {background:#d66394!important;}
- .sf-flow-foot i.positive {background:linear-gradient(90deg,#009B0F,#37b6ac)!important;}
+ .sf-flow-foot i.positive {background:linear-gradient(90deg,var(--sm-brand-green, #009B0F),#37b6ac)!important;}
  .sf-flow-foot i.negative {background:linear-gradient(90deg,#e65e7b,#a46bcb)!important;}
 }
 
@@ -421,7 +421,7 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  .sf-recent-open {display:block;max-width:100%;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;border:0;padding:0;text-align:left;font:inherit;color:#1F1F1D;cursor:pointer;}
  .sf-recent-open:hover:not(:disabled) {text-decoration:underline;}
  .sf-recent-open:disabled {opacity:1;cursor:default;}
- .sf-recent-in {color:#009B0F;}
+ .sf-recent-in {color:var(--sm-brand-green, #009B0F);}
  .sf-bank-accounts-below {padding:20px;background:#fff;border-radius:22px;box-shadow:var(--sf-major-shadow);margin:0 0 20px;min-width:0;}
  .sf-bank-accounts-below>.sc-grid-banks {border:0;background:transparent;border-radius:0;}
  .sf-bank-accounts-below .sc-panel-title {padding:0 0 16px!important;}
@@ -431,7 +431,7 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
 }
 
 body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sc-grid-recent .sc-panel-title {display:flex;align-items:center;justify-content:space-between;gap:12px;}
-body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-recent-all {background:transparent;border:0;font-size:14px;white-space:nowrap;color:#009b0f;padding:4px;cursor:pointer;}
+body.somot-shell-active .somot-cash-overview.sm-finance-v2 .sf-recent-all {background:transparent;border:0;font-size:14px;white-space:nowrap;color:var(--sm-brand-green, #009B0F);padding:4px;cursor:pointer;}
 
 body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  .sc-recent-table {min-width:640px;}
@@ -443,14 +443,14 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  .sc-recent-table td {font-size:14px;}
  .sf-recent-description {display:flex;align-items:center;gap:8px;min-width:0;}
  .sf-recent-open {flex:1;min-width:0;position:relative;padding-right:15px;}
- .sf-recent-open:after {content:'↗';position:absolute;right:0;top:0;opacity:0;color:#009b0f;font-weight:800;}
+ .sf-recent-open:after {content:'↗';position:absolute;right:0;top:0;opacity:0;color:var(--sm-brand-green, #009B0F);font-weight:800;}
  .sc-recent-table tr:hover .sf-recent-open:after,.sf-recent-open:focus-visible:after {opacity:1;}
  .sc-recent-table tbody tr:hover {background:#F7F7F5!important;}
  .sf-recent-direction {display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;flex:0 0 23px;}
  .sf-recent-direction svg {width:14px;height:14px;}
- .sf-recent-direction.is-in {background:#F7F7F5;color:#009B0F;}
+ .sf-recent-direction.is-in {background:#F7F7F5;color:var(--sm-brand-green, #009B0F);}
  .sf-recent-direction.is-out {background:#fff0e6;color:#9a4d19;}
- .sf-recent-in {color:#009B0F;}
+ .sf-recent-in {color:var(--sm-brand-green, #009B0F);}
  .sf-recent-out {color:#9a4d19;}
  .sf-bank-badge {display:inline-block;padding:3px 7px;border-radius:7px;font-size:12px;font-weight:750;line-height:18px;white-space:nowrap;background:#edf0ee;color:#1F1F1D;}
  .sf-bank-bpi {background:#fae9ea;color:#952e3b;}
@@ -474,7 +474,7 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  .sf-bank-accounts-below .sc-bank-table .sc-bank-name small {font-size:13px!important;}
  .sf-bank-accounts-below .sc-bank-table td {font-size:14px!important;}
  .sf-bank-accounts-below .sc-bank-table td>strong {font-size:14px!important;}
- .sf-bank-accounts-below .sc-bank-table .sf-account-in {color:#009B0F!important;font-weight:650!important;}
+ .sf-bank-accounts-below .sc-bank-table .sf-account-in {color:var(--sm-brand-green, #009B0F)!important;font-weight:650!important;}
  .sf-bank-accounts-below .sc-bank-table .sf-account-out {color:#9a4d19!important;font-weight:650!important;}
  .sf-bank-badge {display:inline-flex;align-items:center;justify-content:center;width:66px;min-width:66px;height:26px;padding:3px 7px;border-radius:999px;text-align:center;vertical-align:middle;font-size:12px;line-height:20px;box-sizing:border-box;}
 }
@@ -488,7 +488,7 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
   font-family:inherit!important;font-size:14px!important;line-height:24px!important;font-weight:500!important;color:#1F1F1D!important;opacity:1!important;
  }
  .sf-bank-accounts-below .sc-bank-table .sc-bank-name small {font-size:14px!important;line-height:24px!important;color:#6F6F6B!important;}
- .sc-recent-table .sf-recent-in {color:#009B0F!important;}
+ .sc-recent-table .sf-recent-in {color:var(--sm-brand-green, #009B0F)!important;}
  .sc-recent-table .sf-recent-out {color:#9a4d19!important;}
 }
 

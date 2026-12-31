@@ -45,6 +45,7 @@ class PaymentAllocation(models.Model):
         for line in self:
             if line.amount<=0 or line.bank_line_id.amount>=0:
                 raise ValidationError('Select an outgoing bank transaction and a positive amount.')
+            if line.bill_id.payment_state=='blocked':raise UserError('This vendor bill is blocked for payment.')
             if line.bill_id.move_type!='in_invoice' or line.bill_id.state!='posted':
                 raise ValidationError('Select a posted vendor bill.')
             if line.bill_id.currency_id!=line.currency_id or line.currency_id!=line.company_id.currency_id:
@@ -159,6 +160,9 @@ class PaymentBankLine(models.Model):
         self.ensure_one()
         allocations=self.somot_ho_payment_ids
         if not self.somot_ho_payment_ready:raise UserError('Allocate the complete outgoing bank payment to vendor bills before reconciling.')
+        if allocations.bill_id:
+            self.env.cr.execute('SELECT id FROM account_move WHERE id IN %s ORDER BY id FOR UPDATE',[tuple(allocations.bill_id.ids)])
+            allocations.bill_id.invalidate_recordset(['payment_state','amount_residual'])
         allocations._check_allocation();allocations._validate_available_amounts()
         payable=allocations.bill_id.line_ids.filtered(lambda l:l.account_id.account_type=='liability_payable')
         if payable:

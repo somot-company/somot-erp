@@ -1,0 +1,30 @@
+// Shared tooltip appearance for the backend; menu/dialog surfaces are excluded.
+body.o_web_client {
+ --sm-tooltip-bg:#000;
+ --sm-tooltip-color:#fff;
+ --sm-tooltip-radius:10px;
+ .o-tooltip.tooltip-inner,.tooltip .tooltip-inner,.somot-app-tooltip,
+ [role="tooltip"]:not(.tooltip),.sf-cash-tooltip {
+  --bs-tooltip-bg:var(--sm-tooltip-bg);
+  --bs-tooltip-color:var(--sm-tooltip-color);
+  --bs-tooltip-border-radius:var(--sm-tooltip-radius);
+  --bs-tooltip-font-size:15px;
+  background:var(--sm-tooltip-bg) !important;color:var(--sm-tooltip-color) !important;
+  border:0 !important;border-radius:var(--sm-tooltip-radius) !important;
+  padding:8px 12px !important;box-shadow:none !important;
+  font-family:"Nunito",sans-serif !important;font-size:15px !important;
+  font-weight:600 !important;line-height:1.4 !important;
+  overflow-wrap:anywhere;
+  * {color:var(--sm-tooltip-color) !important;font-size:15px !important;}
+  .o-tooltip--help,.o-tooltip--technical {background:transparent !important;}
+ }
+ .o_popover:has(>.o-tooltip) {
+  --bs-popover-bg:#000;--bs-popover-border-color:#000;
+  background:#000 !important;border:0 !important;border-radius:10px !important;box-shadow:none !important;
+ }
+ .o-tooltip + .popover-arrow {--bs-popover-bg:#000;--bs-popover-border-color:#000;}
+ .tooltip {--bs-tooltip-bg:#000;--bs-tooltip-color:#fff;--bs-tooltip-font-size:15px;--bs-tooltip-border-radius:10px;}
+ .sf-flow-slot:hover::after,.sf-flow-slot:focus-visible::after {
+  background:#000 !important;color:#fff !important;border:0 !important;border-radius:10px !important;font-size:15px !important;line-height:1.4 !important;
+ }
+}

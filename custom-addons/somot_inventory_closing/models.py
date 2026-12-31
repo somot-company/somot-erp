@@ -274,6 +274,8 @@ class ClosingLine(models.Model):
             if p.id not in allowed[v['closing_id']]:raise ValidationError('Choose a COGS product available to this branch.')
             closing = self.env['somot.inventory.closing'].browse(v['closing_id'])
             v['category']=_SUPPLIES if closing.valuation_type == 'supplies' else p.categ_id.somot_pnl_cost_category
+            if v.get('unit_cost') and not self.env.su and not self.env.user.has_group('account.group_account_user'):
+                raise AccessError('Only accountants can set manual closing unit costs.')
             v['cost_source'] = 'manual' if v.get('unit_cost') else False
         return super().create(values)
     def write(self,values):
@@ -285,6 +287,8 @@ class ClosingLine(models.Model):
         if 'unit_cost' in values:
             changed = self.filtered(lambda line: line.unit_cost != values['unit_cost'])
             if changed:
+                if not self.env.su and not self.env.user.has_group('account.group_account_user'):
+                    raise AccessError('Only accountants can edit closing unit costs.')
                 super(ClosingLine, changed).write(dict(values, cost_source='manual'))
                 self = self - changed
         return super().write(values)
@@ -354,9 +358,10 @@ class Report(models.TransientModel):
             issues.add('Inventory COGS closing is monthly. This partial-month report may contain purchases without a matching closing adjustment.')
         opening_date=self.date_from-relativedelta(days=1)
         closings=self.env['somot.inventory.closing'].search([('company_id','in',scope.ids),('valuation_type','=','cogs'),('state','=','posted'),('date','in',[opening_date,self.date_to])])
+        all_warehouses=self.env['stock.warehouse'].search([('company_id','in',scope.ids)])
         beginning={};ending={}
         for unit in scope:
-            warehouses=self.env['stock.warehouse'].search([('company_id','=',unit.id)])
+            warehouses=all_warehouses.filtered(lambda w:w.company_id==unit)
             first_total=0;last_total=0;first_complete=True;last_complete=True
             for wh in warehouses:
                 first=closings.filtered(lambda c:c.warehouse_id==wh and c.date==opening_date)
@@ -384,3 +389,28 @@ class Report(models.TransientModel):
             if self.consolidate and len(scope.root_id) > 1 and supplies_closings.filtered(lambda c: c.value):
                 issues.add('Review any intercompany margin included in operating supplies valuation before treating consolidated profit as final.')
         return {'inventory_beginning':beginning,'inventory_ending':ending}
+
+
+class ClosingMove(models.Model):
+    _inherit = 'account.move'
+
+    def _somot_check_closing_protected(self):
+        if self.env.context.get('closing_token') is _TOKEN or not self.ids:
+            return
+        closing = self.env['somot.inventory.closing'].sudo().search(
+            [('move_id', 'in', self.ids), ('state', '=', 'posted')], limit=1
+        )
+        if closing:
+            raise UserError(
+                'Journal entry %s belongs to posted Inventory Closing %s. '
+                'Create a follow-up adjustment closing rather than resetting or cancelling it directly.'
+                % (closing.move_id.name or closing.move_id.id, closing.name)
+            )
+
+    def button_draft(self):
+        self.filtered(lambda m: m.state == 'posted')._somot_check_closing_protected()
+        return super().button_draft()
+
+    def button_cancel(self):
+        self._somot_check_closing_protected()
+        return super().button_cancel()

@@ -2,9 +2,9 @@
  min-width:260px;max-width:360px;padding:14px 16px;border-radius:16px;
  background:transparent;color:#1F1F1D;font-family:Nunito,sans-serif;
  .sm-proof-card-top {display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:14px;font-weight:700;}
- .sm-proof-card-status {font-family:Nunito,sans-serif;font-size:14px;font-weight:700;color:#009B0F;}
+ .sm-proof-card-status {font-family:Nunito,sans-serif;font-size:14px;font-weight:700;color:var(--sm-brand-green, #009B0F);}
  .sm-proof-card-status.is-warning {color:#a05c00;}
- .sm-proof-card-amount {text-align:center;color:#009B0F;font-size:24px;line-height:1.35;font-weight:700;margin:0;padding:10px 0;}
+ .sm-proof-card-amount {text-align:center;color:var(--sm-brand-green, #009B0F);font-size:24px;line-height:1.35;font-weight:700;margin:0;padding:10px 0;}
  .sm-proof-card-ref {display:flex;align-items:baseline;gap:12px;font-size:16px;overflow-wrap:anywhere;}
  .sm-proof-card-ref>span {font-size:13px;color:#787774;}
  .sm-proof-card-meta {font-size:13px;color:#787774;margin-top:0;padding:10px 0;}
@@ -12,7 +12,7 @@
  .sm-proof-card-top {padding-bottom:10px;}
  .sm-proof-card-ref {padding:10px 0;}
  .sm-proof-card-top,.sm-proof-card-amount,.sm-proof-card-ref,.sm-proof-card-meta {border-bottom:1px dashed #E5E5E2;}
- .sm-proof-card-actions>a {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:#009b0f;text-decoration:none;}
+ .sm-proof-card-actions>a {display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--sm-brand-green, #009B0F);text-decoration:none;}
  .sm-proof-card-actions>a:hover,.sm-proof-card-actions>a:focus-visible {background:rgba(55,53,47,.07);}
  .o-mail-Message-edited {display:none;}
 }
@@ -136,7 +136,7 @@ body.somot-shell-active :is(.o-dropdown--menu,.dropdown-menu):has(.o-mail-Action
 .sm-proof-transfer-hint {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px;font-size:14px;color:#6F6F6B;}
 .sm-proof-transfer-hint button {flex-shrink:0;font-size:13px;}
 .sm-proof-match-badge {display:inline-flex;align-items:center;margin-left:8px;padding:1px 7px;border-radius:12px;background:#F4F4F2;color:#6F6F6B;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;}
-.sm-proof-match-badge.is-exact {color:#009B0F;background:rgba(0,155,15,.10);}
+.sm-proof-match-badge.is-exact {color:var(--sm-brand-green, #009B0F);background:rgba(0,155,15,.10);}
 
 .sm-bank-reference-inline {min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px Nunito,sans-serif;color:#6F6F6B;}
 .sm-bank-reference-detail {display:flex;gap:12px;justify-content:space-between;padding-top:8px;}
@@ -148,7 +148,7 @@ body.somot-shell-active .somot-workflow-pilot .sm-desk-results table.sm-confiden
  th:nth-child(6) {width:145px !important;text-align:right;}
  th:last-child {width:34px !important;}
  td.sm-confidence-cell {padding:0 8px !important;white-space:nowrap;vertical-align:middle;}
- .sm-confidence-high {display:inline-flex;align-items:center;gap:4px;line-height:20px;height:24px;padding:1px 6px;border:1px solid rgba(0,155,15,.22);border-radius:7px;background:rgba(0,155,15,.08);color:#009B0F;font:700 14px Nunito,sans-serif;box-shadow:none;cursor:pointer;}
+ .sm-confidence-high {display:inline-flex;align-items:center;gap:4px;line-height:20px;height:24px;padding:1px 6px;border:1px solid rgba(0,155,15,.22);border-radius:7px;background:rgba(0,155,15,.08);color:var(--sm-brand-green, #009B0F);font:700 14px Nunito,sans-serif;box-shadow:none;cursor:pointer;}
  .sm-confidence-high:hover {background:rgba(0,155,15,.14);}
  .sm-confidence-bars {display:inline-flex;gap:2px;align-items:flex-end;height:12px;}
  .sm-confidence-bars i {display:block;width:3px;background:currentColor;border-radius:1px;}
@@ -160,7 +160,7 @@ body.somot-shell-active .somot-workflow-pilot .sm-desk-results table.sm-confiden
 
 body.somot-shell-active .somot-workflow-pilot .sm-desk-results table tr.sm-high-match-row {
  td, td>strong, td>span, td.sm-date-column, td.sm-desk-number, td.sm-desk-number>span,
- .sm-confidence-high {font-family:Nunito,sans-serif !important;font-weight:700 !important;font-size:16px !important;color:#009B0F !important;}
+ .sm-confidence-high {font-family:Nunito,sans-serif !important;font-weight:700 !important;font-size:16px !important;color:var(--sm-brand-green, #009B0F) !important;}
 }
 
 .sm-high-match-row {cursor:pointer;}

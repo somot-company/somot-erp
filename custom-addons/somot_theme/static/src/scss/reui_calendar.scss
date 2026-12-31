@@ -1,0 +1,437 @@
+/* ============================================================================
+   REUI CALENDAR SYSTEM (@reui/c-calendar-14, 15, 16)
+   Unified across Dashboards, Workspaces, Bank Reconciliation, Pantry Today & Forms
+   ============================================================================ */
+
+.o-dropdown--menu.sm-rc-popover-menu {
+  padding: 0 !important;
+  border: 1px solid #E6E6E3 !important;
+  border-radius: 18px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 18px 44px rgba(22, 24, 22, 0.13), 0 2px 6px rgba(22, 24, 22, 0.05) !important;
+  overflow: hidden !important;
+  min-width: auto !important;
+  max-width: calc(100vw - 24px) !important;
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.sm-rc-card {
+  display: flex;
+  align-items: stretch;
+  background: #FFFFFF;
+  color: #161816;
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+/* Left Presets Rail (@reui/c-calendar-15 & 16) */
+.sm-rc-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 146px;
+  flex: 0 0 146px;
+  padding: 12px 10px;
+  border-right: 1px solid #EFEFED;
+  background: #FFFFFF;
+}
+
+.sm-rc-preset-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 31px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #161816;
+  font: 600 13px/1 "Nunito", sans-serif;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+
+  &:hover {
+    background: #F4F4F2;
+  }
+
+  &.is-active {
+    background: #EFEFED;
+    color: #161816;
+    font-weight: 700;
+  }
+
+  &.is-clear {
+    color: #6B6B66;
+    &:hover {
+      color: #161816;
+      background: #F4F4F2;
+    }
+    &.is-active {
+      color: #161816;
+      background: #EFEFED;
+    }
+  }
+}
+
+.sm-rc-preset-sep {
+  height: 1px;
+  margin: 5px 6px;
+  background: #EFEFED;
+}
+
+/* Center Calendar Grid */
+.sm-rc-cal {
+  display: flex;
+  flex-direction: column;
+  width: 272px;
+  flex: 0 0 272px;
+  padding: 14px 16px 14px;
+}
+
+.sm-rc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.sm-rc-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #555550;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    background: #F4F4F2;
+    color: #161816;
+  }
+}
+
+.sm-rc-title-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #161816;
+  font: 700 14px/1 "Nunito", sans-serif;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+
+  &:hover:not(:disabled) {
+    background: #F4F4F2;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.sm-rc-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 6px;
+
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    color: #8A8A85;
+    font: 600 12px/1 "Nunito", sans-serif;
+  }
+}
+
+.sm-rc-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 3px;
+}
+
+.sm-rc-cell-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+
+  &.is-in-range {
+    background: #F2F2F0;
+  }
+
+  &.is-range-start {
+    background: linear-gradient(90deg, transparent 50%, #F2F2F0 50%);
+  }
+
+  &.is-range-end {
+    background: linear-gradient(90deg, #F2F2F0 50%, transparent 50%);
+  }
+}
+
+.sm-rc-day {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #161816;
+  font: 600 13px/1 "Nunito", sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+
+  &:hover:not(.is-selected) {
+    background: #ECECE8;
+  }
+
+  &.is-outside {
+    color: #C2C2BC;
+    font-weight: 500;
+  }
+
+  &.is-today:not(.is-selected) {
+    box-shadow: inset 0 0 0 1.5px #D4D4CE;
+    font-weight: 700;
+  }
+
+  &.is-in-range:not(.is-selected) {
+    border-radius: 0;
+    color: #161816;
+    &:hover {
+      background: #E7E7E3;
+      border-radius: 9px;
+    }
+  }
+
+  &.is-selected {
+    background: #161816 !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+  }
+}
+
+.sm-rc-hint {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #EFEFED;
+  text-align: center;
+  color: #787774;
+  font: 600 12px/1.2 "Nunito", sans-serif;
+}
+
+/* Month Grid (mode="month" or year jump) */
+.sm-rc-months-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.sm-rc-month-cell {
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #161816;
+  font: 600 13px/1 "Nunito", sans-serif;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+
+  &:hover:not(.is-active) {
+    background: #F4F4F2;
+  }
+
+  &.is-active {
+    background: #161816;
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+}
+
+/* Right Time Slots Column (@reui/c-calendar-14) */
+.sm-rc-times {
+  display: flex;
+  flex-direction: column;
+  width: 150px;
+  flex: 0 0 150px;
+  padding: 14px 12px;
+  border-left: 1px solid #EFEFED;
+  background: #FFFFFF;
+
+  &.is-standalone {
+    border-left: 0;
+    width: 164px;
+    flex: 0 0 164px;
+  }
+}
+
+/* Portal wrapper for React island ReUI calendars (z-index above .sm-ps-modal 1060) */
+.sm-rc-portal-pop {
+  position: fixed;
+  z-index: 1090;
+  border: 1px solid #E6E6E3;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 18px 44px rgba(22, 24, 22, 0.14), 0 2px 6px rgba(22, 24, 22, 0.05);
+  overflow: hidden;
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  animation: smRcPopIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes smRcPopIn {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.sm-rc-times-head {
+  margin-bottom: 10px;
+  padding: 0 2px;
+  color: #161816;
+  font: 700 13px/28px "Nunito", sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sm-rc-times-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 234px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.sm-rc-time-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 1px solid #E6E6E3;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: #161816;
+  font: 600 13px/1 "Nunito", sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+
+  &:hover:not(.is-active) {
+    background: #F4F4F2;
+    border-color: #D6D6D1;
+  }
+
+  &.is-active {
+    background: #161816;
+    border-color: #161816;
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+}
+
+/* Mobile responsiveness (< 768px) */
+@media (max-width: 767px) {
+  .sm-rc-card {
+    flex-direction: column;
+    max-height: 82vh;
+    overflow-y: auto;
+  }
+  .sm-rc-presets {
+    width: 100%;
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid #EFEFED;
+    gap: 4px;
+    padding: 10px;
+  }
+  .sm-rc-preset-btn {
+    width: auto;
+    height: 28px;
+    padding: 0 10px;
+    background: #F4F4F2;
+    border-radius: 999px;
+  }
+  .sm-rc-preset-sep {
+    display: none;
+  }
+  .sm-rc-cal {
+    width: 100%;
+    flex: none;
+  }
+  .sm-rc-times {
+    width: 100%;
+    flex: none;
+    border-left: 0;
+    border-top: 1px solid #EFEFED;
+  }
+  .sm-rc-times-list {
+    max-height: 160px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Inline field / filter trigger button helper (matches form input height & ReUI pill grammar) */
+.sm-rc-inline-trigger {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 132px;
+  text-align: left;
+  cursor: pointer;
+
+  .sm-rc-trig-ico {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    color: #6B6B66;
+  }
+
+  .sm-rc-trig-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sm-rc-trig-chev {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    color: #8A8A85;
+  }
+}

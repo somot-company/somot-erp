@@ -1,0 +1,915 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+ <t t-name="somot_sales_workspace.Overview">
+  <main class="sm-po-workspace sm-so-workspace sm-luma-workspace" t-att-aria-busy="state.busy">
+   <!-- Transparent backdrop when a floating filter/value popover is open -->
+   <div t-if="hasAnyOpenPopover" class="po-dg-popover-backdrop" t-on-click="() =&gt; this.closeAllPopovers()"/>
+
+   <!-- MOBILE FALLBACK HEADER + DESKTOP TOP NAVBAR PORTAL -->
+   <header class="sm-luma-header">
+    <div class="sm-luma-header-left">
+     <h1>Sales Workspace</h1>
+     <span class="sm-luma-pill" t-if="state.kpis"><b t-esc="state.totalMatching"/> orders</span>
+    </div>
+    <div class="sm-dash-header-fallback"/>
+   </header>
+
+   <t t-portal="'.sm-header-dashboard-slot, .sm-dash-header-fallback'">
+    <div class="sm-hdr-bar" role="toolbar" aria-label="Sales Workspace controls">
+     <!-- REAL ODOO MULTI-COMPANY SWITCHER (styled identically to .sm-hdr-btn) -->
+     <Dropdown t-if="hasMultipleOdooCompanies" menuClass="'sm-luma-menu po-dg-company-menu'" position="'bottom-end'" onStateChanged="(open) =&gt; !open and this.resetOdooCompanyDraft()">
+      <button type="button" class="sm-hdr-btn o-dropdown-toggle-custo" aria-label="Switch Odoo company">
+       <span t-esc="odooCompanyBtnLabel"/>
+       <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-down'"/><t t-set="extraClass" t-value="''"/></t>
+      </button>
+      <t t-set-slot="content">
+       <div class="sm-luma-menu-label">Switch Company</div>
+       <div t-foreach="odooCompanies" t-as="co" t-key="co.id"
+        t-att-class="'po-dg-co-row' + (activeOdooCompanyId === co.id ? ' is-current' : '') + (co.parent_id ? ' is-child' : '')">
+        <label class="po-dg-co-chk-wrap" t-on-click.stop="">
+         <input type="checkbox" class="po-dg-chk"
+          t-att-checked="isOdooCompanyChecked(co.id)"
+          t-att-aria-label="'Toggle ' + co.name"
+          t-on-change="() =&gt; this.toggleOdooCompanyCheck(co.id)"/>
+        </label>
+        <button type="button" class="po-dg-co-btn" t-on-click="() =&gt; this.switchToOdooCompany(co.id)">
+         <span t-esc="co.name"/>
+         <small t-if="activeOdooCompanyId === co.id" class="po-dg-co-tag">Active</small>
+        </button>
+       </div>
+       <div t-if="hasCompanyDraftChanged" class="po-dg-co-foot" t-on-click.stop="">
+        <button type="button" class="po-ws-clear-link" t-on-click="() =&gt; this.resetOdooCompanyDraft()">Reset</button>
+        <button type="button" class="sm-luma-primary-btn po-dg-co-apply" t-on-click="() =&gt; this.applyOdooCompanies()">Confirm</button>
+       </div>
+      </t>
+     </Dropdown>
+
+     <SomotCalendarPicker
+      mode="'range'"
+      from="state.from"
+      to="state.to"
+      label="rangeLabel"
+      placeholder="'All dates'"
+      title="'Filter by order date'"
+      ariaLabel="'Filter by order date'"
+      triggerClass="'sm-hdr-btn is-primary'"
+      allowClear="true"
+      clearLabel="'All dates'"
+      onChange="onOrderDateRangeChange"/>
+     <button t-if="state.from || state.to" type="button" class="sm-hdr-btn is-icon" t-on-click="() =&gt; this.clearDateRange()" title="Clear date filter" aria-label="Clear date filter">
+      <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+     </button>
+
+     <span class="sm-hdr-sep" aria-hidden="true"/>
+
+     <button type="button" class="sm-hdr-btn is-icon" t-att-disabled="state.busy" t-on-click="() =&gt; this.load()" aria-label="Refresh sales orders" title="Refresh">
+      <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'refresh'"/><t t-set="extraClass" t-value="state.busy ? 'is-spin' : ''"/></t>
+     </button>
+    </div>
+   </t>
+
+   <div class="sm-luma-body">
+    <p t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+
+    <!-- SKELETON ON INITIAL LOAD -->
+    <t t-if="state.busy and !state.kpis">
+     <section class="sm-luma-kpi-grid" aria-label="Loading sales metrics">
+      <div t-foreach="[1, 2, 3, 4]" t-as="sk" t-key="sk" class="sm-luma-kpi-card is-skeleton" aria-hidden="true">
+       <div class="sm-luma-kpi-head"><span class="sm-luma-sk-line is-sm"/></div>
+       <div class="sm-luma-kpi-panel">
+        <span class="sm-luma-sk-line is-lg"/>
+        <span class="sm-luma-sk-line is-bar"/>
+        <span class="sm-luma-sk-line is-md"/>
+       </div>
+      </div>
+     </section>
+    </t>
+
+    <!-- ROW 1: 4 LOCKED REUI LUMA KPI CARDS -->
+    <section t-elif="state.kpis" class="sm-luma-kpi-grid" aria-label="Sales key metrics">
+     <button t-foreach="kpiCards" t-as="card" t-key="card.key" type="button"
+      t-att-class="'sm-luma-kpi-card' + (state.statusTab === card.key ? ' is-active' : '')"
+      t-att-aria-pressed="state.statusTab === card.key ? 'true' : 'false'"
+      t-on-click="() =&gt; this.setStatusTab(card.key)">
+      <div class="sm-luma-kpi-head">
+       <span class="sm-luma-kpi-title">
+        <t t-if="card.key === 'all'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'coins'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
+        <t t-elif="card.key === 'quote'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'ledger'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
+        <t t-elif="card.key === 'to_deliver'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'calendar-check'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
+        <t t-else="" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'receipt-cost'"/><t t-set="extraClass" t-value="'sm-luma-kpi-svg'"/></t>
+        <span class="sm-luma-kpi-label" t-esc="card.label"/>
+       </span>
+       <span class="sm-luma-kpi-sub" t-esc="card.sub"/>
+      </div>
+      <div class="sm-luma-kpi-panel">
+       <div class="sm-luma-kpi-val-row">
+        <strong t-att-class="'sm-luma-kpi-val' + (card.isBrand ? ' is-brand' : '')">
+         <AnimatedAmount value="card.value"/>
+        </strong>
+       </div>
+       <div class="sm-luma-kpi-viz">
+        <t t-if="card.isHero and card.spark">
+         <svg class="sm-luma-kpi-spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+           <linearGradient id="soHeroSparkGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#009B0F" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#009B0F" stop-opacity="0.01"/>
+           </linearGradient>
+          </defs>
+          <path t-att-d="card.spark.area" fill="url(#soHeroSparkGrad)"/>
+          <path t-att-d="card.spark.line" fill="none" stroke="#009B0F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle t-att-cx="card.spark.endX" t-att-cy="card.spark.endY" r="3" fill="#009B0F" stroke="#ffffff" stroke-width="1.2"/>
+         </svg>
+         <div class="sm-luma-kpi-spark-note">
+          <span t-esc="card.sparkLeft"/>
+          <span t-esc="card.sparkRight"/>
+         </div>
+        </t>
+        <t t-else="">
+         <div t-att-class="'sm-luma-kpi-bar' + (!card.segments.length ? ' is-empty' : '')" aria-hidden="true">
+          <span t-foreach="card.segments" t-as="seg" t-key="seg.key" t-att-style="'flex-grow:' + seg.flex + ';background:' + seg.color" t-att-title="seg.label + ': ' + seg.pct + '%'"/>
+         </div>
+         <div class="sm-luma-kpi-legend">
+          <div t-foreach="card.segments" t-as="seg" t-key="seg.key" class="sm-luma-leg-item">
+           <i t-att-style="'background:' + seg.color"/>
+           <span t-esc="seg.label"/>
+           <b t-esc="seg.pct + '%'"/>
+          </div>
+         </div>
+        </t>
+       </div>
+       <div class="sm-luma-kpi-foot">
+        <span t-esc="card.footer"/>
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+       </div>
+      </div>
+     </button>
+    </section>
+
+    <!-- ROW 2: COMPACT REUI DATAGRID SALES ORDERS FRAME -->
+    <t t-set="tbl" t-value="filteredTable"/>
+    <t t-set="sel" t-value="selectionSummary"/>
+    <section class="sm-luma-frame" aria-label="Sales orders list">
+     <!-- CLEAN CARD HEADER: Title (Left) | [Views ▾] [Display ▾] [+ New SO] (Right) -->
+     <header class="sm-luma-head po-ws-table-head">
+      <div class="sm-hero-title-group">
+       <span class="sm-hero-ico is-brand" aria-hidden="true">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'ledger'"/><t t-set="extraClass" t-value="''"/></t>
+       </span>
+       <div class="po-ws-head-copy">
+        <h2>Sales Orders</h2>
+        <p><b t-esc="tbl.matchedCount"/> matching orders · Total <b t-esc="tbl.filteredSumDisplay"/></p>
+       </div>
+      </div>
+
+      <div class="sm-luma-head-right po-dg-head-actions">
+       <!-- SAVED VIEWS + QUICK STATUS VIEW PICKER -->
+       <Dropdown menuClass="'sm-luma-menu po-dg-views-menu'" position="'bottom-end'">
+        <button type="button" class="po-dg-head-btn" aria-label="Select view">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'tag-top'"/><t t-set="extraClass" t-value="''"/></t>
+         <span t-esc="activeViewLabel"/>
+         <small t-if="state.activeViewEdited" class="po-dg-edited-tag">Edited</small>
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-down'"/><t t-set="extraClass" t-value="''"/></t>
+        </button>
+        <t t-set-slot="content">
+         <div class="sm-luma-menu-label">Quick Views</div>
+         <DropdownItem t-foreach="statusTabs" t-as="st" t-key="st.key" tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.setStatusTab(st.key)">
+          <span t-att-data-sm-ico="st.smIco" data-sm-ico-size="sm" t-esc="st.label"/>
+          <span class="po-dg-menu-right">
+           <small class="po-dg-menu-cnt" t-esc="st.count"/>
+           <t t-if="!state.activeViewId and state.statusTab === st.key" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'sm-luma-menu-check'"/></t>
+          </span>
+         </DropdownItem>
+         <t t-if="state.savedViews.length">
+          <div class="sm-luma-menu-label">Saved Favorites</div>
+          <div t-foreach="state.savedViews" t-as="sv" t-key="sv.id" class="po-dg-view-row">
+           <button type="button" class="po-dg-view-apply" t-on-click="() =&gt; this.applySavedView(sv)">
+            <span data-sm-ico="check" data-sm-ico-size="sm" t-esc="sv.name"/>
+            <small t-if="sv.shared" class="po-dg-shared-tag">Team</small>
+            <t t-if="state.activeViewId === sv.id" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'sm-luma-menu-check'"/></t>
+           </button>
+           <button t-if="sv.canDelete" type="button" class="po-dg-view-del" aria-label="Delete view" title="Delete" t-on-click.stop="() =&gt; this.deleteSavedView(sv.id)">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+          </div>
+         </t>
+         <div class="po-dg-save-box" t-on-click.stop="">
+          <div class="sm-luma-menu-label">Save Current View</div>
+          <input type="text" class="po-dg-save-input" placeholder="View name (e.g. Branch Orders)..."
+           t-att-value="state.saveViewName"
+           t-on-input="(ev) =&gt; this.state.saveViewName = ev.target.value"
+           t-on-keydown="(ev) =&gt; ev.key === 'Enter' and this.saveCurrentView()"/>
+          <div class="po-dg-save-foot">
+           <label class="po-dg-save-check">
+            <input type="checkbox" t-att-checked="state.saveViewShared" t-on-change="(ev) =&gt; this.state.saveViewShared = ev.target.checked"/>
+            <span>Share with team</span>
+           </label>
+           <button type="button" class="sm-luma-primary-btn po-dg-save-btn" t-att-disabled="!state.saveViewName.trim() || state.saveViewBusy" t-on-click="() =&gt; this.saveCurrentView()">Save</button>
+          </div>
+         </div>
+        </t>
+       </Dropdown>
+
+       <!-- UNIFIED DISPLAY SETTINGS (3-Column No-Scroll Grid: Group By | Visible Columns | Actions) -->
+       <Dropdown menuClass="'sm-luma-menu po-dg-menu po-dg-display-menu'" position="'bottom-end'">
+        <button type="button" t-att-class="'po-dg-head-btn' + (state.groupBy.length ? ' is-accent' : '')" aria-label="Display settings">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
+         <span>Display</span>
+         <b t-if="state.groupBy.length" class="po-dg-badge" t-esc="state.groupBy.length"/>
+        </button>
+        <t t-set-slot="content">
+         <div class="po-dg-display-grid">
+          <div class="po-dg-display-col">
+           <div class="sm-luma-menu-label">Group By</div>
+           <DropdownItem t-foreach="groupOptions" t-as="g" t-key="g.key" tag="'button'" attrs="{type: 'button'}" closingMode="'none'" onSelected="() =&gt; this.toggleGroupBy(g.key)">
+            <span t-att-data-sm-ico="g.smIco" data-sm-ico-size="sm" t-esc="g.label"/>
+            <span class="po-dg-menu-right">
+             <b t-if="groupOrderIndex(g.key)" class="po-dg-order-pill" t-esc="groupOrderIndex(g.key)"/>
+            </span>
+           </DropdownItem>
+          </div>
+
+          <div class="po-dg-display-col">
+           <div class="sm-luma-menu-label">Visible Columns</div>
+           <DropdownItem t-foreach="columnDefs" t-as="c" t-key="c.key" tag="'button'" attrs="{type: 'button'}" closingMode="'none'" onSelected="() =&gt; this.toggleColumn(c.key)">
+            <span t-att-data-sm-ico="c.smIco" data-sm-ico-size="sm" t-esc="c.label"/>
+            <t t-if="isColVisible(c.key)" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'sm-luma-menu-check'"/></t>
+           </DropdownItem>
+          </div>
+
+          <div class="po-dg-display-col">
+           <div class="sm-luma-menu-label">Actions</div>
+           <DropdownItem tag="'button'" attrs="{type: 'button', disabled: !tbl.matchedCount}" onSelected="() =&gt; this.exportCsv()">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+            <span>Export filtered SOs (CSV)</span>
+           </DropdownItem>
+           <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.openNativeList()">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>
+            <span>Open native Odoo list</span>
+           </DropdownItem>
+           <t t-if="state.groupBy.length">
+            <div class="sm-luma-menu-label po-dg-display-sublabel">Group Controls</div>
+            <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.expandAllGroups()">
+             <span data-sm-ico="qty" data-sm-ico-size="sm">Expand all groups</span>
+            </DropdownItem>
+            <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.collapseAllGroups()">
+             <span data-sm-ico="folder" data-sm-ico-size="sm">Collapse all groups</span>
+            </DropdownItem>
+            <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.clearGroupBy()">
+             <span data-sm-ico="check" data-sm-ico-size="sm">Clear grouping</span>
+            </DropdownItem>
+           </t>
+          </div>
+         </div>
+        </t>
+       </Dropdown>
+
+       <!-- + NEW SO BUTTON RIGHTMOST ON TABLE HEADER -->
+       <button type="button" class="po-dg-new-btn" t-on-click="() =&gt; this.openForm(null)">
+        <span>+ New SO</span>
+       </button>
+      </div>
+     </header>
+
+     <div class="sm-luma-panel po-dg-panel">
+      <!-- SINGLE-ROW COMPACT REUI FILTER BAR -->
+      <div class="po-dg-single-bar">
+       <div class="po-dg-pills-flow">
+        <!-- Compact Search -->
+        <label class="po-dg-mini-search">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'search'"/><t t-set="extraClass" t-value="''"/></t>
+         <input type="search" t-ref="so-search-input" aria-label="Search sales orders" placeholder="Search…"
+          t-att-value="state.query" t-on-input="(ev) =&gt; this.setQuery(ev.target.value)"/>
+         <kbd t-if="!state.query" class="sm-luma-kbd" aria-hidden="true">/</kbd>
+        </label>
+
+        <!-- Active Preset Pills -->
+        <div t-foreach="activePresetPills" t-as="pp" t-key="pp.key" class="po-dg-seg-pill is-preset">
+         <span class="po-dg-seg-field">
+          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'filter'"/><t t-set="extraClass" t-value="''"/></t>
+          <b t-esc="pp.label"/>
+         </span>
+         <button type="button" class="po-dg-seg-rm" aria-label="Remove preset filter" t-on-click="() =&gt; this.togglePreset(pp.key)">
+          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+         </button>
+        </div>
+
+        <!-- Active Editable 3-Segment Rule Pills -->
+        <div t-foreach="decoratedRules" t-as="rule" t-key="rule.id" class="po-dg-pill-anchor">
+         <div class="po-dg-seg-pill">
+          <span class="po-dg-seg-field">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="rule.icon"/><t t-set="extraClass" t-value="''"/></t>
+           <b t-esc="rule.fieldLabel"/>
+          </span>
+          <button type="button" class="po-dg-seg-op" title="Click to change operator" t-on-click="() =&gt; this.cycleRuleOp(rule.id)" t-esc="rule.opDisplay"/>
+          <button type="button" class="po-dg-seg-val" t-on-click="() =&gt; this.togglePillValueMenu(rule.id)">
+           <t t-if="rule.type === 'multiselect' and rule.hasSelectedValues">
+            <span t-foreach="rule.valuePills.slice(0, 2)" t-as="vp" t-key="vp.value" t-att-class="'po-dg-val-chip ' + vp.tone" t-esc="vp.label"/>
+            <span t-if="rule.valuePills.length &gt; 2" class="po-dg-val-more">+<t t-esc="rule.valuePills.length - 2"/></span>
+           </t>
+           <span t-else="" class="po-dg-val-txt" t-esc="rule.scalarDisplay"/>
+          </button>
+          <button type="button" class="po-dg-seg-rm" aria-label="Remove filter" t-on-click="() =&gt; this.removeCustomRule(rule.id)">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+         </div>
+
+         <!-- INLINE SEARCHABLE VALUE POPOVER -->
+         <div t-if="state.editingRuleId === rule.id" class="po-dg-val-popover" t-on-click.stop="">
+          <t t-if="rule.type === 'multiselect'">
+           <div class="po-dg-pop-search-wrap">
+            <input type="search" class="po-dg-pop-search" placeholder="Search…"
+             t-att-value="state.pillValQuery"
+             t-on-input="(ev) =&gt; this.state.pillValQuery = ev.target.value"
+             autofocus="autofocus"/>
+           </div>
+           <div class="po-dg-pop-opt-list">
+            <button t-foreach="getFilteredOptionsForField(rule.field)" t-as="opt" t-key="opt.value" type="button"
+             t-att-class="'po-dg-pop-opt' + (isRuleValueSelected(rule, opt.value) ? ' is-selected' : '')"
+             t-on-click="() =&gt; this.toggleRuleValue(rule.id, opt.value)">
+             <span t-att-class="opt.tone ? ('po-dg-val-chip ' + opt.tone) : 'po-dg-opt-plain'" t-esc="opt.label"/>
+             <t t-if="isRuleValueSelected(rule, opt.value)" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'po-dg-opt-chk'"/></t>
+            </button>
+           </div>
+          </t>
+          <div t-elif="rule.type === 'number'" class="po-dg-pop-scalar">
+           <label>Amount</label>
+           <input type="number" class="po-dg-pop-input" placeholder="e.g. 50000"
+            t-att-value="rule.value"
+            t-on-input="(ev) =&gt; this.setRuleScalarValue(rule.id, ev.target.value)"
+            t-on-keydown="(ev) =&gt; ev.key === 'Enter' and this.closeAllPopovers()"
+            autofocus="autofocus"/>
+          </div>
+          <div t-elif="rule.type === 'date'" class="po-dg-pop-scalar">
+           <label>Order Date</label>
+           <div class="po-dg-quick-dates">
+            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'today')">Today</button>
+            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'last7')">7d ago</button>
+            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'thisMonth')">This month</button>
+            <button type="button" class="po-dg-qd-btn" t-on-click="() =&gt; this.applyQuickDate(rule.id, 'last30')">30d ago</button>
+           </div>
+           <SomotCalendarPicker
+            mode="'single'"
+            value="rule.value"
+            placeholder="'Select date…'"
+            ariaLabel="'Order Date'"
+            triggerClass="'po-dg-pop-input sm-rc-inline-trigger'"
+            position="'bottom-start'"
+            showPresets="false"
+            allowClear="true"
+            clearLabel="'Clear date'"
+            onChange="(val) =&gt; this.setRuleScalarValue(rule.id, val)"/>
+          </div>
+          <div t-else="" class="po-dg-pop-scalar">
+           <label t-esc="rule.fieldLabel"/>
+           <input type="text" class="po-dg-pop-input" placeholder="Enter text…"
+            t-att-value="rule.value"
+            t-on-input="(ev) =&gt; this.setRuleScalarValue(rule.id, ev.target.value)"
+            t-on-keydown="(ev) =&gt; ev.key === 'Enter' and this.closeAllPopovers()"
+            autofocus="autofocus"/>
+          </div>
+         </div>
+        </div>
+
+        <!-- Compact Inline Group Pill -->
+        <div t-if="state.groupBy.length" class="po-dg-seg-pill is-group">
+         <span class="po-dg-seg-field">
+          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'table'"/><t t-set="extraClass" t-value="''"/></t>
+          <b>Group</b>
+         </span>
+         <span class="po-dg-seg-val-static" t-esc="groupSummaryLabel"/>
+         <button type="button" class="po-dg-seg-rm" aria-label="Clear grouping" t-on-click="() =&gt; this.clearGroupBy()">
+          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+         </button>
+        </div>
+       </div>
+
+       <!-- RIGHT SIDE OF 1-LINE BAR: [≡ Filter (N)] + [Clear] -->
+       <div class="po-dg-bar-end">
+        <button type="button" t-att-class="'po-dg-filter-trigger' + (tbl.activeFilterCount || state.filterPopoverOpen ? ' is-active' : '')" t-on-click="() =&gt; this.toggleFilterPopover()">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'filter'"/><t t-set="extraClass" t-value="''"/></t>
+         <span>Filter</span>
+         <b t-if="tbl.activeFilterCount" class="po-dg-cnt-pill" t-esc="tbl.activeFilterCount"/>
+        </button>
+
+        <button t-if="tbl.hasAnyActive" type="button" class="po-dg-clear-btn" t-on-click="() =&gt; this.clearFilters()">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+         <span>Clear</span>
+        </button>
+       </div>
+
+       <!-- FLOATING REUI FILTER POPOVER -->
+       <div t-if="state.filterPopoverOpen" class="po-dg-filter-popover" t-on-click.stop="">
+        <!-- Multi-condition Where / And / Or Rows -->
+        <div t-if="decoratedRules.length" class="po-dg-fp-rules">
+         <div t-foreach="decoratedRules" t-as="rule" t-key="rule.id" class="po-dg-fp-row">
+          <span t-if="rule_index === 0" class="po-dg-fp-where">Where</span>
+          <button t-else="" type="button" class="po-dg-fp-logic" title="Switch And / Or" t-on-click="() =&gt; this.toggleRuleCombinator()" t-esc="state.ruleCombinator === 'all' ? 'And' : 'Or'"/>
+
+          <SomotSelect
+           value="rule.field"
+           options="allAttrs"
+           ariaLabel="'Attribute'"
+           triggerClass="'po-dg-fp-select'"
+           position="'bottom-start'"
+           onChange="(val) =&gt; this.changeRuleField(rule.id, val)"/>
+
+          <SomotSelect
+           value="rule.op"
+           options="getOperatorsForField(rule.field)"
+           ariaLabel="'Operator'"
+           triggerClass="'po-dg-fp-select is-op'"
+           position="'bottom-start'"
+           searchable="false"
+           onChange="(val) =&gt; this.changeRuleOp(rule.id, val)"/>
+
+          <t t-if="rule.type === 'multiselect'">
+           <SomotSelect
+            value="rule.values[0] || ''"
+            options="getOptionsForField(rule.field)"
+            ariaLabel="'Value'"
+            triggerClass="'po-dg-fp-select is-val'"
+            position="'bottom-end'"
+            onChange="(val) =&gt; this.setRuleSingleValue(rule.id, val)"/>
+          </t>
+          <input t-elif="rule.type === 'number'" type="number" class="po-dg-fp-input" placeholder="Amount…"
+           t-att-value="rule.value" t-on-input="(ev) =&gt; this.setRuleScalarValue(rule.id, ev.target.value)"/>
+          <SomotCalendarPicker t-elif="rule.type === 'date'"
+           mode="'single'"
+           value="rule.value"
+           placeholder="'Select date…'"
+           ariaLabel="'Filter date'"
+           triggerClass="'po-dg-fp-input sm-rc-inline-trigger'"
+           position="'bottom-end'"
+           showPresets="false"
+           allowClear="true"
+           clearLabel="'Clear date'"
+           onChange="(val) =&gt; this.setRuleScalarValue(rule.id, val)"/>
+          <input t-else="" type="text" class="po-dg-fp-input" placeholder="Value…"
+           t-att-value="rule.value" t-on-input="(ev) =&gt; this.setRuleScalarValue(rule.id, ev.target.value)"/>
+
+          <button type="button" class="po-dg-fp-rm" aria-label="Remove condition" t-on-click="() =&gt; this.removeCustomRule(rule.id)">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+         </div>
+        </div>
+
+        <!-- Attribute Search Picker -->
+        <div t-if="state.attrPickerOpen" class="po-dg-attr-picker">
+         <input type="search" class="po-dg-pop-search" placeholder="Search attributes…"
+          t-att-value="state.attrQuery"
+          t-on-input="(ev) =&gt; this.state.attrQuery = ev.target.value"
+          autofocus="autofocus"/>
+         <div class="po-dg-attr-cols">
+          <div class="po-dg-attr-col is-attrs">
+           <div class="po-dg-attr-title">Attributes</div>
+           <div class="po-dg-attr-grid">
+            <button t-foreach="availableAttrs" t-as="attr" t-key="attr.key" type="button" class="po-dg-attr-item" t-on-click="() =&gt; this.addRuleForAttr(attr.key)">
+             <span t-att-data-sm-ico="attr.smIco" data-sm-ico-size="sm" t-esc="attr.label"/>
+            </button>
+           </div>
+          </div>
+          <div class="po-dg-attr-col is-presets">
+           <div class="po-dg-attr-title">Quick Filters</div>
+           <div class="po-dg-preset-list">
+            <button t-foreach="filteredPresetDefs" t-as="p" t-key="p.key" type="button"
+             t-att-class="'po-dg-attr-item' + (isPresetActive(p.key) ? ' is-selected' : '')"
+             t-on-click="() =&gt; this.togglePreset(p.key)">
+             <span t-att-data-sm-ico="p.smIco" data-sm-ico-size="sm" t-esc="p.label"/>
+             <span class="po-dg-attr-right">
+              <small t-esc="p.count"/>
+              <t t-if="isPresetActive(p.key)" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'po-dg-opt-chk'"/></t>
+             </span>
+            </button>
+           </div>
+          </div>
+         </div>
+        </div>
+
+        <!-- Popover Footer -->
+        <div class="po-dg-fp-foot">
+         <button type="button" class="po-dg-fp-add-btn" t-on-click="() =&gt; this.openAttrPicker()">
+          <span>+ Add filter</span>
+         </button>
+         <button t-if="tbl.activeFilterCount" type="button" class="po-ws-clear-link" t-on-click="() =&gt; this.clearFilters()">Clear all</button>
+        </div>
+       </div>
+      </div>
+
+      <!-- CONTEXTUAL BULK ACTION BAR -->
+      <div t-if="sel" class="po-dg-bulk-bar" role="region" aria-label="Bulk actions">
+       <div class="po-dg-bulk-info">
+        <b t-esc="sel.count"/> selected
+        <span>· Total <strong t-esc="sel.totalDisplay"/></span>
+       </div>
+       <div class="po-dg-bulk-btns">
+        <button t-if="sel.confirmable &gt; 0" type="button" class="sm-luma-primary-btn po-dg-bulk-cta" t-att-disabled="state.actionBusy" t-on-click="() =&gt; this.runBulkAction('confirm')">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check-circle'"/><t t-set="extraClass" t-value="''"/></t>
+         <span>Confirm (<t t-esc="sel.confirmable"/>)</span>
+        </button>
+        <button type="button" class="sm-luma-secondary-btn po-dg-bulk-sec" t-att-disabled="state.actionBusy" t-on-click="() =&gt; this.runBulkAction('print_pdf')">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+         <span>Print PDF</span>
+        </button>
+        <button type="button" class="sm-luma-secondary-btn po-dg-bulk-sec" t-on-click="() =&gt; this.runBulkAction('export_csv')">
+         <span>Export CSV</span>
+        </button>
+        <button type="button" class="po-ws-clear-link" t-on-click="() =&gt; this.clearSelection()">Clear</button>
+       </div>
+      </div>
+
+      <!-- DATA TABLE (Flat + Recursive Multi-Level Grouped Accordion Rows) -->
+      <div t-if="tbl.displayItems.length" class="sm-luma-table-wrap">
+       <table class="sm-luma-table is-sticky-col po-ws-table">
+        <thead>
+         <tr>
+          <th class="po-ws-chk-col">
+           <input type="checkbox" class="po-dg-chk" aria-label="Select all visible orders"
+            t-att-checked="tbl.allVisibleSelected"
+            t-on-change="() =&gt; this.toggleSelectAllVisible()"/>
+          </th>
+          <th>
+           <button type="button" class="sm-luma-th-btn" t-on-click="() =&gt; this.toggleSort('name')">
+            <span>SO Reference</span>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="state.sortKey === 'name' ? (state.sortDir === 'ascending' ? 'sort-asc' : 'sort-desc') : 'sort'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+          </th>
+          <th t-if="isColVisible('customer')">
+           <button type="button" class="sm-luma-th-btn" t-on-click="() =&gt; this.toggleSort('partnerName')">
+            <span>Customer</span>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="state.sortKey === 'partnerName' ? (state.sortDir === 'ascending' ? 'sort-asc' : 'sort-desc') : 'sort'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+          </th>
+          <th t-if="isColVisible('salesperson')">
+           <button type="button" class="sm-luma-th-btn" t-on-click="() =&gt; this.toggleSort('salespersonName')">
+            <span>Salesperson</span>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="state.sortKey === 'salespersonName' ? (state.sortDir === 'ascending' ? 'sort-asc' : 'sort-desc') : 'sort'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+          </th>
+          <th t-if="state.multiCompany and isColVisible('company')">Company</th>
+          <th t-if="isColVisible('dateOrder')">
+           <button type="button" class="sm-luma-th-btn" t-on-click="() =&gt; this.toggleSort('dateOrder')">
+            <span>Order Date</span>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="state.sortKey === 'dateOrder' ? (state.sortDir === 'ascending' ? 'sort-asc' : 'sort-desc') : 'sort'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+          </th>
+          <th t-if="isColVisible('status')">Status</th>
+          <th t-if="isColVisible('delivery')">Delivery</th>
+          <th t-if="isColVisible('invoicing')">Invoicing</th>
+          <th t-if="isColVisible('untaxed')" class="is-num">
+           <button type="button" class="sm-luma-th-btn" t-on-click="() =&gt; this.toggleSort('amountUntaxed')">
+            <span>Untaxed</span>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="state.sortKey === 'amountUntaxed' ? (state.sortDir === 'ascending' ? 'sort-asc' : 'sort-desc') : 'sort'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+          </th>
+          <th t-if="isColVisible('total')" class="is-num">
+           <button type="button" class="sm-luma-th-btn" t-on-click="() =&gt; this.toggleSort('amountTotal')">
+            <span>Total</span>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="state.sortKey === 'amountTotal' ? (state.sortDir === 'ascending' ? 'sort-asc' : 'sort-desc') : 'sort'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+          </th>
+          <th class="po-ws-chev-col" aria-label="Details"/>
+         </tr>
+        </thead>
+        <tbody>
+         <t t-foreach="tbl.displayItems" t-as="row" t-key="row.isGroup ? row.key : ('so-' + row.id)">
+          <!-- GROUP ACCORDION HEADER ROW -->
+          <tr t-if="row.isGroup" t-att-class="'po-dg-group-row is-lvl-' + row.level" t-on-click="() =&gt; this.toggleGroupExpand(row.path)">
+           <td t-att-colspan="visibleColSpan">
+            <div class="po-dg-group-inner" t-att-style="'padding-left:' + (row.level * 22) + 'px'">
+             <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="row.isCollapsed ? 'chevron-right' : 'chevron-down'"/><t t-set="extraClass" t-value="'po-dg-grp-chev'"/></t>
+             <span class="po-dg-grp-dim" t-esc="row.dimLabel"/>
+             <strong class="po-dg-grp-label" t-esc="row.label"/>
+             <span class="sm-luma-pill"><b t-esc="row.count"/> SOs</span>
+             <strong class="po-dg-grp-sum" t-esc="row.subtotalDisplay"/>
+            </div>
+           </td>
+          </tr>
+
+          <!-- SO DATA ROW -->
+          <tr t-else=""
+           t-att-class="'po-ws-row' + (state.selectedId === row.id ? ' is-selected' : '') + (isRowSelected(row.id) ? ' is-checked' : '')"
+           tabindex="0"
+           t-on-click="() =&gt; this.openDrawer(row.id)"
+           t-on-keydown="(ev) =&gt; (ev.key === 'Enter' || ev.key === ' ') and (ev.preventDefault(), this.openDrawer(row.id))">
+           <td class="po-ws-chk-col" t-on-click.stop="">
+            <input type="checkbox" class="po-dg-chk" t-att-aria-label="'Select ' + row.name"
+             t-att-checked="isRowSelected(row.id)"
+             t-on-change="() =&gt; this.toggleRowSelection(row.id)"/>
+           </td>
+           <td>
+            <div class="po-ws-ref-cell">
+             <button type="button" t-att-class="'po-dg-star' + (row.starred ? ' is-on' : '')" t-att-aria-label="row.starred ? 'Unstar' : 'Star'" t-att-title="row.starred ? 'Remove star' : 'Mark urgent / star'" t-on-click.stop="() =&gt; this.toggleStar(row.id)">★</button>
+             <div class="po-ws-cell-stack">
+              <strong class="po-ws-ref" t-esc="row.name"/>
+              <span class="po-ws-sub" t-esc="row.origin || row.clientOrderRef || (row.lineCount + ' items')"/>
+             </div>
+            </div>
+           </td>
+           <td t-if="isColVisible('customer')">
+            <div class="po-ws-cell-stack">
+             <span class="po-ws-vendor" t-att-title="row.partnerName" t-esc="row.partnerName"/>
+             <span class="po-ws-sub" t-att-title="row.productPreview" t-esc="state.multiCompany and row.companyName and !isColVisible('company') ? (row.companyName + (row.productPreview ? ' · ' + row.productPreview : '')) : (row.productPreview || row.salespersonName)"/>
+            </div>
+           </td>
+           <td t-if="isColVisible('salesperson')" class="is-muted" t-esc="row.salespersonName"/>
+           <td t-if="state.multiCompany and isColVisible('company')" class="is-muted" t-esc="row.companyName"/>
+           <td t-if="isColVisible('dateOrder')">
+            <div class="po-ws-cell-stack">
+             <span class="po-ws-date" t-esc="row.dateOrderDisplay"/>
+             <span t-if="row.isOverdue" class="po-ws-overdue">Overdue · <t t-esc="row.datePlannedDisplay"/></span>
+             <span t-elif="row.datePlanned" class="po-ws-sub">Delivery <t t-esc="row.datePlannedDisplay"/></span>
+            </div>
+           </td>
+           <td t-if="isColVisible('status')">
+            <span t-att-class="'sm-luma-pill ' + row.stateTone" t-esc="row.stateLabel"/>
+           </td>
+           <td t-if="isColVisible('delivery')">
+            <span t-if="row.deliveryLabel" t-att-class="'sm-luma-pill ' + row.deliveryTone" t-esc="row.deliveryLabel"/>
+            <span t-else="" class="is-muted">—</span>
+           </td>
+           <td t-if="isColVisible('invoicing')">
+            <span t-if="row.invoiceLabel" t-att-class="'sm-luma-pill ' + row.invoiceTone" t-esc="row.invoiceLabel"/>
+            <span t-else="" class="is-muted">—</span>
+           </td>
+           <td t-if="isColVisible('untaxed')" class="is-num is-muted" t-esc="row.untaxedDisplay"/>
+           <td t-if="isColVisible('total')" class="is-num is-strong" t-esc="row.totalDisplay"/>
+           <td class="po-ws-chev-col">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="'po-ws-row-chev'"/></t>
+           </td>
+          </tr>
+         </t>
+        </tbody>
+       </table>
+      </div>
+      <p t-else="" class="sm-luma-empty">No sales orders match your current filters.</p>
+
+      <!-- Pagination (flat mode) -->
+      <div t-if="!tbl.isGrouped and tbl.pageCount &gt; 1" class="sm-luma-pagination" aria-label="Sales orders pagination">
+       <span aria-live="polite"><t t-esc="tbl.firstRow"/>–<t t-esc="tbl.lastRow"/> of <t t-esc="tbl.matchedCount"/></span>
+       <div class="sm-luma-pg-nav">
+        <button type="button" class="sm-luma-pg-btn" aria-label="Previous page" t-att-disabled="tbl.page === 1" t-on-click="() =&gt; this.setPage(tbl.page - 1)">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-left'"/><t t-set="extraClass" t-value="''"/></t>
+        </button>
+        <span>Page <t t-esc="tbl.page"/> of <t t-esc="tbl.pageCount"/></span>
+        <button type="button" class="sm-luma-pg-btn" aria-label="Next page" t-att-disabled="tbl.page === tbl.pageCount" t-on-click="() =&gt; this.setPage(tbl.page + 1)">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+        </button>
+       </div>
+      </div>
+     </div>
+
+     <footer class="sm-luma-foot">
+      <span t-if="tbl.isGrouped">Grouped <b t-esc="tbl.matchedCount"/> orders across <b t-esc="state.groupBy.length"/> level(s)</span>
+      <span t-else="">Showing <b t-esc="tbl.firstRow"/>–<b t-esc="tbl.lastRow"/> of <b t-esc="tbl.matchedCount"/> sales orders</span>
+      <span>Active total <b t-esc="tbl.filteredSumDisplay"/></span>
+     </footer>
+    </section>
+   </div>
+
+   <!-- WIDE 2-COLUMN RECEIPT + ORDER JOURNEY DRAWER (980px) -->
+   <dialog t-ref="so-sheet-dialog" class="sm-luma-sheet po-ws-wide-sheet" aria-label="Sales order summary and journey"
+    t-on-cancel.prevent="() =&gt; this.closeDrawer()"
+    t-on-click="(ev) =&gt; this.onSheetBackdropClick(ev)">
+    <t t-if="state.selectedId">
+     <header class="sm-luma-sheet-head po-rcpt-topbar">
+      <div class="po-rcpt-topbar-left">
+       <button type="button" class="sm-luma-sheet-back" t-on-click="() =&gt; this.closeDrawer()">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-left'"/><t t-set="extraClass" t-value="''"/></t>
+        <span>Orders</span>
+       </button>
+       <span class="po-rcpt-crumb-sep" aria-hidden="true">/</span>
+       <strong class="po-rcpt-crumb-name" t-esc="state.detail ? state.detail.name : 'Loading…'"/>
+      </div>
+      <div class="po-ws-sheet-head-btns">
+       <button t-if="state.detail" type="button" t-att-class="'po-dg-star po-rcpt-star' + (state.detail.starred ? ' is-on' : '')"
+        t-att-aria-label="state.detail.starred ? 'Unstar' : 'Star'"
+        t-on-click="() =&gt; this.toggleStar(state.detail.id)">★</button>
+       <button t-if="state.detail" type="button" class="sm-luma-secondary-btn" t-att-disabled="state.actionBusy" t-on-click="() =&gt; this.runOrderAction('print_pdf')" title="Download PDF">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+        <span>PDF</span>
+       </button>
+       <button t-if="state.detail" type="button" class="sm-luma-secondary-btn" t-on-click="() =&gt; this.openForm(state.selectedId)">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>
+        <span>Full Form</span>
+       </button>
+       <button type="button" class="sm-luma-sheet-close" aria-label="Close detail panel" t-on-click="() =&gt; this.closeDrawer()" autofocus="autofocus">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+       </button>
+      </div>
+     </header>
+
+     <div class="sm-luma-sheet-body po-rcpt-body">
+      <div t-if="state.detailBusy and !state.detail" class="po-ws-drawer-skeleton">
+       <span class="sm-luma-sk-line is-lg"/>
+       <span class="sm-luma-sk-line is-md"/>
+       <span class="sm-luma-sk-line is-chart"/>
+      </div>
+
+      <p t-elif="state.detailError" class="alert alert-danger" role="alert" t-esc="state.detailError"/>
+
+      <t t-elif="state.detail">
+       <t t-set="d" t-value="state.detail"/>
+
+       <div class="po-rcpt-split">
+        <!-- LEFT COLUMN: BORDERLESS FREE-FLOWING SALES SUMMARY -->
+        <article class="po-rcpt-card" aria-label="Sales order summary">
+         <!-- Band 1: Header + Salesperson Avatar -->
+         <div class="po-rcpt-head">
+          <div class="po-rcpt-head-top">
+           <span t-att-class="'po-rcpt-status-pill ' + (d.state === 'sale' ? 'is-brand' : d.state === 'cancel' ? 'is-danger' : 'is-warn')">
+            <t t-if="d.state === 'sale'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check-circle'"/><t t-set="extraClass" t-value="''"/></t>
+            <span t-esc="d.stateLabel"/>
+           </span>
+           <span class="po-rcpt-head-date" t-esc="fmtDate(d.dateOrder)"/>
+          </div>
+          <div class="po-rcpt-title-row">
+           <h2 class="po-rcpt-title" t-esc="d.name"/>
+           <div class="po-rcpt-buyer-chip" t-if="d.sellFrom.salesperson">
+            <span class="po-rcpt-avatar" aria-hidden="true">
+             <img t-if="d.sellFrom.salespersonAvatarUrl" t-att-src="d.sellFrom.salespersonAvatarUrl" t-att-alt="d.sellFrom.salesperson" loading="lazy"/>
+             <span t-else="" t-esc="productInitials(d.sellFrom.salesperson)"/>
+            </span>
+            <div class="po-rcpt-buyer-copy">
+             <small>Salesperson</small>
+             <strong t-esc="d.sellFrom.salesperson"/>
+            </div>
+           </div>
+          </div>
+          <p t-if="d.origin || d.clientOrderRef" class="po-rcpt-ref-line">
+           <span>Reference</span>
+           <b t-esc="d.origin || d.clientOrderRef"/>
+          </p>
+         </div>
+
+         <!-- Band 2: Clean 3-Column SELL FROM / DELIVER TO / INVOICING -->
+         <div class="po-rcpt-parties">
+          <div class="po-rcpt-party">
+           <h4>SELL FROM</h4>
+           <strong t-esc="d.sellFrom.name"/>
+           <p t-if="d.sellFrom.warehouse" class="po-rcpt-party-wh" t-esc="d.sellFrom.warehouse"/>
+           <p t-if="d.sellFrom.summary" t-esc="d.sellFrom.summary"/>
+          </div>
+          <div class="po-rcpt-party">
+           <h4>DELIVER TO</h4>
+           <strong t-esc="d.deliverTo.name"/>
+           <p t-if="d.deliverTo.summary" t-esc="d.deliverTo.summary"/>
+           <p t-if="d.deliverTo.vat" class="po-rcpt-party-meta">TIN · <t t-esc="d.deliverTo.vat"/></p>
+          </div>
+          <div class="po-rcpt-party">
+           <h4>INVOICING</h4>
+           <strong t-esc="d.paymentTerms"/>
+           <p t-if="d.totalInvoiceCount &gt; 0 and d.amountResidual &gt; 0" class="po-rcpt-party-due">
+            Due <b t-esc="fmtMoney(d.amountResidual, d.currency)"/>
+           </p>
+           <p t-elif="d.totalInvoiceCount &gt; 0">
+            <t t-esc="d.paidInvoiceCount"/>/<t t-esc="d.totalInvoiceCount"/> invoice(s) paid · <t t-esc="d.currency"/>
+           </p>
+           <p t-else=""><t t-esc="d.invoiceLabel"/> · <t t-esc="d.currency"/></p>
+          </div>
+         </div>
+
+         <!-- Band 3: Minimal Z-Reading Product List -->
+         <div class="po-rcpt-items">
+          <t t-foreach="d.lines" t-as="ln" t-key="ln.id">
+           <div t-if="ln.displayType" class="po-rcpt-section-row" t-esc="ln.name"/>
+           <div t-else="" class="po-rcpt-item-row">
+            <div class="po-rcpt-thumb" aria-hidden="true">
+             <img t-if="ln.imageUrl" t-att-src="ln.imageUrl" t-att-alt="ln.productName" loading="lazy"/>
+             <span t-else="" t-esc="productInitials(ln.productName)"/>
+            </div>
+            <div class="po-rcpt-item-main">
+             <div class="po-rcpt-item-top">
+              <strong class="po-rcpt-item-name" t-esc="ln.productName"/>
+              <strong class="po-rcpt-item-total" t-esc="fmtMoney(ln.priceSubtotal, d.currency)"/>
+             </div>
+             <div class="po-rcpt-item-bottom">
+              <span class="po-rcpt-item-calc">
+               <t t-esc="fmtQty(ln.qty)"/> <t t-esc="ln.uom"/> × <t t-esc="fmtMoney(ln.priceUnit, d.currency)"/>
+              </span>
+              <span t-if="lineProgressTag(ln, d)" class="po-rcpt-item-badge" t-esc="lineProgressTag(ln, d)"/>
+             </div>
+            </div>
+           </div>
+          </t>
+          <p t-if="!d.lines.length" class="sm-luma-empty">No product lines on this order yet.</p>
+         </div>
+
+         <!-- Band 4: Right-Aligned Totals -->
+         <div class="po-rcpt-totals-wrap">
+          <div class="po-rcpt-totals-box">
+           <div class="po-rcpt-tot-row"><span>Subtotal</span><b t-esc="fmtMoney(d.amountUntaxed, d.currency)"/></div>
+           <div class="po-rcpt-tot-row"><span>Taxes</span><b t-esc="fmtMoney(d.amountTax, d.currency)"/></div>
+           <div class="po-rcpt-tot-row is-grand"><span>Total</span><strong t-esc="fmtMoney(d.amountTotal, d.currency)"/></div>
+          </div>
+         </div>
+
+         <!-- Band 5: Delivery Strip & Action Button -->
+         <div class="po-rcpt-foot-strip">
+          <div class="po-rcpt-arrival">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'calendar-check'"/><t t-set="extraClass" t-value="'po-rcpt-arr-ico'"/></t>
+           <div>
+            <strong t-if="d.deliveryStatus === 'full'">Goods fully delivered (100%)</strong>
+            <strong t-elif="d.overdueDays &gt; 0" class="is-overdue">Overdue by <t t-esc="d.overdueDays"/> day(s) · Scheduled <t t-esc="fmtDate(d.datePlanned)"/></strong>
+            <strong t-elif="d.datePlanned">Scheduled delivery <t t-esc="fmtDate(d.datePlanned)"/></strong>
+            <strong t-else="">Delivery date not scheduled</strong>
+            <span t-esc="d.deliverTo.name"/>
+           </div>
+          </div>
+          <button type="button" class="sm-luma-secondary-btn po-rcpt-edit-btn" t-on-click="() =&gt; this.openForm(state.selectedId)">
+           <span>Edit in Odoo Form</span>
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'arrow-right'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+         </div>
+         <p t-if="d.notes" class="po-rcpt-notes" t-esc="d.notes"/>
+        </article>
+
+        <!-- RIGHT COLUMN: ORDER JOURNEY + ACTION BUTTONS + LINKED DOCS -->
+        <aside class="po-rcpt-rail" aria-label="Sales order workflow journey">
+         <div class="po-journey-card">
+          <h3 class="po-journey-title">Order Journey</h3>
+          <ol class="po-journey-list">
+           <li t-foreach="d.journey" t-as="st" t-key="st.key" t-att-class="'po-journey-step is-' + st.status">
+            <span class="po-journey-track" aria-hidden="true">
+             <i class="po-journey-dot"/>
+             <span t-if="!st_last" class="po-journey-line"/>
+            </span>
+            <div class="po-journey-copy">
+             <strong t-esc="st.label"/>
+             <span t-esc="st.sub"/>
+            </div>
+           </li>
+          </ol>
+
+          <div t-att-class="'po-journey-next ' + d.nextStep.tone">
+           <small class="po-journey-next-kicker" t-esc="d.nextStep.kicker"/>
+           <p class="po-journey-next-note" t-esc="d.nextStep.note"/>
+           <div class="po-journey-btn-stack">
+            <button type="button"
+             t-att-class="'po-journey-cta' + (d.nextStep.actionType === 'confirm' || d.nextStep.actionType === 'deliver' || d.nextStep.actionType === 'create_invoice' || d.nextStep.actionType === 'open_invoice' ? ' is-primary' : '')"
+             t-att-disabled="state.actionBusy"
+             t-on-click="() =&gt; this.runNextStepAction(d.nextStep)">
+             <span t-esc="d.nextStep.actionLabel"/>
+             <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'arrow-right'"/><t t-set="extraClass" t-value="''"/></t>
+            </button>
+            <button t-if="d.capabilities.canOpenDraftInvoice and d.nextStep.actionType !== 'open_invoice'"
+             type="button" class="po-journey-cta"
+             t-att-disabled="state.actionBusy"
+             t-on-click="() =&gt; this.runOrderAction('open_draft_invoice')">
+             <span>Open Draft Invoice</span>
+            </button>
+            <button t-if="d.capabilities.canCreateInvoice and d.nextStep.actionType !== 'create_invoice'"
+             type="button" class="po-journey-cta"
+             t-att-disabled="state.actionBusy"
+             t-on-click="() =&gt; this.runOrderAction('create_invoice')">
+             <span>Create Invoice</span>
+            </button>
+            <button t-if="d.capabilities.canCancel"
+             type="button" class="po-journey-cta is-danger-outline"
+             t-att-disabled="state.actionBusy"
+             t-on-click="() =&gt; this.runOrderAction('cancel')">
+             <span>Cancel Order</span>
+            </button>
+           </div>
+          </div>
+         </div>
+
+         <!-- Linked Deliveries, Customer Invoices & Source Branch PO -->
+         <div t-if="d.pickings.length || d.invoices.length || d.sourcePurchase" class="po-journey-docs-card">
+          <div class="po-journey-docs-head">
+           <h4>Linked Documents</h4>
+           <span class="sm-luma-pill" t-esc="d.pickings.length + d.invoices.length + (d.sourcePurchase ? 1 : 0)"/>
+          </div>
+          <div class="po-journey-docs-list">
+           <button t-if="d.sourcePurchase" type="button" class="po-journey-doc-row" t-on-click="() =&gt; this.openRelated('purchase.order', d.sourcePurchase.id)">
+            <span class="po-jdoc-main">
+             <strong t-esc="d.sourcePurchase.name"/>
+             <small>Branch PO<t t-if="d.sourcePurchase.companyName"> · <t t-esc="d.sourcePurchase.companyName"/></t></small>
+            </span>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+           <button t-foreach="d.pickings" t-as="pk" t-key="'pk-' + pk.id" type="button" class="po-journey-doc-row" t-on-click="() =&gt; this.openRelated('stock.picking', pk.id)">
+            <span class="po-jdoc-main">
+             <strong t-esc="pk.name"/>
+             <small>Delivery · <t t-esc="pk.stateLabel"/></small>
+            </span>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+           <button t-foreach="d.invoices" t-as="inv" t-key="'inv-' + inv.id" type="button" class="po-journey-doc-row" t-on-click="() =&gt; this.openRelated('account.move', inv.id)">
+            <span class="po-jdoc-main">
+             <strong t-esc="inv.name"/>
+             <small><t t-esc="inv.paymentLabel"/> · <t t-esc="fmtMoney(inv.amountTotal, inv.currency)"/></small>
+            </span>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+          </div>
+         </div>
+        </aside>
+       </div>
+      </t>
+     </div>
+    </t>
+   </dialog>
+  </main>
+ </t>
+</templates>

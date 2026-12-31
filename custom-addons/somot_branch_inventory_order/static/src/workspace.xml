@@ -1,98 +1,859 @@
 <templates xml:space="preserve">
 <t t-name="somot_branch_inventory_order.Workspace">
- <div t-ref="workspace" class="somot-entry-workspace" t-att-class="{'panel-collapsed':state.collapsed}">
-  <header class="somot-entry-toolbar">
-   <div class="somot-entry-search"><i class="fa fa-search"/><input type="search" t-att-placeholder="state.sheet?'Find or add any product…':'Open a worksheet to find products'" t-att-value="state.search" t-on-input="searchInput" t-on-keydown="searchKeydown" t-att-disabled="!state.sheet || state.busy" aria-label="Find product" t-att-aria-expanded="state.showSuggestions"/>
-    <div t-if="state.showSuggestions" class="somot-entry-suggestions">
-     <small class="somot-entry-suggestion-heading">All available products · name, code or barcode</small>
-     <div t-if="state.searching" class="somot-entry-search-message">Searching…</div>
-     <div t-elif="!state.suggestions.length" class="somot-entry-search-message">No matching products.</div>
-     <button t-foreach="state.suggestions" t-as="product" t-key="product.id" t-on-click="()=&gt;this.pickProduct(product)" t-att-disabled="state.busy"><span><strong t-out="product.name"/><small><t t-out="product.code"/> · <t t-out="product.uom"/></small></span><span class="somot-entry-result-action" t-out="lines.some(l=&gt;l.product_id===product.id)?'Go to row':'+ Add'"/></button>
+ <div t-ref="workspace" class="somot-entry-workspace sm-io-luma" t-att-class="{'panel-collapsed':state.collapsed}">
+
+  <!-- ====================================================================
+       TOP CONTROL BAR (Matches PO Form Control Panel 1:1)
+       ==================================================================== -->
+  <header class="sm-io-controlbar">
+   <div class="sm-io-cb-left">
+    <button type="button" class="sm-io-btn sm-io-btn-icon sm-io-sidebar-btn" t-on-click="toggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar">
+     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="3"/>
+      <line x1="9" y1="4" x2="9" y2="20"/>
+     </svg>
+    </button>
+    <button type="button" class="sm-io-btn sm-io-btn-secondary" t-on-click="newSheet" t-att-disabled="state.busy">
+     <span class="sm-io-ico" data-sm-ico="plus" aria-hidden="true"/>
+     <span>New</span>
+    </button>
+    <button type="button" class="sm-io-btn sm-io-btn-secondary" t-on-click="history" t-att-disabled="state.busy">
+     <span class="sm-io-ico" data-sm-ico="clock" aria-hidden="true"/>
+     <span>History</span>
+    </button>
+    <button type="button" class="sm-io-btn sm-io-btn-secondary" t-on-click="openPrintModal" t-att-disabled="state.busy || !canPrintTemplate" title="Print A4 physical inventory count sheet">
+     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="6 9 6 2 18 2 18 9"/>
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+      <rect x="6" y="14" width="12" height="8" rx="1"/>
+     </svg>
+     <span>Print A4 Sheet</span>
+    </button>
+    <button t-if="state.collapsed" type="button" class="sm-io-btn sm-io-btn-secondary" t-on-click="()=&gt;state.collapsed=false">
+     <span class="sm-io-ico" data-sm-ico="card" aria-hidden="true"/>
+     <span>Details</span>
+    </button>
+   </div>
+
+   <div class="sm-io-cb-right">
+    <!-- Opening state actions -->
+    <t t-if="!state.sheet">
+     <button type="button" class="sm-io-btn sm-io-btn-secondary" t-on-click="()=&gt;this.openSheet('continue')" t-att-disabled="state.busy || !state.company">
+      <span>Continue Draft</span>
+     </button>
+     <button type="button" class="sm-io-btn sm-io-btn-primary" t-on-click="()=&gt;this.openSheet('new')" t-att-disabled="state.busy || !state.company">
+      <span class="sm-io-ico" data-sm-ico="plus" aria-hidden="true"/>
+      <span>Create Worksheet</span>
+     </button>
+    </t>
+
+    <!-- Posted Monthly -->
+    <t t-elif="isMonthly and state.sheet.closing.state==='posted'">
+     <span class="sm-io-posted-pill">
+      <span class="sm-io-ico" data-sm-ico="check" aria-hidden="true"/>
+      <span>Inventory valuation posted</span>
+     </span>
+    </t>
+
+    <!-- Monthly Accountant Review -->
+    <t t-elif="isMonthly and locked and canReview">
+     <button type="button" class="sm-io-btn sm-io-btn-secondary" t-on-click="save" t-att-disabled="state.busy">
+      <span>Save Review</span>
+     </button>
+     <button type="button" class="sm-io-btn sm-io-btn-primary" t-on-click="closeMonthly" t-att-disabled="state.busy || !state.sheet.closing.reviewed">
+      <span class="sm-io-ico" data-sm-ico="check-bold" aria-hidden="true"/>
+      <span>Close Inventory</span>
+     </button>
+    </t>
+
+    <!-- Active Draft (Daily or Monthly) -->
+    <t t-elif="!locked">
+     <button type="button" class="sm-io-btn sm-io-btn-secondary" t-on-click="save" t-att-disabled="state.busy">
+      <span>Save Draft</span>
+     </button>
+     <button type="button" class="sm-io-btn sm-io-btn-primary" t-on-click="submit" t-att-disabled="state.busy">
+      <span class="sm-io-ico" data-sm-ico="check-bold" aria-hidden="true"/>
+      <span t-out="!isMonthly and ordered ? 'Request Order' : 'Submit Count'"/>
+     </button>
+    </t>
+
+    <!-- Locked Daily / Locked Monthly Waiting Review -->
+    <t t-else="">
+     <button t-if="state.sheet.can_apply_stock" type="button" class="sm-io-btn sm-io-btn-primary" t-on-click="applyStockCount" t-att-disabled="state.busy">
+      <span class="sm-io-ico" data-sm-ico="box" aria-hidden="true"/>
+      <span>Update Stock</span>
+     </button>
+     <span t-else="" class="sm-io-posted-pill">
+      <span class="sm-io-ico" data-sm-ico="check" aria-hidden="true"/>
+      <span>Inventory submitted</span>
+     </span>
+    </t>
+
+    <!-- Unified '...' More Actions Trigger + Native Popover -->
+    <button type="button" class="sm-io-btn sm-io-btn-icon sm-io-more-trigger" t-att-popovertarget="ioMorePopoverId" popovertargetaction="toggle" aria-label="More actions" title="More actions">
+     <span class="sm-io-dots" aria-hidden="true">&#8226;&#8226;&#8226;</span>
+    </button>
+
+    <div t-att-id="ioMorePopoverId" popover="auto" class="sm-io-popover sm-io-more-popover" role="menu" aria-label="Worksheet actions">
+     <div class="sm-io-popover-section" t-if="state.sheet and ((!locked and isMonthly) or (isMonthly and !isSupplies and costPreview and canReview) or (!isMonthly and costPreview) or (isMonthly and locked and canReview and !state.sheet.closing.reviewed) or (isMonthly and locked and canReview) or (locked and state.sheet?.can_reset) or state.sheet?.can_apply_stock or state.sheet?.stock_count_applied)">
+      <div class="sm-io-popover-title">ACTIONS</div>
+
+      <button t-if="isMonthly and !locked" type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;this.refreshMonthly())" t-att-disabled="state.busy">
+       <span class="sm-io-ico" data-sm-ico="refresh" aria-hidden="true"/>
+       <span>Refresh List, Units &amp; Costs</span>
+      </button>
+
+      <button t-if="(isMonthly and !isSupplies and costPreview and canReview) or (!isMonthly and costPreview)" type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;this.refreshHistoricalCosts())" t-att-disabled="state.busy">
+       <span class="sm-io-ico" data-sm-ico="chart" aria-hidden="true"/>
+       <span>Refresh Historical Costs</span>
+      </button>
+
+      <button t-if="isMonthly and locked and canReview and !state.sheet.closing.reviewed" type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;this.fillMonthlyCosts())" t-att-disabled="state.busy">
+       <span class="sm-io-ico" data-sm-ico="currency" aria-hidden="true"/>
+       <span>Fill Missing Unit Costs</span>
+      </button>
+
+      <button t-if="state.sheet?.can_apply_stock" type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;this.applyStockCount())" t-att-disabled="state.busy">
+       <span class="sm-io-ico" data-sm-ico="box" aria-hidden="true"/>
+       <span>Update Physical Stock</span>
+      </button>
+
+      <button t-if="state.sheet?.stock_count_applied" type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;this.stockCountMoves())" t-att-disabled="state.busy">
+       <span class="sm-io-ico" data-sm-ico="truck" aria-hidden="true"/>
+       <span>View Stock Movements</span>
+      </button>
+
+      <button t-if="isMonthly and locked and canReview" type="button" class="sm-io-popover-item is-danger" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;this.returnMonthly())" t-att-disabled="state.busy">
+       <span class="sm-io-ico" data-sm-ico="undo" aria-hidden="true"/>
+       <span>Return for Correction</span>
+      </button>
+
+      <button t-if="locked and state.sheet?.can_reset" type="button" class="sm-io-popover-item is-danger" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;this.resetDraft())" t-att-disabled="state.busy">
+       <span class="sm-io-ico" data-sm-ico="undo" aria-hidden="true"/>
+       <span>Reset to Draft</span>
+      </button>
+     </div>
+
+     <div class="sm-io-popover-section">
+      <div class="sm-io-popover-title">VIEW &amp; PRINT</div>
+      <button type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;this.openPrintModal())" t-att-disabled="state.busy || !canPrintTemplate">
+       <span class="sm-io-ico" data-sm-ico="receipt" aria-hidden="true"/>
+       <span>Print A4 Count Sheet</span>
+      </button>
+      <button type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;{state.collapsed=!state.collapsed;})">
+       <span class="sm-io-ico" data-sm-ico="card" aria-hidden="true"/>
+       <span t-out="state.collapsed ? 'Show Details Panel' : 'Hide Details Panel'"/>
+      </button>
+      <button type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.runFromMore(()=&gt;this.history())" t-att-disabled="state.busy">
+       <span class="sm-io-ico" data-sm-ico="clock" aria-hidden="true"/>
+       <span>Worksheet History</span>
+      </button>
+     </div>
     </div>
    </div>
-   <t t-if="isMonthly">
-    <button t-if="!isSupplies and costPreview and canReview" class="btn btn-light somot-entry-icon-action" t-on-click="refreshHistoricalCosts" t-att-disabled="state.busy" aria-label="Refresh Historical Costs"><img src="/somot_branch_inventory_order/static/src/img/combo-chart.png" alt=""/></button>
-    <button t-if="locked and canReview and !state.sheet.closing.reviewed" class="btn btn-light somot-entry-icon-action" t-on-click="fillMonthlyCosts" t-att-disabled="state.busy" aria-label="Fill Missing Unit Costs"><img src="/somot_branch_inventory_order/static/src/img/calculator.png" alt=""/></button>
-    <button t-if="!locked" class="btn btn-light somot-entry-icon-action" t-on-click="refreshMonthly" t-att-disabled="state.busy" aria-label="Refresh List, Units and Costs"><img src="/somot_branch_inventory_order/static/src/img/refresh.png" alt=""/></button>
-    <button t-if="locked and state.sheet.can_reset" class="btn btn-outline-primary somot-entry-icon-action" t-on-click="resetDraft" t-att-disabled="state.busy" aria-label="Reset to Draft"><img src="/somot_branch_inventory_order/static/src/img/undo.png" alt=""/></button>
-    <button class="btn btn-light somot-entry-icon-action" t-on-click="history" t-att-disabled="state.busy" aria-label="History"><img src="/somot_branch_inventory_order/static/src/img/activity-history.png" alt=""/></button>
-    <button class="btn btn-light somot-entry-icon-action" t-on-click="newSheet" t-att-disabled="state.busy" aria-label="New Worksheet"><img src="/somot_branch_inventory_order/static/src/img/add-file.png" alt=""/></button>
-   </t>
-   <t t-else="">
-    <button t-if="costPreview" class="btn btn-light" t-on-click="refreshHistoricalCosts" t-att-disabled="state.busy">Refresh Historical Costs</button>
-    <button t-if="locked and state.sheet?.can_reset" class="btn btn-outline-primary" t-on-click="resetDraft" t-att-disabled="state.busy">Reset to Draft</button>
-    <button class="btn btn-light" t-on-click="history" t-att-disabled="state.busy"><i class="fa fa-history me-1"/>History</button>
-    <button class="btn btn-light" t-on-click="newSheet" t-att-disabled="state.busy">New Worksheet</button>
-   </t>
-   <button class="btn btn-light" t-att-class="{'somot-entry-icon-action':isMonthly}" t-on-click="()=&gt;state.collapsed=!state.collapsed" t-att-aria-expanded="!state.collapsed" t-att-title="isMonthly ? undefined : 'Toggle transaction panel'" aria-label="Toggle transaction panel"><img t-if="isMonthly" src="/somot_branch_inventory_order/static/src/img/panel.png" alt=""/><i t-else="" class="fa fa-sliders" aria-hidden="true"/></button>
   </header>
-  <div class="somot-entry-body">
-   <main class="somot-entry-grid">
-    <nav class="somot-entry-filters" aria-label="Count filters">
-     <button t-on-click="()=&gt;state.filter='counted'" t-att-class="{active:state.filter==='counted'}">Counted (<t t-out="counted"/>)</button>
-     <button t-if="!isMonthly" t-on-click="()=&gt;state.filter='order'" t-att-class="{active:state.filter==='order'}">To Order (<t t-out="ordered"/>)</button>
-     <button t-on-click="()=&gt;state.filter='all'" t-att-class="{active:state.filter==='all'}">All Added (<t t-out="lines.length"/>)</button>
-     <button t-on-click="()=&gt;state.filter='uncounted'" t-att-class="{active:state.filter==='uncounted'}">Not Counted (<t t-out="lines.length-counted"/>)</button>
-     <button t-if="showsMonthlyCosts" t-on-click="()=&gt;state.missingCostOnly=!state.missingCostOnly" t-att-class="{active:state.missingCostOnly}" t-att-aria-pressed="state.missingCostOnly">Missing Cost (<t t-out="missingCostCount"/>)</button>
-     <label class="somot-entry-group-filter"><i class="fa fa-filter" aria-hidden="true"/><select t-att-value="state.category" t-on-change="changeGroup" t-att-disabled="!state.sheet || state.busy" aria-label="Product group"><option value="">All groups</option><option t-foreach="categories" t-as="category" t-key="category.id" t-att-value="category.full_name" t-out="category.name"/></select></label>
-    </nav>
-    <div class="somot-entry-table-scroll">
-     <table class="somot-entry-table" t-if="state.sheet" t-att-style="columnTableStyle">
-      <colgroup><col t-foreach="tableColumns" t-as="column" t-key="column.key" t-att-style="'width:'+columnWidth(column.key)+'px'"/></colgroup><thead><tr><th class="somot-entry-remove-heading" data-column-key="remove"><span class="visually-hidden">Remove</span></th><th data-column-key="product" t-att-aria-sort="sortDirection('product')"><button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('product')" title="Sort by Product" aria-label="Sort by Product">Product<i class="fa" t-att-class="sortIcon('product')" aria-hidden="true"/></button><t t-else="">Product</t><span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize product column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'product')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'product')"/></th><th class="text-end" data-column-key="previous" t-att-aria-sort="sortDirection('previous')"><button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('previous')" title="Sort by Previous Count" aria-label="Sort by Previous Count">Previous Count<i class="fa" t-att-class="sortIcon('previous')" aria-hidden="true"/></button><t t-else="">Previous Count</t><span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize previous column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'previous')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'previous')"/></th><th class="text-end" data-column-key="received" title="Completed receipts on the count date, up to submission; excludes order quantities and count adjustments" t-att-aria-sort="sortDirection('received')"><button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('received')" title="Sort by Received" aria-label="Sort by Received">Received<i class="fa" t-att-class="sortIcon('received')" aria-hidden="true"/></button><t t-else="">Received</t></th><th class="text-end" data-column-key="onhand" title="Current physical stock in this worksheet warehouse, not all branches" t-att-aria-sort="sortDirection('onhand')"><button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('onhand')" title="Sort by On Hand Now" aria-label="Sort by On Hand Now">On Hand Now<i class="fa" t-att-class="sortIcon('onhand')" aria-hidden="true"/></button><t t-else="">On Hand Now</t></th><th data-column-key="unit">Unit<span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize unit column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'unit')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'unit')"/></th><th class="text-end" data-column-key="closing" t-att-aria-sort="sortDirection('closing')"><button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('closing')" title="Sort by Closing Count" aria-label="Sort by Closing Count">Closing Count<i class="fa" t-att-class="sortIcon('closing')" aria-hidden="true"/></button><t t-else="">Closing Count</t><span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize closing column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'closing')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'closing')"/></th><th t-if="!isMonthly" class="text-end" data-column-key="order">Order Qty<span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize order column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'order')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'order')"/></th><t t-if="costPreview and !isMonthly"><th class="text-end" data-column-key="average">Avg. Cost<span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize average column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'average')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'average')"/></th><th class="text-end" data-column-key="cogs">Est. COGS<span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize cogs column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'cogs')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'cogs')"/></th></t><t t-if="isMonthly and state.sheet.closing.can_review"><th class="text-end" data-column-key="unitcost" t-att-aria-sort="sortDirection('unitcost')"><button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('unitcost')" title="Sort by Unit Cost" aria-label="Sort by Unit Cost">Unit Cost<i class="fa" t-att-class="sortIcon('unitcost')" aria-hidden="true"/></button><t t-else="">Unit Cost</t><span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize unitcost column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'unitcost')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'unitcost')"/></th><th class="text-end" data-column-key="value" t-att-aria-sort="sortDirection('value')"><button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('value')" title="Sort by Value" aria-label="Sort by Value">Value<i class="fa" t-att-class="sortIcon('value')" aria-hidden="true"/></button><t t-else="">Value</t><span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize value column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'value')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'value')"/></th></t></tr></thead>
-      <tbody>
-       <tr t-foreach="visibleLines" t-as="line" t-key="line.id" t-att-data-product-id="line.product_id" t-att-class="{'is-counted':line.counted}">
-        <td class="somot-entry-remove-cell"><button t-if="!locked and !isMonthly" class="btn btn-link somot-entry-remove" t-on-click="()=&gt;this.removeLine(line)" t-att-disabled="state.busy" t-att-title="'Remove '+line.name" t-att-aria-label="'Remove '+line.name"><i class="fa fa-trash-o"/></button></td>
-        <td><strong t-out="line.name"/></td>
-        <td class="text-end"><t t-if="line.previous_qty!==false"><span t-out="number(line.previous_qty)"/> <span class="text-muted" t-out="line.previous_uom"/></t><span t-else="">—</span></td><td class="text-end" t-out="number(line.received_qty)"/><td class="text-end" t-out="number(line.on_hand_qty)"/>
-        <td><span t-out="line.uom" t-att-class="{'somot-entry-unit-changed':line.previous_count_unit || line.new_product_uom}" t-att-title="line.new_product_uom ? 'Refresh list to update to ' + line.new_product_uom : (line.previous_count_unit ? 'Previous unit: ' + line.previous_count_unit : undefined)"/></td>
-        <td><input class="somot-entry-qty" type="number" min="0" step="any" inputmode="decimal" placeholder="Not counted" t-att-value="line.counted?line.count_qty:''" t-att-disabled="locked || state.busy" t-on-change="ev=&gt;this.setCount(line,ev)" t-on-keydown="focusNext" t-att-aria-label="'Closing count: '+line.name"/></td>
-        <td t-if="!isMonthly"><input class="somot-entry-qty" type="number" min="0" step="any" inputmode="decimal" t-att-value="line.order_qty || ''" placeholder="0" t-att-disabled="locked || state.busy || line.count_only" t-on-change="ev=&gt;this.setOrder(line,ev)" t-on-keydown="focusNext" t-att-aria-label="'Order quantity: '+line.name"/></td>
-        <t t-if="costPreview and !isMonthly"><td class="text-end"><span t-out="line.historical_cost?.unit_cost != null?number(line.historical_cost.unit_cost):'Missing'"/></td><td class="text-end"><span t-out="line.historical_cost?.estimated_cogs != null?number(line.historical_cost.estimated_cogs):'Insufficient data'"/></td></t>
-        <t t-if="showsMonthlyCosts"><td><input class="somot-entry-qty" type="number" min="0" step="any" t-att-value="line.unit_cost" t-att-disabled="!canReview || state.busy" t-on-change="ev=&gt;this.setCost(line,ev)" t-on-keydown="focusNext" t-att-aria-label="'Unit cost: '+line.name"/></td><td class="text-end" t-out="number(line.count_qty*(line.unit_cost || 0))"/></t>
-       </tr>
-       <tr t-if="!visibleLines.length"><td t-att-colspan="tableColumns.length" class="somot-entry-empty">No items match the current filters.</td></tr>
-      </tbody>
-     </table>
-     <div t-else="" class="somot-entry-empty"><i class="fa fa-clipboard"/><h2>Count stock. Order what you need.</h2><p>Select your branch and date, then open a blank worksheet. Add only the products you want to count or order.</p></div>
+
+  <!-- ====================================================================
+       STAGE: HERO ROW + 2-COLUMN REUI LUMA WORKBENCH (Single-Page Stretch)
+       ==================================================================== -->
+  <div class="sm-io-stage">
+   <div class="sm-io-wb-grid">
+
+    <!-- LEFT WORKSPACE HERO BAR: [Colored Icon + Worksheet Type / Code] on left + [Progress Track] on right -->
+    <div class="sm-io-hero-bar">
+     <div class="sm-doc-identity is-stacked" t-att-data-doc-kind="ioDocIdentity.kind">
+      <span class="sm-doc-ico" aria-hidden="true"/>
+      <div class="sm-doc-stack">
+       <span class="sm-doc-label" t-att-title="ioDocIdentity.label" t-out="ioDocIdentity.label"/>
+       <div class="sm-doc-code">
+        <h1 class="sm-io-record-title" t-att-title="state.sheet?.name || 'Open Worksheet'" t-out="state.sheet?.name || 'Open Worksheet'"/>
+       </div>
+      </div>
+     </div>
+
+     <ol class="sm-io-progress" aria-label="Worksheet progress">
+      <li t-foreach="ioProgressSteps" t-as="step" t-key="step.key" class="sm-io-step" t-att-class="'is-' + step.status">
+       <span class="sm-io-step-dot" aria-hidden="true"/>
+       <span class="sm-io-step-label" t-out="step.label"/>
+      </li>
+     </ol>
     </div>
-    <footer class="somot-entry-grid-footer"><t t-if="isMonthly">Monthly Closing · Count every item · Blank = not counted · 0 = no stock · Accountant reviews costs before posting <a class="somot-entry-icon-credit" href="https://icons8.com" target="_blank" rel="noopener noreferrer">Icons by Icons8</a></t><t t-else="">Choose a group to add its products · Blank = not counted · 0 = counted and empty · Only positive order quantities are sent.</t></footer>
-   </main>
-   <aside class="somot-entry-panel" aria-label="Inventory transaction">
-    <div class="somot-entry-panel-content">
-     <div class="somot-entry-panel-heading"><strong t-out="state.sheet?.name || 'Open Worksheet'"/><span t-if="state.sheet" t-out="isMonthly and state.sheet.closing.state==='posted'?'Closed':(locked?'Submitted':(state.dirty?'Unsaved':'Draft'))"/></div>
-     <t t-if="!state.sheet">
-      <label><span class="somot-entry-field-label"><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/shop.png')"/> Branch</span><select t-att-value="state.company" t-on-change="changeBranch"><option value="">Select branch</option><option t-foreach="state.branches" t-as="branch" t-key="branch.id" t-att-value="branch.id" t-out="branch.name"/></select></label>
-      <label><span class="somot-entry-field-label"><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/open-box.png')"/> Warehouse</span><select t-model="state.warehouse"><option t-foreach="warehouses" t-as="wh" t-key="wh.id" t-att-value="wh.id" t-out="wh.name"/></select></label>
-      <label><span class="somot-entry-field-label"><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/purchase-order.png')"/> Purpose</span><select t-model="state.scope"><option t-if="!selectedBranch?.closing_only" value="daily">Daily Count &amp; Order</option><option value="monthly">Monthly Closing</option></select></label>
-      <label t-if="state.scope==='monthly'"><span class="somot-entry-field-label"><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/calendar.png')"/> Closing Type</span><select t-model="state.closingKind"><option value="monthly">Month-end Closing</option><option value="opening">Initial Opening Inventory</option><option value="supplies_monthly">Operating Supplies — Month-end</option><option value="supplies_opening">Operating Supplies — Opening Balance Migration</option><option value="supplies_opening_expense">Operating Supplies — Opening Expense Reclassification</option></select></label>
-      <label><span class="somot-entry-field-label"><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/calendar.png')"/> Count Date</span><input type="date" t-model="state.date"/></label>
-      <p t-if="!state.branches.length" class="text-warning">No configured branches in your active company scope. Select your branch in the company switcher.</p>
-     </t>
-     <t t-else="">
-      <div class="somot-entry-facts"><div><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/shop.png')"/><span>Branch</span><strong t-out="state.sheet.branch"/></div><div><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/open-box.png')"/><span>Warehouse</span><strong t-out="state.sheet.warehouse"/></div><div><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/calendar.png')"/><span>Count Date</span><strong t-out="state.sheet.date"/></div><div t-if="!isMonthly"><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/factory.png')"/><span>Supplier</span><strong t-out="state.sheet.supplier"/></div><div t-else=""><span class="somot-entry-fact-icon" aria-hidden="true" style="--entry-fact-icon:url('/somot_theme/static/src/img/pulsar-line/purchase-order.png')"/><span>Purpose</span><strong t-out="(isSupplies ? 'Operating Supplies / ' : '') + (state.sheet.closing.kind==='opening'?'Initial Opening Inventory':'Month-end Closing')"/></div></div><div class="somot-entry-counts"><div class="somot-entry-progress"><strong t-out="counted"/><span t-out="isMonthly?'of '+lines.length+' products':'Products counted'"/></div>
-      <div t-if="!isMonthly" class="somot-entry-summary"><span>Products to order</span><strong t-out="ordered"/></div>
-      </div><label>Note<textarea rows="3" t-model="state.sheet.note" t-att-disabled="locked || state.busy" t-on-input="()=&gt;state.dirty=true" placeholder="Count notes or delivery instructions…"/></label>
-      <div class="text-muted small" t-if="state.sheet.stock_location">Stock: <t t-out="state.sheet.stock_location"/> · Received: completed receipts on count date, up to submission.</div><div class="alert alert-warning py-2" t-if="state.sheet.unapplied_count">This submitted count has not updated physical stock. Historical counts are not applied retroactively. Submit a fresh count dated today.</div><div t-if="state.sheet.can_apply_stock || state.sheet.stock_count_applied" class="somot-entry-stock-count"><button t-if="state.sheet.can_apply_stock" class="btn btn-outline-primary w-100" t-on-click="applyStockCount" t-att-disabled="state.busy">Update Stock</button><t t-if="state.sheet.stock_count_applied"><span class="text-success">Physical stock updated</span><button class="btn btn-light w-100" t-on-click="stockCountMoves">View Stock Movements</button></t></div>
-      <div t-foreach="state.sheet.purchases || []" t-as="po" t-key="po.id" class="mb-2"><button class="btn btn-outline-primary w-100" t-on-click="()=&gt;this.openRFQ(po.id)"><t t-out="po.name"/> · <t t-out="po.supplier"/></button><small t-out="po.state"/></div>
-      <small t-if="state.sheet.purchase_id">Each supplier receives only its own order lines. CWH reviews its requests before confirming.</small>
-      <small t-if="locked and state.sheet.reset_block_reason" class="text-muted" t-out="state.sheet.reset_block_reason"/>
-      <small t-if="locked and !isMonthly and !state.sheet.purchase_id">Inventory only. No purchase order was required.</small>
-      <t t-if="isMonthly"><small t-if="isSupplies">Submit sends the count for valuation review. Use Physical Inventory to update On Hand.</small><small t-else="">The accountant reviews the inventory valuation before posting.</small>
-       <t t-if="state.sheet.closing.can_review"><small t-if="!isSupplies">Use Refresh Historical Costs for bill-based average suggestions. Missing opening stock or pending bills require review; a reference price is not an approved closing cost.</small><div class="somot-entry-summary"><span>Reviewed Inventory Value</span><strong t-out="number(closingValue)"/></div>
-        <label>Valuation / Review Notes<textarea rows="3" t-model="state.sheet.closing.note" t-att-disabled="!canReview || state.busy" t-on-input="()=&gt;state.dirty=true" placeholder="Confirm cost basis, base units, VAT and count coverage…"/></label>
-        <label><input type="checkbox" t-model="state.sheet.closing.reviewed" t-att-disabled="!canReview || state.busy" t-on-change="()=&gt;state.dirty=true"/> Quantities, costs and coverage reviewed</label>
-       </t><small t-if="isMonthly and !state.sheet.closing.can_review and locked">Waiting for accountant review.</small>
+
+    <!-- ==================================================================
+         LEFT LUMA CARD: WORKSHEET DETAILS (416px)
+         ================================================================== -->
+    <aside class="sm-io-card sm-io-details-card somot-entry-panel" t-if="!state.collapsed" aria-label="Worksheet details">
+     <div class="sm-io-card-header">
+      <div class="sm-io-card-title-pill">
+       <span class="sm-io-ico" data-sm-ico="card" aria-hidden="true"/>
+       <span>Worksheet Details</span>
+      </div>
+      <div class="sm-io-card-head-right">
+       <div t-if="state.detailsTotalPages &gt; 1" class="sm-card-pager" role="navigation" aria-label="Details pages">
+        <button type="button" class="sm-card-pager-btn" t-on-click="prevDetailsPage" t-att-disabled="state.detailsPage === 0" aria-label="Previous details page" title="Previous page">&#8249;</button>
+        <span class="sm-card-pager-num"><t t-out="state.detailsPage + 1"/> / <t t-out="state.detailsTotalPages"/></span>
+        <button type="button" class="sm-card-pager-btn" t-on-click="nextDetailsPage" t-att-disabled="state.detailsPage &gt;= state.detailsTotalPages - 1" aria-label="Next details page" title="Next page">&#8250;</button>
+       </div>
+       <span class="sm-io-status-pill" t-att-class="'is-' + ioStatusMeta.tone" t-out="ioStatusMeta.label"/>
+      </div>
+     </div>
+
+     <div class="sm-io-card-inner sm-io-details-body" t-ref="detailsBody" t-on-focusin="onDetailsFocusIn">
+      <!-- OPENING STATE: Select Branch / Warehouse / Purpose / Date -->
+      <t t-if="!state.sheet">
+       <div class="sm-io-form-stack">
+        <div class="sm-io-field">
+         <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="building" aria-hidden="true"/>Branch</span>
+         <SomotSelect
+          value="state.company"
+          options="branchOptions"
+          placeholder="'Select branch'"
+          ariaLabel="'Branch'"
+          triggerClass="'sm-io-input'"
+          position="'bottom-start'"
+          onChange="(val) =&gt; this.setBranch(val)"/>
+        </div>
+
+        <div class="sm-io-field">
+         <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="box" aria-hidden="true"/>Warehouse</span>
+         <SomotSelect
+          value="state.warehouse"
+          options="warehouseOptions"
+          placeholder="'Select warehouse'"
+          ariaLabel="'Warehouse'"
+          triggerClass="'sm-io-input'"
+          position="'bottom-start'"
+          searchable="false"
+          onChange="(val) =&gt; this.state.warehouse = val"/>
+        </div>
+
+        <div class="sm-io-two-up">
+         <div class="sm-io-field">
+          <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="receipt" aria-hidden="true"/>Purpose</span>
+          <SomotSelect
+           value="state.scope"
+           options="scopeOptions"
+           ariaLabel="'Purpose'"
+           triggerClass="'sm-io-input'"
+           position="'bottom-start'"
+           searchable="false"
+           onChange="(val) =&gt; this.state.scope = val"/>
+         </div>
+
+         <div class="sm-io-field">
+          <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="calendar" aria-hidden="true"/>Count Date</span>
+          <SomotCalendarPicker
+           mode="'single'"
+           value="state.date"
+           ariaLabel="'Count Date'"
+           title="'Select count date'"
+           triggerClass="'sm-io-input sm-rc-inline-trigger'"
+           position="'bottom-start'"
+           futurePresets="true"
+           onChange="onCountDateChange"/>
+         </div>
+        </div>
+
+        <div class="sm-io-field" t-if="state.scope==='monthly'">
+         <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="folder" aria-hidden="true"/>Closing Type</span>
+         <SomotSelect
+          value="state.closingKind"
+          options="closingKindOptions"
+          ariaLabel="'Closing Type'"
+          triggerClass="'sm-io-input'"
+          position="'bottom-start'"
+          searchable="false"
+          onChange="(val) =&gt; this.state.closingKind = val"/>
+        </div>
+
+        <div t-if="!state.branches.length" class="sm-io-callout is-warning">
+         No configured branches in your active company scope. Select your branch in the company switcher.
+        </div>
+
+
+       </div>
       </t>
-     </t>
+
+      <!-- ACTIVE WORKSHEET DETAILS -->
+      <t t-else="">
+       <div class="sm-io-form-stack">
+        <!-- Branch -->
+        <div class="sm-io-field">
+         <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="building" aria-hidden="true"/>Branch</span>
+         <div class="sm-io-readonly" t-att-title="state.sheet.branch" t-out="state.sheet.branch"/>
+        </div>
+
+        <!-- Warehouse | Count Date (2-up) -->
+        <div class="sm-io-two-up">
+         <div class="sm-io-field">
+          <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="box" aria-hidden="true"/>Warehouse</span>
+          <div class="sm-io-readonly" t-att-title="state.sheet.warehouse" t-out="state.sheet.warehouse"/>
+         </div>
+         <div class="sm-io-field">
+          <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="calendar" aria-hidden="true"/>Count Date</span>
+          <div class="sm-io-readonly is-num" t-att-title="state.sheet.date" t-out="state.sheet.date"/>
+         </div>
+        </div>
+
+        <!-- Supplier (Daily) or Purpose (Monthly) -->
+        <div class="sm-io-field" t-if="!isMonthly">
+         <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="truck" aria-hidden="true"/>Supplier</span>
+         <div class="sm-io-readonly" t-att-title="state.sheet.supplier" t-out="state.sheet.supplier"/>
+        </div>
+        <div class="sm-io-field" t-else="">
+         <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="receipt" aria-hidden="true"/>Purpose</span>
+         <div class="sm-io-readonly" t-att-title="(isSupplies ? 'Operating Supplies / ' : '') + (state.sheet.closing.kind==='opening'?'Initial Opening Inventory':'Month-end Closing')" t-out="(isSupplies ? 'Operating Supplies / ' : '') + (state.sheet.closing.kind==='opening'?'Initial Opening Inventory':'Month-end Closing')"/>
+        </div>
+
+        <!-- Compact 2-Up Mini KPI Tiles -->
+        <div class="sm-io-kpi-grid">
+         <div class="sm-io-kpi-tile">
+          <span class="sm-io-kpi-label"><span class="sm-io-ico" data-sm-ico="check" aria-hidden="true"/>Counted</span>
+          <strong class="sm-io-kpi-value" t-out="counted"/>
+          <span class="sm-io-kpi-sub" t-out="isMonthly ? 'of ' + lines.length + ' products' : 'Products counted'"/>
+         </div>
+         <div class="sm-io-kpi-tile" t-if="!isMonthly">
+          <span class="sm-io-kpi-label"><span class="sm-io-ico" data-sm-ico="qty" aria-hidden="true"/>To Order</span>
+          <strong class="sm-io-kpi-value" t-att-class="{'is-accent': ordered &gt; 0}" t-out="ordered"/>
+          <span class="sm-io-kpi-sub">Products to order</span>
+         </div>
+         <div class="sm-io-kpi-tile" t-elif="state.sheet.closing.can_review">
+          <span class="sm-io-kpi-label"><span class="sm-io-ico" data-sm-ico="currency" aria-hidden="true"/>Reviewed Value</span>
+          <strong class="sm-io-kpi-value is-compact" t-out="number(closingValue)"/>
+          <span class="sm-io-kpi-sub">Closing valuation</span>
+         </div>
+         <div class="sm-io-kpi-tile" t-else="">
+          <span class="sm-io-kpi-label"><span class="sm-io-ico" data-sm-ico="clock" aria-hidden="true"/>Remaining</span>
+          <strong class="sm-io-kpi-value" t-out="lines.length - counted"/>
+          <span class="sm-io-kpi-sub">Not counted yet</span>
+         </div>
+        </div>
+
+        <!-- Note -->
+        <label class="sm-io-field">
+         <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="text" aria-hidden="true"/>Note</span>
+         <textarea class="sm-io-textarea" rows="3" t-model="state.sheet.note" t-att-disabled="locked || state.busy" t-on-input="()=&gt;state.dirty=true" placeholder="Count notes or delivery instructions…"/>
+        </label>
+
+        <!-- Monthly Accountant Review Controls -->
+        <t t-if="isMonthly and state.sheet.closing.can_review">
+         <label class="sm-io-field">
+          <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="text" aria-hidden="true"/>Valuation / Review Notes</span>
+          <textarea class="sm-io-textarea" rows="3" t-model="state.sheet.closing.note" t-att-disabled="!canReview || state.busy" t-on-input="()=&gt;state.dirty=true" placeholder="Confirm cost basis, base units, VAT and count coverage…"/>
+         </label>
+
+         <label class="sm-io-checkbox-pill" t-att-class="{'is-checked': state.sheet.closing.reviewed, 'is-disabled': !canReview || state.busy}">
+          <input type="checkbox" t-model="state.sheet.closing.reviewed" t-att-disabled="!canReview || state.busy" t-on-change="()=&gt;state.dirty=true"/>
+          <span>Quantities, costs and coverage reviewed</span>
+         </label>
+        </t>
+
+        <!-- Contextual Alerts & Status Callouts -->
+        <div class="sm-io-callout is-warning" t-if="state.sheet.unapplied_count">
+         Historical count — physical stock not updated retroactively. Submit a count dated today to update stock.
+        </div>
+
+        <div class="sm-io-callout is-success" t-if="state.sheet.stock_count_applied">
+         <span class="sm-io-ico" data-sm-ico="check" aria-hidden="true"/>
+         <span>Physical stock updated</span>
+         <button type="button" class="sm-io-inline-link" t-on-click="stockCountMoves">View moves →</button>
+        </div>
+
+        <!-- Linked Purchase Orders Quick List (also in Documents popover) -->
+        <div class="sm-io-linked-pos" t-if="(state.sheet.purchases || []).length">
+         <span class="sm-io-field-label"><span class="sm-io-ico" data-sm-ico="receipt" aria-hidden="true"/>Generated Orders</span>
+         <div class="sm-io-po-list">
+          <button t-foreach="state.sheet.purchases || []" t-as="po" t-key="po.id" type="button" class="sm-io-po-chip" t-on-click="()=&gt;this.openRFQ(po.id)">
+           <span class="sm-io-po-chip-main">
+            <strong t-out="po.name"/>
+            <small t-out="po.supplier"/>
+           </span>
+           <span class="sm-io-po-chip-state" t-out="po.state"/>
+          </button>
+         </div>
+        </div>
+
+        <!-- Subtle Operational Footnotes -->
+        <div class="sm-io-footnotes">
+         <p t-if="state.sheet.stock_location">Stock: <t t-out="state.sheet.stock_location"/> · Received: completed receipts on count date, up to submission.</p>
+         <p t-if="state.sheet.purchase_id">Each supplier receives only its own order lines. CWH reviews its requests before confirming.</p>
+         <p t-if="locked and state.sheet.reset_block_reason" t-out="state.sheet.reset_block_reason"/>
+         <p t-if="locked and !isMonthly and !state.sheet.purchase_id">Inventory only. No purchase order was required.</p>
+         <t t-if="isMonthly">
+          <p t-if="isSupplies">Submit sends the count for valuation review. Use Physical Inventory to update On Hand.</p>
+          <p t-else="">The accountant reviews the inventory valuation before posting.</p>
+          <p t-if="state.sheet.closing.can_review and !isSupplies">Use Refresh Historical Costs (in <strong>&#8226;&#8226;&#8226;</strong>) for bill-based average suggestions. Missing opening stock or pending bills require review.</p>
+          <p t-if="!state.sheet.closing.can_review and locked">Waiting for accountant review.</p>
+         </t>
+        </div>
+       </div>
+      </t>
+     </div>
+    </aside>
+
+    <!-- ==================================================================
+         RIGHT LUMA CARD: COUNTING & ORDERING TABLE (1fr — Logic 100% Preserved)
+         ================================================================== -->
+    <main class="sm-io-card sm-io-table-card somot-entry-grid">
+     <!-- 54px Card Header: Exact 36px Filter Segmented Pill + Group Select + Documents Popover -->
+     <div class="sm-io-card-header sm-io-table-header">
+      <nav class="sm-io-filter-track somot-entry-filters" aria-label="Count filters">
+       <button type="button" t-on-click="()=&gt;state.filter='counted'" t-att-class="{active:state.filter==='counted'}">
+        <span>Counted</span><span class="sm-io-tab-count" t-out="counted"/>
+       </button>
+       <button t-if="!isMonthly" type="button" t-on-click="()=&gt;state.filter='order'" t-att-class="{active:state.filter==='order'}">
+        <span>To Order</span><span class="sm-io-tab-count" t-out="ordered"/>
+       </button>
+       <button type="button" t-on-click="()=&gt;state.filter='all'" t-att-class="{active:state.filter==='all'}">
+        <span>All Added</span><span class="sm-io-tab-count" t-out="lines.length"/>
+       </button>
+       <button type="button" t-on-click="()=&gt;state.filter='uncounted'" t-att-class="{active:state.filter==='uncounted'}">
+        <span>Not Counted</span><span class="sm-io-tab-count" t-out="lines.length-counted"/>
+       </button>
+       <button t-if="showsMonthlyCosts" type="button" t-on-click="()=&gt;state.missingCostOnly=!state.missingCostOnly" t-att-class="{active:state.missingCostOnly, 'is-alert': missingCostCount &gt; 0}" t-att-aria-pressed="state.missingCostOnly">
+        <span>Missing Cost</span><span class="sm-io-tab-count" t-out="missingCostCount"/>
+       </button>
+      </nav>
+
+      <div class="sm-io-table-header-tools">
+       <button type="button" class="sm-io-group-pill sm-io-group-trigger somot-entry-group-filter" t-att-popovertarget="ioGroupPopoverId" popovertargetaction="toggle" t-att-disabled="!state.sheet || state.busy" aria-label="Product groups" t-att-title="selectedGroupTitle">
+        <span class="sm-io-ico" data-sm-ico="folder" aria-hidden="true"/>
+        <span class="sm-io-group-label" t-out="selectedGroupLabel"/>
+        <span class="sm-io-caret" aria-hidden="true">&#9662;</span>
+       </button>
+
+       <div t-if="state.sheet" t-att-id="ioGroupPopoverId" popover="auto" class="sm-io-popover sm-io-group-popover sm-io-mcat-pop" role="menu" aria-label="Product groups">
+        <div class="sm-io-mcat-head">
+         <span class="sm-io-popover-title">PRODUCT GROUPS</span>
+         <div class="sm-io-mcat-links">
+          <button type="button" class="sm-io-mcat-link" t-on-click="selectAllGroupCategories">Select all</button>
+          <span class="sm-io-mcat-sep">&#183;</span>
+          <button type="button" class="sm-io-mcat-link" t-on-click="clearGroupCategories">Clear</button>
+         </div>
+        </div>
+        <div t-if="categories.length &gt;= 6" class="sm-io-mcat-search">
+         <input type="text" placeholder="Filter groups…" t-att-value="state.groupSearch" t-on-input="(ev)=&gt;this.state.groupSearch = ev.target.value" aria-label="Filter product groups"/>
+        </div>
+        <div class="sm-io-group-list sm-io-mcat-list">
+         <button t-foreach="filteredCatalogGroups" t-as="category" t-key="category.id" type="button" class="sm-io-mcat-row" t-att-class="{'is-checked': isGroupSelected(category.full_name)}" role="menuitemcheckbox" t-att-aria-checked="isGroupSelected(category.full_name)" t-att-title="category.full_name" t-on-click="()=&gt;this.toggleGroupCategory(category.full_name)">
+          <span class="sm-io-mcat-box" aria-hidden="true">
+           <svg t-if="isGroupSelected(category.full_name)" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+          </span>
+          <span class="sm-io-mcat-name" t-out="category.name"/>
+          <span class="sm-io-mcat-cnt">
+           <t t-if="!isMonthly and !locked and category.count !== undefined"><t t-out="loadedCountForCategory(category.full_name)"/>/<t t-out="category.count"/></t>
+           <t t-else=""><t t-out="loadedCountForCategory(category.full_name)"/></t>
+          </span>
+         </button>
+         <div t-if="!filteredCatalogGroups.length" class="sm-io-mcat-empty">No matching groups</div>
+        </div>
+        <div class="sm-io-mcat-foot">
+         <button t-if="!isMonthly and !locked" type="button" class="sm-io-btn sm-io-btn-primary sm-io-mcat-load" t-att-disabled="state.busy" t-on-click="()=&gt;this.loadSelectedGroups(false)">
+          <t t-out="loadGroupsButtonLabel"/>
+         </button>
+         <span t-else="" class="sm-io-mcat-foot-meta">
+          <t t-out="state.categories.length ? state.categories.length + ' selected' : 'Showing all groups'"/>
+         </span>
+         <button type="button" class="sm-io-btn sm-io-btn-secondary sm-io-mcat-done" t-on-click="()=&gt;this.closeIoPopover(ioGroupPopoverId)">Done</button>
+        </div>
+       </div>
+
+       <!-- Documents [N] Native Popover (Matches PO Form Documents Pill) -->
+       <t t-if="ioLinkedDocsCount &gt; 0">
+        <button type="button" class="sm-io-docs-pill" t-att-popovertarget="ioDocsPopoverId" popovertargetaction="toggle" aria-label="Linked documents">
+         <span class="sm-io-ico" data-sm-ico="receipt" aria-hidden="true"/>
+         <span>Documents</span>
+         <span class="sm-io-docs-badge" t-out="ioLinkedDocsCount"/>
+         <span class="sm-io-caret" aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div t-att-id="ioDocsPopoverId" popover="auto" class="sm-io-popover sm-io-docs-popover" role="menu" aria-label="Linked documents">
+         <div class="sm-io-popover-section" t-if="(state.sheet?.purchases || []).length">
+          <div class="sm-io-popover-title">PURCHASE ORDERS</div>
+          <button t-foreach="state.sheet.purchases || []" t-as="po" t-key="po.id" type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.openRfqFromPopover(po.id)">
+           <span class="sm-io-ico" data-sm-ico="receipt" aria-hidden="true"/>
+           <span class="sm-io-popover-item-col">
+            <strong t-out="po.name"/>
+            <small t-out="po.supplier"/>
+           </span>
+           <span class="sm-io-popover-state" t-out="po.state"/>
+          </button>
+         </div>
+         <div class="sm-io-popover-section" t-if="state.sheet?.stock_count_applied">
+          <div class="sm-io-popover-title">INVENTORY</div>
+          <button type="button" class="sm-io-popover-item" role="menuitem" t-on-click="()=&gt;this.openStockMovesFromPopover()">
+           <span class="sm-io-ico" data-sm-ico="truck" aria-hidden="true"/>
+           <span>Stock Movements</span>
+          </button>
+         </div>
+        </div>
+       </t>
+      </div>
+     </div>
+
+     <!-- Inner Flush White Panel -->
+     <div class="sm-io-card-inner sm-io-table-inner">
+      <!-- Quick Search / Add Product Sub-Bar -->
+      <div class="sm-io-search-bar" t-if="state.sheet">
+       <div class="somot-entry-search">
+        <i class="fa fa-search" aria-hidden="true"/>
+        <input type="search" t-att-placeholder="state.sheet ? 'Find or add any product by name, code or barcode…' : 'Open a worksheet to find products'" t-att-value="state.search" t-on-input="searchInput" t-on-keydown="searchKeydown" t-att-disabled="!state.sheet || state.busy" aria-label="Find product" t-att-aria-expanded="state.showSuggestions"/>
+        <div t-if="state.showSuggestions" class="somot-entry-suggestions">
+         <small class="somot-entry-suggestion-heading">All available products · name, code or barcode</small>
+         <div t-if="state.searching" class="somot-entry-search-message">Searching…</div>
+         <div t-elif="!state.suggestions.length" class="somot-entry-search-message">No matching products.</div>
+         <button t-foreach="state.suggestions" t-as="product" t-key="product.id" type="button" t-on-click="()=&gt;this.pickProduct(product)" t-att-disabled="state.busy">
+          <span>
+           <strong t-out="product.name"/> <small t-if="product.count_only">Count only</small><small t-elif="product.count_disabled">Order only</small>
+           <small><t t-out="product.code"/> · <t t-out="product.uom"/></small>
+          </span>
+          <span class="somot-entry-result-action" t-out="lines.some(l=&gt;l.product_id===product.id)?'Go to row':'+ Add'"/>
+         </button>
+        </div>
+       </div>
+       <span class="sm-io-showing-count">
+        Showing <strong t-out="visibleLines.length"/> of <t t-out="lines.length"/>
+       </span>
+      </div>
+
+      <!-- Counting & Ordering Table (3-Zone Layout: Item | Stock Ref | Input Actions + ⚙ Columns) -->
+      <div class="sm-io-table-wrap">
+       <button t-if="state.sheet and state.canScrollLeft" type="button" class="sm-io-scroll-btn is-left" t-on-click="()=&gt;this.scrollTableBy(-240)" aria-label="Scroll columns left" title="Scroll left">&#8249;</button>
+       <button t-if="state.sheet and state.canScrollRight" type="button" class="sm-io-scroll-btn is-right" t-on-click="()=&gt;this.scrollTableBy(240)" aria-label="Scroll columns right" title="Scroll right">&#8250;</button>
+
+       <!-- Native Column Settings Popover (⚙) -->
+       <div t-if="state.sheet" t-att-id="ioColsPopoverId" popover="auto" class="sm-io-popover sm-io-cols-popover" role="menu" aria-label="Table columns">
+        <div class="sm-io-popover-section">
+         <div class="sm-io-popover-title">OPTIONAL COLUMNS</div>
+         <label t-foreach="optionalColumnOptions" t-as="colOpt" t-key="colOpt.key" class="sm-io-col-toggle">
+          <input type="checkbox" t-att-checked="isColVisible(colOpt.key)" t-on-change="()=&gt;this.toggleColumn(colOpt.key)"/>
+          <span t-out="colOpt.label"/>
+         </label>
+        </div>
+        <div class="sm-io-popover-section" t-if="hasManualColumnWidths">
+         <button type="button" class="sm-io-popover-item" t-on-click="resetColumnWidths">
+          <span class="sm-io-ico" data-sm-ico="refresh" aria-hidden="true"/>
+          <span>Reset column widths</span>
+         </button>
+        </div>
+       </div>
+
+       <div class="somot-entry-table-scroll" t-ref="tableScroll" t-on-scroll="updateTableScroll">
+        <table class="somot-entry-table" t-if="state.sheet" t-att-style="columnTableStyle">
+         <colgroup>
+          <col t-foreach="tableColumns" t-as="column" t-key="column.key" t-att-style="columnColStyle(column)"/>
+         </colgroup>
+         <thead>
+          <tr>
+           <th class="somot-entry-remove-heading" data-column-key="remove"><span class="visually-hidden">Remove</span></th>
+
+           <!-- ZONE 1: ITEM (Product + Unit) -->
+           <th data-column-key="product" t-att-aria-sort="sortDirection('product')">
+            <span class="sm-io-th-inner">
+             <span class="sm-io-ico" data-sm-ico="box" aria-hidden="true"/>
+             <button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('product')" title="Sort by Product" aria-label="Sort by Product">Product<i class="fa" t-att-class="sortIcon('product')" aria-hidden="true"/></button>
+             <t t-else=""><span>Product</span></t>
+            </span>
+            <span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize product column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'product')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'product')"/>
+           </th>
+
+           <th data-column-key="unit">
+            <span class="sm-io-th-inner">
+             <span title="Unit of Measure">Unit</span>
+            </span>
+            <span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize unit column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'unit')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'unit')"/>
+           </th>
+
+           <!-- ZONE 2: STOCK REFERENCE (Prev · Recv · On Hand) -->
+           <th t-if="isColVisible('previous')" class="text-end sm-io-zone-start" data-column-key="previous" title="Previous Count" t-att-aria-sort="sortDirection('previous')">
+            <span class="sm-io-th-inner is-end">
+             <button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('previous')" title="Sort by Previous Count" aria-label="Sort by Previous Count">Prev.<i class="fa" t-att-class="sortIcon('previous')" aria-hidden="true"/></button>
+             <t t-else=""><span>Prev.</span></t>
+            </span>
+            <span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize previous column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'previous')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'previous')"/>
+           </th>
+
+           <th t-if="isColVisible('received')" class="text-end" t-att-class="{'sm-io-zone-start': !isColVisible('previous')}" data-column-key="received" title="Completed receipts on the count date, up to submission; excludes order quantities and count adjustments" t-att-aria-sort="sortDirection('received')">
+            <span class="sm-io-th-inner is-end">
+             <button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('received')" title="Sort by Received" aria-label="Sort by Received">Recv.<i class="fa" t-att-class="sortIcon('received')" aria-hidden="true"/></button>
+             <t t-else=""><span>Recv.</span></t>
+            </span>
+           </th>
+
+           <th t-if="isColVisible('onhand')" class="text-end" t-att-class="{'sm-io-zone-start': !isColVisible('previous') and !isColVisible('received')}" data-column-key="onhand" title="Current physical stock in this worksheet warehouse, not all branches" t-att-aria-sort="sortDirection('onhand')">
+            <span class="sm-io-th-inner is-end">
+             <button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('onhand')" title="Sort by On Hand Now" aria-label="Sort by On Hand Now">On Hand<i class="fa" t-att-class="sortIcon('onhand')" aria-hidden="true"/></button>
+             <t t-else=""><span>On Hand</span></t>
+            </span>
+           </th>
+
+           <!-- ZONE 3: INPUT ACTIONS (Closing · Order) -->
+           <th class="text-end sm-io-zone-start sm-io-zone-input" data-column-key="closing" title="Closing Count" t-att-aria-sort="sortDirection('closing')">
+            <span class="sm-io-th-inner is-end">
+             <span class="sm-io-ico" data-sm-ico="check" aria-hidden="true"/>
+             <button t-if="isMonthly" type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('closing')" title="Sort by Closing Count" aria-label="Sort by Closing Count">Closing<i class="fa" t-att-class="sortIcon('closing')" aria-hidden="true"/></button>
+             <t t-else=""><span>Closing</span></t>
+            </span>
+            <span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize closing column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'closing')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'closing')"/>
+           </th>
+
+           <th t-if="!isMonthly" class="text-end sm-io-zone-input" data-column-key="order" title="Order Quantity">
+            <span class="sm-io-th-inner is-end">
+             <span class="sm-io-ico" data-sm-ico="receipt" aria-hidden="true"/>
+             <span>Order</span>
+            </span>
+            <span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize order column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'order')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'order')"/>
+           </th>
+
+           <!-- ZONE 4: OPTIONAL COST / VALUATION -->
+           <t t-if="costPreview and !isMonthly">
+            <th t-if="isColVisible('average')" class="text-end sm-io-zone-start" data-column-key="average" title="Average Historical Cost">
+             <span class="sm-io-th-inner is-end"><span>Avg. Cost</span></span>
+             <span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize average column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'average')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'average')"/>
+            </th>
+            <th t-if="isColVisible('cogs')" class="text-end" t-att-class="{'sm-io-zone-start': !isColVisible('average')}" data-column-key="cogs" title="Estimated COGS">
+             <span class="sm-io-th-inner is-end"><span>Est. COGS</span></span>
+             <span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize cogs column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'cogs')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'cogs')"/>
+            </th>
+           </t>
+
+           <t t-if="isMonthly and state.sheet.closing.can_review">
+            <th class="text-end sm-io-zone-start" data-column-key="unitcost" t-att-aria-sort="sortDirection('unitcost')">
+             <span class="sm-io-th-inner is-end">
+              <button type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('unitcost')" title="Sort by Unit Cost" aria-label="Sort by Unit Cost">Unit Cost<i class="fa" t-att-class="sortIcon('unitcost')" aria-hidden="true"/></button>
+             </span>
+             <span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize unitcost column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'unitcost')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'unitcost')"/>
+            </th>
+            <th class="text-end" data-column-key="value" t-att-aria-sort="sortDirection('value')">
+             <span class="sm-io-th-inner is-end">
+              <button type="button" class="somot-entry-sort" t-on-click="()=&gt;this.sortBy('value')" title="Sort by Value" aria-label="Sort by Value">Value<i class="fa" t-att-class="sortIcon('value')" aria-hidden="true"/></button>
+             </span>
+             <span class="somot-entry-column-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize value column" title="Drag to resize column" t-on-pointerdown="ev=&gt;this.startColumnResize(ev,'value')" t-on-keydown="ev=&gt;this.resizeColumnKey(ev,'value')"/>
+            </th>
+           </t>
+
+           <!-- Trailing ⚙ Column Settings Header Cell (Matches PO Form) -->
+           <th class="sm-io-gear-cell" data-column-key="gear">
+            <button type="button" class="sm-io-gear-btn" t-att-popovertarget="ioColsPopoverId" popovertargetaction="toggle" aria-label="Customize columns" title="Customize columns">
+             <span class="sm-io-ico" data-sm-ico="gear" aria-hidden="true"/>
+            </button>
+           </th>
+          </tr>
+         </thead>
+
+         <tbody>
+          <tr t-foreach="visibleLines" t-as="line" t-key="line.id" t-att-data-product-id="line.product_id" t-att-class="{'is-counted':line.counted}">
+           <td class="somot-entry-remove-cell">
+            <button t-if="!locked and !isMonthly" type="button" class="btn btn-link somot-entry-remove" t-on-click="()=&gt;this.removeLine(line)" t-att-disabled="state.busy" t-att-title="'Remove '+line.name" t-att-aria-label="'Remove '+line.name"><i class="fa fa-trash-o"/></button>
+           </td>
+
+           <!-- ZONE 1: Product + Unit -->
+           <td class="sm-io-product-cell" t-att-title="line.name"><strong t-out="line.name"/></td>
+           <td class="sm-io-unit-cell" t-att-title="line.new_product_uom ? 'Refresh list to update to ' + line.new_product_uom : (line.previous_count_unit ? 'Previous unit: ' + line.previous_count_unit : line.uom)">
+            <span class="sm-io-unit-tag" t-att-class="{'somot-entry-unit-changed':line.previous_count_unit || line.new_product_uom}" t-out="line.uom"/>
+           </td>
+
+           <!-- ZONE 2: Stock Reference -->
+           <td t-if="isColVisible('previous')" class="text-end is-num sm-io-ref-cell sm-io-zone-start" t-att-title="line.previous_qty!==false ? number(line.previous_qty) + ' ' + (line.previous_uom || '') : 'No previous count'">
+            <t t-if="line.previous_qty!==false"><span t-att-class="{'is-zero': !line.previous_qty}" t-out="number(line.previous_qty)"/></t>
+            <span t-else="" class="is-zero">—</span>
+           </td>
+
+           <td t-if="isColVisible('received')" class="text-end is-num sm-io-ref-cell" t-att-class="{'sm-io-zone-start': !isColVisible('previous')}">
+            <span t-att-class="{'is-zero': !line.received_qty}" t-out="number(line.received_qty)"/>
+           </td>
+
+           <td t-if="isColVisible('onhand')" class="text-end is-num sm-io-ref-cell sm-io-onhand-cell" t-att-class="{'sm-io-zone-start': !isColVisible('previous') and !isColVisible('received')}">
+            <span t-att-class="{'is-zero': !line.on_hand_qty}" t-out="number(line.on_hand_qty)"/>
+           </td>
+
+           <!-- ZONE 3: Input Actions -->
+           <td class="sm-io-zone-start sm-io-input-cell">
+            <small class="text-muted" t-if="line.count_disabled &amp;&amp; !line.counted">Order only</small>
+            <input t-else="" class="somot-entry-qty" type="number" min="0" step="any" inputmode="decimal" placeholder="—" t-att-value="line.counted?line.count_qty:''" t-att-disabled="locked || state.busy" t-on-change="ev=&gt;this.setCount(line,ev)" t-on-keydown="focusNext" t-att-aria-label="'Closing count: '+line.name"/>
+           </td>
+
+           <td t-if="!isMonthly" class="sm-io-input-cell">
+            <small class="text-muted" t-if="line.count_only &amp;&amp; !line.order_qty">Count only</small>
+            <input t-else="" class="somot-entry-qty" type="number" min="0" step="any" inputmode="decimal" t-att-value="line.order_qty || ''" placeholder="0" t-att-disabled="locked || state.busy" t-on-change="ev=&gt;this.setOrder(line,ev)" t-on-keydown="focusNext" t-att-aria-label="'Order quantity: '+line.name"/>
+           </td>
+
+           <!-- ZONE 4: Optional Cost / Valuation -->
+           <t t-if="costPreview and !isMonthly">
+            <td t-if="isColVisible('average')" class="text-end is-num sm-io-ref-cell sm-io-zone-start">
+             <span t-att-class="{'is-zero': line.historical_cost?.unit_cost == null}" t-att-title="line.historical_cost?.unit_cost == null ? 'Missing historical unit cost' : undefined" t-out="line.historical_cost?.unit_cost != null?number(line.historical_cost.unit_cost):'—'"/>
+            </td>
+            <td t-if="isColVisible('cogs')" class="text-end is-num sm-io-ref-cell" t-att-class="{'sm-io-zone-start': !isColVisible('average')}">
+             <span t-att-class="{'is-zero': line.historical_cost?.estimated_cogs == null}" t-att-title="line.historical_cost?.estimated_cogs == null ? 'Insufficient data for estimated COGS' : undefined" t-out="line.historical_cost?.estimated_cogs != null?number(line.historical_cost.estimated_cogs):'—'"/>
+            </td>
+           </t>
+
+           <t t-if="showsMonthlyCosts">
+            <td class="sm-io-zone-start sm-io-input-cell">
+             <input class="somot-entry-qty" type="number" min="0" step="any" t-att-value="line.unit_cost" t-att-disabled="!canReview || state.busy" t-on-change="ev=&gt;this.setCost(line,ev)" t-on-keydown="focusNext" t-att-aria-label="'Unit cost: '+line.name"/>
+            </td>
+            <td class="text-end is-num sm-io-val-cell" t-out="number(line.count_qty*(line.unit_cost || 0))"/>
+           </t>
+
+           <!-- Trailing spacer cell aligned under ⚙ -->
+           <td class="sm-io-gear-cell"/>
+          </tr>
+
+          <tr t-if="!visibleLines.length">
+           <td t-att-colspan="tableColumns.length" class="somot-entry-empty is-inline">No items match the current filters.</td>
+          </tr>
+         </tbody>
+        </table>
+
+        <!-- Empty Opening State -->
+        <div t-else="" class="somot-entry-empty">
+         <div class="sm-io-empty-icon"><span class="sm-io-ico" data-sm-ico="box" aria-hidden="true"/></div>
+         <h2>Count stock. Order what you need.</h2>
+         <p>Review your branch, warehouse, and date in Worksheet Details, then click <strong>Create Worksheet</strong> or <strong>Continue Draft</strong> at the top right.</p>
+        </div>
+       </div>
+      </div>
+
+      <!-- Sticky Bottom Card Footer -->
+      <footer class="sm-io-table-footer somot-entry-grid-footer">
+       <div class="sm-io-footer-note">
+        <t t-if="isMonthly">Monthly Closing · Count every item · Blank = not counted · 0 = no stock · Accountant reviews costs before posting</t>
+        <t t-else="">Choose a group to add its products · Blank = not counted · 0 = counted and empty · Only positive order quantities are sent.</t>
+       </div>
+       <div class="sm-io-footer-totals" t-if="state.sheet">
+        <span class="sm-io-total-item">Counted: <strong t-out="counted"/><t t-if="isMonthly"> / <t t-out="lines.length"/></t></span>
+        <span t-if="!isMonthly" class="sm-io-total-item">To Order: <strong t-att-class="{'is-accent': ordered &gt; 0}" t-out="ordered"/></span>
+        <span t-if="isMonthly and state.sheet.closing.can_review" class="sm-io-total-item">Reviewed Value: <strong t-out="number(closingValue)"/></span>
+       </div>
+      </footer>
+     </div>
+    </main>
+
+   </div>
+  </div>
+
+  <!-- ====================================================================
+       A4 PHYSICAL INVENTORY COUNT SHEET PREVIEW & PRINT MODAL
+       ==================================================================== -->
+  <div t-if="state.printModal.open" class="sm-io-print-backdrop" t-on-click.self="closePrintModal" role="dialog" aria-modal="true" aria-label="Print A4 Inventory Count Sheet">
+   <section class="sm-io-print-modal">
+    <header class="sm-io-print-head">
+     <div>
+      <h2>Physical Inventory Count Sheet (A4)</h2>
+      <p>Print on A4 paper for physical shelf counting, then enter written numbers directly back into Inventory &amp; Order.</p>
+     </div>
+     <button type="button" class="sm-io-print-close" aria-label="Close print preview" t-on-click="closePrintModal">&#215;</button>
+    </header>
+
+    <div class="sm-io-print-toolbar">
+     <div class="sm-io-print-ctrl">
+      <span class="sm-io-print-lbl">Item List</span>
+      <div class="sm-io-print-seg" role="group" aria-label="Item source">
+       <button t-if="state.sheet and lines.length" type="button" t-att-class="state.printModal.source === 'worksheet' ? 'is-active' : ''" t-on-click="()=&gt;this.setPrintSource('worksheet')">
+        Worksheet (<t t-out="lines.length"/>)
+       </button>
+       <button type="button" t-att-class="state.printModal.source === 'catalog' ? 'is-active' : ''" t-on-click="()=&gt;this.setPrintSource('catalog')">
+        <t t-out="(state.sheet ? isMonthly : state.scope === 'monthly') ? 'Monthly Scope' : 'Daily Scope'"/>
+       </button>
+       <button type="button" t-att-class="state.printModal.source === 'all' ? 'is-active' : ''" t-on-click="()=&gt;this.setPrintSource('all')">
+        All Catalog
+       </button>
+      </div>
+     </div>
+
+     <div class="sm-io-print-ctrl is-grow">
+      <span class="sm-io-print-lbl">Categories</span>
+      <Dropdown state="printCatDropdown" position="'bottom-start'" menuClass="'sm-luma-menu sm-sel-menu sm-io-mcat-menu'">
+       <button type="button" class="sm-sel-trigger sm-io-print-sel" t-att-title="printCategoryTriggerTitle" aria-label="Select categories to print">
+        <span class="sm-sel-trigger-text" t-out="printCategoryTriggerLabel"/>
+        <svg class="sm-sel-trigger-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+         <polyline points="4 6 8 10 12 6"/>
+        </svg>
+       </button>
+       <t t-set-slot="content">
+        <div class="sm-io-mcat-panel" t-on-click.stop="()=&gt;{}">
+         <div class="sm-io-mcat-head">
+          <span class="sm-io-popover-title">PRINT CATEGORIES</span>
+          <div class="sm-io-mcat-links">
+           <button type="button" class="sm-io-mcat-link" t-on-click.stop="selectAllPrintCategories">Select all</button>
+           <span class="sm-io-mcat-sep">&#183;</span>
+           <button type="button" class="sm-io-mcat-link" t-on-click.stop="clearPrintCategories">Clear</button>
+          </div>
+         </div>
+         <div t-if="printCategoryEntries.length &gt;= 6" class="sm-io-mcat-search">
+          <input type="text" placeholder="Search categories…" t-att-value="state.printModal.catSearch" t-on-input="onPrintCatSearchInput" t-on-click.stop="()=&gt;{}" aria-label="Search categories"/>
+         </div>
+         <div class="sm-io-mcat-list" role="listbox" aria-multiselectable="true">
+          <button t-foreach="filteredPrintCategoryEntries" t-as="cat" t-key="cat.value" type="button" class="sm-io-mcat-row" t-att-class="{'is-checked': isPrintCategorySelected(cat.value)}" role="option" t-att-aria-selected="isPrintCategorySelected(cat.value)" t-att-title="cat.value" t-on-click.stop="()=&gt;this.togglePrintCategory(cat.value)">
+           <span class="sm-io-mcat-box" aria-hidden="true">
+            <svg t-if="isPrintCategorySelected(cat.value)" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+           </span>
+           <span class="sm-io-mcat-name" t-out="cat.name"/>
+           <span class="sm-io-mcat-cnt" t-out="cat.count"/>
+          </button>
+          <div t-if="!filteredPrintCategoryEntries.length" class="sm-io-mcat-empty">No matching categories</div>
+         </div>
+         <div class="sm-io-mcat-foot">
+          <span class="sm-io-mcat-foot-meta"><strong t-out="printFilteredLines.length"/> items</span>
+          <button type="button" class="sm-io-btn sm-io-btn-secondary sm-io-mcat-done" t-on-click.stop="()=&gt;this.printCatDropdown.close()">Done</button>
+         </div>
+        </div>
+       </t>
+      </Dropdown>
+     </div>
+
+     <div class="sm-io-print-ctrl">
+      <span class="sm-io-print-lbl">Count Mode</span>
+      <div class="sm-io-print-seg" role="group" aria-label="Count mode">
+       <button type="button" t-att-class="!state.printModal.showReference ? 'is-active' : ''" t-on-click="()=&gt;this.state.printModal.showReference = false">
+        Blind Count
+       </button>
+       <button type="button" t-att-class="state.printModal.showReference ? 'is-active' : ''" t-on-click="()=&gt;this.state.printModal.showReference = true">
+        With Reference
+       </button>
+      </div>
+     </div>
+
+     <div class="sm-io-print-ctrl is-sm">
+      <span class="sm-io-print-lbl">Extra Rows</span>
+      <SomotSelect
+       value="state.printModal.blankRows"
+       options="printBlankRowOptions"
+       ariaLabel="'Extra blank rows'"
+       triggerClass="'sm-io-print-sel'"
+       position="'bottom-end'"
+       searchable="false"
+       onChange="(val) =&gt; this.setPrintBlankRows(val)"/>
+     </div>
     </div>
-    <footer class="somot-entry-panel-actions" t-att-class="{'is-opening':!state.sheet}">
-     <t t-if="!state.sheet"><button class="btn btn-primary w-100" t-on-click="()=&gt;this.openSheet('new')" t-att-disabled="state.busy || !state.company">Create Worksheet</button><button class="btn btn-outline-primary w-100" t-on-click="()=&gt;this.openSheet('continue')" t-att-disabled="state.busy || !state.company">Continue Draft</button></t>
-     <t t-elif="isMonthly and state.sheet.closing.state==='posted'"><span class="text-success"><i class="fa fa-check-circle me-1"/>Inventory valuation posted</span></t>
-     <t t-elif="isMonthly and locked and canReview"><button class="btn btn-outline-primary" t-on-click="save" t-att-disabled="state.busy">Save Review</button><button class="btn btn-primary" t-on-click="closeMonthly" t-att-disabled="state.busy || !state.sheet.closing.reviewed">Close Inventory</button><button class="btn btn-light" t-on-click="returnMonthly" t-att-disabled="state.busy">Return for Correction</button></t>
-     <t t-elif="!locked"><button class="btn btn-outline-primary" t-on-click="save" t-att-disabled="state.busy">Save Draft</button><button class="btn btn-primary" t-on-click="submit" t-att-disabled="state.busy"><t t-out="!isMonthly and ordered ? 'Request Order' : 'Submit Count'"/></button></t>
-     <span t-else="" class="text-success"><i class="fa fa-check-circle me-1"/>Inventory submitted</span>
+
+    <div class="sm-io-print-stage">
+     <div t-if="state.printModal.loading" class="sm-io-print-loading" role="status">
+      Preparing A4 count sheet…
+     </div>
+     <div t-else="" class="sm-io-a4-paper">
+      <iframe t-ref="printPreviewFrame" class="sm-io-a4-iframe" title="A4 Physical Inventory Count Sheet Preview" t-att-srcdoc="printPreviewHtml"/>
+     </div>
+    </div>
+
+    <footer class="sm-io-print-foot">
+     <div class="sm-io-print-meta">
+      <strong><t t-out="printFilteredLines.length"/> items</strong>
+      <span>&#183; ~<t t-out="printEstimatedPages"/> A4 page<t t-if="printEstimatedPages &gt; 1">s</t> &#183; A4 Portrait (210 &#215; 297 mm)</span>
+     </div>
+     <div class="sm-io-print-actions">
+      <button type="button" class="sm-io-btn sm-io-btn-secondary" t-on-click="closePrintModal">Close</button>
+      <button type="button" class="sm-io-btn sm-io-btn-primary" t-on-click="printCountSheetNow" t-att-disabled="state.printModal.loading">
+       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 6 2 18 2 18 9"/>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8" rx="1"/>
+       </svg>
+       <span>Print A4 Sheet</span>
+      </button>
+     </div>
     </footer>
-   </aside>
+   </section>
   </div>
  </div>
 </t>

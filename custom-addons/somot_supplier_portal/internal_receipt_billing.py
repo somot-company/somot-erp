@@ -1,4 +1,4 @@
-from odoo import models, Command, _
+from odoo import api, models, Command, _
 from odoo.exceptions import UserError
 from odoo.tools.float_utils import float_compare
 
@@ -109,3 +109,71 @@ class RetryPurchase(models.Model):
                 order.check_access('write')
                 order.sudo().with_company(order.company_id)._somot_post_received_internal_bill()
         return result
+
+
+class InternalSaleOrderLine(models.Model):
+    _inherit = 'sale.order.line'
+
+    def _somot_linked_branch_po_line(self):
+        self.ensure_one()
+        pl = self.sudo().auto_purchase_line_id
+        if not pl:
+            return pl
+        po = pl.order_id
+        order = self.order_id
+        if (order.company_id.somot_pnl_analytic_id
+                and order.company_id.root_id != po.company_id.root_id
+                and order.company_id.partner_id.commercial_partner_id == po.partner_id.commercial_partner_id):
+            return pl
+        return self.env['purchase.order.line']
+
+    @api.depends('auto_purchase_line_id.qty_received')
+    def _compute_qty_to_invoice(self):
+        super()._compute_qty_to_invoice()
+        precision = self.env['decimal.precision'].precision_get('Product Unit')
+        for line in self:
+            if line.state != 'sale' or line.display_type:
+                continue
+            pl = line._somot_linked_branch_po_line()
+            if not pl:
+                continue
+            received = pl.product_uom_id._compute_quantity(pl.qty_received, line.product_uom_id)
+            qty = received - line.qty_invoiced
+            line.qty_to_invoice = qty if float_compare(qty, 0.0, precision_digits=precision) > 0 else 0.0
+
+
+class InternalSaleOrder(models.Model):
+    _inherit = 'sale.order'
+
+    def _is_somot_cwh_branch_sale(self):
+        self.ensure_one()
+        po = self.sudo().auto_purchase_order_id
+        if not po or not self.company_id.somot_pnl_analytic_id:
+            return False
+        return (
+            self.company_id.root_id != po.company_id.root_id
+            and self.company_id.partner_id.commercial_partner_id == po.partner_id.commercial_partner_id
+        )
+
+    def _get_invoiceable_lines(self, final=False):
+        lines = super()._get_invoiceable_lines(final=final)
+        precision = self.env['decimal.precision'].precision_get('Product Unit')
+        keep = self.env['sale.order.line']
+        for line in lines:
+            pl = line._somot_linked_branch_po_line()
+            if pl:
+                received = pl.product_uom_id._compute_quantity(pl.qty_received, line.product_uom_id)
+                if float_compare(received - line.qty_invoiced, 0.0, precision_digits=precision) <= 0:
+                    continue
+            keep |= line
+        return keep
+
+    def _create_invoices(self, grouped=False, final=False, date=None):
+        cwh_orders = self.filtered(lambda o: o._is_somot_cwh_branch_sale())
+        if cwh_orders:
+            cwh_orders.order_line.invalidate_recordset(['qty_invoiced', 'qty_to_invoice'])
+            cwh_orders.order_line._compute_qty_invoiced()
+            cwh_orders.order_line._compute_qty_to_invoice()
+            if not cwh_orders._get_invoiceable_lines(final=final):
+                raise UserError(_('There is nothing left to invoice. All quantities received by the branch have already been billed.'))
+        return super()._create_invoices(grouped=grouped, final=final, date=date)

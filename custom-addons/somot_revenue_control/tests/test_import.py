@@ -581,7 +581,8 @@ class TestOcaRevenueSourceLink(TransactionCase):
         mapping,row=self._firebase_fixture()
         source=self.env['somot.revenue.firebase.source']._stage(row,mapping)
         wizard=self.env['somot.revenue.firebase.sync'].create({'company_id':self.root.id,'branch_id':self.branch.id,
-            'date_from':row['date'],'date_to':row['date'],'preview_complete':True,'preview_scope':'%s:%s:%s' % (self.branch.id,row['date'],row['date']),'preview_source_ids':[Command.set(source.ids)]})
+            'date_from':row['date'],'date_to':row['date'],'preview_complete':True,'preview_source_ids':[Command.set(source.ids)]})
+        wizard.preview_scope=wizard._preview_scope_key(source)
         action=wizard.action_import_preview()
         self.assertEqual(action['res_model'],'somot.revenue.day')
         self.assertEqual(action['res_id'],source.day_id.id)
@@ -819,3 +820,126 @@ class TestFirebaseBatchSync(TransactionCase):
             'company_id':head.id,'company_ids':[Command.set(head.ids)],
             'group_ids':[Command.link(self.env.ref('account.group_account_user').id)]})
         with self.assertRaises(UserError):wizard.with_user(user).with_context(allowed_company_ids=head.ids)._sync_wizard_context()
+
+    def _single_sync(self):
+        wizard, mapping, other, fetch = self._all_sync_fixture()
+        wizard.write({'sync_scope':'single', 'branch_id':mapping.branch_id.id})
+        today = fetch(mapping.source_name)[0]
+        earlier = dict(today, _document_id='EARLIER', date='2098-12-22')
+        return wizard, mapping, today, earlier
+
+    def _preview_rows(self, wizard, rows):
+        with patch('odoo.addons.somot_revenue_control.models.firebase_sync.fetch_sales', return_value=rows) as fetch:
+            wizard.action_preview()
+            return fetch
+
+    def test_firebase_lookback_boundary_retries_and_new_wizard(self):
+        wizard, mapping, today, earlier = self._single_sync()
+        rows = [today, earlier, dict(earlier)]
+        fetch = self._preview_rows(wizard, rows)
+        fetch.assert_called_once_with(mapping.source_name, '2098-12-22', '2099-01-05')
+        first = wizard.preview_source_ids
+        self.assertEqual(len(first), 2)
+        self.assertEqual(first.filtered('late_arrival').document_id, 'EARLIER')
+        self.assertIn('1 earlier', wizard.lookback_note)
+        self.assertFalse(first.day_id)
+        self._preview_rows(wizard, rows)
+        self.assertEqual(first, wizard.preview_source_ids)
+        reopened = self.env[wizard._name].create(dict(company_id=self.root.id, branch_id=self.branch.id,
+                                                      date_from=wizard.date_from, date_to=wizard.date_to))
+        self._preview_rows(reopened, rows)
+        self.assertEqual(first, reopened.preview_source_ids)
+        reopened.action_import_preview()
+        original = (first.day_id.ids, first.management_ids.ids, first.day_id.expectation_ids.ids)
+        self.assertEqual([len(ids) for ids in original], [2, 2, 6])
+        wizard.action_import_preview()
+        self._preview_rows(wizard, rows)
+        self.assertEqual(wizard.preview_source_ids.document_id, today['_document_id'])
+        wizard.action_import_preview()
+        self.assertEqual((first.day_id.ids, first.management_ids.ids, first.day_id.expectation_ids.ids), original)
+        self.assertFalse(first.day_id.account_move_id)
+
+    def test_firebase_lookback_only_missing_channel_confirms(self):
+        wizard, mapping, today, earlier = self._single_sync()
+        Source = self.env['somot.revenue.firebase.source']
+        sibling_row = dict(earlier, _document_id='SIBLING', channelId='foodpanda')
+        sibling = Source._stage(sibling_row, mapping)
+        sibling.action_import()
+        day = sibling.day_id
+        prior_pending = Source._stage(dict(earlier, date='2098-12-23', _document_id='PREV'), mapping)
+        self._preview_rows(wizard, [earlier, sibling_row])
+        self.assertEqual(wizard.preview_source_ids.document_id, 'EARLIER')
+        wizard.action_import_preview()
+        self.assertEqual(wizard.preview_source_ids.day_id, day)
+        self.assertEqual(len(day.firebase_source_ids), 2)
+        self.assertEqual(day.management_ids.source_id, wizard.preview_source_ids)
+        self.assertFalse(sibling.reviewed or prior_pending.reviewed)
+        self.assertEqual(prior_pending.state, 'preview')
+        self.assertFalse(day.account_move_id)
+
+    def test_firebase_lookback_preserves_changed_missing_and_reviewed(self):
+        wizard, mapping, today, earlier = self._single_sync()
+        Source = self.env['somot.revenue.firebase.source']
+        source = Source._stage(earlier, mapping)
+        source.action_confirm_management()
+        source.day_id.state = 'partial'
+        raw = source.source_json
+        self._preview_rows(wizard, [today, dict(earlier, financials=dict(earlier['financials'], gross=160)),
+                                    dict(earlier, channelId='foodpanda', _document_id='LATE_FP')])
+        self.assertIn('source changed', wizard.lookback_note)
+        self.assertIn('existing day needs review', wizard.lookback_note)
+        self.assertEqual(wizard.preview_source_ids.document_id, today['_document_id'])
+        self._preview_rows(wizard, [today])
+        self.assertEqual(source.source_json, raw)
+        self.assertEqual(source.state, 'imported')
+        self.assertTrue(source.reviewed)
+        self.assertFalse(source.incoming_json)
+        self.assertEqual(source.management_ids.expected_receipts, 100)
+
+    def test_firebase_lookback_ambiguous_ids_and_aliases(self):
+        wizard, mapping, today, earlier = self._single_sync()
+        alias = self.env['somot.revenue.branch.map'].create(dict(company_id=self.root.id,
+            branch_id=mapping.branch_id.id, analytic_id=mapping.analytic_id.id, source_name='Same outlet'))
+        duplicate = dict(earlier, _document_id='OTHER_ID', branchId=alias.source_name)
+        def fetch(name, *args):
+            return [today, earlier] if name == mapping.source_name else [duplicate]
+        with patch('odoo.addons.somot_revenue_control.models.firebase_sync.fetch_sales',side_effect=fetch):
+            wizard.action_preview()
+        self.assertIn('conflicting IDs', wizard.lookback_note)
+        self.assertEqual(wizard.preview_source_ids.document_id, today['_document_id'])
+        self.assertEqual(self.env['somot.revenue.firebase.source'].search_count([('company_id','=',self.root.id)]),1)
+
+    def test_firebase_lookback_rejects_scope_and_stale_data(self):
+        wizard, mapping, today, earlier = self._single_sync()
+        with self.assertRaises(UserError):
+            self._preview_rows(wizard, [today, dict(earlier, date='2098-12-21')])
+        self.assertFalse(wizard.preview_complete)
+        self._preview_rows(wizard, [earlier])
+        updated = dict(earlier, financials=dict(earlier['financials'], net=110, gross=110),
+                       paymentMethods=dict(earlier['paymentMethods'], cash=40))
+        self.env['somot.revenue.firebase.source']._stage(updated, mapping)
+        with self.assertRaises(UserError):
+            wizard.action_import_preview()
+        self.assertFalse(wizard.preview_source_ids.day_id)
+
+    def test_firebase_lookback_older_pending_not_confirmed_and_tamper_rejected(self):
+        wizard, mapping, today, earlier = self._single_sync()
+        source = self.env['somot.revenue.firebase.source']._stage(earlier, mapping)
+        self._preview_rows(wizard, [earlier, today])
+        self.assertNotIn(source, wizard.preview_source_ids)
+        wizard.preview_source_ids |= source
+        with self.assertRaises(UserError):
+            wizard.action_import_preview()
+        self.assertFalse(source.day_id)
+
+    def test_firebase_lookback_does_not_assume_deleted_current_records(self):
+        wizard, mapping, today, earlier = self._single_sync()
+        self._preview_rows(wizard, [earlier, today])
+        late = wizard.preview_source_ids.filtered('late_arrival')
+        current = wizard.preview_source_ids - late
+        self._preview_rows(wizard, [])
+        self.assertEqual(late.state, 'preview')
+        self.assertEqual(current.state, 'missing')
+        with self.assertRaises(UserError):
+            wizard.action_import_preview()
+        self.assertFalse(late.day_id)

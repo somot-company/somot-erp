@@ -1,0 +1,745 @@
+/* ============================================================================
+   SO MOT REUI LUMA — MASTER POPUP & NESTED SUB-POPOVER LAYER (CSS MẸ DUY NHẤT)
+   Single source of truth for ALL HTML overlays, dropdowns, sub-popovers,
+   autocompletes, SelectMenus, SearchBar accordions, Field Selectors,
+   Tree Editors (Add Custom Filter), and custom workspace popovers.
+   ============================================================================ */
+
+@if $o-webclient-color-scheme == bright {
+ body.somot-shell-active {
+  --sm-pop-bg: #FFFFFF;
+  --sm-pop-subtle: #F8F8F8;
+  --sm-pop-hover: #F4F4F2;
+  --sm-pop-active: #EFEFED;
+  --sm-pop-border: #E6E6E3;
+  --sm-pop-divider: #EFEFED;
+  --sm-pop-ink: #161816;
+  --sm-pop-muted: #6F6F6B;
+  --sm-pop-shadow: 0 10px 28px rgba(22, 24, 22, 0.09), 0 2px 6px rgba(22, 24, 22, 0.04);
+  --sm-pop-shadow-nested: 0 18px 44px rgba(22, 24, 22, 0.14), 0 3px 8px rgba(22, 24, 22, 0.05);
+  --sm-pop-r-sm: 14px;
+  --sm-pop-r-md: 16px;
+  --sm-pop-r-lg: 20px;
+  --sm-pop-r-item: 10px;
+  --sm-pop-font: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* --------------------------------------------------------------------------
+     1. TIER 1 — ALL DROPDOWN MENUS, SUB-MENUS & SELECT MENUS
+        Covers native Odoo .o-dropdown--menu, .dropdown-menu, .o_select_menu_menu,
+        and custom .sf-v3-desk-column-menu under one unified ReUI Luma grammar.
+     -------------------------------------------------------------------------- */
+  :is(.o-dropdown--menu, .dropdown-menu, .sf-v3-desk-column-menu):not(.o-simulateDarkTheme):not(.sm-rc-popover-menu):not(.o_search_bar_menu):not(.o-mail-DiscussSystray):not(.o_switch_company_menu_dropdown):not(.somot-user-profile-menu):not(.o_time_picker_dropdown) {
+   background: var(--sm-pop-bg) !important;
+   border: 1px solid var(--sm-pop-border) !important;
+   border-radius: var(--sm-pop-r-md) !important;
+   box-shadow: var(--sm-pop-shadow) !important;
+   color: var(--sm-pop-ink) !important;
+   font-family: var(--sm-pop-font) !important;
+   font-size: 13px !important;
+   line-height: 18px;
+   padding: 6px !important;
+   scrollbar-width: thin;
+   scrollbar-color: rgba(22, 24, 22, 0.16) transparent;
+
+   &::-webkit-scrollbar { width: 5px; height: 5px; }
+   &::-webkit-scrollbar-track { background: transparent; }
+   &::-webkit-scrollbar-thumb { background: rgba(22, 24, 22, 0.16); border-radius: 999px; }
+
+   :is(.dropdown-item, .o-dropdown-item, .o_menu_item, .o_select_menu_item, .ui-menu-item-wrapper, .sm-form-overflow-action .btn) {
+    font-family: var(--sm-pop-font) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 18px !important;
+    min-height: 32px;
+    padding: 6px 10px !important;
+    border-radius: var(--sm-pop-r-item) !important;
+    color: var(--sm-pop-ink) !important;
+    box-shadow: none !important;
+    transition: background-color 120ms ease, color 120ms ease;
+
+    > span,
+    > div {
+     font-family: var(--sm-pop-font) !important;
+     font-size: 13px !important;
+     font-weight: inherit !important;
+     line-height: 18px !important;
+    }
+
+    &:hover:not(:disabled),
+    &:focus-visible:not(:disabled),
+    &.focus:not(:disabled) {
+     background: var(--sm-pop-hover) !important;
+     color: var(--sm-pop-ink) !important;
+     outline: none !important;
+    }
+
+    &.selected,
+    &.active,
+    &[aria-selected="true"] {
+     background: var(--sm-pop-active) !important;
+     color: var(--sm-pop-ink) !important;
+     font-weight: 700 !important;
+    }
+
+    &:is(.btn-danger, .text-danger, .is-logout) {
+     color: #B82E3D !important;
+
+     &:hover:not(:disabled),
+     &:focus-visible:not(:disabled),
+     &.focus:not(:disabled) {
+      background: #FCECEF !important;
+      color: #B82E3D !important;
+     }
+    }
+   }
+
+   .dropdown-divider,
+   hr {
+    border-color: var(--sm-pop-divider) !important;
+    margin: 5px 4px !important;
+    opacity: 1 !important;
+   }
+
+   .dropdown-header {
+    padding: 6px 10px 4px !important;
+    color: var(--sm-pop-muted) !important;
+    font-family: var(--sm-pop-font) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+   }
+  }
+
+  /* --------------------------------------------------------------------------
+     2. AUTOCOMPLETE & SELECT MENU (Tier 1A — Searchable Sub-Dropdowns)
+     -------------------------------------------------------------------------- */
+  .o-autocomplete--dropdown-menu {
+   background: var(--sm-pop-bg) !important;
+   border: 1px solid var(--sm-pop-border) !important;
+   border-radius: var(--sm-pop-r-sm) !important;
+   box-shadow: var(--sm-pop-shadow-nested) !important;
+   padding: 5px !important;
+   font-family: var(--sm-pop-font) !important;
+
+   :is(.dropdown-item, .o-dropdown-item, .ui-menu-item-wrapper) {
+    font-family: var(--sm-pop-font) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 18px !important;
+    min-height: 30px;
+    padding: 6px 10px !important;
+    border-radius: 9px !important;
+    color: var(--sm-pop-ink) !important;
+
+    &:hover,
+    &.ui-state-active,
+    &.focus {
+     background: var(--sm-pop-hover) !important;
+     color: var(--sm-pop-ink) !important;
+    }
+   }
+
+   .o_m2o_dropdown_option > a,
+   .o_m2o_start_typing > a {
+    color: var(--sm-pop-muted) !important;
+    font-weight: 700 !important;
+   }
+  }
+
+  .o_select_menu_menu {
+   border-radius: var(--sm-pop-r-md) !important;
+   box-shadow: var(--sm-pop-shadow-nested) !important;
+   padding: 6px !important;
+
+   .o_select_menu_searchbox {
+    background: var(--sm-pop-bg) !important;
+    top: -6px !important;
+    padding: 2px 2px 6px !important;
+    border-bottom: 1px solid var(--sm-pop-divider);
+    margin-bottom: 4px;
+
+    &:before {
+     left: 12px !important;
+     top: calc(50% - 2px) !important;
+     color: var(--sm-pop-muted) !important;
+     font-size: 12px !important;
+    }
+
+    input.o_select_menu_input {
+     height: 34px !important;
+     min-height: 34px !important;
+     padding: 0 10px 0 30px !important;
+     border: 1px solid var(--sm-pop-border) !important;
+     border-radius: 10px !important;
+     background: var(--sm-pop-subtle) !important;
+     color: var(--sm-pop-ink) !important;
+     font-family: var(--sm-pop-font) !important;
+     font-size: 13px !important;
+     font-weight: 600 !important;
+
+     &:focus {
+      background: var(--sm-pop-bg) !important;
+      border-color: var(--sm-pop-ink) !important;
+      box-shadow: 0 0 0 2px rgba(22, 24, 22, 0.07) !important;
+      outline: none !important;
+     }
+    }
+   }
+
+   .o_select_menu_group {
+    background: var(--sm-pop-bg) !important;
+    color: var(--sm-pop-muted) !important;
+    font-family: var(--sm-pop-font) !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    padding: 6px 10px 3px !important;
+    letter-spacing: 0.01em;
+   }
+  }
+
+  /* --------------------------------------------------------------------------
+     3. TIER 2 — ALL ODOO .o_popover SUB-POPOVERS (Previously only had radius!)
+        Covers ModelFieldSelectorPopover, Help/Info popovers, Nested Popovers
+        above modals & dropdowns (excludes DateTimePicker & DarkTheme).
+     -------------------------------------------------------------------------- */
+  .o_popover:not(.o-dropdown--menu):not(.o-simulateDarkTheme):not(:has(.o_datetime_picker)) {
+   background: var(--sm-pop-bg) !important;
+   border: 1px solid var(--sm-pop-border) !important;
+   border-radius: var(--sm-pop-r-lg) !important;
+   box-shadow: var(--sm-pop-shadow-nested) !important;
+   color: var(--sm-pop-ink) !important;
+   font-family: var(--sm-pop-font) !important;
+   font-size: 13px;
+   overflow: hidden;
+  }
+
+  /* Nested Odoo ModelFieldSelectorPopover (Field Tree inside Add Custom Filter) */
+  .o_model_field_selector_popover {
+   width: 296px !important;
+   max-width: calc(100vw - 24px);
+   max-height: 48vh !important;
+   background: var(--sm-pop-bg) !important;
+   color: var(--sm-pop-ink) !important;
+   font-family: var(--sm-pop-font) !important;
+
+   > .border-bottom {
+    background: var(--sm-pop-subtle) !important;
+    border-bottom: 1px solid var(--sm-pop-divider) !important;
+    padding: 10px 12px !important;
+   }
+
+   .o_model_field_selector_popover_title {
+    color: var(--sm-pop-ink) !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+   }
+
+   .o_model_field_selector_popover_prev_page,
+   .o_model_field_selector_popover_close {
+    width: 26px;
+    height: 26px;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px !important;
+    color: var(--sm-pop-muted) !important;
+    text-decoration: none !important;
+
+    &:hover {
+     background: var(--sm-pop-active) !important;
+     color: var(--sm-pop-ink) !important;
+    }
+   }
+
+   .o_model_field_selector_popover_search {
+    margin-top: 8px !important;
+
+    input.o_input {
+     width: 100%;
+     height: 34px !important;
+     padding: 0 10px !important;
+     border: 1px solid var(--sm-pop-border) !important;
+     border-radius: 10px !important;
+     background: var(--sm-pop-bg) !important;
+     color: var(--sm-pop-ink) !important;
+     font-family: var(--sm-pop-font) !important;
+     font-size: 13px !important;
+     font-weight: 600 !important;
+
+     &:focus {
+      border-color: var(--sm-pop-ink) !important;
+      box-shadow: 0 0 0 2px rgba(22, 24, 22, 0.07) !important;
+      outline: none !important;
+     }
+    }
+   }
+
+   .o_model_field_selector_popover_body {
+    padding: 6px !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(22, 24, 22, 0.16) transparent;
+   }
+
+   .o_model_field_selector_popover_page {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    > .o_model_field_selector_popover_item {
+     border: 0 !important;
+     border-radius: var(--sm-pop-r-item) !important;
+     background: transparent !important;
+     overflow: hidden;
+
+     button {
+      background: transparent !important;
+      border: 0 !important;
+      color: var(--sm-pop-ink) !important;
+      font-family: var(--sm-pop-font) !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 18px !important;
+      min-height: 32px;
+      padding: 6px 10px !important;
+      box-shadow: none !important;
+     }
+
+     .o_model_field_selector_popover_item_relation {
+      width: 32px;
+      flex: 0 0 32px;
+      padding: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sm-pop-muted) !important;
+     }
+
+     &:hover {
+      background: var(--sm-pop-hover) !important;
+     }
+
+     &.active {
+      background: var(--sm-pop-active) !important;
+
+      button {
+       background: transparent !important;
+       font-weight: 700 !important;
+      }
+     }
+    }
+   }
+
+   .o_model_field_selector_popover_footer {
+    background: var(--sm-pop-subtle) !important;
+    border-top: 1px solid var(--sm-pop-divider) !important;
+    padding: 8px 10px !important;
+   }
+  }
+
+  /* --------------------------------------------------------------------------
+     4. ODOO SEARCH BAR MENU & NESTED ACCORDION SUB-MENUS + ADD CUSTOM FILTER
+     -------------------------------------------------------------------------- */
+  .o_search_bar_menu {
+   background: var(--sm-pop-bg) !important;
+   border: 1px solid var(--sm-pop-border) !important;
+   border-radius: var(--sm-pop-r-lg) !important;
+   box-shadow: var(--sm-pop-shadow) !important;
+   padding: 10px !important;
+   font-family: var(--sm-pop-font) !important;
+   color: var(--sm-pop-ink) !important;
+
+   .o_dropdown_title {
+    font-family: var(--sm-pop-font) !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: var(--sm-pop-muted) !important;
+    letter-spacing: 0.01em;
+    padding: 4px 10px 6px !important;
+   }
+
+   .o_menu_item,
+   .dropdown-item,
+   .o_accordion_toggle {
+    font-family: var(--sm-pop-font) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 18px !important;
+    min-height: 32px;
+    padding: 6px 10px !important;
+    border-radius: var(--sm-pop-r-item) !important;
+    color: var(--sm-pop-ink) !important;
+
+    &:hover,
+    &.focus {
+     background: var(--sm-pop-hover) !important;
+     color: var(--sm-pop-ink) !important;
+    }
+
+    &.selected {
+     background: var(--sm-pop-active) !important;
+     color: var(--sm-pop-ink) !important;
+     font-weight: 700 !important;
+    }
+   }
+
+   /* Nested sub-accordion inside Filters (e.g. Order Date -> Months / Quarters / Years) */
+   .o_accordion_values {
+    margin: 4px 0 6px 8px !important;
+    padding: 4px 0 4px 8px !important;
+    border-left: 2px solid var(--sm-pop-divider) !important;
+    background: transparent !important;
+
+    .o_menu_item,
+    .dropdown-item {
+     min-height: 28px;
+     padding: 4px 10px !important;
+     font-size: 12.5px !important;
+    }
+   }
+
+   .o_add_custom_filter,
+   .o_add_custom_group_menu {
+    color: var(--sm-pop-ink) !important;
+    font-weight: 700 !important;
+   }
+  }
+
+  /* DomainSelector / TreeEditor inside Add Custom Filter modal */
+  .o_tree_editor {
+   font-family: var(--sm-pop-font) !important;
+   font-size: 13px;
+   color: var(--sm-pop-ink);
+
+   .o_tree_editor_condition {
+    gap: 8px !important;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--sm-pop-subtle);
+    border: 1px solid var(--sm-pop-divider);
+   }
+
+   .o_model_field_selector {
+    min-height: 34px;
+    padding: 4px 10px !important;
+    border: 1px solid var(--sm-pop-border) !important;
+    border-radius: 10px !important;
+    background: var(--sm-pop-bg) !important;
+    color: var(--sm-pop-ink) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    transition: border-color 140ms ease, background-color 140ms ease;
+
+    &:hover {
+     border-color: #D2D2CC !important;
+     background: #FCFCFB !important;
+    }
+   }
+
+   .o_tree_editor_editor > :is(select, input, .o_input, .o_select_menu_toggler) {
+    min-height: 34px !important;
+    height: 34px !important;
+    padding: 0 10px !important;
+    border: 1px solid var(--sm-pop-border) !important;
+    border-radius: 10px !important;
+    background: var(--sm-pop-bg) !important;
+    color: var(--sm-pop-ink) !important;
+    font-family: var(--sm-pop-font) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+
+    &:focus {
+     border-color: var(--sm-pop-ink) !important;
+     box-shadow: 0 0 0 2px rgba(22, 24, 22, 0.07) !important;
+     outline: none !important;
+    }
+   }
+
+   /* Avoid double borders when an editor wrapper (.o_input) nests an inner autocomplete/tags input */
+   .o_tree_editor_editor > .o_input:has(input) {
+    height: auto !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+   }
+
+   .o_tree_editor_node_control_panel .btn {
+    width: 30px;
+    height: 30px;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px !important;
+
+    &:hover {
+     background: var(--sm-pop-active) !important;
+    }
+   }
+  }
+
+  /* --------------------------------------------------------------------------
+     5. NESTED POPUP ELEVATION & CUSTOM WORKSPACE POPOVERS ON SHARED TOKENS
+     -------------------------------------------------------------------------- */
+  .o-dropdown--menu .o-dropdown--menu,
+  .o_dialog ~ .o-main-components-container :is(.o-dropdown--menu, .o_popover, .o-autocomplete--dropdown-menu) {
+   box-shadow: var(--sm-pop-shadow-nested) !important;
+  }
+
+  .po-dg-filter-popover,
+  .po-dg-val-popover {
+   background: var(--sm-pop-bg);
+   border: 1px solid var(--sm-pop-border);
+   border-radius: var(--sm-pop-r-lg);
+   box-shadow: var(--sm-pop-shadow-nested);
+   font-family: var(--sm-pop-font);
+  }
+
+  /* --------------------------------------------------------------------------
+     6. UNIFIED REUI SELECT COMPONENT (.sm-sel-trigger / .sm-sel-menu / portal)
+        Shared by OWL <SomotSelect> & React Schedule <ReuiSelect>
+     -------------------------------------------------------------------------- */
+  .sm-sel-trigger {
+   display: inline-flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+   width: 100%;
+   min-width: 0;
+   text-align: left;
+   cursor: pointer;
+   background-image: none !important;
+   transition: border-color 140ms ease, background-color 140ms ease;
+
+   &.po-dg-fp-select {
+    padding-right: 10px !important;
+   }
+
+   &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+   }
+
+   &.is-placeholder .sm-sel-trigger-label {
+    color: var(--sm-pop-muted);
+    font-weight: 500;
+   }
+
+   .sm-sel-trigger-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+   }
+
+   .sm-sel-trigger-chev {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    color: var(--sm-pop-muted);
+    transition: transform 160ms ease;
+   }
+
+   &[aria-expanded="true"] .sm-sel-trigger-chev,
+   &.show .sm-sel-trigger-chev {
+    transform: rotate(180deg);
+   }
+  }
+
+  /* Elevate Odoo overlay stacking context above custom modals/drawers (1060-1100)
+     whenever it hosts a <SomotSelect> or <SomotCalendarPicker> popover. */
+  .o-overlay-container > .o-overlay-item:has(.sm-sel-menu),
+  .o-overlay-container > .o-overlay-item:has(.sm-rc-popover-menu) {
+   z-index: 1120 !important;
+  }
+
+  .o-dropdown--menu.sm-sel-menu,
+  .sm-sel-portal-pop {
+   min-width: 180px;
+   max-width: 360px;
+   @media (max-width: 384px) { max-width: calc(100vw - 24px); }
+   padding: 6px !important;
+   background: var(--sm-pop-bg) !important;
+   border: 1px solid var(--sm-pop-border) !important;
+   border-radius: var(--sm-pop-r-md) !important;
+   box-shadow: var(--sm-pop-shadow-nested) !important;
+   font-family: var(--sm-pop-font) !important;
+   color: var(--sm-pop-ink) !important;
+   overflow: hidden !important;
+  }
+
+  .sm-sel-portal-pop {
+   position: fixed;
+   z-index: 1095;
+   animation: smRcPopIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .sm-sel-panel {
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+  }
+
+  .sm-sel-search-wrap {
+   position: relative;
+   display: flex;
+   align-items: center;
+   padding: 2px 2px 6px;
+   border-bottom: 1px solid var(--sm-pop-divider);
+   margin-bottom: 2px;
+
+   .sm-sel-search-ico {
+    position: absolute;
+    left: 11px;
+    width: 14px;
+    height: 14px;
+    color: var(--sm-pop-muted);
+    pointer-events: none;
+   }
+
+   .sm-sel-search-input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px 0 30px;
+    border: 1px solid var(--sm-pop-border);
+    border-radius: 10px;
+    background: var(--sm-pop-subtle);
+    color: var(--sm-pop-ink);
+    font-family: var(--sm-pop-font);
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+
+    &:focus {
+     background: var(--sm-pop-bg);
+     border-color: var(--sm-pop-ink);
+     box-shadow: 0 0 0 2px rgba(22, 24, 22, 0.07);
+    }
+   }
+  }
+
+  .sm-sel-list {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+   max-height: 268px;
+   overflow-x: hidden;
+   overflow-y: auto;
+   scrollbar-width: thin;
+   scrollbar-color: rgba(22, 24, 22, 0.16) transparent;
+
+   &::-webkit-scrollbar { width: 5px; }
+   &::-webkit-scrollbar-track { background: transparent; }
+   &::-webkit-scrollbar-thumb { background: rgba(22, 24, 22, 0.16); border-radius: 999px; }
+  }
+
+  .sm-sel-opt {
+   position: relative;
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   width: 100%;
+   min-height: 32px;
+   padding: 6px 32px 6px 10px !important;
+   border: 0;
+   border-radius: var(--sm-pop-r-item) !important;
+   background: transparent;
+   color: var(--sm-pop-ink);
+   font-family: var(--sm-pop-font);
+   font-size: 13px;
+   font-weight: 600;
+   line-height: 18px;
+   text-align: left;
+   cursor: pointer;
+   transition: background-color 120ms ease;
+
+   &:hover,
+   &:focus-visible {
+    background: var(--sm-pop-hover) !important;
+    outline: none;
+   }
+
+   &.is-selected {
+    background: var(--sm-pop-active) !important;
+    font-weight: 700 !important;
+   }
+
+   .sm-sel-opt-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+   }
+
+   .sm-sel-opt-hint {
+    flex: 0 0 auto;
+    color: var(--sm-pop-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+   }
+
+   .sm-luma-menu-check {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    color: var(--sm-brand-green, #009B0F);
+   }
+  }
+
+  .sm-sel-empty {
+   padding: 14px 10px;
+   text-align: center;
+   color: var(--sm-pop-muted);
+   font-size: 13px;
+   font-weight: 600;
+  }
+
+  /* Trigger skin helpers for inline filter / drawer / pagination <SomotSelect> */
+  .sm-sel-trigger.sw-select-btn,
+  .sm-sel-trigger.bl-page-size-btn,
+  .sm-pt-sheet-field .sm-sel-trigger,
+  .sm-ps-modal .sm-ps-rc-trigger {
+   height: 36px;
+   padding: 0 10px;
+   border: 1px solid var(--sm-pop-border) !important;
+   border-radius: 10px !important;
+   background: var(--sm-pop-bg) !important;
+   color: var(--sm-pop-ink) !important;
+   font-family: var(--sm-pop-font);
+   font-size: 13px;
+   font-weight: 600;
+
+   &:hover:not(:disabled) {
+    border-color: #D2D2CC !important;
+    background: #FCFCFB !important;
+   }
+  }
+
+  .sm-sel-trigger.bl-page-size-btn {
+   width: auto;
+   min-width: 108px;
+   border-radius: 999px;
+   padding: 0 12px;
+  }
+
+  .sm-pt-sheet-field {
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+
+   > span {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sm-pop-muted);
+   }
+  }
+ }
+}

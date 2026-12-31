@@ -2,7 +2,7 @@
 .o_list_renderer .sm-inline-quick-row>td {padding:0 !important;background:#fff !important;border:0 !important;overflow:visible !important;white-space:normal !important;}
 .o_list_renderer .sm-inline-quick-view {padding:12px 20px 16px;background:#fff !important;border:0 !important;box-shadow:none !important;font:500 16px Nunito,sans-serif;white-space:normal;}
 .sm-inline-quick-actions {display:flex;justify-content:flex-end;gap:8px;margin-bottom:6px;}
-.sm-inline-quick-actions .btn {font:700 14px Nunito,sans-serif;color:#009b0f;}
+.sm-inline-quick-actions .btn {font:700 14px Nunito,sans-serif;color:var(--sm-brand-green, #009B0F);}
 .sm-inline-quick-table-wrap {width:100%;max-width:100%;overflow-x:auto;}
 .o_list_renderer .sm-inline-quick-view .sm-inline-quick-table {width:100% !important;min-width:620px;table-layout:fixed !important;border-collapse:collapse;background:#fff !important;}
 .sm-inline-quick-table col.sm-quick-description {width:55%;}

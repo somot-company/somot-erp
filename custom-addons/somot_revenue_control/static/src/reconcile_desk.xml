@@ -1,39 +1,560 @@
-<templates xml:space="preserve"><t t-name="somot_revenue_control.ReconcileDesk">
-<section class="sm-desk sm-workflow-desk" t-ref="desk" aria-label="Bank reconciliation workspace" t-att-class="state.data?.reconciled?'sm-is-reconciled':state.data?.ready?'sm-is-ready':''">
-<div t-if="state.error" class="sm-desk-error" role="alert" t-esc="state.error"/>
-<div t-if="!state.data &amp;&amp; !state.error" class="sm-desk-loading" role="status">Loading Transaction…</div><t t-if="state.data">
-<div class="sm-workflow-heading"><div class="sm-workflow-identity"><h3 t-esc="state.data.label"/><div><span class="sm-workflow-status" t-att-class="state.data.exception?'is-danger':isBalanced?'is-success':''"><img class="sm-verified-icon" alt="" t-att-src="statusIcon"/><t t-esc="status"/></span><span class="sm-status-separator" aria-hidden="true">·</span><span t-esc="state.data.bank"/><span> · </span><span t-esc="state.data.date"/></div></div><div class="sm-workflow-metrics"><div class="sm-workflow-bank-stat"><strong t-esc="money(state.data.bank_signed)"/><span>Bank Amount</span></div><div class="sm-workflow-stats" t-att-class="isBalanced?'is-balanced':''" aria-live="polite" aria-label="Allocation totals"><div class="sm-stat-selected"><strong t-esc="money(selectedTotal)"/><span>Allocated Total</span></div><div class="sm-stat-difference"><strong t-esc="money(after)"/><span>Bank Difference</span></div></div></div></div><div t-if="state.data.reconciled" class="sm-completed-actions"><span><t t-esc="state.data.direction"/> · <t t-esc="state.data.currency"/></span><button type="button" class="btn btn-primary" t-on-click="skip" t-att-disabled="state.busy||state.loading">Next <i class="fa fa-arrow-right" aria-hidden="true"/></button></div><div class="sm-workflow-utility" t-if="false"><div class="sm-workflow-context"><span><t t-esc="state.data.direction"/> · <t t-esc="state.data.currency"/></span><details class="sm-workflow-context-details"><summary aria-label="Transaction Details" title="Transaction Details">⋯</summary><div class="sm-workflow-details-panel"><div class="sm-workflow-detail-type"><span>Allocation type</span><strong t-esc="matchType"/></div><div class="sm-workflow-company"><span>Company: <t t-esc="state.data.company"/></span><span>Partner: <t t-esc="state.data.partner"/></span></div>
-<div class="sm-workflow-overview" aria-label="Bank account progress"><span><strong t-esc="state.data.overview.total"/> Transactions</span><span><strong t-esc="state.data.overview.completed"/> Reconciled</span><span><strong t-esc="state.data.overview.pending"/> Pending</span><span><strong t-esc="state.data.overview.to_check"/> To check</span><small>This bank · all dates · transaction progress, not period approval</small></div>
-</div></details></div>
-</div><div class="sm-workflow-scroll">
-<t t-if="!state.data.reconciled">
-<div class="sm-workflow-modes" role="group" aria-label="Matching mode"><button t-if="state.data.direction==='Incoming'" type="button" t-att-class="!state.advanced &amp;&amp; state.mode==='sources'?'is-current':''" t-on-click="()=&gt;this.mode('sources')">Revenue Sources</button><button type="button" t-att-class="!state.advanced &amp;&amp; state.mode==='entries'?'is-current':''" t-on-click="()=&gt;this.mode('entries')">Payments / Invoices / Entries</button><button type="button" class="sm-workflow-advanced-link" t-on-click="advanced" t-att-class="state.advanced?'is-current':''" t-att-aria-expanded="state.advanced">Fees / Advanced</button><div class="sm-workflow-context"><span><t t-esc="state.data.direction"/> · <t t-esc="state.data.currency"/></span><details class="sm-workflow-context-details"><summary aria-label="Transaction Details" title="Transaction Details">⋯</summary><div class="sm-workflow-details-panel"><div class="sm-workflow-detail-type"><span>Allocation type</span><strong t-esc="matchType"/></div><div class="sm-workflow-company"><span>Company: <t t-esc="state.data.company"/></span><span>Partner: <t t-esc="state.data.partner"/></span></div>
-<div class="sm-workflow-overview" aria-label="Bank account progress"><span><strong t-esc="state.data.overview.total"/> Transactions</span><span><strong t-esc="state.data.overview.completed"/> Reconciled</span><span><strong t-esc="state.data.overview.pending"/> Pending</span><span><strong t-esc="state.data.overview.to_check"/> To check</span><small>This bank · all dates · transaction progress, not period approval</small></div>
-</div></details></div>
-</div>
-<div class="sm-desk-error" t-if="state.data.exception" role="status" t-esc="state.data.exception"/>
-</t>
-<div t-if="state.data.ready &amp;&amp; !state.data.reconciled" class="sm-ready-summary"><strong>Allocation Complete</strong><span><t t-esc="state.data.selected.length"/> saved allocation(s) · <t t-esc="money(state.data.allocated)"/></span><small>Review Allocated below, then Confirm &amp; Next.</small></div><div t-if="state.data.reconciled &amp;&amp; state.data.selected.length" class="sm-desk-linked"><h4>Saved Allocations<span aria-label="Number of saved allocations"><t t-esc="state.data.selected.length"/><t t-esc="state.data.selected.length===1?' Entry':' Entries'"/></span></h4><div class="sm-workflow-selected-labels" t-if="!state.data.reconciled"><span>Source / Entry</span><span>Allocated</span><span title="Amount still available on this source or entry, separate from the bank difference.">Source Balance</span><span/></div><div t-foreach="state.data.selected" t-as="line" t-key="line.id" class="sm-desk-selected-row sm-workflow-saved"><div><strong t-esc="line.name"/><small><t t-esc="line.branch"/> · <t t-esc="line.date"/></small></div><strong t-esc="money(line.amount)"/><span t-esc="money(line.outstanding)"/><button type="button" title="Remove allocation" aria-label="Remove allocation" t-att-disabled="state.busy||state.data.reconciled" t-on-click="()=&gt;this.remove(line)"><i class="fa fa-times"/></button></div></div>
-<div t-if="state.data.reconciled &amp;&amp; state.data.cash_breakdowns?.length" class="sm-cash-report-completed"><t t-call="somot_revenue_control.CashBreakdown"/></div><div class="sm-desk-balanced" t-if="state.data.reconciled" role="status"><img class="sm-verified-icon" src="/somot_revenue_control/static/src/img/reconcile-approval.png" alt=""/>Transaction Reconciled · Statement Period Not Yet Approved</div><t t-if="!state.data.reconciled &amp;&amp; !state.data.ready">
-<form class="sm-desk-filters" t-on-submit="search">
-<label t-if="state.mode==='sources'" class="sm-filter-picker"><Dropdown menuClass="'sm-glass-picker-menu'" disabled="state.busy"><button type="button" class="sm-custom-picker" t-att-disabled="state.busy" aria-label="Branch"><span t-esc="filterLabel('branch')"/><i class="fa fa-angle-down sm-custom-chevron" aria-hidden="true"/></button><t t-set-slot="content"><DropdownItem onSelected="()=&gt;this.filter('branch',{target:{value:(''+'')}})" class="(''+'')===state.branch?'sm-picker-selected':''">All Permitted Units</DropdownItem><DropdownItem onSelected="()=&gt;this.filter('branch',{target:{value:(''+branch.id)}})" class="(''+branch.id)===state.branch?'sm-picker-selected':''" t-foreach="state.data.branches" t-as="branch" t-key="branch.id"><t t-esc="branch.name"/></DropdownItem></t></Dropdown></label>
-<label t-if="state.mode==='sources'" class="sm-filter-picker"><Dropdown menuClass="'sm-glass-picker-menu'" disabled="state.busy"><button type="button" class="sm-custom-picker" t-att-disabled="state.busy" aria-label="Source type"><span t-esc="filterLabel('kind')"/><i class="fa fa-angle-down sm-custom-chevron" aria-hidden="true"/></button><t t-set-slot="content"><DropdownItem onSelected="()=&gt;this.filter('kind',{target:{value:(''+'all')}})" class="(''+'all')===state.kind?'sm-picker-selected':''">All Revenue</DropdownItem><DropdownItem onSelected="()=&gt;this.filter('kind',{target:{value:(''+'transfer')}})" class="(''+'transfer')===state.kind?'sm-picker-selected':''">POS transfers</DropdownItem><DropdownItem onSelected="()=&gt;this.filter('kind',{target:{value:(''+'cash')}})" class="(''+'cash')===state.kind?'sm-picker-selected':''">Cash</DropdownItem><DropdownItem onSelected="()=&gt;this.filter('kind',{target:{value:(''+'card')}})" class="(''+'card')===state.kind?'sm-picker-selected':''">Card</DropdownItem><DropdownItem onSelected="()=&gt;this.filter('kind',{target:{value:(''+'grab')}})" class="(''+'grab')===state.kind?'sm-picker-selected':''">Grab</DropdownItem><DropdownItem onSelected="()=&gt;this.filter('kind',{target:{value:(''+'foodpanda')}})" class="(''+'foodpanda')===state.kind?'sm-picker-selected':''">Foodpanda</DropdownItem><DropdownItem onSelected="()=&gt;this.filter('kind',{target:{value:(''+'shopee')}})" class="(''+'shopee')===state.kind?'sm-picker-selected':''">Shopee</DropdownItem></t></Dropdown></label>
-<label t-if="state.mode==='entries'" class="sm-filter-picker"><Dropdown menuClass="'sm-glass-picker-menu'" disabled="state.busy"><button type="button" class="sm-custom-picker" t-att-disabled="state.busy" aria-label="Document type"><span t-esc="filterLabel('entryKind')"/><i class="fa fa-angle-down sm-custom-chevron" aria-hidden="true"/></button><t t-set-slot="content"><DropdownItem onSelected="()=&gt;this.filter('entryKind',{target:{value:(''+'all')}})" class="(''+'all')===state.entryKind?'sm-picker-selected':''">All Open Entries</DropdownItem><DropdownItem onSelected="()=&gt;this.filter('entryKind',{target:{value:(''+'payments')}})" class="(''+'payments')===state.entryKind?'sm-picker-selected':''">Payments</DropdownItem><DropdownItem onSelected="()=&gt;this.filter('entryKind',{target:{value:(''+'invoices')}})" class="(''+'invoices')===state.entryKind?'sm-picker-selected':''">Invoices / Bills</DropdownItem></t></Dropdown></label>
-<label class="sm-desk-query"><i class="fa fa-search" aria-hidden="true"/><input type="search" t-model="state.query" placeholder="Search reference, partner or branch…" t-att-disabled="state.busy" aria-label="Reference / partner / branch"/><button type="submit" class="sm-query-submit" t-att-disabled="state.busy||state.loading" title="Search" aria-label="Search Candidates"><i class="fa fa-arrow-right" aria-hidden="true"/></button>
-</label><details class="sm-desk-range"><summary aria-label="Date Filters and Expanded Search" title="Date Filters and Expanded Search">⋯</summary><div class="sm-date-filter-panel"><div><label>From<input type="date" t-model="state.start"/></label><label>To<input type="date" t-model="state.end"/></label><label class="sm-desk-check"><input type="checkbox" t-att-checked="state.allDates" t-on-change="ev=&gt;this.filter('allDates',ev)"/> All dates</label><button class="btn btn-secondary" type="submit">Apply Dates</button></div><small t-esc="state.mode==='sources'?'Default: bank date −7 to +1 day. Reviewed, confirmed sources only.':'Default: bank date −30 to +1 day. Posted, same-company, same-currency, correct-direction entries only.'"/></div></details>
-</form>
-<div t-if="state.preview" class="sm-workflow-preview"><div><h4 t-esc="state.preview.name"/><button type="button" t-on-click="()=&gt;state.preview=null" aria-label="Close details">×</button></div><dl><dt>Unit / partner</dt><dd t-esc="state.preview.branch"/><dt>Date</dt><dd t-esc="state.preview.date"/><dt>Available</dt><dd t-esc="money(state.preview.available)"/><t t-if="state.preview.has_cash_retention"><dt>Cash Sales</dt><dd t-esc="money(state.preview.cash_sales)"/><dt>Petty Cash Retained</dt><dd t-esc="money(state.preview.petty_retained)"/><dt t-if="state.preview.petty_reserved">Reserved — Not Yet Retained</dt><dd t-if="state.preview.petty_reserved" t-esc="money(state.preview.petty_reserved)"/><dt>To Deposit</dt><dd t-esc="money(state.preview.deposit_expected)"/></t><dt t-if="state.preview.company">Company</dt><dd t-if="state.preview.company" t-esc="state.preview.company"/><dt t-if="state.preview.account">Account</dt><dd t-if="state.preview.account" t-esc="state.preview.account"/><dt t-if="state.preview.label">Label</dt><dd t-if="state.preview.label" t-esc="state.preview.label"/><dt>Match reasons</dt><dd t-esc="state.preview.reason"/></dl></div>
+<templates xml:space="preserve">
+  <t t-name="somot_revenue_control.ReconcileDesk">
+    <section class="sm-desk sm-workflow-desk sm-rec-split" t-ref="desk" aria-label="Bank reconciliation workspace"
+             t-att-class="{
+               'sm-is-reconciled': !!(state.data and state.data.reconciled),
+               'sm-is-ready': !!(state.data and state.data.ready),
+               'sm-insp-collapsed': !!state.inspectorCollapsed
+             }">
+      <div t-if="!state.data &amp;&amp; !state.error" class="sm-rec-stage-card sm-rec-loading-card" role="status">
+        <div class="sm-desk-loading">Loading transaction…</div>
+      </div>
+      <div t-elif="state.error &amp;&amp; !state.data" class="sm-rec-stage-card sm-rec-loading-card">
+        <div class="sm-desk-error" role="alert" t-esc="state.error"/>
+      </div>
 
-<div t-if="state.loading" class="sm-desk-empty" role="status">Finding candidates…</div>
-<div t-elif="!state.data.rows.length" class="sm-desk-empty"><strong>No available match found.</strong><p>Expand the search, investigate, or use a verified accounting adjustment. Nothing is written off automatically.</p><div class="sm-workflow-empty-actions"><button type="button" t-on-click="broaden">Search all dates</button><button type="button" t-on-click="()=&gt;this.reviewed(false)">Mark to investigate</button><button type="button" t-on-click="advanced">Advanced accounting</button></div></div>
-<div t-else="" class="sm-desk-results"><table><thead><tr><th class="sm-date-column">Date</th><th/><th>Source / Reference</th><th t-esc="state.mode==='sources'?'Branch':'Partner'"/><th class="sm-desk-number">Available</th><th/></tr></thead><tbody><tr t-foreach="state.data.rows" t-as="row" t-key="row.key" t-att-data-match-key="row.key" t-att-class="state.picks[row.key]?'is-picked':''"><td class="sm-date-column" t-esc="shortDate(row.date)" t-att-title="row.date"/><td><input type="checkbox" t-att-aria-label="'Select '+row.name+' '+row.branch" t-att-checked="!!state.picks[row.key]" t-att-disabled="state.busy||state.loading" t-on-change="ev=&gt;this.toggle(row,ev)"/></td><td><strong t-esc="row.name"/><button t-if="row.has_cash_retention" class="sm-cash-retention-note" t-att-title="'Cash Sales '+money(row.cash_sales)+' · Petty Cash Retained '+money(row.petty_retained)+' · Reserved '+money(row.petty_reserved)+' · To Deposit '+money(row.deposit_expected)" type="button" t-on-click.stop="()=&gt;this.open(row)" t-att-aria-label="'View cash breakdown: '+row.name">Petty Cash −<t t-esc="money(row.petty_retained+row.petty_reserved)"/><i class="fa fa-angle-right" aria-hidden="true"/></button><small t-esc="row.reason"/></td><td><span t-esc="row.branch"/></td><td class="sm-desk-number"><input t-if="state.picks[row.key]" class="sm-inline-allocation" type="number" min="0.01" step="0.01" t-att-max="row.available" t-att-value="state.picks[row.key].amount" t-att-readonly="row.type==='receipt'" t-att-disabled="state.busy" t-att-aria-label="'Allocate '+row.name" t-on-input="ev=&gt;this.amount(row.key,ev)"/><span t-else="" t-esc="money(row.available)"/></td><td><button type="button" class="sm-desk-view" t-on-click="()=&gt;this.open(row)" title="View details inline" aria-label="View details inline"><i class="fa fa-angle-right"/></button></td></tr></tbody></table></div>
-<p class="sm-desk-hint" t-if="state.data.limited">More candidates exist. Narrow the filters or reference to find the right entry.</p>
-</t>
-<details class="sm-workflow-audit"><summary>Audit history <t t-esc="state.data.audit.length"/></summary><p t-if="!state.data.audit.length">No workspace actions recorded for this transaction yet.</p><div t-foreach="state.data.audit" t-as="log" t-key="log.id"><strong t-esc="log.user"/><small t-esc="dateTime(log.date)"/><p t-esc="log.text"/></div></details>
-</div>
-<div class="sm-workflow-footer" t-if="!state.data.reconciled"><details class="sm-saved-popover" t-if="state.data.selected.length"><summary>Allocated · <t t-esc="state.data.selected.length"/> · <t t-esc="money(state.data.allocated)"/><i class="fa fa-angle-right sm-allocation-chevron" aria-hidden="true"/></summary><div class="sm-desk-linked"><h4>Saved Allocations<span aria-label="Number of saved allocations"><t t-esc="state.data.selected.length"/><t t-esc="state.data.selected.length===1?' Entry':' Entries'"/></span></h4><div class="sm-workflow-selected-labels" t-if="!state.data.reconciled"><span>Source / Entry</span><span>Allocated</span><span title="Amount still available on this source or entry, separate from the bank difference.">Source Balance</span><span/></div><div t-foreach="state.data.selected" t-as="line" t-key="line.id" class="sm-desk-selected-row sm-workflow-saved"><div><strong t-esc="line.name"/><small><t t-esc="line.branch"/> · <t t-esc="line.date"/></small></div><strong t-esc="money(line.amount)"/><span t-esc="money(line.outstanding)"/><button type="button" title="Remove allocation" aria-label="Remove allocation" t-att-disabled="state.busy||state.data.reconciled" t-on-click="()=&gt;this.remove(line)"><i class="fa fa-times"/></button></div></div>
-</details><details class="sm-cash-report-popover" t-if="state.data.cash_breakdowns?.length"><summary>Cash Breakdown ›</summary><div class="sm-cash-report-panel"><t t-call="somot_revenue_control.CashBreakdown"/></div></details><details class="sm-selection-popover" t-if="picks.length"><summary>Selected (<t t-esc="picks.length"/>)</summary><div class="sm-workflow-selection" t-if="picks.length"><div class="sm-workflow-selection-head"><h4>Review Selection</h4><button type="button" t-att-disabled="state.busy" t-on-click="clear">Clear Selection</button></div><div t-foreach="picks" t-as="pick" t-key="pick.key" class="sm-desk-selected-row"><div><strong t-esc="pick.name"/><small><t t-esc="pick.branch"/> · <t t-esc="pick.date"/></small></div><label>Allocate<input type="number" min="0.01" step="0.01" t-att-max="pick.available" t-att-value="pick.amount" t-att-readonly="pick.type==='receipt'" t-att-disabled="state.busy" t-on-input="ev=&gt;this.amount(pick.key,ev)"/></label><div class="sm-workflow-outstanding"><small title="Amount still available on this source or entry, separate from the bank difference.">Source Balance</small><strong t-esc="money(pick.available-(pick.amount||0))"/></div><button type="button" aria-label="Remove selection" t-att-disabled="state.busy" t-on-click="()=&gt;this.drop(pick.key)"><i class="fa fa-times"/></button></div></div>
-</details><div class="sm-workflow-suggestions-head"><button t-if="state.data.exact_keys.length===1 &amp;&amp; !picks.length" type="button" t-att-disabled="state.busy||state.loading" t-on-click="selectSuggested">Select reference + amount match</button></div>
-<div><small t-if="!state.data.exception &amp;&amp; state.data.checked &amp;&amp; validPicks &amp;&amp; after&gt;.005">Remaining to Allocate: <strong class="sm-remaining-money" t-esc="money(after)"/></small><small t-esc="blockReason" t-else=""/></div><div class="sm-workflow-footer-actions"><button type="button" class="btn btn-secondary" t-att-disabled="state.busy||state.loading" t-on-click="skip">Next / Handle Later</button><button t-if="!state.data.reconciled" type="button" class="btn btn-secondary" t-att-disabled="state.busy" t-on-click="()=&gt;this.reviewed(!state.data.checked)" t-esc="state.data.checked?'Mark to Investigate':'Mark Reviewed'"/><button t-if="picks.length" type="button" class="btn btn-secondary" t-att-disabled="!canApply" t-on-click="apply">Save Draft Selection</button><button t-if="!state.data.reconciled" type="button" class="btn btn-primary" t-att-disabled="!canConfirm" t-on-click="confirm">Confirm &amp; Next</button></div></div>
-</t></section>
-</t><t t-name="somot_revenue_control.CashBreakdown"><section t-foreach="state.data.cash_breakdowns" t-as="cash" t-key="cash.source_id" class="sm-cash-settlement"><h4>Cash Settlement · <t t-esc="cash.branch"/> · <t t-esc="cash.date"/></h4><div class="sm-cash-settlement-table"><table><thead><tr><th>Cash Sales</th><th>Petty Cash Retained</th><th>Reserved</th><th>To Deposit</th><th>Bank Received</th><th>Difference</th></tr></thead><tbody><tr><td t-esc="money(cash.cash_sales)"/><td t-esc="money(cash.retained)"/><td t-esc="money(cash.reserved)"/><td t-esc="money(cash.to_deposit)"/><td t-esc="money(cash.bank_received)"/><td t-esc="money(cash.difference)"/></tr></tbody></table></div><p t-esc="cash.revenue_posted?'Revenue journal entry posted.':'Management revenue confirmed separately; revenue journal entry not posted.'"/><div class="sm-cash-links"><a t-foreach="cash.links" t-as="link" t-key="link.model+':'+link.id" t-att-href="'/odoo/'+link.model+'/'+link.id" target="_blank" rel="noopener" t-esc="link.label"/></div></section></t></templates>
+      <t t-if="state.data">
+        <!-- ================================================================
+             COL 2: MATCHING STAGE LUMA CARD (1fr · #F8F8F8 28px -> #FFF 24px)
+             ================================================================ -->
+        <div class="sm-rec-card sm-rec-stage-card" aria-label="Matching workspace">
+          <!-- Stage Header Band (Transaction identity + utility actions) -->
+          <div class="sm-workflow-heading sm-rec-stage-head">
+            <div class="sm-workflow-identity">
+              <h3 t-att-title="state.data.label" t-esc="state.data.label"/>
+              <div class="sm-rec-stage-meta">
+                <span class="sm-workflow-status" t-att-class="state.data.exception ? 'is-danger' : (state.data.reconciled || isBalanced) ? 'is-success' : ''">
+                  <img class="sm-verified-icon" alt="" t-att-src="statusIcon"/>
+                  <t t-esc="status"/>
+                </span>
+                <span class="sm-status-separator" aria-hidden="true">&#183;</span>
+                <span t-esc="state.data.bank"/>
+                <span class="sm-status-separator" aria-hidden="true">&#183;</span>
+                <span t-esc="state.data.date"/>
+                <span class="sm-status-separator" aria-hidden="true">&#183;</span>
+                <span><t t-esc="state.data.direction"/> &#183; <t t-esc="state.data.currency"/></span>
+              </div>
+            </div>
+
+            <div class="sm-rec-stage-tools">
+              <button type="button" class="sm-rec-tool-btn" t-on-click="toggleInspector"
+                      t-att-title="state.inspectorCollapsed ? 'Show summary panel' : 'Hide summary panel'"
+                      t-att-aria-label="state.inspectorCollapsed ? 'Show summary panel' : 'Hide summary panel'">
+                <span class="sm-rec-ico" data-sm-ico="panel" aria-hidden="true"/>
+                <span class="sm-rec-tool-lbl" t-esc="state.inspectorCollapsed ? 'Summary' : 'Hide'"/>
+              </button>
+            </div>
+          </div>
+
+          <!-- Flush Inner White Panel (#FFFFFF · 24px) -->
+          <div class="sm-workflow-scroll sm-rec-stage-body">
+            <div t-if="state.error" class="sm-desk-error" role="alert" t-esc="state.error"/>
+
+            <t t-if="!state.data.reconciled">
+              <!-- Mode Segmented Tabs -->
+              <div class="sm-workflow-modes" role="group" aria-label="Matching mode">
+                <div class="sm-rec-mode-track">
+                  <button t-if="state.data.direction === 'Incoming'" type="button"
+                          t-att-class="!state.advanced &amp;&amp; state.mode === 'sources' ? 'is-current' : ''"
+                          t-on-click="() =&gt; this.mode('sources')">Revenue Sources</button>
+                  <button type="button"
+                          t-att-class="!state.advanced &amp;&amp; state.mode === 'entries' ? 'is-current' : ''"
+                          t-on-click="() =&gt; this.mode('entries')">Payments / Invoices / Entries</button>
+                  <button type="button" class="sm-workflow-advanced-link"
+                          t-on-click="advanced"
+                          t-att-class="state.advanced ? 'is-current' : ''"
+                          t-att-aria-expanded="state.advanced">Fees / Advanced</button>
+                </div>
+              </div>
+
+              <div class="sm-desk-error" t-if="state.data.exception" role="status" t-esc="state.data.exception"/>
+            </t>
+
+            <!-- Ready to Confirm Banner (all allocated, waiting final click) -->
+            <div t-if="state.data.ready &amp;&amp; !state.data.reconciled" class="sm-ready-summary">
+              <strong>Allocation Complete</strong>
+              <span><t t-esc="state.data.selected.length"/> saved allocation(s) &#183; <t t-esc="money(state.data.allocated)"/></span>
+              <small>Review matched items on the right, then click Confirm &amp; Next.</small>
+            </div>
+
+            <!-- Reconciled State Body -->
+            <t t-if="state.data.reconciled">
+              <div class="sm-desk-balanced" role="status">
+                <img class="sm-verified-icon" src="/somot_revenue_control/static/src/img/reconcile-approval.png" alt=""/>
+                <span>Transaction Reconciled &#183; Statement Period Not Yet Approved</span>
+              </div>
+              <div t-if="state.data.selected.length" class="sm-desk-linked">
+                <h4>
+                  Saved Allocations
+                  <span aria-label="Number of saved allocations">
+                    <t t-esc="state.data.selected.length"/><t t-esc="state.data.selected.length === 1 ? ' Entry' : ' Entries'"/>
+                  </span>
+                </h4>
+                <div t-foreach="state.data.selected" t-as="line" t-key="line.id" class="sm-desk-selected-row sm-workflow-saved">
+                  <div>
+                    <strong t-esc="line.name"/>
+                    <small><t t-esc="line.branch"/> &#183; <t t-esc="line.date"/></small>
+                  </div>
+                  <strong t-esc="money(line.amount)"/>
+                  <span t-esc="money(line.outstanding)"/>
+                </div>
+              </div>
+              <div t-if="state.data.cash_breakdowns?.length" class="sm-cash-report-completed">
+                <t t-call="somot_revenue_control.CashBreakdown"/>
+              </div>
+            </t>
+
+            <!-- Candidate Search & Selection Table -->
+            <t t-if="!state.data.reconciled &amp;&amp; !state.data.ready">
+              <!-- Filter Strip -->
+              <form class="sm-desk-filters" t-on-submit="search">
+                <label t-if="state.mode === 'sources'" class="sm-filter-picker">
+                  <Dropdown menuClass="'sm-glass-picker-menu sm-luma-menu'" disabled="state.busy">
+                    <button type="button" class="sm-custom-picker" t-att-disabled="state.busy" aria-label="Branch">
+                      <span t-esc="filterLabel('branch')"/>
+                      <span class="sm-scope-chev" aria-hidden="true"/>
+                    </button>
+                    <t t-set-slot="content">
+                      <DropdownItem onSelected="() =&gt; this.filter('branch', { target: { value: '' } })" class="'' === state.branch ? 'sm-picker-selected' : ''">All Permitted Units</DropdownItem>
+                      <DropdownItem onSelected="() =&gt; this.filter('branch', { target: { value: '' + branch.id } })" class="('' + branch.id) === state.branch ? 'sm-picker-selected' : ''" t-foreach="state.data.branches" t-as="branch" t-key="branch.id">
+                        <t t-esc="branch.name"/>
+                      </DropdownItem>
+                    </t>
+                  </Dropdown>
+                </label>
+
+                <label t-if="state.mode === 'sources'" class="sm-filter-picker">
+                  <Dropdown menuClass="'sm-glass-picker-menu sm-luma-menu'" disabled="state.busy">
+                    <button type="button" class="sm-custom-picker" t-att-disabled="state.busy" aria-label="Source type">
+                      <span t-esc="filterLabel('kind')"/>
+                      <span class="sm-scope-chev" aria-hidden="true"/>
+                    </button>
+                    <t t-set-slot="content">
+                      <DropdownItem onSelected="() =&gt; this.filter('kind', { target: { value: 'all' } })" class="'all' === state.kind ? 'sm-picker-selected' : ''">All Revenue</DropdownItem>
+                      <DropdownItem onSelected="() =&gt; this.filter('kind', { target: { value: 'transfer' } })" class="'transfer' === state.kind ? 'sm-picker-selected' : ''">POS transfers</DropdownItem>
+                      <DropdownItem onSelected="() =&gt; this.filter('kind', { target: { value: 'cash' } })" class="'cash' === state.kind ? 'sm-picker-selected' : ''">Cash</DropdownItem>
+                      <DropdownItem onSelected="() =&gt; this.filter('kind', { target: { value: 'card' } })" class="'card' === state.kind ? 'sm-picker-selected' : ''">Card</DropdownItem>
+                      <DropdownItem onSelected="() =&gt; this.filter('kind', { target: { value: 'grab' } })" class="'grab' === state.kind ? 'sm-picker-selected' : ''">Grab</DropdownItem>
+                      <DropdownItem onSelected="() =&gt; this.filter('kind', { target: { value: 'foodpanda' } })" class="'foodpanda' === state.kind ? 'sm-picker-selected' : ''">Foodpanda</DropdownItem>
+                      <DropdownItem onSelected="() =&gt; this.filter('kind', { target: { value: 'shopee' } })" class="'shopee' === state.kind ? 'sm-picker-selected' : ''">Shopee</DropdownItem>
+                    </t>
+                  </Dropdown>
+                </label>
+
+                <label t-if="state.mode === 'entries'" class="sm-filter-picker">
+                  <Dropdown menuClass="'sm-glass-picker-menu sm-luma-menu'" disabled="state.busy">
+                    <button type="button" class="sm-custom-picker" t-att-disabled="state.busy" aria-label="Document type">
+                      <span t-esc="filterLabel('entryKind')"/>
+                      <span class="sm-scope-chev" aria-hidden="true"/>
+                    </button>
+                    <t t-set-slot="content">
+                      <DropdownItem onSelected="() =&gt; this.filter('entryKind', { target: { value: 'all' } })" class="'all' === state.entryKind ? 'sm-picker-selected' : ''">All Open Entries</DropdownItem>
+                      <DropdownItem onSelected="() =&gt; this.filter('entryKind', { target: { value: 'payments' } })" class="'payments' === state.entryKind ? 'sm-picker-selected' : ''">Payments</DropdownItem>
+                      <DropdownItem onSelected="() =&gt; this.filter('entryKind', { target: { value: 'invoices' } })" class="'invoices' === state.entryKind ? 'sm-picker-selected' : ''">Invoices / Bills</DropdownItem>
+                    </t>
+                  </Dropdown>
+                </label>
+
+                <label class="sm-desk-query">
+                  <span class="sm-rec-ico" data-sm-ico="search" aria-hidden="true"/>
+                  <input type="search" t-model="state.query" placeholder="Search reference, partner or branch…" t-att-disabled="state.busy" aria-label="Reference / partner / branch"/>
+                  <button type="submit" class="sm-query-submit" t-att-disabled="state.busy || state.loading" title="Search" aria-label="Search Candidates">
+                    <i class="fa fa-arrow-right" aria-hidden="true"/>
+                  </button>
+                </label>
+
+                <div class="sm-desk-range">
+                  <SomotCalendarPicker
+                    mode="'range'"
+                    from="state.start"
+                    to="state.end"
+                    placeholder="state.allDates ? 'All dates' : 'Date window'"
+                    ariaLabel="'Candidate date range'"
+                    title="'Filter candidate dates'"
+                    triggerClass="'sm-hdr-btn is-primary'"
+                    position="'bottom-end'"
+                    allowClear="true"
+                    clearLabel="'Default window'"
+                    onChange="onCandidateDateRange"/>
+                </div>
+              </form>
+
+              <!-- Smart 1-Click Exact Match Banner (prominent right above table!) -->
+              <div t-if="exactMatchRow" class="sm-exact-match-banner" role="status">
+                <div class="sm-exact-match-copy">
+                  <span class="sm-rec-ico" data-sm-ico="check" aria-hidden="true"/>
+                  <div class="sm-exact-match-text">
+                    <strong>Exact reference &amp; amount match found</strong>
+                    <span><t t-esc="exactMatchRow.name"/> &#183; <t t-esc="exactMatchRow.branch"/> &#183; <t t-esc="money(exactMatchRow.available)"/></span>
+                  </div>
+                </div>
+                <button type="button" class="sm-exact-match-btn" t-att-disabled="state.busy || state.loading" t-on-click="selectSuggested">
+                  <span>Select Match</span>
+                  <i class="fa fa-arrow-right" aria-hidden="true"/>
+                </button>
+              </div>
+
+              <!-- Candidates List -->
+              <div t-if="state.loading" class="sm-desk-empty" role="status">Finding candidates…</div>
+              <div t-elif="!state.data.rows.length" class="sm-desk-empty">
+                <strong>No available match found.</strong>
+                <p>Expand the search, investigate, or use a verified accounting adjustment. Nothing is written off automatically.</p>
+                <div class="sm-workflow-empty-actions">
+                  <button type="button" t-on-click="broaden">Search all dates</button>
+                  <button type="button" t-on-click="() =&gt; this.reviewed(false)">Mark to investigate</button>
+                  <button type="button" t-on-click="advanced">Fees / Advanced</button>
+                </div>
+              </div>
+              <div t-else="" class="sm-desk-results">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="sm-date-column">Date</th>
+                      <th/>
+                      <th>Source / Reference</th>
+                      <th t-esc="state.mode === 'sources' ? 'Branch' : 'Partner'"/>
+                      <th class="sm-desk-number">Available</th>
+                      <th/>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr t-foreach="state.data.rows" t-as="row" t-key="row.key"
+                        t-att-data-match-key="row.key"
+                        t-att-class="{
+                          'is-picked': !!state.picks[row.key],
+                          'is-inspecting': state.inspectorTab === 'details' &amp;&amp; state.preview?.key === row.key
+                        }">
+                      <td class="sm-date-column" t-esc="shortDate(row.date)" t-att-title="row.date"/>
+                      <td>
+                        <input type="checkbox"
+                               t-att-aria-label="'Select ' + row.name + ' ' + row.branch"
+                               t-att-checked="!!state.picks[row.key]"
+                               t-att-disabled="state.busy || state.loading"
+                               t-on-change="ev =&gt; this.toggle(row, ev)"/>
+                      </td>
+                      <td>
+                        <strong t-att-title="row.name" t-esc="row.name"/>
+                        <button t-if="row.has_cash_retention" class="sm-cash-retention-note"
+                                t-att-title="'Cash Sales ' + money(row.cash_sales) + ' · Petty Cash Retained ' + money(row.petty_retained) + ' · Reserved ' + money(row.petty_reserved) + ' · To Deposit ' + money(row.deposit_expected)"
+                                type="button" t-on-click.stop="() =&gt; this.open(row)"
+                                t-att-aria-label="'View cash breakdown: ' + row.name">
+                          Petty Cash &#8722;<t t-esc="money(row.petty_retained + row.petty_reserved)"/><i class="fa fa-angle-right" aria-hidden="true"/>
+                        </button>
+                        <small t-esc="row.reason"/>
+                      </td>
+                      <td><span t-att-title="row.branch" t-esc="row.branch"/></td>
+                      <td class="sm-desk-number">
+                        <input t-if="state.picks[row.key]" class="sm-inline-allocation" type="number" min="0.01" step="0.01"
+                               t-att-max="row.available"
+                               t-att-value="state.picks[row.key].amount"
+                               t-att-readonly="row.type === 'receipt'"
+                               t-att-disabled="state.busy"
+                               t-att-aria-label="'Allocate ' + row.name"
+                               t-on-input="ev =&gt; this.amount(row.key, ev)"/>
+                        <span t-else="" t-esc="money(row.available)"/>
+                      </td>
+                      <td>
+                        <button type="button" class="sm-desk-view" t-on-click="() =&gt; this.open(row)" title="Inspect details in right panel" aria-label="Inspect line details">
+                          <i class="fa fa-angle-right" aria-hidden="true"/>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="sm-desk-hint" t-if="state.data.limited">More candidates exist. Narrow the filters or reference to find the right entry.</p>
+            </t>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             COL 3: LIVE ALLOCATION & INSPECTOR LUMA CARD (356px · Full Height)
+             ================================================================ -->
+        <aside t-if="!state.inspectorCollapsed" class="sm-rec-card sm-rec-inspector" aria-label="Match summary and line inspector">
+          <!-- Inspector 54px Header with Dropdown Picker -->
+          <div class="sm-rec-insp-head">
+            <div class="sm-rec-picker-wrap">
+              <button type="button" class="sm-rec-insp-picker" t-att-popovertarget="inspectorMenuId" popovertargetaction="toggle" t-att-data-tab="state.inspectorTab">
+                <span class="sm-rec-ico" t-att-data-sm-ico="state.inspectorTab === 'details' ? 'preview' : state.inspectorTab === 'audit' ? 'clock' : 'card'" aria-hidden="true"/>
+                <span t-esc="inspectorTabLabel"/>
+                <span class="sm-scope-chev" aria-hidden="true"/>
+              </button>
+              <div t-att-id="inspectorMenuId" popover="auto" class="sm-rec-insp-menu" role="menu">
+                <button type="button" class="sm-rec-insp-opt" t-att-class="{'is-active': state.inspectorTab === 'summary'}" t-on-click="() =&gt; this.setInspectorTab('summary')">
+                  <span class="sm-rec-ico" data-sm-ico="card" aria-hidden="true"/>
+                  <span class="sm-rec-insp-opt-lbl">Summary &amp; Match</span>
+                  <span class="sm-rec-insp-opt-chk" aria-hidden="true"/>
+                </button>
+                <button type="button" class="sm-rec-insp-opt" t-att-class="{'is-active': state.inspectorTab === 'details'}" t-on-click="() =&gt; this.setInspectorTab('details')">
+                  <span class="sm-rec-ico" data-sm-ico="preview" aria-hidden="true"/>
+                  <span class="sm-rec-insp-opt-lbl">Line Details</span>
+                  <span class="sm-rec-insp-opt-chk" aria-hidden="true"/>
+                </button>
+                <button type="button" class="sm-rec-insp-opt" t-att-class="{'is-active': state.inspectorTab === 'audit'}" t-on-click="() =&gt; this.setInspectorTab('audit')">
+                  <span class="sm-rec-ico" data-sm-ico="clock" aria-hidden="true"/>
+                  <span class="sm-rec-insp-opt-lbl">Audit &amp; Info (<t t-esc="state.data.audit.length"/>)</span>
+                  <span class="sm-rec-insp-opt-chk" aria-hidden="true"/>
+                </button>
+              </div>
+            </div>
+
+            <span class="sm-rec-status-badge" t-att-class="'is-' + statusTone" t-esc="status"/>
+          </div>
+
+          <!-- Flush White Inspector Inner Panel -->
+          <div class="sm-rec-insp-inner">
+            <!-- TAB A: SUMMARY & MATCH -->
+            <t t-if="state.inspectorTab === 'summary'">
+              <div class="sm-rec-insp-scroll">
+                <!-- Live Reconciliation Equation Card -->
+                <div class="sm-rec-eq-card">
+                  <div class="sm-rec-eq-hero">
+                    <span class="sm-rec-eq-label">
+                      <span class="sm-rec-ico" data-sm-ico="currency" aria-hidden="true"/>
+                      <span>Bank Difference</span>
+                    </span>
+                    <strong class="sm-rec-eq-diff" t-att-class="state.data.reconciled || isBalanced ? 'is-balanced' : 'is-diff'" t-esc="money(after)"/>
+                  </div>
+                  <div class="sm-rec-eq-bar" aria-hidden="true">
+                    <span class="sm-rec-eq-fill" t-att-class="{'is-balanced': state.data.reconciled || isBalanced, 'is-over': after &lt; -0.005}" t-attf-style="width: #{allocatedPercent}%;"/>
+                  </div>
+                  <div class="sm-rec-eq-pair">
+                    <div class="sm-rec-eq-tile">
+                      <span>Bank Amount</span>
+                      <strong t-esc="money(state.data.bank_signed)"/>
+                    </div>
+                    <div class="sm-rec-eq-tile">
+                      <span>Allocated Total</span>
+                      <strong t-esc="money(selectedTotal)"/>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Live Matched & Selected Items (always visible, zero footer popovers!) -->
+                <div class="sm-rec-matched-section">
+                  <div class="sm-rec-section-head">
+                    <span class="sm-rec-section-title">
+                      <span class="sm-rec-ico" data-sm-ico="receipt" aria-hidden="true"/>
+                      <span>Matched Items</span>
+                      <span class="sm-rec-section-cnt" t-esc="matchedCount"/>
+                    </span>
+                    <button t-if="picks.length" type="button" class="sm-rec-clear-btn" t-att-disabled="state.busy" t-on-click="clear">Clear draft</button>
+                  </div>
+
+                  <div t-if="!state.data.selected.length &amp;&amp; !picks.length" class="sm-rec-matched-empty">
+                    <span>Tick candidate rows in the table to allocate against this bank transaction.</span>
+                  </div>
+
+                  <!-- Saved Allocations -->
+                  <div t-foreach="state.data.selected" t-as="line" t-key="'saved-' + line.id" class="sm-rec-match-item is-saved">
+                    <div class="sm-rec-match-copy">
+                      <strong t-att-title="line.name" t-esc="line.name"/>
+                      <span t-esc="line.branch + ' · ' + line.date"/>
+                    </div>
+                    <div class="sm-rec-match-amt">
+                      <strong t-esc="money(line.amount)"/>
+                      <span>Open <t t-esc="money(line.outstanding)"/></span>
+                    </div>
+                    <button t-if="!state.data.reconciled" type="button" class="sm-rec-match-rm" title="Remove allocation" aria-label="Remove allocation" t-att-disabled="state.busy" t-on-click="() =&gt; this.remove(line)">
+                      <i class="fa fa-times" aria-hidden="true"/>
+                    </button>
+                  </div>
+
+                  <!-- Draft Unsaved Picks (inline editable right in Col 3!) -->
+                  <div t-foreach="picks" t-as="pick" t-key="'pick-' + pick.key" class="sm-rec-match-item is-draft">
+                    <div class="sm-rec-match-copy">
+                      <strong t-att-title="pick.name" t-esc="pick.name"/>
+                      <span t-esc="pick.branch + ' · ' + pick.date"/>
+                    </div>
+                    <div class="sm-rec-match-amt">
+                      <input type="number" class="sm-rec-match-input" min="0.01" step="0.01"
+                             t-att-max="pick.available"
+                             t-att-value="pick.amount"
+                             t-att-readonly="pick.type === 'receipt'"
+                             t-att-disabled="state.busy"
+                             t-att-aria-label="'Allocate ' + pick.name"
+                             t-on-input="ev =&gt; this.amount(pick.key, ev)"/>
+                      <span>Left <t t-esc="money(pick.available - (+pick.amount || 0))"/></span>
+                    </div>
+                    <button type="button" class="sm-rec-match-rm" title="Remove selection" aria-label="Remove selection" t-att-disabled="state.busy" t-on-click="() =&gt; this.drop(pick.key)">
+                      <i class="fa fa-times" aria-hidden="true"/>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Cash Breakdown Card (auto-shown when cash deposit has petty cash retention) -->
+                <div t-if="state.data.cash_breakdowns?.length" class="sm-rec-cash-card">
+                  <div class="sm-rec-section-head">
+                    <span class="sm-rec-section-title">
+                      <span class="sm-rec-ico" data-sm-ico="currency" aria-hidden="true"/>
+                      <span>Cash Breakdown</span>
+                    </span>
+                  </div>
+                  <div t-foreach="state.data.cash_breakdowns" t-as="cash" t-key="cash.source_id" class="sm-rec-cash-item">
+                    <div class="sm-rec-cash-sub"><t t-esc="cash.branch"/> &#183; <t t-esc="cash.date"/></div>
+                    <div class="sm-rec-cash-grid">
+                      <span>Cash Sales</span><strong t-esc="money(cash.cash_sales)"/>
+                      <span>Petty Retained</span><strong t-esc="money(cash.retained)"/>
+                      <span t-if="cash.reserved">Reserved</span><strong t-if="cash.reserved" t-esc="money(cash.reserved)"/>
+                      <span>To Deposit</span><strong t-esc="money(cash.to_deposit)"/>
+                      <span>Bank Received</span><strong t-esc="money(cash.bank_received)"/>
+                      <span>Difference</span><strong t-esc="money(cash.difference)"/>
+                    </div>
+                    <div t-if="cash.links?.length" class="sm-cash-links">
+                      <a t-foreach="cash.links" t-as="link" t-key="link.model + ':' + link.id" t-att-href="'/odoo/' + link.model + '/' + link.id" target="_blank" rel="noopener" t-esc="link.label"/>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Payment Proof & Bank Reference Anchor (inherited by somot_payment_proof) -->
+                <div class="sm-workflow-details-panel sm-rec-proof-card"/>
+
+                <!-- Contextual Status / Block Note -->
+                <div t-if="!state.data.reconciled" class="sm-rec-block-note" t-att-class="{'is-ready': canConfirm, 'is-danger': !state.data.checked || state.data.exception || after &lt; -0.005}">
+                  <t t-if="!state.data.exception &amp;&amp; state.data.checked &amp;&amp; validPicks &amp;&amp; after &gt; 0.005">
+                    Remaining to allocate: <strong t-esc="money(after)"/>
+                  </t>
+                  <t t-else=""><t t-esc="blockReason"/></t>
+                </div>
+              </div>
+
+              <!-- Sticky Bottom Action Dock -->
+              <footer class="sm-rec-action-dock">
+                <t t-if="!state.data.reconciled">
+                  <button type="button" class="btn btn-primary sm-rec-cta-primary" t-att-disabled="!canConfirm" t-on-click="confirm">
+                    Confirm &amp; Next
+                  </button>
+                  <button t-if="picks.length" type="button" class="btn btn-secondary sm-rec-cta-draft" t-att-disabled="!canApply" t-on-click="apply">
+                    Save Draft Selection
+                  </button>
+                  <div class="sm-rec-cta-row">
+                    <button type="button" class="btn btn-secondary" t-att-disabled="state.busy || state.loading" t-on-click="skip">Skip / Later</button>
+                    <button type="button" class="btn btn-secondary" t-att-disabled="state.busy" t-on-click="() =&gt; this.reviewed(!state.data.checked)" t-esc="state.data.checked ? 'Investigate' : 'Mark Reviewed'"/>
+                  </div>
+                </t>
+                <t t-else="">
+                  <button type="button" class="btn btn-primary sm-rec-cta-primary" t-on-click="skip" t-att-disabled="state.busy || state.loading">
+                    Next Transaction <i class="fa fa-arrow-right ms-1" aria-hidden="true"/>
+                  </button>
+                </t>
+              </footer>
+            </t>
+
+            <!-- TAB B: LINE DETAILS (no more jumping box above table!) -->
+            <t t-elif="state.inspectorTab === 'details'">
+              <div class="sm-rec-insp-scroll">
+                <t t-if="state.preview">
+                  <div class="sm-rec-detail-head">
+                    <strong t-esc="state.preview.name"/>
+                    <button type="button" class="sm-rec-back-btn" t-on-click="() =&gt; this.setInspectorTab('summary')">Summary</button>
+                  </div>
+                  <dl class="sm-rec-detail-dl">
+                    <dt>Unit / Partner</dt><dd t-esc="state.preview.branch || '—'"/>
+                    <dt>Date</dt><dd t-esc="state.preview.date || '—'"/>
+                    <dt>Available</dt><dd t-esc="money(state.preview.available)"/>
+                    <t t-if="state.preview.has_cash_retention">
+                      <dt>Cash Sales</dt><dd t-esc="money(state.preview.cash_sales)"/>
+                      <dt>Petty Cash Retained</dt><dd t-esc="money(state.preview.petty_retained)"/>
+                      <dt t-if="state.preview.petty_reserved">Reserved</dt><dd t-if="state.preview.petty_reserved" t-esc="money(state.preview.petty_reserved)"/>
+                      <dt>To Deposit</dt><dd t-esc="money(state.preview.deposit_expected)"/>
+                    </t>
+                    <dt t-if="state.preview.company">Company</dt><dd t-if="state.preview.company" t-esc="state.preview.company"/>
+                    <dt t-if="state.preview.account">Account</dt><dd t-if="state.preview.account" t-esc="state.preview.account"/>
+                    <dt t-if="state.preview.label">Label</dt><dd t-if="state.preview.label" t-esc="state.preview.label"/>
+                    <dt>Match Reasons</dt><dd t-esc="state.preview.reason || '—'"/>
+                  </dl>
+                </t>
+                <div t-else="" class="sm-rec-insp-empty">
+                  <span class="sm-rec-ico" data-sm-ico="preview" aria-hidden="true"/>
+                  <strong>No candidate selected</strong>
+                  <span>Click the arrow icon on any candidate row to inspect its full details right here.</span>
+                </div>
+              </div>
+              <footer t-if="state.preview &amp;&amp; !state.data.reconciled" class="sm-rec-action-dock">
+                <button type="button" class="btn sm-rec-cta-primary"
+                        t-att-class="state.picks[state.preview.key] ? 'btn-secondary' : 'btn-primary'"
+                        t-att-disabled="state.busy || state.loading"
+                        t-on-click="togglePreviewPick"
+                        t-esc="state.picks[state.preview.key] ? 'Remove from Selection' : 'Select this Candidate'"/>
+              </footer>
+            </t>
+
+            <!-- TAB C: AUDIT & TRANSACTION INFO -->
+            <t t-else="">
+              <div class="sm-rec-insp-scroll">
+                <div class="sm-rec-info-stack">
+                  <div class="sm-rec-info-field">
+                    <span class="sm-rec-info-lbl"><span class="sm-rec-ico" data-sm-ico="building" aria-hidden="true"/>Company</span>
+                    <div class="sm-rec-info-val" t-esc="state.data.company || '—'"/>
+                  </div>
+                  <div class="sm-rec-info-field">
+                    <span class="sm-rec-info-lbl"><span class="sm-rec-ico" data-sm-ico="user" aria-hidden="true"/>Partner</span>
+                    <div class="sm-rec-info-val" t-esc="state.data.partner || '—'"/>
+                  </div>
+                  <div class="sm-rec-info-field">
+                    <span class="sm-rec-info-lbl"><span class="sm-rec-ico" data-sm-ico="receipt" aria-hidden="true"/>Allocation Type</span>
+                    <div class="sm-rec-info-val" t-esc="matchType"/>
+                  </div>
+                </div>
+
+                <div class="sm-rec-audit-section">
+                  <div class="sm-rec-section-head">
+                    <span class="sm-rec-section-title">
+                      <span class="sm-rec-ico" data-sm-ico="clock" aria-hidden="true"/>
+                      <span>Audit History</span>
+                      <span class="sm-rec-section-cnt" t-esc="state.data.audit.length"/>
+                    </span>
+                  </div>
+                  <div t-if="!state.data.audit.length" class="sm-rec-matched-empty">
+                    <span>No workspace actions recorded for this transaction yet.</span>
+                  </div>
+                  <div t-foreach="state.data.audit" t-as="log" t-key="log.id" class="sm-rec-audit-row">
+                    <div class="sm-rec-audit-top">
+                      <strong t-esc="log.user"/>
+                      <span t-esc="dateTime(log.date)"/>
+                    </div>
+                    <p t-esc="log.text"/>
+                  </div>
+                </div>
+              </div>
+            </t>
+          </div>
+        </aside>
+      </t>
+    </section>
+  </t>
+
+  <t t-name="somot_revenue_control.CashBreakdown">
+    <section t-foreach="state.data.cash_breakdowns" t-as="cash" t-key="cash.source_id" class="sm-cash-settlement">
+      <h4>Cash Settlement &#183; <t t-esc="cash.branch"/> &#183; <t t-esc="cash.date"/></h4>
+      <div class="sm-cash-settlement-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Cash Sales</th>
+              <th>Petty Cash Retained</th>
+              <th>Reserved</th>
+              <th>To Deposit</th>
+              <th>Bank Received</th>
+              <th>Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td t-esc="money(cash.cash_sales)"/>
+              <td t-esc="money(cash.retained)"/>
+              <td t-esc="money(cash.reserved)"/>
+              <td t-esc="money(cash.to_deposit)"/>
+              <td t-esc="money(cash.bank_received)"/>
+              <td t-esc="money(cash.difference)"/>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p t-esc="cash.revenue_posted ? 'Revenue journal entry posted.' : 'Management revenue confirmed separately; revenue journal entry not posted.'"/>
+      <div class="sm-cash-links">
+        <a t-foreach="cash.links" t-as="link" t-key="link.model + ':' + link.id" t-att-href="'/odoo/' + link.model + '/' + link.id" target="_blank" rel="noopener" t-esc="link.label"/>
+      </div>
+    </section>
+  </t>
+</templates>

@@ -1,0 +1,1560 @@
+// ============================================================================
+// SO MOT EXPENSE WORKSHEET — ReUI Luma 2-Column Split-Pane Standard
+// Pixel-aligned with Inventory & Order + PO/SO Reflowed Forms:
+// - Strict 3 surfaces: #FCFCFB canvas · #F8F8F8 28px shells/headers/inputs · #FFFFFF 24px panels
+// - Strict Typography: Nunito · 24px / 15px / 13px × 700 / 500 · tabular-nums
+// - Left Wide Workspace (1fr): 52px Hero [Icon+Title/Code ... 4-Step Progress] + Table Card
+// - Right Full-Height Inspector (396px): [Worksheet Summary ▾ | Receipt Preview]
+// - Scoped strictly to .somot-petty-worksheet-view.sm-pw-luma-active (AuditForm untouched)
+// ============================================================================
+
+body.somot-shell-active {
+ .sm-doc-identity[data-doc-kind="petty"] {
+  --sm-doc-color: var(--sm-brand-green, #009B0F);
+  --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2'/%3E%3Cpath d='M3 7h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3'/%3E%3Ccircle cx='16.5' cy='12' r='1.2' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+ }
+}
+
+@media (min-width: 1120px) {
+ body.somot-shell-active .o_action_manager > .o_action:has(.somot-petty-worksheet-view.sm-pw-luma-active) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+ }
+}
+
+body.somot-shell-active .o_action_manager .o_form_view.somot-petty-worksheet-view.sm-pw-luma-active,
+.o_form_view.somot-petty-worksheet-view.sm-pw-luma-active {
+ --pw-canvas: #FCFCFB;
+ --pw-shell: #F8F8F8;
+ --pw-surface: #FFFFFF;
+ --pw-pill: #F4F4F2;
+ --pw-hover: #F2F2F0;
+ --pw-border: #E6E6E3;
+ --pw-border-soft: #EFEFED;
+ --pw-ink: #161816;
+ --pw-muted: #6B6B66;
+ --pw-green: var(--sm-brand-green, #009B0F);
+ --pw-green-hover: var(--sm-brand-green-hover, #007E0C);
+ --pw-green-soft: #EDF7EE;
+ --pw-warn: #B45309;
+ --pw-warn-soft: #FEF3C7;
+ --pw-danger: #B91C1C;
+ --pw-danger-soft: #FEF2F2;
+ --pw-info: #1D4ED8;
+ --pw-info-soft: #EFF6FF;
+ --sm-bg: #FCFCFB !important;
+ --somot-workspace-bg: #FCFCFB !important;
+ --View-background-color: #FCFCFB !important;
+ --o-view-background-color: #FCFCFB !important;
+ font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+ background: #FCFCFB !important;
+
+ > .o_form_view_container,
+ .o_content {
+  background: #FCFCFB !important;
+ }
+
+ // --------------------------------------------------------------------------
+ // 1. CONTROL BAR (#FCFCFB, 1 Green CTA + Secondary Pill + Native "..." Popover)
+ // --------------------------------------------------------------------------
+ .o_control_panel {
+  background: #FCFCFB !important;
+  border-bottom: 1px solid #EAEAE7 !important;
+  box-shadow: none !important;
+  padding: 10px 24px !important;
+
+  .o_control_panel_main,
+  .o_control_panel_breadcrumbs,
+  .o_control_panel_actions,
+  .o_control_panel_main_buttons,
+  .o_control_panel_navigation {
+   background: #FCFCFB !important;
+  }
+ }
+
+ .sm-pw-toolbar {
+  gap: 8px !important;
+
+  .sm-pw-btn-primary,
+  .sm-pw-btn-sec {
+   display: inline-flex !important;
+   align-items: center !important;
+   justify-content: center !important;
+   height: 36px !important;
+   min-height: 36px !important;
+   padding: 0 16px !important;
+   border-radius: 999px !important;
+   font-family: "Nunito", sans-serif !important;
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   line-height: 1 !important;
+   box-shadow: none !important;
+   transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .sm-pw-btn-primary {
+   background: var(--pw-green) !important;
+   border: 0 !important;
+   color: #FFFFFF !important;
+
+   &:hover:not(:disabled) {
+    background: var(--pw-green-hover) !important;
+   }
+  }
+
+  .sm-pw-btn-sec {
+   background: #FFFFFF !important;
+   border: 1px solid #E2E2DE !important;
+   color: var(--pw-ink) !important;
+
+   &:hover:not(:disabled) {
+    background: var(--pw-hover) !important;
+    border-color: #D4D4CE !important;
+   }
+  }
+ }
+
+ .sm-pw-more-wrap {
+  display: inline-flex;
+  align-items: center;
+ }
+
+ .sm-pw-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid #E2E2DE;
+  background: #FFFFFF;
+  color: var(--pw-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+
+  &:hover {
+   background: var(--pw-hover);
+   border-color: #D4D4CE;
+  }
+ }
+
+ // Native Popover Menus ("..." & Right Panel Picker)
+ .sm-pw-popover,
+ .sm-pw-panel-menu {
+  width: 232px;
+  padding: 6px;
+  border: 1px solid var(--pw-border);
+  border-radius: 16px;
+  background: #FFFFFF;
+  color: var(--pw-ink);
+  box-shadow: 0 12px 30px rgba(16, 18, 16, 0.12), 0 2px 6px rgba(16, 18, 16, 0.05);
+  font-family: "Nunito", sans-serif;
+
+  &:popover-open {
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+  }
+ }
+
+ @supports (position-area: block-end) {
+  .sm-pw-popover,
+  .sm-pw-panel-menu {
+   inset: auto;
+   margin: 6px 0 0 0;
+   position-area: block-end span-inline-end;
+   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+ }
+
+ @supports not (position-area: block-end) {
+  .sm-pw-popover {
+   position: fixed;
+   inset: 112px auto auto 24px;
+   margin: 0;
+  }
+  .sm-pw-panel-menu {
+   position: fixed;
+   inset: 140px 180px auto auto;
+   margin: 0;
+  }
+ }
+
+ .sm-pw-popover-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  & + .sm-pw-popover-section {
+   margin-top: 4px;
+   padding-top: 6px;
+   border-top: 1px solid var(--pw-border-soft);
+  }
+ }
+
+ .sm-pw-popover-title {
+  padding: 4px 10px 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--pw-muted);
+ }
+
+ .sm-pw-popover-item {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--pw-ink);
+  font-family: "Nunito", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+
+  &:hover {
+   background: var(--pw-shell);
+   color: var(--pw-ink);
+  }
+ }
+
+ // --------------------------------------------------------------------------
+ // 2. 2-COLUMN SPLIT-PANE GRID (Desktop >= 1120px, Strict 1-Screen Lock)
+ // --------------------------------------------------------------------------
+ @media (min-width: 1120px) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+
+  > .o_form_view_container {
+   flex: 1 1 0% !important;
+   min-height: 0 !important;
+   height: 100% !important;
+   overflow: hidden !important;
+   display: flex !important;
+   flex-direction: column !important;
+  }
+
+  .o_content {
+   flex: 1 1 0% !important;
+   height: 0 !important;
+   min-height: 0 !important;
+   max-height: 100% !important;
+   overflow: hidden !important;
+   display: grid !important;
+   grid-template-columns: minmax(0, 1fr) 396px !important;
+   grid-template-rows: auto minmax(0, 1fr) !important;
+   column-gap: 20px !important;
+   row-gap: 12px !important;
+   padding: 10px 24px 12px !important;
+   align-items: stretch !important;
+  }
+
+  &.sm-pw-collapsed .o_content {
+   grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .sm-pw-hero-bar {
+   grid-column: 1;
+   grid-row: 1;
+  }
+
+  .sm-pw-table-card {
+   grid-column: 1;
+   grid-row: 2;
+  }
+
+  .sm-pw-inspector {
+   grid-column: 2;
+   grid-row: 1 / span 2;
+  }
+ }
+
+ @media (min-width: 1120px) and (max-width: 1340px) {
+  .o_content {
+   grid-template-columns: minmax(0, 1fr) 344px !important;
+   column-gap: 16px !important;
+   padding: 10px 18px 12px !important;
+  }
+ }
+
+ @media (min-width: 1341px) and (max-width: 1460px) {
+  .o_content {
+   grid-template-columns: minmax(0, 1fr) 372px !important;
+   column-gap: 18px !important;
+  }
+ }
+
+ // Responsive Tablet / Mobile (< 1120px)
+ @media (max-width: 1119px) {
+  .o_control_panel {
+   padding: 10px 14px !important;
+  }
+
+  .o_content {
+   display: flex !important;
+   flex-direction: column !important;
+   gap: 14px !important;
+   padding: 12px 14px 24px !important;
+   overflow-y: auto !important;
+  }
+
+  .sm-pw-hero-bar { order: 1; }
+  .sm-pw-table-card { order: 2; }
+  .sm-pw-inspector { order: 3; }
+ }
+
+ // --------------------------------------------------------------------------
+ // 3. HERO BAR (52px: [Icon + Title / Batch Code] Left · [4-Step Progress] Right)
+ // --------------------------------------------------------------------------
+ .sm-pw-hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  min-height: 52px;
+  padding: 0 4px;
+  min-width: 0;
+  flex-wrap: wrap;
+ }
+
+ .sm-pw-record-title {
+  margin: 0 !important;
+  font-family: "Nunito", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  color: var(--pw-muted) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+ }
+
+ // 4-Step Horizontal Progress Track (exact match to Inventory & Order + PO Form)
+ .sm-pw-progress {
+  display: inline-flex;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0 0 0 auto;
+  padding: 0 4px 0 0;
+  flex: 0 0 auto;
+ }
+
+ .sm-pw-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 86px;
+  padding: 2px 6px 0;
+  text-align: center;
+
+  & + .sm-pw-step::before {
+   content: "";
+   position: absolute;
+   top: 12px;
+   left: calc(-50% + 12px);
+   width: calc(100% - 24px);
+   height: 2px;
+   background: var(--pw-border);
+  }
+
+  &.is-done::before,
+  &.is-current::before {
+   background: #6ED076;
+  }
+
+  .sm-pw-step-dot {
+   position: relative;
+   z-index: 1;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 22px;
+   height: 22px;
+   border-radius: 50%;
+   background: #FFFFFF;
+   border: 1.5px solid #DCDCD8;
+   box-sizing: border-box;
+
+   &::before {
+    content: "";
+    display: none;
+    width: 14px;
+    height: 14px;
+    background: #FFFFFF;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+   }
+  }
+
+  .sm-pw-step-label {
+   margin-top: 5px;
+   font-size: 13px;
+   font-weight: 500;
+   line-height: 1.2;
+   color: #8C8C86;
+   white-space: nowrap;
+  }
+
+  &.is-done {
+   .sm-pw-step-dot {
+    background: var(--pw-green);
+    border-color: var(--pw-green);
+
+    &::before {
+     display: block;
+     -webkit-mask-image: var(--sm-journey-check);
+     mask-image: var(--sm-journey-check);
+    }
+   }
+   .sm-pw-step-label { color: var(--pw-ink); font-weight: 700; }
+  }
+
+  &.is-current {
+   .sm-pw-step-dot {
+    border-color: #E2E2DE;
+    box-shadow: 0 1px 3px rgba(22, 24, 22, 0.06);
+
+    &::before {
+     display: block;
+     background: #A1752A;
+     -webkit-mask-image: var(--sm-journey-clock);
+     mask-image: var(--sm-journey-clock);
+    }
+   }
+   .sm-pw-step-label { color: var(--pw-ink); font-weight: 700; }
+  }
+
+  &.is-warn {
+   .sm-pw-step-dot {
+    background: #DC2626;
+    border-color: #DC2626;
+
+    &::before {
+     display: block;
+     -webkit-mask-image: var(--sm-journey-x);
+     mask-image: var(--sm-journey-x);
+    }
+   }
+   .sm-pw-step-label { color: var(--pw-danger); font-weight: 700; }
+  }
+ }
+
+ @media (max-width: 767px) {
+  .sm-pw-progress { width: 100%; justify-content: space-between; margin-left: 0; }
+  .sm-pw-step { min-width: 0; flex: 1; padding: 2px 2px 0; }
+ }
+
+ // --------------------------------------------------------------------------
+ // 4. SHARED REUI LUMA CARD SHELL (28px #F8F8F8 + 54px Head + 24px #FFFFFF Panel)
+ // --------------------------------------------------------------------------
+ .sm-pw-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: var(--pw-shell);
+  border: 1px solid var(--pw-border);
+  border-radius: 28px;
+  box-shadow: 0 6px 20px rgba(22, 24, 22, 0.045);
+  overflow: hidden;
+
+  @media (max-width: 767px) {
+   border-radius: 20px;
+   height: auto;
+  }
+ }
+
+ .sm-pw-card-head {
+  flex: 0 0 54px;
+  height: 54px;
+  min-height: 54px;
+  padding: 0 16px 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: transparent;
+
+  @media (max-width: 767px) {
+   padding: 0 12px;
+   height: auto;
+   min-height: 52px;
+   flex-wrap: wrap;
+   padding-block: 8px;
+  }
+ }
+
+ .sm-pw-card-inner {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 -1px -1px -1px;
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: 24px;
+  overflow: hidden;
+
+  @media (max-width: 767px) {
+   border-radius: 16px;
+  }
+ }
+
+ // --------------------------------------------------------------------------
+ // 5. LEFT CARD HEADER: SEGMENTED TABS + MISSING PILL + ADD EXPENSE CTA
+ // --------------------------------------------------------------------------
+ .sm-pw-tabs {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 999px;
+  border: 1px solid #ECECEB;
+  background: var(--pw-pill);
+ }
+
+ .sm-pw-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pw-muted);
+  font-family: "Nunito", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover:not(.is-active) {
+   color: var(--pw-ink);
+   background: rgba(255, 255, 255, 0.55);
+  }
+
+  &.is-active {
+   background: #FFFFFF;
+   color: var(--pw-ink);
+   box-shadow: 0 1px 2px rgba(16, 18, 16, 0.08);
+  }
+
+  .sm-pw-tab-cnt {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-width: 20px;
+   height: 20px;
+   padding: 0 6px;
+   border-radius: 999px;
+   background: var(--pw-pill);
+   color: var(--pw-muted);
+   font-size: 13px;
+   font-weight: 700;
+   font-variant-numeric: tabular-nums;
+  }
+ }
+
+ .sm-pw-card-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+ }
+
+ .sm-pw-missing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--pw-warn-soft);
+  color: var(--pw-warn);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  i.sm-cash-icon {
+   width: 14px;
+   height: 14px;
+   flex: 0 0 14px;
+   display: inline-block;
+   background: currentColor;
+   mask: var(--sm-action-icon) center / contain no-repeat;
+  }
+ }
+
+ .sm-pw-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #E2E2DE;
+  background: #FFFFFF;
+  color: var(--pw-ink);
+  font-family: "Nunito", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(16, 18, 16, 0.04);
+  transition: background-color 150ms ease, border-color 150ms ease;
+
+  &:hover {
+   background: var(--pw-hover);
+   border-color: #D4D4CE;
+  }
+
+  i.sm-cash-icon {
+   width: 15px;
+   height: 15px;
+   flex: 0 0 15px;
+   display: inline-block;
+   background: var(--pw-green);
+   mask: var(--sm-action-icon) center / contain no-repeat;
+  }
+ }
+
+ // --------------------------------------------------------------------------
+ // 6. LEFT CARD BODY: FLUSH REUI LUMA TABLE (NO 1120px OVERFLOW, 13px/15px)
+ // --------------------------------------------------------------------------
+ .sm-pw-renderer-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  background: #FFFFFF;
+
+  &::-webkit-scrollbar {
+   display: none;
+  }
+ }
+
+ // Flatten native Odoo sheet chrome inside the Left Card (and neutralize legacy preview-open width: 0)
+ &.somot-petty-preview-open .o_form_renderer,
+ .o_form_renderer,
+ .o_form_sheet_bg,
+ .o_form_sheet {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  background: #FFFFFF !important;
+ }
+
+ // Legacy elements now rendered in Right Summary Inspector Card or Left Card Header (keep in DOM for live compute!)
+ .o_form_sheet > .somot-petty-stages,
+ .o_form_sheet > .somot-cwh-settlement,
+ .o_form_sheet > .alert,
+ .sm-cash-lines .sm-cash-heading,
+ .sm-cash-lines .o_x2m_control_panel:empty {
+  display: none !important;
+ }
+
+ // Neutralize legacy cash_tables.css --sm-cash-inset so table fits 100% flush edge-to-edge
+ // Note: <form class="somot-petty-entry somot-petty-worksheet"> sits on the SAME .o_form_view root element!
+ --sm-cash-inset: 0px !important;
+
+ &.somot-petty-entry {
+  --sm-cash-inset: 0px !important;
+ }
+
+ &.somot-petty-entry :is(.sm-po-panel, .sm-cash-lines, .somot-cwh-settlement),
+ .o_form_sheet :is(.sm-po-panel, .sm-cash-lines, .somot-cwh-settlement) {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  margin-inline: 0 !important;
+  padding: 0 !important;
+ }
+
+ // Clean section switching driven by Left Card 54px Tabs (zero XPath mutation)
+ &.sm-pw-tab-expenses .o_form_sheet {
+  > .sm-po-panel,
+  > .o_group {
+   display: none !important;
+  }
+ }
+
+ &.sm-pw-tab-purchases .o_form_sheet {
+  > .sm-cash-lines,
+  > .o_group:has([name="cwh_payout_ids"]),
+  > .o_group:has([name="correction_note"]) {
+   display: none !important;
+  }
+ }
+
+ &.sm-pw-tab-transfers .o_form_sheet {
+  > .sm-cash-lines,
+  > .sm-po-panel,
+  > .o_group:has([name="cwh_company_history"]) {
+   display: none !important;
+  }
+ }
+
+ // Flush edge-to-edge Petty Cash Lines table inside Left Card
+ &.somot-petty-entry .o_field_widget.sm-cash-lines,
+ .o_form_sheet .o_field_widget.sm-cash-lines,
+ .o_form_sheet .sm-cash-lines {
+  width: 100% !important;
+  margin: 0 !important;
+  margin-inline: 0 !important;
+  padding: 0 !important;
+  background: #FFFFFF !important;
+
+  > .o_field_x2many {
+   margin: 0 !important;
+   padding: 0 !important;
+  }
+
+  .o_x2m_control_panel {
+   margin: 0 !important;
+   padding: 6px 16px !important;
+   border-bottom: 1px solid var(--pw-border-soft);
+   background: #FFFFFF;
+  }
+
+  .o_list_renderer {
+   border-radius: 0 !important;
+   margin: 0 !important;
+   padding: 0 !important;
+   background: #FFFFFF !important;
+   overflow-x: auto !important;
+  }
+
+  .o_list_table {
+   width: 100% !important;
+   min-width: 0 !important;
+   table-layout: fixed !important;
+   border-collapse: collapse !important;
+   margin: 0 !important;
+   background: #FFFFFF !important;
+   font-variant-numeric: tabular-nums !important;
+
+   thead {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 3 !important;
+   }
+
+   thead tr,
+   thead th {
+    height: 42px !important;
+    background: #F8F8F8 !important;
+    color: #555551 !important;
+    font-family: "Nunito", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    padding: 0 12px !important;
+    border-top: 0 !important;
+    border-bottom: 1px solid #E6E6E3 !important;
+    vertical-align: middle !important;
+
+    .text-truncate,
+    span {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: #555551 !important;
+     line-height: 1.2 !important;
+    }
+
+    > .d-flex > span.text-truncate::before {
+     width: 14px !important;
+     height: 14px !important;
+     margin-inline-end: 5px !important;
+     background: #787774 !important;
+    }
+   }
+
+   th[data-name="date"] { width: 122px !important; }
+   th[data-name="name"] { width: auto !important; }
+   th[data-name="product_id"] { width: 21% !important; min-width: 150px !important; }
+   th[data-name="total_amount_currency"] { width: 136px !important; text-align: right !important; }
+   th[data-name="petty_receipt_ids"] { width: 216px !important; min-width: 210px !important; }
+   th.o_list_actions_header { width: 76px !important; min-width: 76px !important; }
+
+   &:has(th[data-name^="cwh_"]) {
+    table-layout: auto !important;
+   }
+
+   tbody tr.o_data_row {
+    height: 44px !important;
+    transition: background-color 140ms ease;
+
+    &:nth-child(odd) > td { background: #FFFFFF !important; }
+    &:nth-child(even) > td { background: #F8F8F8 !important; }
+    &:hover > td { background: #F2F2F0 !important; }
+
+    &.o_selected_row > td {
+     background: #F6F6F3 !important;
+    }
+
+    > td.o_data_cell {
+     height: 44px !important;
+     padding: 6px 12px !important;
+     font-family: "Nunito", sans-serif !important;
+     font-size: 15px !important;
+     font-weight: 500 !important;
+     line-height: 1.35 !important;
+     color: var(--pw-ink) !important;
+     border-bottom: 1px solid #F1F1EE !important;
+     vertical-align: middle !important;
+
+     .o_field_widget,
+     span:not(.fa) {
+      font-family: "Nunito", sans-serif !important;
+      font-size: 15px !important;
+      line-height: 1.35 !important;
+     }
+
+     &[name="total_amount_currency"] {
+      font-weight: 700 !important;
+      text-align: right !important;
+      font-variant-numeric: tabular-nums !important;
+     }
+
+     :is(input.o_input, select.o_input, textarea.o_input) {
+      min-height: 32px !important;
+      height: 32px !important;
+      padding: 4px 10px !important;
+      border: 0 !important;
+      border-radius: 10px !important;
+      background: #FFFFFF !important;
+      color: var(--pw-ink) !important;
+      font-family: "Nunito", sans-serif !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      line-height: 1.3 !important;
+      box-shadow: inset 0 0 0 1px #E2E2DE !important;
+      outline: none !important;
+
+      &:focus {
+       box-shadow: inset 0 0 0 1.5px #161816 !important;
+      }
+     }
+    }
+   }
+
+   // Hide duplicate native tfoot total since pinned card footer displays live Batch Total
+   tfoot {
+    display: none !important;
+   }
+  }
+ }
+
+ // Receipt Pills inside Table (999px ReUI pills, strict 13px · 700)
+ .somot-compact-receipts {
+  gap: 6px !important;
+
+  .somot-receipt-pill {
+   height: 28px !important;
+   padding: 0 10px !important;
+   border-radius: 999px !important;
+   background: var(--pw-green-soft) !important;
+   color: #007E0C !important;
+
+   &,
+   > span {
+    font-family: "Nunito", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+   }
+
+   &.is-attach {
+    background: var(--pw-pill) !important;
+    color: var(--pw-ink) !important;
+
+    &:hover { background: #EAEAE6 !important; }
+   }
+
+   &.is-no-receipt {
+    background: var(--pw-pill) !important;
+    color: var(--pw-muted) !important;
+
+    &[aria-pressed="true"] {
+     background: #E4E4E0 !important;
+     color: var(--pw-ink) !important;
+    }
+   }
+
+   &.is-missing {
+    background: var(--pw-warn-soft) !important;
+    color: var(--pw-warn) !important;
+   }
+  }
+
+  i.sm-cash-icon {
+   width: 14px !important;
+   height: 14px !important;
+   flex: 0 0 14px !important;
+  }
+
+  .somot-receipt-add-more,
+  .somot-receipt-remove {
+   width: 26px !important;
+   height: 26px !important;
+   border-radius: 999px !important;
+
+   &:hover {
+    background: var(--pw-hover) !important;
+   }
+  }
+ }
+
+ // Custodian Purchases & Transfers tabs styled cleanly inside Left Card
+ &.somot-petty-entry .sm-po-panel,
+ .o_form_sheet .sm-po-panel {
+  width: 100% !important;
+  margin: 0 !important;
+  margin-inline: 0 !important;
+  padding: 0 !important;
+
+  .sm-po-head {
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   color: var(--pw-ink) !important;
+   margin: 0 !important;
+   padding: 12px 16px !important;
+   border-bottom: 1px solid var(--pw-border-soft);
+  }
+
+  .sm-po-scroll {
+   border-radius: 0 !important;
+   margin: 0 !important;
+  }
+
+  .sm-po-table {
+   th {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    background: #F8F8F8 !important;
+    color: #555551 !important;
+    height: 42px !important;
+   }
+   td {
+    font-size: 15px !important;
+    height: 44px !important;
+   }
+  }
+ }
+
+ .o_form_sheet > .o_group {
+  padding: 16px 20px !important;
+  margin: 0 !important;
+ }
+
+ // Pinned Bottom Card Footer (#F8F8F8, exact match to Inventory & Order)
+ .sm-pw-table-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  background: var(--pw-shell);
+  border-top: 1px solid var(--pw-border);
+ }
+
+ .sm-pw-footer-note {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pw-muted);
+  line-height: 1.35;
+ }
+
+ .sm-pw-footer-totals {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+ }
+
+ .sm-pw-total-item {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pw-muted);
+
+  strong {
+   font-size: 15px;
+   font-weight: 700;
+   color: var(--pw-ink);
+
+   &.is-accent {
+    color: var(--pw-green);
+   }
+  }
+ }
+
+ // --------------------------------------------------------------------------
+ // 7. RIGHT INSPECTOR CARD: PICKER HEADER + SUMMARY / RECEIPT PREVIEW
+ // --------------------------------------------------------------------------
+ .sm-pw-picker-wrap {
+  display: inline-flex;
+  align-items: center;
+ }
+
+ .sm-pw-panel-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid #E2E2DE;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--pw-ink);
+  font-family: "Nunito", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(16, 18, 16, 0.04);
+  transition: background-color 150ms ease, border-color 150ms ease;
+
+  &:hover {
+   background: #FCFCFB;
+   border-color: #D2D2CC;
+  }
+
+  .sm-pw-panel-ico {
+   width: 15px;
+   height: 15px;
+   flex: 0 0 15px;
+   background-color: #555551;
+   -webkit-mask: var(--sm-ico-card) center / contain no-repeat;
+   mask: var(--sm-ico-card) center / contain no-repeat;
+  }
+
+  &[data-panel="preview"] .sm-pw-panel-ico {
+   -webkit-mask-image: var(--sm-ico-preview);
+   mask-image: var(--sm-ico-preview);
+  }
+
+  .sm-pw-panel-chev {
+   width: 13px;
+   height: 13px;
+   flex: 0 0 13px;
+   background-color: var(--pw-muted);
+   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+ }
+
+ .sm-pw-panel-opt {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--pw-ink);
+  font-family: "Nunito", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover { background: var(--pw-shell); }
+  &.is-active { background: var(--pw-pill); }
+
+  .sm-pw-panel-ico {
+   width: 15px;
+   height: 15px;
+   flex: 0 0 15px;
+   background-color: #555551;
+   -webkit-mask: var(--sm-ico-card) center / contain no-repeat;
+   mask: var(--sm-ico-card) center / contain no-repeat;
+  }
+
+  &[data-panel="preview"] .sm-pw-panel-ico {
+   -webkit-mask-image: var(--sm-ico-preview);
+   mask-image: var(--sm-ico-preview);
+  }
+
+  .sm-pw-panel-opt-lbl { flex: 1 1 auto; }
+
+  .sm-pw-panel-opt-chk {
+   width: 14px;
+   height: 14px;
+   flex: 0 0 14px;
+   opacity: 0;
+   background-color: var(--pw-ink);
+   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  &.is-active .sm-pw-panel-opt-chk { opacity: 1; }
+ }
+
+ .sm-pw-card-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+ }
+
+ .sm-pw-status-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &.is-neutral { background: var(--pw-pill); color: #555551; }
+  &.is-brand { background: var(--pw-green-soft); color: var(--pw-green-hover); }
+  &.is-warn { background: var(--pw-warn-soft); color: var(--pw-warn); }
+  &.is-info { background: var(--pw-info-soft); color: var(--pw-info); }
+  &.is-danger { background: var(--pw-danger-soft); color: var(--pw-danger); }
+ }
+
+ .sm-pw-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 2px;
+  background: #FFFFFF;
+  border: 1px solid #ECECEB;
+  border-radius: 999px;
+
+  .sm-pw-pager-btn {
+   width: 24px;
+   height: 24px;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: var(--pw-ink);
+   font-size: 15px;
+   font-weight: 700;
+   line-height: 1;
+   cursor: pointer;
+
+   &:hover:not(:disabled) { background: var(--pw-pill); }
+   &:disabled { opacity: 0.3; cursor: default; }
+  }
+
+  .sm-pw-pager-num {
+   padding: 0 5px;
+   font-size: 13px;
+   font-weight: 700;
+   color: var(--pw-muted);
+   font-variant-numeric: tabular-nums;
+  }
+ }
+
+ // Fluency Systems Regular icons inside Worksheet Summary & Inspector (matches Inventory & Order .sm-io-ico)
+ .sm-pw-ico {
+  --pw-ico-wallet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2'/%3E%3Cpath d='M3 7h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3'/%3E%3Ccircle cx='16.5' cy='12' r='1.2' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+  --pw-ico-refresh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16'/%3E%3Cpath d='M16 16h5v5'/%3E%3C/svg%3E");
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  background-color: #787774;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-image: var(--sm-ico-default);
+  mask-image: var(--sm-ico-default);
+
+  &[data-sm-ico="wallet"] { -webkit-mask-image: var(--pw-ico-wallet); mask-image: var(--pw-ico-wallet); }
+  &[data-sm-ico="refresh"] { -webkit-mask-image: var(--pw-ico-refresh); mask-image: var(--pw-ico-refresh); }
+  &[data-sm-ico="receipt"] { -webkit-mask-image: var(--sm-ico-receipt); mask-image: var(--sm-ico-receipt); }
+  &[data-sm-ico="clock"] { -webkit-mask-image: var(--sm-ico-clock); mask-image: var(--sm-ico-clock); }
+  &[data-sm-ico="preview"] { -webkit-mask-image: var(--sm-ico-preview); mask-image: var(--sm-ico-preview); }
+  &[data-sm-ico="building"] { -webkit-mask-image: var(--sm-ico-building); mask-image: var(--sm-ico-building); }
+  &[data-sm-ico="currency"] { -webkit-mask-image: var(--sm-ico-currency); mask-image: var(--sm-ico-currency); }
+  &[data-sm-ico="user"] { -webkit-mask-image: var(--sm-ico-user); mask-image: var(--sm-ico-user); }
+  &[data-sm-ico="bank"] { -webkit-mask-image: var(--sm-ico-bank); mask-image: var(--sm-ico-bank); }
+ }
+
+ // Summary Body
+ .sm-pw-summary-body {
+  padding: 18px 20px 20px;
+  gap: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+ }
+
+ .sm-pw-hero-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--pw-shell);
+  border: 1px solid var(--pw-border-soft);
+
+  .sm-pw-metric-label {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   font-size: 13px;
+   font-weight: 500;
+   color: var(--pw-muted);
+  }
+
+  .sm-pw-metric-val {
+   font-size: 24px;
+   font-weight: 700;
+   line-height: 1.2;
+   font-variant-numeric: tabular-nums;
+   color: var(--pw-ink);
+
+   &.is-brand { color: var(--pw-green); }
+  }
+ }
+
+ .sm-pw-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+ }
+
+ .sm-pw-kpi-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--pw-shell);
+  min-width: 0;
+
+  .sm-pw-kpi-label {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   font-size: 13px;
+   font-weight: 500;
+   color: var(--pw-muted);
+   min-width: 0;
+
+   > span:last-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+   }
+  }
+
+  .sm-pw-kpi-val {
+   font-size: 15px;
+   font-weight: 700;
+   line-height: 1.3;
+   color: var(--pw-ink);
+   font-variant-numeric: tabular-nums;
+   margin-top: 2px;
+
+   &.is-warn { color: var(--pw-warn); }
+  }
+
+  .sm-pw-kpi-sub {
+   font-size: 13px;
+   font-weight: 500;
+   color: #8A8A84;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+  }
+ }
+
+ .sm-pw-field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--pw-border-soft);
+ }
+
+ .sm-pw-two-up {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+ }
+
+ .sm-pw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  .sm-pw-field-label {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   font-size: 13px;
+   font-weight: 500;
+   color: var(--pw-muted);
+  }
+
+  .sm-pw-readonly {
+   min-height: 40px;
+   padding: 8px 14px;
+   border-radius: 16px;
+   background: var(--pw-shell);
+   color: var(--pw-ink);
+   font-size: 15px;
+   font-weight: 700;
+   line-height: 1.4;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+  }
+ }
+
+ .sm-pw-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+
+  &.is-warning {
+   background: #FFFBEB;
+   border: 1px solid #FDE68A;
+   color: #92400E;
+
+   strong { font-weight: 700; color: #78350F; }
+   span { font-weight: 500; }
+  }
+ }
+
+ .sm-pw-cwh-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--pw-shell);
+  border: 1px solid var(--pw-border-soft);
+
+  .sm-pw-cwh-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+   font-size: 15px;
+   font-weight: 700;
+   color: var(--pw-ink);
+
+   .sm-pw-cwh-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    .sm-pw-ico {
+     width: 15px;
+     height: 15px;
+     flex: 0 0 15px;
+     background-color: #555551;
+    }
+   }
+  }
+
+  .sm-pw-cwh-rows {
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+  }
+
+  .sm-pw-cwh-row {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+   font-size: 13px;
+   color: var(--pw-muted);
+
+   .sm-pw-cwh-row-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+   }
+
+   strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--pw-ink);
+    font-variant-numeric: tabular-nums;
+   }
+  }
+
+  .sm-pw-cwh-actions {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+   padding-top: 6px;
+   border-top: 1px solid var(--pw-border);
+  }
+ }
+
+ // Receipt Preview Mode inside Right Inspector Card
+ .sm-pw-preview-body {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+ }
+
+ .sm-pw-preview-meta {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pw-border-soft);
+  background: #FFFFFF;
+
+  .sm-pw-preview-meta-copy {
+   min-width: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 1px;
+
+   strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--pw-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+   }
+
+   span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--pw-muted);
+    font-variant-numeric: tabular-nums;
+   }
+  }
+
+  .sm-pw-back-btn {
+   flex: 0 0 auto;
+   height: 30px;
+   padding: 0 12px;
+   border: 1px solid #E2E2DE;
+   border-radius: 999px;
+   background: var(--pw-shell);
+   color: var(--pw-ink);
+   font-family: "Nunito", sans-serif;
+   font-size: 13px;
+   font-weight: 700;
+   cursor: pointer;
+
+   &:hover { background: var(--pw-hover); }
+  }
+ }
+
+ .sm-pw-preview-stage {
+  flex: 1 1 0%;
+  min-height: 280px;
+  overflow: auto;
+  padding: 14px;
+  background: #FFFFFF;
+
+  img {
+   display: block;
+   width: 100%;
+   height: auto;
+   object-fit: contain;
+   border-radius: 14px;
+   border: 1px solid var(--pw-border-soft);
+  }
+
+  iframe {
+   width: 100%;
+   height: 100%;
+   min-height: 460px;
+   border: 0;
+   border-radius: 14px;
+  }
+ }
+
+ .sm-pw-preview-empty {
+  height: 100%;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 28px 20px;
+  color: var(--pw-muted);
+
+  i.sm-cash-icon {
+   width: 28px;
+   height: 28px;
+   opacity: 0.45;
+   display: inline-block;
+   background: currentColor;
+   mask: var(--sm-action-icon) center / contain no-repeat;
+  }
+
+  strong { font-size: 15px; font-weight: 700; color: var(--pw-ink); }
+  span { font-size: 13px; font-weight: 500; max-width: 240px; line-height: 1.45; }
+ }
+
+ @media (max-width: 640px) {
+  .sm-pw-kpi-grid,
+  .sm-pw-two-up {
+   grid-template-columns: minmax(0, 1fr);
+  }
+ }
+}

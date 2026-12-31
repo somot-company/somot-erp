@@ -1,0 +1,3192 @@
+/* ============================================================================
+   REUI LUMA SPLIT-PANE PO WORKBENCH — EQUAL-HEIGHT GRID + EXPENSES TABLE STYLE
+   - Seamless #FCFCFB canvas across Control Panel, containers, and gutters
+   - Exact pixel-locked heights: Top row 50px + 14px gap | Card headers 54px |
+     Both Luma cards (Order Details / Chatter & Products) match top & bottom edges
+   - Chatter action pills/icons live directly in the 54px #F8F8F8 card header
+   - Products table matches .sm-luma-table (Expenses Dashboard style) flush inside card
+   ============================================================================ */
+
+/* 1. Seamless #FCFCFB across Control Panel & outer view containers (zero white strip; beats secondary_nav.scss & form_workspace.scss) */
+body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace.sm-luma-po-form,
+body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace:has(.sm-po-wb-root),
+body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace.sm-luma-po-form > .o_form_view_container,
+body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace:has(.sm-po-wb-root) > .o_form_view_container,
+body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace.sm-luma-po-form .o_content,
+body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace:has(.sm-po-wb-root) .o_content,
+body.somot-shell-active .o_form_view.somot-form-workspace.sm-luma-po-form,
+body.somot-shell-active .o_form_view.somot-form-workspace:has(.sm-po-wb-root) {
+ background: #FCFCFB !important;
+ background-color: #FCFCFB !important;
+}
+
+@media (min-width: 1120px) {
+ body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace.sm-luma-po-form .o_content,
+ body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace:has(.sm-po-wb-root) .o_content {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: thin;
+ }
+}
+
+body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace.sm-luma-po-form .o_control_panel,
+body.somot-shell-active .o_action_manager .o_form_view.somot-form-workspace:has(.sm-po-wb-root) .o_control_panel,
+body.somot-shell-active .o_form_view.somot-form-workspace.sm-luma-po-form .o_control_panel,
+body.somot-shell-active .o_form_view.somot-form-workspace:has(.sm-po-wb-root) .o_control_panel {
+ background: #FCFCFB !important;
+ background-color: #FCFCFB !important;
+ border-bottom: 1px solid #EAEAE7 !important;
+ box-shadow: none !important;
+
+ .o_control_panel_main,
+ .o_control_panel_breadcrumbs,
+ .o_control_panel_actions,
+ .o_control_panel_main_buttons,
+ .o_control_panel_navigation {
+  background: #FCFCFB !important;
+  background-color: #FCFCFB !important;
+ }
+
+ .o_form_button_create,
+ .sm-form-header-portal .sm-compact-statusbar-buttons > .btn:not(.btn-primary):not(.oe_highlight),
+ .sm-form-header-portal .sm-compact-statusbar-buttons > .sm-form-more {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 16px !important;
+  background: #F4F4F2 !important;
+  color: #161816 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover:not(:disabled) {
+   background: #EAEAE6 !important;
+  }
+ }
+
+ .sm-form-header-portal .sm-compact-statusbar-buttons > .btn-primary,
+ .sm-form-header-portal .sm-compact-statusbar-buttons > .oe_highlight {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 18px !important;
+  background: var(--sm-brand-green, #009B0F) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  transition: background-color 150ms ease;
+
+  &:hover:not(:disabled) {
+   background: var(--sm-brand-green-hover, #007E0C) !important;
+  }
+ }
+}
+
+body.somot-shell-active .o_action_manager .o_form_view .o_form_renderer.sm-po-wb-root {
+ font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+ font-size: 15px;
+ line-height: 1.48;
+ color: #161816;
+ background: #FCFCFB !important;
+ box-sizing: border-box;
+ /* Quiet neutral ReUI focus tokens — eliminates harsh green focus rings */
+ --sm-focus: #161816;
+ --sm-focus-border: #161816;
+ --sm-focus-halo: rgba(22, 24, 22, 0.06);
+ --o-input-border-color: #E2E2DE;
+
+ :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]), textarea, select, .form-control, .form-select):focus {
+  outline: none !important;
+  box-shadow: none !important;
+ }
+
+ .o_field_widget:focus-within {
+  --o-input-border-color: transparent;
+ }
+
+ /* 2. COMBO A: SINGLE-PAGE SCROLL + EQUAL-HEIGHT STRETCH 2-COLUMN CSS GRID
+       Left Wide Workspace (1fr) + Right Full-Height Inspector (416px) */
+ @media (min-width: 1120px) {
+  flex: 1 0 auto !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 416px !important;
+  grid-template-rows: minmax(100%, auto) !important;
+  align-items: stretch !important;
+  gap: 24px !important;
+  padding: 16px 28px 28px !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow: visible !important;
+
+  > .o_form_sheet_bg {
+   grid-column: 1;
+   grid-row: 1;
+   min-width: 0 !important;
+   min-height: 100% !important;
+   height: auto !important;
+   align-self: stretch !important;
+   display: flex !important;
+   flex-direction: column !important;
+   overflow: visible !important;
+   padding: 0 !important;
+   margin: 0 !important;
+   background: #FCFCFB !important;
+  }
+
+  > .sm-po-wb-aside {
+   grid-column: 2;
+   grid-row: 1;
+   min-width: 0;
+   min-height: 100%;
+   height: auto;
+   align-self: stretch;
+   overflow: visible;
+  }
+ }
+
+ @media (min-width: 1120px) and (max-width: 1340px) {
+  grid-template-columns: minmax(0, 1fr) 344px !important;
+  gap: 18px !important;
+  padding: 14px 20px 18px !important;
+ }
+
+ @media (min-width: 1341px) and (max-width: 1460px) {
+  grid-template-columns: minmax(0, 1fr) 380px !important;
+  gap: 20px !important;
+ }
+
+ @media (max-width: 1119px) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px;
+  padding: 14px 14px 24px !important;
+
+  > .o_form_sheet_bg {
+   order: 1;
+   padding: 0 !important;
+   background: #FCFCFB !important;
+  }
+
+  > .sm-po-wb-aside {
+   order: 2;
+   width: 100%;
+  }
+ }
+
+ /* ==========================================================================
+    SO MOT REUI LUMA CARD (28px outer #F8F8F8 + EXACT 54px head + Flush 24px #FFF)
+    ========================================================================== */
+ .sm-reui-frame {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  background: #F8F8F8;
+  border: 1px solid #E6E6E3;
+  border-radius: 28px;
+  box-shadow: 0 6px 20px rgba(22, 24, 22, 0.045);
+  padding: 0;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  @media (max-width: 767px) {
+   border-radius: 20px;
+  }
+ }
+
+ /* EXACT 54px header height — matches .o_notebook > .o_notebook_headers pixel-for-pixel */
+ .sm-reui-frame-head {
+  flex: 0 0 54px;
+  height: 54px;
+  min-height: 54px;
+  max-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 20px;
+
+  @media (max-width: 767px) {
+   padding: 0 14px;
+  }
+ }
+
+ .sm-reui-frame-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #161816;
+ }
+
+ .sm-reui-frame-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -1px -1px -1px;
+  background: #FFFFFF;
+  border: 1px solid #E6E6E3;
+  border-radius: 24px;
+  box-shadow: none;
+  padding: 18px 20px 22px;
+  min-width: 0;
+
+  @media (max-width: 767px) {
+   border-radius: 16px;
+   padding: 14px;
+  }
+ }
+
+ /* ==========================================================================
+    LEFT GRID COLUMN — 52px TOP BAR + FULL-HEIGHT ORDER DETAILS / CHATTER CARD
+    ========================================================================== */
+ > .sm-po-wb-aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #FCFCFB;
+ }
+
+ .sm-po-wb-tabs-head {
+  flex: 0 0 52px;
+  height: 52px;
+  min-height: 52px;
+  max-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 14px 0 !important;
+  padding: 0;
+  background: #FCFCFB;
+ }
+
+ .sm-po-wb-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #E6E6E3;
+  border-radius: 999px;
+  background: #F8F8F8;
+ }
+
+ .sm-po-wb-tab {
+  height: 34px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #6B6B66;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover:not(.is-active) {
+   color: #161816;
+   background: rgba(255, 255, 255, 0.75);
+  }
+
+  &.is-active {
+   background: #FFFFFF;
+   color: #161816;
+   font-weight: 700;
+   box-shadow: 0 1px 2px rgba(16, 18, 16, 0.06);
+  }
+ }
+
+ .sm-po-wb-state-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #F8F8F8;
+  color: #161816;
+  white-space: nowrap;
+
+  &.is-brand {
+   background: #EEF6EC;
+   color: var(--sm-brand-green, #009B0F);
+  }
+
+  &.is-warn {
+   background: #FFF7E0;
+   color: #92400E;
+  }
+
+  &.is-danger {
+   background: #FEF2F2;
+   color: #B91C1C;
+  }
+ }
+
+ .sm-po-wb-panel {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex;
+  flex-direction: column;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #FCFCFB;
+ }
+
+ /* --------------------------------------------------------------------------
+    LEFT CARD 1: ORDER DETAILS (14px gray labels · 15.5px dark values)
+    -------------------------------------------------------------------------- */
+ .sm-po-details-panel {
+  padding: 18px 20px 22px;
+  overflow-y: visible !important;
+
+  .o_group {
+   display: flex !important;
+   flex-direction: column !important;
+   gap: 0 !important;
+   margin: 0 !important;
+   padding: 0 !important;
+   border: 0 !important;
+   background: transparent !important;
+  }
+
+  .o_inner_group {
+   width: 100% !important;
+   max-width: none !important;
+   flex: none !important;
+   margin: 0 !important;
+   padding: 0 0 14px !important;
+   background: transparent !important;
+   border: 0 !important;
+   border-bottom: 1px solid #EFEFED !important;
+   border-radius: 0 !important;
+   display: flex !important;
+   flex-direction: column !important;
+   gap: 0 !important;
+   min-width: 0;
+
+   &:last-child {
+    padding-top: 14px !important;
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
+   }
+
+   /* COMBO A: 2-Up Compact Grid for consecutive short fields (Dates, Currency, Ref, Codes) */
+   @media (min-width: 1341px) {
+    &.sm-luma-2up {
+     display: grid !important;
+     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+     column-gap: 12px !important;
+     row-gap: 0 !important;
+     align-items: start !important;
+
+     > .o_cell.o_wrap_label.sm-2up-first-row {
+      margin-top: 0 !important;
+     }
+
+     > .o_cell.o_wrap_input.sm-2up-half,
+     > .o_cell.o_cell_custom.sm-2up-half {
+      :is(input.o_input, select.o_input, button.o_input, button.o_select_menu_toggler) {
+       padding: 8px 12px !important;
+       font-size: 15px !important;
+      }
+
+      .o_field_widget.o_readonly_modifier:not(.o_field_empty):not(.oe_inline) {
+       &:is(
+        .o_field_char,
+        .o_field_selection,
+        .o_field_float,
+        .o_field_integer,
+        .o_field_monetary,
+        .o_field_email,
+        .o_field_phone,
+        .o_field_url,
+        .o_field_reference
+       ) > :is(span, a.o_form_uri):not(:empty),
+       .o_many2one > :is(a.o_form_uri, span):not(:empty),
+       &:is(.o_field_datetime, .o_field_date) > div > span:not(:empty),
+       &.o_field_remaining_days > div:not(:empty) {
+        padding: 8px 12px !important;
+        font-size: 15px !important;
+       }
+      }
+     }
+    }
+   }
+
+   @media (max-width: 1340px) {
+    &.sm-luma-2up {
+     display: flex !important;
+     flex-direction: column !important;
+
+     > .o_cell {
+      grid-column: auto !important;
+      grid-row: auto !important;
+     }
+    }
+   }
+
+   > .o_cell.o_wrap_label {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 13px 0 4px !important;
+    padding: 0 !important;
+    text-align: left !important;
+
+    &:first-child {
+     margin-top: 0 !important;
+    }
+
+    &:empty,
+    &:has(> .d-none) {
+     display: none !important;
+    }
+
+    label,
+    .o_form_label {
+     display: inline-flex !important;
+     align-items: center;
+     gap: 4px;
+     margin: 0 !important;
+     font-size: 15px !important;
+     font-weight: 500 !important;
+     line-height: 1.35 !important;
+     color: #6B6B66 !important;
+     white-space: normal !important;
+
+     sup {
+      color: #A2A29D;
+      font-size: 13px;
+      font-weight: 700;
+     }
+    }
+   }
+
+   > .o_cell.o_wrap_input,
+   > .o_cell.o_cell_custom:not(.o_wrap_label) {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.45 !important;
+    color: #161816 !important;
+    font-variant-numeric: tabular-nums;
+
+    &:empty {
+     display: none !important;
+    }
+
+    .o_field_widget:not(.oe_inline),
+    .o_field_many2one,
+    .o_field_datetime,
+    .o_field_date,
+    .o_input_dropdown,
+    .o-autocomplete {
+     width: 100% !important;
+     max-width: 100% !important;
+     min-width: 0 !important;
+     font-size: 15px !important;
+    }
+   }
+
+   /* Compact 1-line pill for purchase_stock "% On-Time Delivery" link under Expected Arrival
+      (Odoo 19 ViewButton maps oe_link -> btn-link, so target BOTH!) */
+   [name="date_planned_div"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+
+    > div,
+    > div:has(button.btn-link) {
+     flex: 0 0 auto !important;
+     width: auto !important;
+     max-width: 100% !important;
+    }
+   }
+
+   button.btn-link,
+   button.oe_link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 10px !important;
+    margin: 2px 0 0 0 !important;
+    border-radius: 999px !important;
+    border: 1px solid #E6E6E3 !important;
+    background: #F8F8F8 !important;
+    color: #555551 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    text-align: left !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+
+    &:hover {
+     background: #F2F2F0 !important;
+     border-color: #DCDCD8 !important;
+     color: #161816 !important;
+    }
+
+    span,
+    .o_field_widget,
+    .o_field_widget.oe_inline,
+    .o_field_widget.o_readonly_modifier > span {
+     display: inline !important;
+     width: auto !important;
+     max-width: none !important;
+     min-height: 0 !important;
+     margin: 0 !important;
+     padding: 0 !important;
+     border-radius: 0 !important;
+     background: transparent !important;
+     background-color: transparent !important;
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     line-height: 1 !important;
+     white-space: nowrap !important;
+     color: inherit !important;
+    }
+   }
+
+   > .o_cell.o_wrap_input,
+   > .o_cell.o_cell_custom:not(.o_wrap_label) {
+
+    .o_field_many2one > div {
+     width: 100% !important;
+    }
+
+    .o_field_many2one_selection {
+     display: flex !important;
+     align-items: center !important;
+     width: 100% !important;
+
+     > .o_input_dropdown {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+     }
+    }
+
+    .o_external_button {
+     display: none !important;
+    }
+
+    a.o_form_uri,
+    .o_many2one > span,
+    .o_field_char > span,
+    .o_field_selection > span {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     white-space: nowrap !important;
+     overflow: hidden !important;
+     text-overflow: ellipsis !important;
+    }
+
+    a.o_form_uri {
+     color: #161816 !important;
+     font-weight: 700 !important;
+
+     &:hover {
+      color: var(--sm-brand-green, #009B0F) !important;
+      text-decoration: underline;
+     }
+    }
+
+    :is(input.o_input, select.o_input, textarea.o_input, button.o_input, button.o_select_menu_toggler) {
+     width: 100% !important;
+     min-height: 42px;
+     padding: 8px 14px !important;
+     border: 0 !important;
+     border-radius: 16px !important;
+     background: #F8F8F8 !important;
+     background-color: #F8F8F8 !important;
+     color: #161816 !important;
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     line-height: 1.4 !important;
+     box-shadow: none !important;
+     outline: none !important;
+     transition: background-color 150ms ease;
+
+     &::placeholder {
+      color: #9B9A97 !important;
+      font-weight: 500 !important;
+     }
+
+     &:hover:not(:disabled):not([readonly]) {
+      background: #F2F2F0 !important;
+      background-color: #F2F2F0 !important;
+     }
+
+     &:focus {
+      border: 0 !important;
+      background: #F2F2F0 !important;
+      background-color: #F2F2F0 !important;
+      box-shadow: none !important;
+      outline: none !important;
+     }
+
+     &:is(:autofill, :-webkit-autofill) {
+      box-shadow: inset 0 0 0 100vmax #F8F8F8 !important;
+      -webkit-text-fill-color: #161816 !important;
+      caret-color: #161816 !important;
+     }
+
+     &.text-danger {
+      color: #B91C1C !important;
+     }
+    }
+
+    :is(button.o_input, button.o_select_menu_toggler) {
+     display: flex !important;
+     align-items: center !important;
+     text-align: left !important;
+     cursor: pointer;
+     min-width: 0;
+    }
+
+    .o_field_many2many_tags .o_tags_input,
+    .o_field_many2many_tags.o_readonly_modifier:not(.o_field_empty) > .o_field_tags {
+     width: 100% !important;
+     min-height: 42px !important;
+     padding: 6px 12px !important;
+     border: 0 !important;
+     border-radius: 16px !important;
+     background: #F8F8F8 !important;
+     background-color: #F8F8F8 !important;
+     align-items: center !important;
+     box-shadow: none !important;
+     transition: background-color 150ms ease;
+
+     &:hover,
+     &:focus-within {
+      background: #F2F2F0 !important;
+      background-color: #F2F2F0 !important;
+     }
+
+     input.o_input {
+      width: auto !important;
+      min-width: 48px !important;
+      min-height: 28px !important;
+      padding: 2px 4px !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+
+      &:hover:not(:disabled):not([readonly]),
+      &:focus {
+       background: transparent !important;
+       background-color: transparent !important;
+      }
+     }
+    }
+
+    .o_field_monetary > div {
+     display: inline-flex !important;
+     align-items: center !important;
+     gap: 6px !important;
+     width: 100% !important;
+     min-height: 42px;
+     padding: 0 14px !important;
+     border-radius: 16px !important;
+     background: #F8F8F8 !important;
+     background-color: #F8F8F8 !important;
+     transition: background-color 150ms ease;
+
+     &:hover,
+     &:focus-within {
+      background: #F2F2F0 !important;
+      background-color: #F2F2F0 !important;
+     }
+
+     > span.o_input {
+      left: 14px !important;
+      width: calc(100% - 28px) !important;
+      background: transparent !important;
+      border: 0 !important;
+      padding: 0 !important;
+      min-height: 0 !important;
+     }
+
+     input.o_input {
+      min-height: 40px;
+      width: auto !important;
+      min-width: 72px;
+      padding: 6px 0 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      border-radius: 0 !important;
+
+      &:hover:not(:disabled):not([readonly]),
+      &:focus {
+       background: transparent !important;
+       background-color: transparent !important;
+      }
+     }
+    }
+
+    /* Keep Vendor + extra address lines (e.g. Philippines) unified inside ONE 16px #F8F8F8 pill */
+    .o_many2one:has(.o_field_many2one_extra) {
+     width: 100% !important;
+     border-radius: 16px !important;
+     background: #F8F8F8 !important;
+     background-color: #F8F8F8 !important;
+     overflow: hidden !important;
+     transition: background-color 150ms ease;
+
+     &:hover,
+     &:focus-within {
+      background: #F2F2F0 !important;
+      background-color: #F2F2F0 !important;
+     }
+
+     input.o_input,
+  > a.o_form_uri,
+  > span {
+      background: transparent !important;
+      background-color: transparent !important;
+      border-radius: 0 !important;
+      min-height: 34px !important;
+      padding: 8px 14px 2px !important;
+      line-height: 24px !important;
+
+      &:hover,
+      &:focus {
+       background: transparent !important;
+       background-color: transparent !important;
+      }
+     }
+
+     .o_field_many2one_extra {
+      padding: 0 14px 8px !important;
+      margin: 0 !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      line-height: 1.35 !important;
+      color: #6B6B66 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+
+      > div {
+       white-space: nowrap !important;
+       overflow: hidden !important;
+       text-overflow: ellipsis !important;
+      }
+     }
+    }
+
+    /* Filled readonly fields (ALL many2one variants incl. res_partner_many2one + scalar fields)
+       always retain the 42px #F8F8F8 16px pill surface with clean 1-line ellipsis */
+    .o_field_widget.o_readonly_modifier:not(.o_field_empty):not(.oe_inline) {
+     &:is(
+      .o_field_char,
+      .o_field_selection,
+      .o_field_float,
+      .o_field_integer,
+      .o_field_monetary,
+      .o_field_email,
+      .o_field_phone,
+      .o_field_url,
+      .o_field_reference
+     ) > :is(span, a.o_form_uri):not(:empty),
+     .o_many2one > :is(a.o_form_uri, span):not(:empty),
+     &:is(.o_field_datetime, .o_field_date) > div > span:not(:empty),
+     &.o_field_remaining_days > div:not(:empty) {
+      display: block !important;
+      width: 100% !important;
+      min-height: 42px !important;
+      padding: 8px 14px !important;
+      border: 0 !important;
+      border-radius: 16px !important;
+      background: #F8F8F8 !important;
+      background-color: #F8F8F8 !important;
+      color: #161816 !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      line-height: 26px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      word-break: normal !important;
+      box-sizing: border-box !important;
+     }
+
+     &.o_field_text > span:not(:empty) {
+      display: block !important;
+      width: 100% !important;
+      min-height: 42px !important;
+      padding: 9px 14px !important;
+      border: 0 !important;
+      border-radius: 16px !important;
+      background: #F8F8F8 !important;
+      background-color: #F8F8F8 !important;
+      color: #161816 !important;
+      font-size: 15px !important;
+      font-weight: 500 !important;
+      line-height: 1.45 !important;
+      white-space: pre-wrap !important;
+      word-break: break-word !important;
+      box-sizing: border-box !important;
+     }
+
+     .o_many2one > a.o_form_uri:not(:empty) {
+      transition: background-color 150ms ease, color 150ms ease;
+
+      &:hover {
+       background: #F2F2F0 !important;
+       background-color: #F2F2F0 !important;
+       color: var(--sm-brand-green, #009B0F) !important;
+       text-decoration: none !important;
+      }
+     }
+    }
+
+    .o_row > .o_field_widget.o_readonly_modifier:is(.o_field_float, .o_field_integer, .o_field_char):not(.o_field_empty) > span:not(:empty) {
+     display: inline-flex !important;
+     align-items: center !important;
+     width: auto !important;
+    }
+
+    .o_row {
+     display: flex !important;
+     align-items: center;
+     flex-wrap: wrap;
+     gap: 8px 10px;
+     width: 100% !important;
+     margin-top: 2px;
+     font-size: 15px !important;
+     color: #4A4A46;
+
+     .o_field_boolean {
+      width: auto !important;
+      flex: 0 0 auto;
+     }
+
+     .o_field_datetime,
+     .o_field_date {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+     }
+    }
+   }
+
+   > .o_wrap_field_boolean {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-top: 12px !important;
+
+    .o_form_label {
+     font-size: 15px !important;
+     font-weight: 500 !important;
+     color: #161816 !important;
+     margin: 0 !important;
+    }
+   }
+  }
+ }
+
+ /* --------------------------------------------------------------------------
+    LEFT CARD 2: CHATTER — ACTION BUTTONS & ICONS DIRECTLY IN 54px CARD HEADER!
+    Zero clipping, pure white flush 24px body matching Order Details & Products.
+    -------------------------------------------------------------------------- */
+ .sm-po-chatter-frame {
+  overflow: visible;
+
+  @media (min-width: 1120px) {
+   position: sticky !important;
+   top: 16px !important;
+   height: calc(100vh - 176px) !important;
+   max-height: calc(100vh - 176px) !important;
+  }
+
+  .sm-po-wb-chatter-host {
+   display: flex !important;
+   flex: 1 1 auto !important;
+   min-height: 0 !important;
+   height: 100% !important;
+   width: 100% !important;
+   min-width: 0 !important;
+   margin: 0 !important;
+   padding: 0 !important;
+   background: transparent !important;
+  }
+
+  .o-mail-Chatter {
+   display: flex !important;
+   flex-direction: column !important;
+   flex: 1 1 auto !important;
+   min-height: 0 !important;
+   height: 100% !important;
+   width: 100% !important;
+   padding: 0 !important;
+   margin: 0 !important;
+   overflow: visible !important;
+   background: transparent !important;
+   background-color: transparent !important;
+   font-size: 15px !important;
+
+   .o-mail-Chatter-top {
+    position: static !important;
+    flex: 0 0 auto !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+
+    .o-mail-Composer {
+     background: #FFFFFF !important;
+     border: 1px solid #E6E6E3 !important;
+     border-radius: 18px !important;
+     margin: 0 8px 10px !important;
+     padding: 10px 12px !important;
+    }
+   }
+
+   /* Topbar sits directly on the #F8F8F8 54px Luma Card header strip */
+   .o-mail-Chatter-topbar {
+    flex: 0 0 54px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    gap: 4px !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+
+    .o-mail-Chatter-topbarGrow {
+     padding: 0 !important;
+     min-width: 2px;
+    }
+
+    .o-mail-Chatter-sendMessage,
+    .o-mail-Chatter-logNote,
+    .o-mail-Chatter-activity {
+     height: 34px !important;
+     min-height: 34px !important;
+     padding: 0 10px !important;
+     margin: 0 !important;
+     border-radius: 999px !important;
+     font-size: 15px !important;
+     font-weight: 500 !important;
+     line-height: 1 !important;
+     border: 1px solid transparent !important;
+     background: transparent !important;
+     color: #6B6B66 !important;
+     white-space: nowrap !important;
+     flex: 0 0 auto !important;
+     display: inline-flex !important;
+     align-items: center !important;
+     box-shadow: none !important;
+     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+
+     &:hover:not(.active):not(.btn-primary) {
+      background: #F4F4F2 !important;
+      color: #161816 !important;
+     }
+
+     &.active,
+     &.btn-primary {
+      background: #FFFFFF !important;
+      border: 1px solid #ECECEB !important;
+      color: #161816 !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      box-shadow: 0 1px 2px rgba(16, 18, 16, 0.05) !important;
+     }
+    }
+
+    .o-mail-Followers {
+     margin: 0 !important;
+     flex: 0 0 auto !important;
+    }
+
+    /* Compact icon buttons (Search, Attach, Followers) fit cleanly inside 416px */
+    .btn:not(.o-mail-Chatter-sendMessage):not(.o-mail-Chatter-logNote):not(.o-mail-Chatter-activity),
+    .o-mail-Chatter-attachFiles,
+    .o-mail-Followers-button {
+     width: auto !important;
+     min-width: 28px !important;
+     height: 28px !important;
+     min-height: 28px !important;
+     padding: 0 5px !important;
+     margin: 0 !important;
+     border-radius: 999px !important;
+     display: inline-flex !important;
+     align-items: center !important;
+     justify-content: center !important;
+     color: #555551 !important;
+     background: transparent !important;
+     border: 0 !important;
+     font-size: 13px !important;
+     line-height: 1 !important;
+     flex: 0 0 auto !important;
+
+     &:hover {
+      background: #F2F2F0 !important;
+      color: #161816 !important;
+     }
+    }
+
+    .o-mail-Followers-counter {
+     font-size: 13px !important;
+     margin-left: 1px;
+    }
+   }
+
+   /* Flush 24px Pure White Inner Panel for Messages (beats content_canvas.scss .o-mail-Thread!) */
+   .o-mail-Chatter-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    margin: 0 -1px -1px -1px !important;
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border: 1px solid #E6E6E3 !important;
+    border-radius: 24px !important;
+    padding: 14px 16px 20px !important;
+    overflow-y: auto !important;
+   }
+
+   .o-mail-Thread,
+   .o-mail-Thread-content,
+   .o-mail-Message,
+   .o-mail-Message-core,
+   .o-mail-DateSection {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+   }
+
+   .o-mail-Message-authorName {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #161816 !important;
+   }
+
+   .o-mail-Message-body,
+   .o-mail-Message-tracking {
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    color: #161816 !important;
+   }
+
+   .o-mail-Message-date {
+    font-size: 13px !important;
+    color: #6B6B66 !important;
+   }
+  }
+ }
+
+ /* ==========================================================================
+    RIGHT GRID COLUMN — 52px HEADER + INLINE PROGRESS + FULL-HEIGHT EXPENSES TABLE
+    ========================================================================== */
+ .o_form_sheet {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #FCFCFB !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+
+  > .sm-sheet-progress {
+   display: none !important;
+  }
+
+  /* 52px Hero Row above Left Workspace Card: [Title+Icon ... Progress] */
+  > .oe_title {
+   flex: 0 0 52px !important;
+   height: 52px !important;
+   min-height: 52px !important;
+   max-height: 52px !important;
+   width: 100% !important;
+   max-width: none !important;
+   display: flex !important;
+   flex-direction: row !important;
+   align-items: center !important;
+   justify-content: space-between !important;
+   flex-wrap: nowrap;
+   gap: 8px 16px;
+   margin: 0 0 12px 0 !important;
+   padding: 0 4px !important;
+   border: 0 !important;
+   background: #FCFCFB !important;
+
+   @media (max-width: 767px) {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    flex-wrap: wrap !important;
+    gap: 10px 14px;
+   }
+
+   > h1 {
+    order: 1;
+    width: auto !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px;
+    font-size: 24px !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em;
+    color: #161816 !important;
+    font-variant-numeric: tabular-nums;
+
+    .o_priority {
+     margin: 0 !important;
+     font-size: 24px !important;
+    }
+
+    .o_field_char {
+     font-size: 24px !important;
+     font-weight: 700 !important;
+     color: #161816 !important;
+    }
+   }
+
+   &.sm-hero-journey-only:has(> .sm-po-wb-head-progress) > .o_form_label {
+    display: none !important;
+   }
+
+   > .o_form_label {
+    order: 2;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center;
+    height: 30px;
+    padding: 0 12px;
+    margin: 0 !important;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: #F8F8F8;
+    color: #161816 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+   }
+
+   .sm-po-wb-head-progress {
+    order: 3;
+    margin-left: auto;
+    flex: 0 0 auto;
+    min-width: 0;
+   }
+
+   &[data-po-state="is-warn"] > .o_form_label {
+    background: #FFF7E0 !important;
+    color: #92400E !important;
+   }
+
+   &[data-po-state="is-brand"] > .o_form_label {
+    background: #EEF6EC !important;
+    color: var(--sm-brand-green, #009B0F) !important;
+   }
+
+   &[data-po-state="is-danger"] > .o_form_label {
+    background: #FEF2F2 !important;
+    color: #B91C1C !important;
+   }
+  }
+
+  /* BORDERLESS INLINE 5-STEP HORIZONTAL PROGRESS */
+  .sm-po-inline-prog {
+   display: flex;
+   align-items: center;
+   flex-wrap: nowrap;
+   justify-content: flex-end;
+   gap: 14px;
+  }
+
+  .sm-po-inline-acts {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+  }
+
+  .sm-po-inline-cta {
+   height: 34px;
+   padding: 0 14px;
+   border: 1px solid #DCDCD8;
+   border-radius: 999px;
+   background: #FFFFFF;
+   color: #161816;
+   font-family: inherit;
+   font-size: 15px;
+   font-weight: 700;
+   display: inline-flex;
+   align-items: center;
+   gap: 5px;
+   white-space: nowrap;
+   cursor: pointer;
+   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+
+   &:hover:not(:disabled) {
+    background: #F2F2F0;
+    border-color: #D4D4CE;
+   }
+
+   &.is-primary {
+    background: var(--sm-brand-green, #009B0F);
+    border-color: var(--sm-brand-green, #009B0F);
+    color: #FFFFFF;
+
+    &:hover:not(:disabled) {
+     background: var(--sm-brand-green-hover, #007E0C);
+     border-color: var(--sm-brand-green-hover, #007E0C);
+    }
+   }
+
+   &:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+   }
+  }
+
+  .sm-po-docs-wrap {
+   display: inline-flex;
+   align-items: center;
+  }
+
+  .sm-po-docs-trigger {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   height: 34px;
+   padding: 0 12px;
+   border-radius: 999px;
+   border: 1px solid #E2E2DE;
+   background: #FFFFFF;
+   color: #161816;
+   font-family: inherit;
+   font-size: 13px;
+   font-weight: 700;
+   white-space: nowrap;
+   cursor: pointer;
+   transition: background-color 150ms ease, border-color 150ms ease;
+
+   &:hover {
+    background: #F2F2F0;
+    border-color: #D4D4CE;
+   }
+
+   .sm-po-docs-ico {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    background-color: #555551;
+    -webkit-mask: var(--sm-ico-receipt) center / contain no-repeat;
+    mask: var(--sm-ico-receipt) center / contain no-repeat;
+   }
+
+   .sm-po-docs-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #F2F2F0;
+    color: #161816;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+   }
+
+   .sm-po-docs-caret {
+    font-size: 13px;
+    color: #6B6B66;
+    line-height: 1;
+   }
+  }
+
+  .sm-po-docs-popover {
+   width: 340px;
+   max-width: calc(100vw - 24px);
+   max-height: #{"min(420px, calc(100vh - 140px))"};
+   padding: 0;
+   border: 1px solid #E6E6E3;
+   border-radius: 20px;
+   background: #FFFFFF;
+   color: #161816;
+   box-shadow: 0 14px 36px rgba(16, 18, 16, 0.12), 0 2px 6px rgba(16, 18, 16, 0.06);
+   overflow: hidden;
+   font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+   &:popover-open {
+    display: flex;
+    flex-direction: column;
+   }
+
+   .sm-po-docs-pop-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #F8F8F8;
+    border-bottom: 1px solid #EFEFED;
+   }
+
+   .sm-po-docs-pop-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #161816;
+   }
+
+   .sm-po-docs-pop-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #E6E6E3;
+    font-size: 13px;
+    font-weight: 700;
+    color: #555551;
+    font-variant-numeric: tabular-nums;
+   }
+
+   .sm-po-docs-pop-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 10px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+   }
+
+   .sm-po-docs-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+   }
+
+   .sm-po-docs-sec-lbl {
+    padding: 2px 8px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #8A8A84;
+   }
+
+   .sm-po-doc-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #161816;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+
+    &:hover {
+     background: #F8F8F8;
+    }
+
+    .sm-po-doc-row-ico {
+     width: 16px;
+     height: 16px;
+     flex: 0 0 16px;
+     background-color: #6B6B66;
+
+     &.is-receipt {
+      -webkit-mask: var(--sm-ico-truck) center / contain no-repeat;
+      mask: var(--sm-ico-truck) center / contain no-repeat;
+     }
+
+     &.is-bill {
+      -webkit-mask: var(--sm-ico-receipt) center / contain no-repeat;
+      mask: var(--sm-ico-receipt) center / contain no-repeat;
+     }
+    }
+
+    .sm-po-doc-row-main {
+     flex: 1 1 auto;
+     min-width: 0;
+     display: flex;
+     flex-direction: column;
+     gap: 1px;
+    }
+
+    .sm-po-doc-row-name {
+     font-size: 15px;
+     font-weight: 700;
+     color: #161816;
+     white-space: nowrap;
+     overflow: hidden;
+     text-overflow: ellipsis;
+    }
+
+    .sm-po-doc-row-sub {
+     font-size: 13px;
+     font-weight: 500;
+     color: #8A8A84;
+    }
+
+    .sm-po-doc-status {
+     flex: 0 0 auto;
+     display: inline-flex;
+     align-items: center;
+     height: 24px;
+     padding: 0 9px;
+     border-radius: 999px;
+     font-size: 13px;
+     font-weight: 700;
+     background: #F2F2F0;
+     color: #555551;
+     white-space: nowrap;
+
+     &.is-brand {
+      background: #EEF6EC;
+      color: var(--sm-brand-green-hover, #007E0C);
+     }
+
+     &.is-warn {
+      background: #FFF7E0;
+      color: #92400E;
+     }
+
+     &.is-info {
+      background: #EFF6FF;
+      color: #1D4ED8;
+     }
+
+     &.is-danger {
+      background: #FEF2F2;
+      color: #B91C1C;
+     }
+    }
+   }
+  }
+
+  @supports (position-area: block-end) {
+   .sm-po-docs-popover {
+    inset: auto;
+    margin: 6px 0 0 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+   }
+  }
+
+  @supports not (position-area: block-end) {
+   .sm-po-docs-popover {
+    position: fixed;
+    inset: 126px 32px auto auto;
+    margin: 0;
+   }
+  }
+
+  /* WRAPPER FOR NOTEBOOK + CARD-HEADER ACTIONS (pinned to right side of 54px header!) */
+  > .sm-po-wb-nb-wrap {
+   position: relative;
+   flex: 1 1 auto !important;
+   min-width: 0 !important;
+   height: 100% !important;
+   min-height: 0 !important;
+   display: flex !important;
+   flex-direction: column !important;
+  }
+
+  .sm-po-wb-card-actions {
+   position: absolute;
+   top: 0;
+   right: 16px;
+   height: 54px;
+   display: flex;
+   align-items: center;
+   justify-content: flex-end;
+   gap: 6px;
+   z-index: 2;
+   pointer-events: auto;
+
+   @media (max-width: 767px) {
+    position: static;
+    height: auto;
+    padding: 0 14px 10px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+   }
+  }
+
+  /* FULL-HEIGHT PRODUCTS LUMA CARD — MATCHES LEFT CARD TOP & BOTTOM PIXEL-FOR-PIXEL */
+  > .sm-po-wb-nb-wrap > .o_notebook {
+   flex: 1 1 auto !important;
+   min-width: 0 !important;
+   height: 100% !important;
+   min-height: 0 !important;
+   display: flex !important;
+   flex-direction: column !important;
+   clear: both;
+   margin: 0 !important;
+   background: #F8F8F8;
+   border: 1px solid #E6E6E3;
+   border-radius: 28px;
+   box-shadow: 0 6px 20px rgba(22, 24, 22, 0.045);
+   padding: 0;
+
+   @media (max-width: 767px) {
+    border-radius: 20px;
+   }
+
+   /* EXACT 54px header height — matches .sm-reui-frame-head on Left Card! */
+   > .o_notebook_headers {
+    flex: 0 0 54px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    max-height: 54px !important;
+    border: 0 !important;
+    margin: 0 !important;
+    padding: 0 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    background: transparent !important;
+
+    .nav-tabs {
+     display: inline-flex !important;
+     align-items: center !important;
+     height: 36px !important;
+     min-height: 36px !important;
+     box-sizing: border-box !important;
+     gap: 2px !important;
+     padding: 2px !important;
+     margin: 0 !important;
+     border: 1px solid #ECECEB !important;
+     border-radius: 999px !important;
+     background: #F4F4F2 !important;
+
+     .nav-item {
+      margin: 0 !important;
+     }
+
+     .nav-link {
+      border: 0 !important;
+      border-bottom: 0 !important;
+      border-radius: 999px !important;
+      height: 30px !important;
+      padding: 0 14px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      color: #6B6B66 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      transition: background-color 150ms ease, color 150ms ease;
+
+      &:hover:not(.active) {
+       color: #161816 !important;
+       background: rgba(255, 255, 255, 0.55) !important;
+      }
+
+      &.active {
+       background: #FFFFFF !important;
+       color: #161816 !important;
+       font-weight: 700 !important;
+       border: 0 !important;
+       box-shadow: 0 1px 2px rgba(16, 18, 16, 0.08) !important;
+      }
+     }
+    }
+   }
+
+   /* Flush 24px Pure White Inner Card Panel — overflow: clip keeps rounded corners & sticky totals */
+   > .tab-content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 -1px -1px -1px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E6E6E3 !important;
+    border-radius: 24px !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: clip !important;
+
+    @media (max-width: 767px) {
+     border-radius: 16px !important;
+    }
+
+    > .tab-pane.active {
+     flex: 1 1 auto !important;
+     min-width: 0 !important;
+     min-height: 0 !important;
+     display: flex !important;
+     flex-direction: column !important;
+     overflow: visible !important;
+     padding: 0 !important;
+     margin: 0 !important;
+
+     > .clearfix {
+      display: none !important;
+     }
+    }
+
+    /* Products tab expands smoothly with single page scroll; totals footer sticks at viewport bottom */
+    > .tab-pane.active:has(.o_field_x2many) {
+     overflow: visible !important;
+    }
+
+    /* Other Information tab gets clean inner padding */
+    > .tab-pane.active:not(:has(.o_field_x2many)) {
+     padding: 20px 24px 24px !important;
+    }
+   }
+
+   /* ========================================================================
+      OPTION A — MOLDED FLUSH TABLE (.sm-luma-table 1:1) FOR PRODUCTS INPUT!
+      - Scrollable list body + sticky #F8F8F7 thead + pinned bottom T&C/Totals footer
+      - Subtle alternating row striping (#FFFFFF / #FAFAF9) on real product lines
+      ======================================================================== */
+   .o_field_widget[name="order_line"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: visible !important;
+    --ListRenderer-margin-x: 0px !important;
+    --ListRenderer-table-padding-x: 0px !important;
+    --Notebook-margin-x: 0px !important;
+    --Notebook-padding-x: 0px !important;
+
+    .o_field_x2many,
+    .o_field_x2many_list {
+     position: relative !important;
+     flex: 1 1 auto !important;
+     min-width: 0 !important;
+     min-height: 0 !important;
+     width: 100% !important;
+     display: flex !important;
+     flex-direction: column !important;
+     overflow: visible !important;
+     margin: 0 !important;
+     padding: 0 !important;
+    }
+
+    /* Floating < > header scroll buttons — shown ONLY when user widens columns past card width */
+    .sm-tbl-nav-btn {
+     position: absolute;
+     top: 8px;
+     z-index: 6;
+     width: 28px;
+     height: 28px;
+     padding: 0;
+     border-radius: 999px;
+     border: 1px solid #DCDCD8;
+     background: #FFFFFF;
+     color: #161816;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     cursor: pointer;
+     box-shadow: 0 2px 8px rgba(22, 24, 22, 0.12);
+     transition: background-color 150ms ease, border-color 150ms ease;
+
+     &.is-prev {
+      left: 8px;
+     }
+
+     &.is-next {
+      right: 44px;
+     }
+
+     &:hover {
+      background: #F2F2F0;
+      border-color: #C4C4BE;
+     }
+    }
+
+    .o_list_renderer {
+     flex: 1 1 auto !important;
+     min-width: 0 !important;
+     min-height: 0 !important;
+     height: auto !important;
+     max-height: none !important;
+     overflow-y: visible !important;
+     overflow-x: auto !important;
+     scrollbar-width: thin;
+     width: 100% !important;
+     max-width: 100% !important;
+     margin: 0 !important;
+     padding: 0 !important;
+     border: 0 !important;
+     border-radius: 0 !important;
+     background: #FFFFFF !important;
+     --ListRenderer-margin-x: 0px !important;
+     --ListRenderer-table-padding-x: 0px !important;
+    }
+
+    table.o_list_table {
+     min-width: 100% !important;
+     table-layout: fixed;
+     margin: 0 !important;
+     border-collapse: collapse;
+     background: #FFFFFF !important;
+     --table-bg: #FFFFFF !important;
+     --table-striped-bg: #FFFFFF !important;
+     --table-hover-bg: #F2F2F0 !important;
+     --bs-table-bg: #FFFFFF !important;
+     --bs-table-striped-bg: #FFFFFF !important;
+     --bs-table-accent-bg: transparent !important;
+     --bs-table-hover-bg: #F2F2F0 !important;
+
+     > thead {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 2 !important;
+      background: #F8F8F8 !important;
+      background-color: #F8F8F8 !important;
+     }
+
+     > thead > tr > th {
+      background: #F8F8F8 !important;
+      background-color: #F8F8F8 !important;
+      box-shadow: none !important;
+      height: 44px !important;
+      padding: 0 12px !important;
+      border-top: 0 !important;
+      border-bottom: 1px solid #E6E6E3 !important;
+      color: #555551 !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      vertical-align: middle !important;
+      white-space: nowrap;
+
+      /* Compact drag-handle column with clean breathing room from Product input */
+      &.o_handle_cell,
+      &:first-child:empty {
+       width: 30px !important;
+       min-width: 30px !important;
+       max-width: 30px !important;
+       padding: 0 4px 0 12px !important;
+      }
+
+      &:nth-child(2) {
+       padding-left: 6px !important;
+      }
+
+      &.o_list_actions_header {
+       width: 38px !important;
+       min-width: 38px !important;
+       padding: 0 10px 0 4px !important;
+       text-align: right !important;
+
+       .o_optional_columns_dropdown > .o-dropdown > button,
+       .o_optional_columns_dropdown button.btn {
+        width: 28px !important;
+        height: 28px !important;
+        padding: 0 !important;
+        border-radius: 999px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: #555551 !important;
+        background: transparent !important;
+        transition: background-color 150ms ease, color 150ms ease;
+
+        &:hover {
+         background: #F2F2F0 !important;
+         color: #161816 !important;
+        }
+       }
+
+       /* Windows 11 / Fluency Settings Gear Icon replacing default sliders */
+       .o_optional_columns_dropdown_toggle {
+        display: inline-block !important;
+        width: 16px !important;
+        height: 16px !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555551' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+
+        &::before {
+         content: "" !important;
+         display: none !important;
+        }
+       }
+      }
+     }
+
+     /* ======================================================================
+        EXCEL-MODE INLINE GRID:
+        - Every cell locked to 44px height & vertical-align: middle (0px baseline mismatch)
+        - Clicking a cell never jumps/shifts layout or pops boxes on sibling cells
+        - ONLY the single focused cell (td:focus-within) gets a crisp Excel active border
+        ====================================================================== */
+     > tbody > tr > td {
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
+      box-shadow: none !important;
+      outline: none !important;
+      border-bottom: 1px solid #EFEFED !important;
+      vertical-align: middle !important;
+      line-height: 20px !important;
+
+      &:focus,
+      &:focus-within,
+      &[tabindex]:focus-visible {
+       outline: none !important;
+       box-shadow: none !important;
+      }
+
+      &.o_handle_cell {
+       width: 30px !important;
+       min-width: 30px !important;
+       max-width: 30px !important;
+       padding: 0 4px 0 12px !important;
+      }
+     }
+
+     /* Hide empty filler rows — only real lines + the single Add/Catalog toolbar row */
+     > tbody > tr:not(.o_data_row):not(.o_is_line_section):not(.o_is_line_subsection):not(.o_is_line_note):not(:has(.o_field_x2many_list_row_add)) {
+      display: none !important;
+     }
+
+     /* Section & note rows share exact 44px height and baseline alignment */
+     > tbody > tr.o_is_line_section > td,
+     > tbody > tr.o_is_line_subsection > td,
+     > tbody > tr.o_is_line_note > td {
+      height: 44px !important;
+      padding: 0 12px !important;
+      vertical-align: middle !important;
+
+      &:nth-child(2) {
+       padding-left: 6px !important;
+      }
+     }
+
+     > tbody > tr.o_data_row {
+      transition: background-color 150ms ease;
+
+      > td {
+       height: 44px !important;
+       padding: 0 12px !important;
+       font-size: 15px !important;
+       font-weight: 500 !important;
+       line-height: 20px !important;
+       color: #161816 !important;
+       vertical-align: middle !important;
+       font-variant-numeric: tabular-nums;
+
+       /* Kill Odoo's 5px .o_field_widget bottom margin that lifted Product text above row baseline! */
+       .o_field_widget,
+       .o_field_product_label_section_and_note_cell,
+       .o_field_many2one,
+       .o_field_many2one_selection,
+       .o_input_dropdown,
+       .o-autocomplete {
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 20px !important;
+        min-height: 0 !important;
+        vertical-align: middle !important;
+       }
+
+       .o_field_product_label_section_and_note_cell {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        min-height: 42px !important;
+        padding: 4px 0 !important;
+
+        > .d-flex {
+         align-items: center !important;
+         gap: 4px !important;
+         min-height: 20px !important;
+        }
+
+        /* Subtle description-note toggle icon — hidden until hovering/focusing Product cell */
+        #labelVisibilityButtonId,
+        .o_external_button {
+         opacity: 0;
+         width: 22px !important;
+         height: 22px !important;
+         padding: 0 !important;
+         margin: 0 !important;
+         display: inline-flex !important;
+         align-items: center !important;
+         justify-content: center !important;
+         color: #8A8A84 !important;
+         border-radius: 6px !important;
+         transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease;
+
+         &:hover {
+          background: #F2F2F0 !important;
+          color: #161816 !important;
+         }
+        }
+       }
+
+       &:hover .o_field_product_label_section_and_note_cell #labelVisibilityButtonId,
+       &:focus-within .o_field_product_label_section_and_note_cell #labelVisibilityButtonId {
+        opacity: 0.72;
+       }
+
+       &:nth-child(2) {
+        padding-left: 6px !important;
+       }
+
+       &.o_list_record_remove {
+        padding: 0 16px 0 4px !important;
+       }
+
+       &.o_monetary_cell,
+       &[name="price_subtotal"] {
+        font-weight: 700 !important;
+        color: #161816 !important;
+       }
+      }
+
+      /* Truncate long Product / Label text cleanly to 1 line with ellipsis when not editing */
+      &:not(.o_selected_row) > td {
+       &[name="product_id"],
+       &[name="name"] {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+
+        .o_field_product_label_section_and_note_cell,
+        .o_field_product_label_section_and_note_cell > .d-flex,
+        .o_field_many2one,
+        .o_field_many2one > div,
+        .o_field_text,
+        a.o_form_uri,
+        span {
+         max-width: 100% !important;
+         min-width: 0 !important;
+         overflow: hidden !important;
+         text-overflow: ellipsis !important;
+         white-space: nowrap !important;
+        }
+       }
+      }
+
+      /* Alternating zebra striping unified to #F8F8F8 */
+      &:nth-of-type(even):not(.o_selected_row) > td {
+       background: #F8F8F8 !important;
+       background-color: #F8F8F8 !important;
+      }
+
+      &:hover:not(.o_selected_row) > td {
+       background: #F2F2F0 !important;
+       background-color: #F2F2F0 !important;
+      }
+
+      /* EXCEL CLICK-TO-EDIT: sibling cells remain flat & invisible; ONLY focused cell lights up! */
+      &.o_selected_row > td {
+       background: #FFFFFF !important;
+       background-color: #FFFFFF !important;
+       border-bottom: 1px solid #EFEFED !important;
+       outline: none !important;
+       box-shadow: none !important;
+       transition: background-color 150ms ease;
+
+       &.o_required_modifier:not(.o_readonly_modifier) {
+        border-bottom-color: #EFEFED !important;
+       }
+
+       .o_field_widget {
+        --o-input-border-color: transparent;
+       }
+
+       /* Seamless zero-box inputs match static text pixel-for-pixel (0px shift!) */
+       .o_input,
+       input.o_input,
+       select.o_input,
+       .o_tags_input {
+        width: 100% !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        color: #161816 !important;
+        font-size: 15px !important;
+        font-weight: 500 !important;
+        line-height: 20px !important;
+        box-shadow: none !important;
+        outline: none !important;
+
+        &::placeholder {
+         color: #9B9A97 !important;
+         font-weight: 500 !important;
+        }
+
+        &:hover,
+        &:focus,
+        &:focus-within {
+         border: 0 !important;
+         background: transparent !important;
+         box-shadow: none !important;
+         outline: none !important;
+        }
+       }
+
+       textarea.o_input {
+        height: auto !important;
+        min-height: 22px !important;
+        padding: 2px 0 !important;
+       }
+
+       /* Keep numbers right-aligned identically between view & edit mode */
+       &.o_list_number,
+       &.o_monetary_cell {
+        input.o_input {
+         text-align: right !important;
+        }
+       }
+
+       /* Hide dropdown carets on unfocused cells so sibling cells look like clean plain text */
+       .o_dropdown_button {
+        opacity: 0;
+        transition: opacity 150ms ease;
+       }
+
+       &:hover .o_dropdown_button,
+       &:focus-within .o_dropdown_button {
+        opacity: 0.7;
+       }
+
+       .o_tags_input {
+        height: auto !important;
+        min-height: 42px !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap;
+        gap: 4px;
+
+        input.o_input {
+         width: auto !important;
+         min-width: 24px !important;
+         flex: 1 1 24px !important;
+         height: 24px !important;
+         min-height: 24px !important;
+        }
+       }
+
+       /* Excel Active Cell — ONLY the single focused <td> shows a crisp 1.5px inset frame (0px shift!) */
+       &:focus-within {
+        background: #F8F8F8 !important;
+        background-color: #F8F8F8 !important;
+        box-shadow: inset 0 0 0 1.5px #161816 !important;
+        outline: none !important;
+       }
+
+       &.o_invalid_cell:not(.o_readonly_modifier) {
+        background: #FEF2F2 !important;
+        background-color: #FEF2F2 !important;
+        box-shadow: inset 0 0 0 1.5px #B91C1C !important;
+       }
+      }
+     }
+
+     /* Sticky Add-a-product / Section / Note / Catalog bar — pins right above footer when list scrolls! */
+     > tbody > tr:has(> td.o_field_x2many_list_row_add) {
+      position: static !important;
+     }
+
+     > tbody > tr > td.o_field_x2many_list_row_add {
+      position: static !important;
+      height: 48px !important;
+      padding: 10px 24px !important;
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
+      border-top: 1px solid #EFEFED !important;
+      border-bottom: 1px solid #EFEFED !important;
+
+      a,
+      button {
+       font-size: 15px !important;
+       font-weight: 700 !important;
+       color: #555551 !important;
+       text-decoration: none !important;
+       margin-right: 14px;
+       transition: color 150ms ease;
+
+       &:hover {
+        color: #161816 !important;
+       }
+      }
+
+      button[name="action_add_from_catalog"] {
+       display: inline-flex;
+       align-items: center;
+       height: 30px;
+       padding: 0 14px !important;
+       border-radius: 999px;
+       background: #EEF6EC !important;
+       color: var(--sm-brand-green, #009B0F) !important;
+       font-weight: 700 !important;
+
+       &:hover {
+        background: #DFF0DB !important;
+        color: var(--sm-brand-green-hover, #007E0C) !important;
+       }
+      }
+     }
+    }
+   }
+
+   /* Sticky Bottom Terms & Totals Footer */
+   .tab-pane.active:has(.o_field_x2many) > .o_group {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 4 !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16px 24px 18px !important;
+    border-top: 1px solid #E6E6E3 !important;
+    border-bottom-left-radius: 24px !important;
+    border-bottom-right-radius: 24px !important;
+    background: #F8F8F8 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 310px) !important;
+    gap: 16px 28px !important;
+    align-items: start !important;
+    --bs-gutter-x: 0 !important;
+    --bs-gutter-y: 0 !important;
+
+    @media (max-width: 820px) {
+     grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    > .o_inner_group {
+     width: 100% !important;
+     max-width: 100% !important;
+     margin: 0 !important;
+     padding: 0 !important;
+     min-width: 0 !important;
+     display: block !important;
+    }
+
+    /* Borderless transparent Terms & Conditions right on #FCFCFB footer */
+    .o_field_widget[name="note"] {
+     width: 100% !important;
+     margin: 0 !important;
+     padding: 2px 0 !important;
+     min-height: 44px;
+     border: 0 !important;
+     border-radius: 0 !important;
+     background: transparent !important;
+     box-shadow: none !important;
+     --o-input-border-color: transparent !important;
+
+     &:focus-within {
+      border: 0 !important;
+      box-shadow: none !important;
+     }
+
+     .odoo-editor-editable,
+     .note-editable,
+     textarea.o_input {
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      background: transparent !important;
+     }
+    }
+
+    .oe_subtotal_footer {
+     width: 100% !important;
+     margin: 0 !important;
+     padding: 0 !important;
+
+     table {
+      width: 100% !important;
+      margin: 0 !important;
+     }
+
+     td {
+      padding-left: 8px !important;
+      padding-right: 0 !important;
+      white-space: nowrap;
+     }
+
+     .o_td_label {
+      text-align: right !important;
+     }
+
+     .o_list_monetary,
+     .o_tax_group_amount_value,
+     .o_tax_total_amount {
+      text-align: right !important;
+     }
+    }
+   }
+
+   /* Other Information tab unified to 14px gray labels / 15.5px dark values */
+   .tab-pane:not(:has(.o_field_x2many)) > .o_group {
+    margin: 0 !important;
+
+    .o_inner_group {
+     row-gap: 12px !important;
+     column-gap: 18px !important;
+
+     > .o_cell.o_wrap_label {
+      padding-top: 7px !important;
+
+      label,
+      .o_form_label {
+       font-size: 15px !important;
+       font-weight: 500 !important;
+       color: #6B6B66 !important;
+       line-height: 1.4 !important;
+      }
+     }
+
+     > .o_cell.o_wrap_input,
+     > .o_cell.o_cell_custom:not(.o_wrap_label) {
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      color: #161816 !important;
+
+      :is(input.o_input, select.o_input, textarea.o_input, button.o_input, button.o_select_menu_toggler) {
+       width: 100% !important;
+       min-height: 42px;
+       padding: 8px 14px !important;
+       border: 0 !important;
+       border-radius: 16px !important;
+       background: #F8F8F8 !important;
+       background-color: #F8F8F8 !important;
+       color: #161816 !important;
+       font-size: 15px !important;
+       font-weight: 700 !important;
+       line-height: 1.4 !important;
+       box-shadow: none !important;
+       outline: none !important;
+       transition: background-color 150ms ease;
+
+       &::placeholder {
+        color: #9B9A97 !important;
+        font-weight: 500 !important;
+       }
+
+       &:hover:not(:disabled):not([readonly]) {
+        background: #F2F2F0 !important;
+        background-color: #F2F2F0 !important;
+       }
+
+       &:focus {
+        border: 0 !important;
+        background: #F2F2F0 !important;
+        background-color: #F2F2F0 !important;
+        box-shadow: none !important;
+        outline: none !important;
+       }
+
+       &:is(:autofill, :-webkit-autofill) {
+        box-shadow: inset 0 0 0 100vmax #F8F8F8 !important;
+        -webkit-text-fill-color: #161816 !important;
+        caret-color: #161816 !important;
+       }
+
+       &.text-danger {
+        color: #B91C1C !important;
+       }
+      }
+
+      :is(button.o_input, button.o_select_menu_toggler) {
+       display: flex !important;
+       align-items: center !important;
+       text-align: left !important;
+       cursor: pointer;
+       min-width: 0;
+      }
+
+      .o_field_many2many_tags .o_tags_input,
+      .o_field_many2many_tags.o_readonly_modifier:not(.o_field_empty) > .o_field_tags {
+       width: 100% !important;
+       min-height: 42px !important;
+       padding: 6px 12px !important;
+       border: 0 !important;
+       border-radius: 16px !important;
+       background: #F8F8F8 !important;
+       background-color: #F8F8F8 !important;
+       align-items: center !important;
+       box-shadow: none !important;
+       transition: background-color 150ms ease;
+
+       &:hover,
+       &:focus-within {
+        background: #F2F2F0 !important;
+        background-color: #F2F2F0 !important;
+       }
+
+       input.o_input {
+        width: auto !important;
+        min-width: 48px !important;
+        min-height: 28px !important;
+        padding: 2px 4px !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        background-color: transparent !important;
+
+        &:hover:not(:disabled):not([readonly]),
+        &:focus {
+         background: transparent !important;
+         background-color: transparent !important;
+        }
+       }
+      }
+
+      .o_field_monetary > div {
+       display: inline-flex !important;
+       align-items: center !important;
+       gap: 6px !important;
+       width: 100% !important;
+       min-height: 42px;
+       padding: 0 14px !important;
+       border-radius: 16px !important;
+       background: #F8F8F8 !important;
+       background-color: #F8F8F8 !important;
+       transition: background-color 150ms ease;
+
+       &:hover,
+       &:focus-within {
+        background: #F2F2F0 !important;
+        background-color: #F2F2F0 !important;
+       }
+
+       > span.o_input {
+        left: 14px !important;
+        width: calc(100% - 28px) !important;
+        background: transparent !important;
+        border: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+       }
+
+       input.o_input {
+        min-height: 40px;
+        width: auto !important;
+        min-width: 72px;
+        padding: 6px 0 !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        border-radius: 0 !important;
+
+        &:hover:not(:disabled):not([readonly]),
+        &:focus {
+         background: transparent !important;
+         background-color: transparent !important;
+        }
+       }
+      }
+
+      /* Keep Vendor + extra address lines (e.g. Philippines) unified inside ONE 16px #F8F8F8 pill */
+      .o_many2one:has(.o_field_many2one_extra) {
+       width: 100% !important;
+       border-radius: 16px !important;
+       background: #F8F8F8 !important;
+       background-color: #F8F8F8 !important;
+       overflow: hidden !important;
+       transition: background-color 150ms ease;
+
+       &:hover,
+       &:focus-within {
+        background: #F2F2F0 !important;
+        background-color: #F2F2F0 !important;
+       }
+
+       input.o_input,
+  > a.o_form_uri,
+  > span {
+        background: transparent !important;
+        background-color: transparent !important;
+        border-radius: 0 !important;
+        min-height: 34px !important;
+        padding: 8px 14px 2px !important;
+        line-height: 24px !important;
+
+        &:hover,
+        &:focus {
+         background: transparent !important;
+         background-color: transparent !important;
+        }
+       }
+
+       .o_field_many2one_extra {
+        padding: 0 14px 8px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        line-height: 1.35 !important;
+        color: #6B6B66 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+
+        > div {
+         white-space: nowrap !important;
+         overflow: hidden !important;
+         text-overflow: ellipsis !important;
+        }
+       }
+      }
+
+      /* Filled readonly fields (ALL many2one variants incl. res_partner_many2one + scalar fields)
+         always retain the 42px #F8F8F8 16px pill surface with clean 1-line ellipsis */
+      .o_field_widget.o_readonly_modifier:not(.o_field_empty):not(.oe_inline) {
+       &:is(
+        .o_field_char,
+        .o_field_selection,
+        .o_field_float,
+        .o_field_integer,
+        .o_field_monetary,
+        .o_field_email,
+        .o_field_phone,
+        .o_field_url,
+        .o_field_reference
+       ) > :is(span, a.o_form_uri):not(:empty),
+       .o_many2one > :is(a.o_form_uri, span):not(:empty),
+       &:is(.o_field_datetime, .o_field_date) > div > span:not(:empty),
+       &.o_field_remaining_days > div:not(:empty) {
+        display: block !important;
+        width: 100% !important;
+        min-height: 42px !important;
+        padding: 8px 14px !important;
+        border: 0 !important;
+        border-radius: 16px !important;
+        background: #F8F8F8 !important;
+        background-color: #F8F8F8 !important;
+        color: #161816 !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        line-height: 26px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        word-break: normal !important;
+        box-sizing: border-box !important;
+       }
+
+       &.o_field_text > span:not(:empty) {
+        display: block !important;
+        width: 100% !important;
+        min-height: 42px !important;
+        padding: 9px 14px !important;
+        border: 0 !important;
+        border-radius: 16px !important;
+        background: #F8F8F8 !important;
+        background-color: #F8F8F8 !important;
+        color: #161816 !important;
+        font-size: 15px !important;
+        font-weight: 500 !important;
+        line-height: 1.45 !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        box-sizing: border-box !important;
+       }
+
+       .o_many2one > a.o_form_uri:not(:empty) {
+        transition: background-color 150ms ease, color 150ms ease;
+
+        &:hover {
+         background: #F2F2F0 !important;
+         background-color: #F2F2F0 !important;
+         color: var(--sm-brand-green, #009B0F) !important;
+         text-decoration: none !important;
+        }
+       }
+      }
+
+      .o_row > .o_field_widget.o_readonly_modifier:is(.o_field_float, .o_field_integer, .o_field_char):not(.o_field_empty) > span:not(:empty) {
+       display: inline-flex !important;
+       align-items: center !important;
+       width: auto !important;
+      }
+     }
+    }
+   }
+  }
+
+  /* Terms & Totals styling */
+  .o_field_html,
+  .o_field_text[name="notes"],
+  .o_field_text[name="note"] {
+   font-size: 15px !important;
+   color: #161816 !important;
+
+   textarea,
+   p {
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    background: transparent !important;
+   }
+  }
+
+  .oe_subtotal_footer,
+  .o_tax_total,
+  .o_tax_totals_field {
+   margin-top: 0;
+   padding: 0 !important;
+   background: transparent !important;
+   border: 0 !important;
+   border-radius: 0 !important;
+   font-variant-numeric: tabular-nums;
+
+   .o_td_label label,
+   .o_tax_total_label {
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    color: #6B6B66 !important;
+   }
+
+   .o_list_monetary,
+   .o_tax_group_amount_value {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #161816 !important;
+   }
+
+   .oe_subtotal_footer_separator,
+   .o_tax_total_amount {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #161816 !important;
+   }
+  }
+ }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ body.somot-shell-active .o_form_view.somot-form-workspace.sm-luma-po-form .o_control_panel button,
+ body.somot-shell-active .o_form_view .o_form_renderer.sm-po-wb-root button,
+ body.somot-shell-active .o_form_view .o_form_renderer.sm-po-wb-root input,
+ body.somot-shell-active .o_form_view .o_form_renderer.sm-po-wb-root select,
+ body.somot-shell-active .o_form_view .o_form_renderer.sm-po-wb-root textarea,
+ body.somot-shell-active .o_form_view .o_form_renderer.sm-po-wb-root tr.o_data_row {
+  transition: none;
+ }
+}
+
+/* ============================================================================
+   IMAGE-2 HERO ROW + INLINE [Info | Chatter] SWITCH IN 54px LEFT CARD HEADER
+   ============================================================================ */
+body.somot-shell-active .o_action_manager .o_form_view .o_form_renderer.sm-po-wb-root {
+ .sm-po-wb-left-title {
+  flex: 0 0 52px;
+  height: 52px;
+  min-height: 52px;
+  max-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px 0 !important;
+  padding: 0 4px;
+  background: #FCFCFB;
+  min-width: 0;
+
+  > h1 {
+   margin: 0 !important;
+   display: inline-flex !important;
+   align-items: center !important;
+   gap: 8px;
+   font-size: 24px !important;
+   line-height: 1.2 !important;
+   font-weight: 700 !important;
+   letter-spacing: -0.025em;
+   color: #161816 !important;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+
+   .o_priority {
+    margin: 0 !important;
+    font-size: 24px !important;
+   }
+  }
+ }
+
+ /* Right Hero Row: clean dark ink (#161816, no background/badge) matching record code */
+ .o_form_sheet > .oe_title {
+  > .o_form_label {
+   order: 1 !important;
+   padding: 0 !important;
+   height: auto !important;
+   border: 0 !important;
+   border-radius: 0 !important;
+   background: transparent !important;
+   color: #161816 !important;
+   font-size: 24px !important;
+   font-weight: 700 !important;
+   letter-spacing: -0.015em !important;
+   text-transform: uppercase !important;
+   line-height: 1.2 !important;
+  }
+
+  &[data-po-state="is-warn"] > .o_form_label,
+  &[data-po-state="is-brand"] > .o_form_label,
+  &[data-po-state="is-danger"] > .o_form_label {
+   background: transparent !important;
+   border: 0 !important;
+   color: #161816 !important;
+  }
+ }
+
+ /* Compact segmented [Info | Chatter] switch inside the 54px Left Card header (Red Box!) */
+ .sm-po-left-frame {
+  &.is-sticky-pane {
+   @media (min-width: 1120px) {
+    position: sticky !important;
+    top: 16px !important;
+    height: calc(100vh - 176px) !important;
+    max-height: calc(100vh - 176px) !important;
+   }
+  }
+
+  > .sm-reui-frame-head {
+   padding: 0 12px 0 20px !important;
+  }
+
+  .sm-wb-inline-tabs {
+   display: inline-flex;
+   align-items: center;
+   gap: 2px;
+   padding: 2px;
+   border: 1px solid #E2E2DE;
+   border-radius: 999px;
+   background: #F0F0ED;
+   flex: 0 0 auto;
+  }
+
+  .sm-wb-inline-tab {
+   height: 28px !important;
+   padding: 0 13px !important;
+   border: 0;
+   border-radius: 999px;
+   background: transparent;
+   color: #6B6B66;
+   font-family: inherit;
+   font-size: 13px !important;
+   font-weight: 700;
+   cursor: pointer;
+   transition: background-color 150ms ease, color 150ms ease;
+
+   &:hover:not(.is-active) {
+    color: #161816;
+   }
+
+   &.is-active {
+    background: #FFFFFF;
+    color: #161816;
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(16, 18, 16, 0.08);
+   }
+  }
+ }
+
+ /* Chatter inside unified white 24px panel: subtle action strip at top, thread scrolls smoothly below */
+ .sm-po-left-frame > .d-none {
+  display: none !important;
+ }
+
+ .sm-po-chatter-panel:not(.d-none) {
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+
+  .sm-po-wb-chatter-host {
+   display: flex !important;
+   flex: 1 1 auto !important;
+   min-height: 0 !important;
+   width: 100% !important;
+  }
+
+  .o-mail-Chatter {
+   display: flex !important;
+   flex-direction: column !important;
+   flex: 1 1 auto !important;
+   min-height: 0 !important;
+   width: 100% !important;
+   background: #FFFFFF !important;
+   padding: 0 !important;
+
+   .o-mail-Chatter-top {
+    position: static !important;
+    background: #FFFFFF !important;
+    border-bottom: 1px solid #EFEFED !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+   }
+
+   .o-mail-Chatter-topbar {
+    height: 46px !important;
+    min-height: 46px !important;
+    padding: 0 12px !important;
+    gap: 4px !important;
+    background: transparent !important;
+    border: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+
+    .o-mail-Chatter-sendMessage,
+    .o-mail-Chatter-logNote,
+    .o-mail-Chatter-activity {
+     height: 34px !important;
+     min-height: 34px !important;
+     padding: 0 10px !important;
+     margin: 0 !important;
+     border-radius: 999px !important;
+     font-size: 15px !important;
+     font-weight: 500 !important;
+     line-height: 1 !important;
+     border: 1px solid transparent !important;
+     background: transparent !important;
+     color: #6B6B66 !important;
+     white-space: nowrap !important;
+     flex: 0 0 auto !important;
+     display: inline-flex !important;
+     align-items: center !important;
+     box-shadow: none !important;
+     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+
+     &:hover:not(.active):not(.btn-primary) {
+      background: #F4F4F2 !important;
+      color: #161816 !important;
+     }
+
+     &.active,
+     &.btn-primary {
+      background: #FFFFFF !important;
+      border: 1px solid #ECECEB !important;
+      color: #161816 !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      box-shadow: 0 1px 2px rgba(16, 18, 16, 0.05) !important;
+     }
+    }
+
+    .btn:not(.o-mail-Chatter-sendMessage):not(.o-mail-Chatter-logNote):not(.o-mail-Chatter-activity),
+    .o-mail-Chatter-attachFiles,
+    .o-mail-Followers-button {
+     min-width: 28px !important;
+     height: 28px !important;
+     padding: 0 5px !important;
+     border-radius: 999px !important;
+     color: #555551 !important;
+     background: transparent !important;
+     border: 0 !important;
+
+     &:hover {
+      background: #F2F2F0 !important;
+      color: #161816 !important;
+     }
+    }
+   }
+
+   .o-mail-Chatter-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 14px 16px 20px !important;
+    overflow-y: auto !important;
+    background: #FFFFFF !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+   }
+  }
+ }
+}
+
+// ============================================================================
+// STRICT 1-SCREEN SPLIT-PANE LOCK (Desktop >= 1120px)
+// Footer pinned inside viewport; ONLY the item list (.o_list_renderer) scrolls!
+// ============================================================================
+@media (min-width: 1120px) {
+ body.somot-shell-active .o_action_manager > .o_action:has(.sm-luma-wb-split, .sm-luma-wb-split-chatter, .sm-po-wb-aside),
+ body.somot-shell-active .o_form_view:has(.sm-luma-wb-split, .sm-luma-wb-split-chatter, .sm-po-wb-aside) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+ }
+
+ body.somot-shell-active .o_form_view:has(.sm-luma-wb-split, .sm-luma-wb-split-chatter, .sm-po-wb-aside) {
+  > .o_control_panel {
+   flex: 0 0 auto !important;
+  }
+
+  > .o_content {
+   flex: 1 1 0% !important;
+   height: 0 !important;
+   min-height: 0 !important;
+   max-height: 100% !important;
+   overflow: hidden !important;
+   display: flex !important;
+   flex-direction: column !important;
+  }
+
+  .o_form_renderer {
+   flex: 1 1 0% !important;
+   height: 100% !important;
+   min-height: 0 !important;
+   max-height: 100% !important;
+   overflow: hidden !important;
+   padding: 10px 24px 12px !important;
+   grid-template-rows: minmax(0, 1fr) !important;
+
+   > .sm-luma-wb-aside,
+   > .sm-po-wb-aside {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+
+    > .sm-reui-frame {
+     flex: 1 1 0% !important;
+     height: 0 !important;
+     min-height: 0 !important;
+     overflow: hidden !important;
+     border-radius: 28px !important;
+     display: flex !important;
+     flex-direction: column !important;
+
+     > .sm-reui-frame-head { flex: 0 0 auto !important; }
+
+     > .sm-luma-details-panel,
+     > .sm-po-details-panel {
+      flex: 1 1 0% !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+     }
+
+     > .sm-luma-chatter-panel:not(.d-none),
+     > .sm-po-chatter-panel:not(.d-none) {
+      flex: 1 1 0% !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      scrollbar-width: none !important;
+      &::-webkit-scrollbar { display: none; }
+     }
+
+     > .sm-luma-preview-panel:not(.d-none) {
+      flex: 1 1 0% !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+     }
+    }
+   }
+
+   > .o_form_sheet_bg {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+
+    > .o_form_sheet {
+     flex: 1 1 0% !important;
+     height: 0 !important;
+     min-height: 0 !important;
+     overflow: hidden !important;
+     display: flex !important;
+     flex-direction: column !important;
+
+     > .sm-luma-wb-nb-wrap,
+     > .sm-po-wb-nb-wrap,
+     > .sm-luma-hero-card {
+      flex: 1 1 0% !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      border-radius: 28px !important;
+
+      > .o_notebook {
+       flex: 1 1 0% !important;
+       height: 0 !important;
+       min-height: 0 !important;
+       overflow: hidden !important;
+       display: flex !important;
+       flex-direction: column !important;
+       border-radius: 28px !important;
+
+       > .o_notebook_headers { flex: 0 0 auto !important; }
+
+       > .tab-content {
+        flex: 1 1 0% !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+
+        > .tab-pane.active {
+         flex: 1 1 0% !important;
+         height: 0 !important;
+         min-height: 0 !important;
+         display: flex !important;
+         flex-direction: column !important;
+         overflow-y: auto !important;
+         scrollbar-width: none !important;
+         &::-webkit-scrollbar { display: none; }
+        }
+
+        > .tab-pane.active:has(.o_field_x2many_list) {
+         overflow: hidden !important;
+
+         > .o_field_widget:has(.o_field_x2many_list) {
+          flex: 1 1 0% !important;
+          height: 0 !important;
+          min-height: 0 !important;
+          display: flex !important;
+          flex-direction: column !important;
+          overflow: hidden !important;
+
+          .o_field_x2many,
+          .o_field_x2many_list {
+           flex: 1 1 0% !important;
+           height: 0 !important;
+           min-height: 0 !important;
+           display: flex !important;
+           flex-direction: column !important;
+           overflow: hidden !important;
+          }
+
+          .o_list_renderer {
+           flex: 1 1 0% !important;
+           height: 0 !important;
+           min-height: 0 !important;
+           max-height: none !important;
+           overflow-y: auto !important;
+           overflow-x: auto !important;
+           scrollbar-width: none !important;
+           &::-webkit-scrollbar { display: none; }
+
+           > table.o_list_table {
+            > thead {
+             position: sticky !important;
+             top: 0 !important;
+             z-index: 3 !important;
+            }
+           }
+          }
+         }
+
+         // Footer (Notes / T&C + Totals) fixed solidly at card bottom
+         > .o_group,
+         > .row,
+         > .oe_subtotal_footer,
+         > .sm-po-totals-footer {
+          flex: 0 0 auto !important;
+          position: static !important;
+          margin-top: 0 !important;
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
+
+// ============================================================================
+// One segment per pair, from centre to centre. Each marker covers its own end.
+// Buttons keep their full hit area and the lines never intercept a click.
+body.somot-shell-active .o_form_view .sm-po-wb-head-progress {
+ width: 410px;
+ max-width: 100%;
+ margin-left: auto;
+ min-width: 0;
+
+ .sm-po-hsteps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+ }
+
+ .sm-po-hstep { min-width: 0; }
+
+ .sm-po-hstep-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  margin: 0;
+  padding: 2px 0 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  overflow: visible;
+  cursor: pointer;
+ }
+
+ .sm-po-hstep-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 22px;
+  pointer-events: none;
+ }
+
+ .sm-po-hstep-line.is-left { display: none; }
+ .sm-po-hstep-line.is-right {
+  position: absolute;
+  inset-inline-start: 50%;
+  top: calc(50% - 1px);
+  height: 2px;
+  width: 100%;
+  background: #E6E6E3;
+ }
+
+ .sm-po-hstep-lbl {
+  line-height: 1.2;
+  font-size: 13px;
+  font-weight: 500;
+  color: #8C8C86;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+ }
+
+ .sm-po-hstep:not(.is-upcoming) .sm-po-hstep-lbl {
+  color: #161816;
+  font-weight: 700;
+ }
+
+ .sm-po-hstep.is-blocked .sm-po-hstep-lbl,
+ .sm-po-hstep.is-danger .sm-po-hstep-lbl { color: #B91C1C; }
+}
+
+// Both views use the server journey verbatim, including partially received,
+// overdue and cancelled orders. Only a completed step paints its outgoing line.
+body.somot-shell-active .o_form_view .sm-po-wb-head-progress .sm-po-hstep,
+body.somot-shell-active .sm-po-workspace .po-ws-wide-sheet .po-journey-step {
+ .sm-po-hstep-dot, .po-journey-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFF;
+  border: 1.5px solid #DCDCD8;
+  pointer-events: none;
+
+  &::before {
+   content: "";
+   display: none;
+   width: 14px;
+   height: 14px;
+   background: #FFF;
+   -webkit-mask: var(--sm-po-step-icon) center / contain no-repeat;
+   mask: var(--sm-po-step-icon) center / contain no-repeat;
+  }
+ }
+
+ &.is-done {
+  .sm-po-hstep-line.is-right, .po-journey-line { background: #6ED076; }
+  .sm-po-hstep-dot, .po-journey-dot {
+   background: var(--sm-brand-green, #009B0F);
+   border-color: var(--sm-brand-green, #009B0F);
+   --sm-po-step-icon: var(--sm-journey-check);
+   &::before { display: block; }
+  }
+ }
+
+ &.is-current, &.is-warning {
+  .sm-po-hstep-dot, .po-journey-dot {
+   border-color: #E2E2DE;
+   box-shadow: 0 1px 3px rgba(22, 24, 22, .06);
+   --sm-po-step-icon: var(--sm-journey-clock);
+   &::before { display: block; background: #A1752A; }
+  }
+ }
+
+ &.is-blocked, &.is-danger {
+  .sm-po-hstep-dot, .po-journey-dot {
+   background: #DC2626;
+   border-color: #DC2626;
+   --sm-po-step-icon: var(--sm-journey-x);
+   &::before { display: block; }
+  }
+ }
+}

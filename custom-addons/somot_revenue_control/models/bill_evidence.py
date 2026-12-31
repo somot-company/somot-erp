@@ -36,7 +36,7 @@ class BillEvidence(models.Model):
 
     def _post(self,soft=True):
         exceptions=self.browse()
-        for bill in self.filtered(lambda m:m.move_type=='in_invoice' and m.state=='draft'):
+        for bill in self.filtered(lambda m:m.move_type in ('in_invoice','in_refund') and m.state=='draft'):
             if bill._somot_has_bill_evidence():continue
             if not bill.somot_evidence_exception:raise UserError('Attach the supplier invoice or supporting document before posting this Vendor Bill. You may save a Draft without attachments. Authorized accountants can approve a documented exception.')
             if not self.env.su and not self.env.user.has_group('somot_revenue_control.group_bill_evidence_exception'):raise AccessError('Only an authorized accountant may post a missing-document exception.')
@@ -51,7 +51,7 @@ class BillEvidenceAttachment(models.Model):
     _inherit='ir.attachment'
     def _somot_protect_bill_evidence(self):
         ids=self.filtered(lambda a:a.res_model=='account.move' and a.res_id).mapped('res_id')
-        bills=self.env['account.move'].sudo().browse(ids).exists().filtered(lambda m:m.move_type=='in_invoice' and m.state=='posted')
+        bills=self.env['account.move'].sudo().browse(ids).exists().filtered(lambda m:m.move_type in ('in_invoice','in_refund') and m.state=='posted')
         for bill in bills:
             if bill.somot_evidence_exception and bill.somot_evidence_approved_by and bill.somot_evidence_reason:continue
             if not bill._somot_has_bill_evidence(exclude_ids=self.ids):raise UserError('This is the last supporting document of a posted Vendor Bill. Review/reset the bill through the accounting workflow before removing or replacing its evidence.')

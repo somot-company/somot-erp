@@ -1,5 +1,6 @@
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { SomotCalendarPicker } from "@somot_theme/reui_calendar";
 /** @odoo-module **/
 import { Component, onWillStart, onWillUnmount, onMounted, onPatched, useExternalListener, useState, useRef } from "@odoo/owl";
 import { registry } from "@web/core/registry";
@@ -8,14 +9,53 @@ import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
 // Persist candidate positions across keyed form remounts when selecting bank transactions.
 let previousCandidateLayout = null;
+
+// UAT embedded browser fallback for environments without Web Animations API.
+function animateElement(element, keyframes, options = {}) {
+ const [from = {}, to = {}] = keyframes || [];
+ if (!element) return null;
+ if (typeof element.animate === "function") return element.animate(keyframes, options);
+ const duration = Number(options.duration || 0);
+ const delay = Number(options.delay || 0);
+ const easing = options.easing || "ease";
+ const previous = {transition: element.style.transition, opacity: element.style.opacity, transform: element.style.transform};
+ let startTimer = null; let endTimer = null; let frame = null; let restored = false;
+ const value = (frame, name, fallback) => frame && frame[name] !== undefined ? frame[name] : fallback;
+ const restore = () => {
+  if (restored) return; restored = true;
+  if (startTimer) clearTimeout(startTimer); if (endTimer) clearTimeout(endTimer); if (frame) cancelAnimationFrame(frame);
+  element.style.transition = previous.transition; element.style.opacity = previous.opacity; element.style.transform = previous.transform;
+ };
+ element.style.opacity = value(from, "opacity", element.style.opacity || "");
+ element.style.transform = value(from, "transform", element.style.transform || "");
+ const start = () => {
+  element.style.transition = "opacity " + duration + "ms " + easing + ", transform " + duration + "ms " + easing;
+  frame = requestAnimationFrame(() => { element.style.opacity = value(to, "opacity", element.style.opacity || ""); element.style.transform = value(to, "transform", element.style.transform || ""); });
+  endTimer = setTimeout(restore, duration + 40);
+ };
+ startTimer = setTimeout(start, delay);
+ return {cancel: restore};
+}
 export class ReconcileDesk extends Component {
- static components={Dropdown,DropdownItem};
+ static components={Dropdown,DropdownItem,SomotCalendarPicker};
  static template="somot_revenue_control.ReconcileDesk";
  static props={...standardFieldProps};
  setup(){
   useBus(this.env.bus,"SOMOT_ADJUSTMENT_SAVED",()=>this.load());
-  this.orm=useService("orm");this.state=useState({loading:false,busy:false,error:"",data:null,picks:{},mode:"",branch:"",kind:"all",entryKind:"all",query:"",start:"",end:"",allDates:false,preview:null,audit:false,advanced:false});
+  this.orm=useService("orm");this.state=useState({loading:false,busy:false,error:"",data:null,picks:{},mode:"",branch:"",kind:"all",entryKind:"all",query:"",start:"",end:"",allDates:false,preview:null,audit:false,advanced:false,inspectorTab:"summary",inspectorCollapsed:false});
+  this.onCandidateDateRange = ({ from, to }) => {
+   this.state.start = from || "";
+   this.state.end = to || "";
+   this.state.allDates = !from && !to ? this.state.allDates : false;
+   this.load();
+  };
   this.root=useRef("desk");
+  this.pilotScope=null;
+  onMounted(()=>{
+   this.pilotScope=this.root.el?.closest(".o_account_reconcile_oca_info");
+   this.pilotScope?.classList.add("somot-workflow-pilot");
+  });
+  onWillUnmount(()=>this.pilotScope?.classList.remove("somot-workflow-pilot"));
   useExternalListener(document,'click',ev=>{
    if(!this.root.el||document.querySelector('.o_dialog:not(.o_inactive_modal)'))return;
    if(ev.target.closest?.('.o_popover,.o-dropdown--menu,.o-autocomplete--dropdown-menu'))return;
@@ -23,12 +63,12 @@ export class ReconcileDesk extends Component {
    for(const details of scope?.querySelectorAll('.sm-cash-report-popover[open],.sm-saved-popover[open],.sm-selection-popover[open],.sm-desk-range[open],.sm-workflow-context-details[open]')||[]){
     if(!details.contains(ev.target))details.open=false;
    }
-   if(this.state.preview&&!ev.target.closest?.('.sm-workflow-preview,.sm-desk-view'))this.state.preview=null;
+   if(this.state.preview&&!ev.target.closest?.('.sm-workflow-preview,.sm-desk-view,.sm-rec-inspector,.sm-cash-retention-note'))return;
   });
   useExternalListener(document,'keydown',ev=>{
    if(ev.key!=='Escape'||!this.root.el||document.querySelector('.o_dialog:not(.o_inactive_modal)'))return;
    for(const details of this.root.el.querySelectorAll('.sm-cash-report-popover[open],.sm-saved-popover[open],.sm-selection-popover[open],.sm-desk-range[open],.sm-workflow-context-details[open]'))details.open=false;
-   this.state.preview=null;
+   if(this.state.inspectorTab==='details'){this.state.preview=null;this.state.inspectorTab='summary';}
   });
 
   this.animateCandidates=()=>{
@@ -51,10 +91,11 @@ export class ReconcileDesk extends Component {
     const delta=oldTop-current.get(row.dataset.matchKey);
     if(Math.abs(delta)<1)continue;
     // FLIP: same candidate travels from its previous slot to its new rank.
-    this.rowAnimations.push(row.animate(
-     [{transform:`translateY(${delta}px)`},{transform:"translateY(0)"}],
+    const animation = animateElement(row,
+     [{transform:"translateY("+delta+"px)"},{transform:"translateY(0)"}],
      {duration:520,easing:"cubic-bezier(.22,.75,.25,1)"}
-    ));
+    );
+    if (animation) this.rowAnimations.push(animation);
    }
   };
   // Only a bank switch arms this one-shot reveal, for either reconciliation state.
@@ -74,11 +115,11 @@ export class ReconcileDesk extends Component {
    ];
    this.entranceAnimations=[];
    const reveal=(element,delay,slide=false)=>{
-    if(!element?.animate)return;
-    this.entranceAnimations.push(element.animate(
+    const animation = animateElement(element,
      [{opacity:0,transform:slide?"translateY(10px)":"none"},{opacity:1,transform:slide?"translateY(0)":"none"}],
      {duration:420,delay,easing:"cubic-bezier(.22,.75,.25,1)",fill:"backwards"}
-    ));
+    );
+    if (animation) this.entranceAnimations.push(animation);
    };
    for(const [selector,delay] of groups)for(const element of root.querySelectorAll(selector))reveal(element,delay);
    [...root.querySelectorAll(".sm-desk-results tbody tr,.sm-desk-linked .sm-desk-selected-row")].slice(0,10).forEach((row,index)=>reveal(row,210+index*45,true));
@@ -86,9 +127,8 @@ export class ReconcileDesk extends Component {
   onWillUnmount(()=>this.entranceAnimations?.forEach(animation=>animation.cancel()));
   onMounted(this.animateCandidates);onPatched(this.animateCandidates);
   onWillUnmount(()=>this.rowAnimations?.forEach(a=>a.cancel()));
-  this.alignRegions=()=>{cancelAnimationFrame(this.alignFrame);this.alignFrame=requestAnimationFrame(()=>{if(this.dead||!this.root.el)return;const frame=this.root.el.closest(".o_account_reconcile_oca");const side=frame?.querySelector(".somot-sidebar-ref");const body=this.root.el.querySelector(".sm-desk-results tbody");if(!side)return;const origin=side.getBoundingClientRect().top;const modes=this.root.el.querySelector(".sm-workflow-modes");const filters=this.root.el.querySelector(".sm-desk-filters");for(const [name,el,center] of [["--sm-left-controls-top",modes,true],["--sm-left-search-top",filters,false]]){if(el){const rect=el.getBoundingClientRect();const px=Math.round(rect.top-origin+(center?(rect.height-38)/2:0))+"px";if(side.style.getPropertyValue(name)!==px)side.style.setProperty(name,px);}}if(body){const height=Math.ceil(body.getBoundingClientRect().top-origin);if(height>0&&height<500&&side.style.minHeight!==height+"px")side.style.minHeight=height+"px";}});};
-  onMounted(()=>{this.regionObserver=new ResizeObserver(this.alignRegions);this.regionObserver.observe(this.root.el);window.addEventListener("resize",this.alignRegions);this.alignRegions();});onPatched(this.alignRegions);onWillUnmount(()=>{cancelAnimationFrame(this.alignFrame);this.regionObserver?.disconnect();window.removeEventListener("resize",this.alignRegions);});
-onMounted(()=>{this.advancedElement=this.root.el.closest(".somot-reconcile-pilot")?.querySelector("details.sm-rec-advanced");if(this.advancedElement){this.onAdvancedToggle=()=>{if(!this.dead){this.state.advanced=this.advancedElement.open;if(this.advancedElement.open)this.revealAccounting();}};this.advancedElement.addEventListener("toggle",this.onAdvancedToggle);this.state.advanced=this.advancedElement.open;}});this.revision=0;this.dead=false;onWillStart(()=>this.load());onWillUnmount(()=>{this.dead=true;cancelAnimationFrame(this.accountingFrame);this.revision++;if(this.advancedElement&&this.onAdvancedToggle)this.advancedElement.removeEventListener("toggle",this.onAdvancedToggle);});
+  this.alignRegions=()=>{};
+  onMounted(()=>{this.advancedElement=this.root.el.closest(".somot-reconcile-pilot")?.querySelector("details.sm-rec-advanced");if(this.advancedElement){this.onAdvancedToggle=()=>{if(!this.dead){this.state.advanced=this.advancedElement.open;if(this.advancedElement.open)this.revealAccounting();}};this.advancedElement.addEventListener("toggle",this.onAdvancedToggle);this.state.advanced=this.advancedElement.open;}});this.revision=0;this.dead=false;onWillStart(()=>this.load());onWillUnmount(()=>{this.dead=true;cancelAnimationFrame(this.accountingFrame);this.revision++;if(this.advancedElement&&this.onAdvancedToggle)this.advancedElement.removeEventListener("toggle",this.onAdvancedToggle);});
  }
  shortDate(value){if(!value)return "";const date=new Date(value.slice(0,10)+"T00:00:00Z");return new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"UTC"}).format(date);}
  filterLabel(key){
@@ -117,7 +157,7 @@ onMounted(()=>{this.advancedElement=this.root.el.closest(".somot-reconcile-pilot
  dateTime(value){return new Date(value.replace(" ","T")+"Z").toLocaleString("en-PH");}
  async load(){
   const rev=++this.revision;this.state.loading=true;this.state.error="";
-  try{const s=this.state;const data=await this.orm.call("account.bank.statement.line","somot_workspace_data",[[this.bankId]],{filters:{mode:s.mode,branch:s.branch,kind:s.kind,entry_kind:s.entryKind,query:s.query,start:s.start,end:s.end,all_dates:s.allDates}});if(!this.dead&&rev===this.revision){this.state.data=data;this.state.mode=data.mode;}}
+  try{const s=this.state;const data=await this.orm.call("account.bank.statement.line","somot_workspace_data",[[this.bankId]],{filters:{mode:s.mode,branch:s.branch,kind:s.kind,entry_kind:s.entryKind,query:s.query,start:s.start,end:s.end,all_dates:s.allDates}});if(!this.dead&&rev===this.revision){this.state.data=data;this.state.mode=data.mode;if(data?.overview)this.env.bus.trigger("SOMOT_RECONCILE_OVERVIEW",data.overview);}}
   catch(e){if(!this.dead&&rev===this.revision)this.state.error=e.data?.message||e.message||"Could not load candidates.";}
   finally{if(!this.dead&&rev===this.revision)this.state.loading=false;}
  }
@@ -138,7 +178,50 @@ onMounted(()=>{this.advancedElement=this.root.el.closest(".somot-reconcile-pilot
  async goNext(ids){const p=this.env.parentController;if(!p?.model?.root){await this.refreshRecord();return;}await p.model.root.load();const rows=p.model.root.records;const next=ids.map(id=>rows.find(r=>r.resId===id&&!r.data.is_reconciled)).find(Boolean)||rows.find(r=>r.resId!==this.bankId&&!r.data.is_reconciled);if(next)await p.selectRecord(next);else await this.refreshRecord();p.render(true);}
  async skip(){if(this.picks.length){this.state.error="Save or clear the current selection before moving on.";return;}await this.goNext(this.nextIds());}
  async confirm(){if(!this.canConfirm)return;this.state.busy=true;this.state.error="";const ids=this.nextIds();try{await this.orm.call("account.bank.statement.line","somot_workspace_finalize",[[this.bankId],this.state.mode,this.selectionPayload(),this.state.data.bank_amount,this.state.data.allocated]);this.state.picks={};await this.goNext(ids);}catch(e){this.state.error=e.data?.message||e.message||"Confirmation failed. Refresh and review the transaction.";}finally{if(!this.dead)this.state.busy=false;}}
- open(row){this.state.preview=this.state.preview?.key===row.key?null:row;}
+ get inspectorMenuId(){return `sm-rec-insp-menu-${this.bankId||0}`;}
+ get inspectorTabLabel(){return this.state.inspectorTab==='details'?'Line Details':this.state.inspectorTab==='audit'?'Audit History':'Summary & Match';}
+ get exactMatchRow(){
+  const d=this.state.data;
+  if(!d||d.reconciled||d.ready||this.picks.length||!d.exact_keys||d.exact_keys.length!==1)return null;
+  return (d.rows||[]).find(r=>r.key===d.exact_keys[0])||null;
+ }
+ get allocatedPercent(){
+  const bank=Math.abs(Number(this.state.data?.bank_amount||0));
+  if(!bank)return 0;
+  return Math.min(100,Math.max(0,Math.round((Math.abs(Number(this.selectedTotal||0))/bank)*100)));
+ }
+ get matchedCount(){return (this.state.data?.selected?.length||0)+this.picks.length;}
+ get statusTone(){
+  const d=this.state.data;
+  if(!d)return 'neutral';
+  if(d.exception||!d.checked||this.after<-.005)return 'danger';
+  if(d.reconciled||this.isBalanced)return 'brand';
+  if(this.selectedTotal>0)return 'warn';
+  return 'neutral';
+ }
+ setInspectorTab(tab){
+  this.state.inspectorTab=tab;
+  this.state.inspectorCollapsed=false;
+  const el=document.getElementById(this.inspectorMenuId);
+  if(el&&typeof el.hidePopover==='function'){try{el.hidePopover();}catch{}}
+ }
+ toggleInspector(){this.state.inspectorCollapsed=!this.state.inspectorCollapsed;}
+ togglePreviewPick(){
+  const row=this.state.preview;
+  if(!row||this.state.busy||this.state.loading)return;
+  if(this.state.picks[row.key]){delete this.state.picks[row.key];}
+  else{this.state.picks[row.key]={...row,amount:row.type==="receipt"?row.available:Math.min(Math.max(0,this.after),row.available)};}
+ }
+ open(row){
+  if(this.state.preview?.key===row.key&&this.state.inspectorTab==='details'){
+   this.state.preview=null;
+   this.state.inspectorTab='summary';
+   return;
+  }
+  this.state.preview=row;
+  this.state.inspectorTab='details';
+  this.state.inspectorCollapsed=false;
+ }
  revealAccounting(){
   cancelAnimationFrame(this.accountingFrame);
   this.accountingFrame=requestAnimationFrame(()=>{this.accountingFrame=requestAnimationFrame(()=>{

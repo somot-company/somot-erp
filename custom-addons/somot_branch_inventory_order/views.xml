@@ -9,4 +9,33 @@
 <record id="category_frequency" model="ir.ui.view"><field name="name">product.category.inventory.frequency</field><field name="model">product.category</field><field name="inherit_id" ref="product.product_category_form_view"/><field name="arch" type="xml"><field name="parent_id" position="after"><field name="somot_count_frequency" groups="purchase.group_purchase_manager"/></field></field></record>
 <record id="po_inventory_link" model="ir.ui.view"><field name="name">purchase.order.inventory.link</field><field name="model">purchase.order</field><field name="inherit_id" ref="purchase.purchase_order_form"/><field name="arch" type="xml"><xpath expr="//div[@name='button_box']" position="inside"><button name="action_open_inventory_worksheet" type="object" class="oe_stat_button" icon="fa-list-alt" invisible="not somot_inventory_sheet_id"><field name="somot_inventory_sheet_id" widget="statinfo" string="Inventory"/></button></xpath></field></record>
 <record id="company_inventory_config" model="ir.ui.view"><field name="name">res.company.branch.inventory.config</field><field name="model">res.company</field><field name="inherit_id" ref="base.view_company_form"/><field name="arch" type="xml"><xpath expr="//sheet" position="inside"><group string="Branch Inventory &amp; Order" groups="base.group_system"><field name="somot_inventory_enabled"/><field name="somot_inventory_supplier_id" invisible="not somot_inventory_enabled"/></group></xpath></field></record>
+
+    <record id="somot_d3_product_categ_placeholder" model="ir.ui.view">
+        <field name="name">product.template.form.somot.d3.required</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="attributes">
+                <attribute name="placeholder">Select product category...</attribute>
+                <attribute name="required">1</attribute>
+                <attribute name="options">{'no_quick_create': True}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='uom_id']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="somot_c9_picking_type_kanban_branch" model="ir.ui.view">
+        <field name="name">stock.picking.type.kanban.somot.branch</field>
+        <field name="model">stock.picking.type</field>
+        <field name="inherit_id" ref="stock.stock_picking_type_kanban"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='warehouse_id']" position="after">
+                <field name="company_id" groups="base.group_multi_company" class="d-block text-muted fw-semibold small mt-1"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

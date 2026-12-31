@@ -14,8 +14,60 @@ class RevenueImportWizard(models.TransientModel):
     company_id=fields.Many2one('res.company',required=True,default=lambda s:s.env.company.root_id)
     file_data=fields.Binary(required=True)
     filename=fields.Char(required=True)
-    is_sample=fields.Boolean(default=True,string='Sample / test only - no accounting or bank matching')
+    is_sample=fields.Boolean(default=False,string='Sample / test only - no accounting or bank matching')
     bank_transfer_only=fields.Boolean(default=True,string='KiotViet export is pre-filtered to Bank Transfer only')
+    preview_ready=fields.Boolean(default=False,readonly=True)
+    preview_summary=fields.Text(string='Import Preview',readonly=True)
+
+    def _validate_and_parse(self):
+        self.ensure_one()
+        if self.company_id.currency_id.name!='PHP':raise UserError('These approved file layouts use PHP only.')
+        if self.company_id!=self.company_id.root_id:raise UserError('Import under the legal root company.')
+        if self.kind=='kiot' and not self.bank_transfer_only:raise UserError('Export Bank Transfer only. Mixed payment receipts cannot be inferred from Paid.')
+        if not self.file_data or not self.filename:raise UserError('Please upload a file first.')
+        raw=base64.b64decode(self.file_data)
+        digest=hashlib.sha256(raw).hexdigest()
+        try:
+            parsed=parse_summary(raw,self.filename) if self.kind=='summary' else parse_details(raw,self.filename,self.kind)
+        except (ValueError,KeyError,IndexError,TypeError) as exc:
+            raise UserError('Import rejected: %s. No rows were imported.' % exc) from exc
+        for row in parsed:
+            row['mapping']=self.env['somot.revenue.branch.map'].resolve(row['branch'],self.company_id)
+        return raw, digest, parsed
+
+    def action_preview(self):
+        self.ensure_one()
+        _raw, digest, parsed = self._validate_and_parse()
+        Batch = self.env['somot.revenue.import']
+        existing = Batch.search([('company_id','=',self.company_id.id),('kind','=',self.kind),('file_hash','=',digest),('is_sample','=',self.is_sample)],limit=1)
+        branches = sorted({r['mapping'].branch_id.name for r in parsed})
+        dates = sorted({(r['date'] if self.kind=='summary' else r['created'].date()) for r in parsed})
+        date_range = '%s to %s' % (dates[0], dates[-1]) if dates else 'N/A'
+        if self.kind == 'summary':
+            total_val = sum(float(cents(r['net'])) for r in parsed)
+            metric = 'Total Net Sales: ₱%s' % ('{:,.2f}'.format(total_val))
+        else:
+            total_val = sum(float(cents(r['amount'])) for r in parsed)
+            metric = 'Total Payments: ₱%s' % ('{:,.2f}'.format(total_val))
+        mode = 'SAMPLE / TEST' if self.is_sample else 'LIVE REVENUE DATA'
+        lines = [
+            'Target: %s' % mode,
+            'File: %s (%d rows parsed)' % (self.filename, len(parsed)),
+            'Branches (%d): %s' % (len(branches), ', '.join(branches) or '-'),
+            'Date Range: %s' % date_range,
+            metric,
+        ]
+        if existing:
+            lines.append('Notice: Identical file was already imported in batch "%s" (ID %s).' % (existing.name, existing.id))
+        self.write({'preview_ready': True, 'preview_summary': '\n'.join(lines)})
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Import Revenue File',
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
 
     def action_import(self):
         self.ensure_one()

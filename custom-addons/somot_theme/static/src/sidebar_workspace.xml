@@ -1,0 +1,56 @@
+<templates xml:space="preserve">
+<t t-name="somot_theme.SidebarWorkspaceNativeHeader" t-inherit="web.NavBar" t-inherit-mode="extension">
+ <xpath expr="//div[hasclass('o_menu_systray')]//ErrorHandler" position="attributes">
+  <attribute name="t-if">this.ui.isSmall ? !['mail.messaging_menu','mail.activity_menu','SwitchCompanyMenu','web.user_menu','burger_menu'].includes(item.key) : !(currentApp and ['SwitchCompanyMenu'].includes(item.key))</attribute>
+ </xpath>
+</t>
+<t t-name="somot_theme.SidebarWorkspaceServices">
+ <div t-foreach="items" t-as="item" t-key="item.key" t-att-class="'sm-workspace-service sm-workspace-service-' + item.key.replaceAll('.', '-')" t-att-data-sidebar-service="item.key">
+  <ErrorHandler onError="error => this.onError(error, item)"><t t-component="item.Component" t-props="item.props"/></ErrorHandler>
+ </div>
+</t>
+
+<t t-name="somot_theme.SidebarCompanyFlyout" t-inherit="web.SwitchCompanyMenu" t-inherit-mode="extension">
+ <xpath expr="//Dropdown" position="attributes">
+  <attribute name="position">env.somotSidebarWorkspace ? 'right-start' : 'bottom-end'</attribute>
+  <attribute name="menuClass">env.somotSidebarWorkspace ? 'o_switch_company_menu_dropdown sm-sidebar-flyout sm-sidebar-flyout-company' : 'o_switch_company_menu_dropdown'</attribute>
+ </xpath>
+</t>
+<t t-name="somot_theme.SidebarProfileFlyout" t-inherit="web.UserMenu" t-inherit-mode="extension">
+ <xpath expr="//Dropdown" position="attributes">
+  <attribute name="position">env.somotSidebarWorkspace ? 'right-end' : 'bottom-end'</attribute>
+  <attribute name="menuClass">env.somotSidebarWorkspace ? 'somot-user-profile-menu sm-sidebar-flyout sm-sidebar-flyout-account' : 'somot-user-profile-menu'</attribute>
+ </xpath>
+</t>
+<t t-name="somot_theme.SidebarMessagesFlyout" t-inherit="mail.MessagingMenu" t-inherit-mode="extension">
+ <xpath expr="//Dropdown" position="attributes">
+  <attribute name="position">env.somotSidebarWorkspace ? 'right-end' : 'bottom-end'</attribute>
+  <attribute name="menuClass">discussSystray.menuClass + (env.somotSidebarWorkspace ? ' sm-sidebar-flyout sm-sidebar-flyout-messages' : '')</attribute>
+ </xpath>
+</t>
+<t t-name="somot_theme.SidebarActivitiesFlyout" t-inherit="mail.ActivityMenu" t-inherit-mode="extension">
+ <xpath expr="//Dropdown" position="attributes">
+  <attribute name="position">env.somotSidebarWorkspace ? 'right-end' : 'bottom-end'</attribute>
+  <attribute name="menuClass">discussSystray.menuClass + (env.somotSidebarWorkspace ? ' sm-sidebar-flyout sm-sidebar-flyout-activities' : '')</attribute>
+ </xpath>
+</t>
+
+<t t-name="somot_theme.SidebarDemoControl">
+ <button t-if="state.allowed" type="button" role="switch" aria-label="Demo" t-att-aria-checked="state.enabled ? 'true' : 'false'" t-att-class="'sm-hdr-demo'+(state.enabled?' is-on':'')" data-tooltip="Preview dashboard with sample data" t-on-click="() => demo.toggle()">
+  <span class="sm-hdr-demo-track" aria-hidden="true"><i/></span><span>Demo</span>
+ </button>
+</t>
+
+<t t-name="somot_theme.SwitchCompanySingleSelect" t-inherit="web.SwitchCompanyItem" t-inherit-mode="extension">
+ <xpath expr="//div[hasclass('log_into')]" position="after">
+  <button
+   t-if="isCompanyAllowed"
+   type="button"
+   class="sm-company-only-btn"
+   t-att-class="isCurrent ? 'is-active' : ''"
+   t-att-title="'Switch to only ' + props.company.name"
+   t-on-click.stop="() => this.logIntoCompany()"
+  >Only</button>
+ </xpath>
+</t>
+</templates>

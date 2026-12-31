@@ -1,13 +1,13 @@
 
 .o_web_client {
     font-family: "Nunito", sans-serif;
-    --somot-green: #007d0c;
+    --somot-green: var(--sm-brand-green, #009b0f);
     --somot-gold: #e9b949;
     .o_main_navbar {
         --NavBar-entry-color: #fff;
         --NavBar-entry-backgroundColor: transparent;
         --NavBar-entry-backgroundColor--hover: #236348;
-        background: #007d0c;
+        background: var(--sm-brand-green, #009b0f);
         border-bottom: 3px solid #e9b949;
         .o_menu_brand { color: #fff; font-weight: 800; }
         .o_menu_toggle, .o_menu_sections > .dropdown-toggle,
@@ -20,7 +20,7 @@
     .btn { border-radius: 8px; font-weight: 700; }
     .form-control, .form-select, .o_searchview { border-radius: 8px; }
     .form-control:focus, .form-select:focus {
-        border-color: #007d0c;
+        border-color: var(--sm-brand-green, #009b0f);
         box-shadow: 0 0 0 3px rgba(23, 77, 56, .15);
     }
     .o_control_panel { padding-top: 12px; padding-bottom: 12px; }

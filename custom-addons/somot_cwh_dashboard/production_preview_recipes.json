@@ -1,0 +1,1586 @@
+[
+  {
+    "key": "N06",
+    "name": "Mother Sauce - Sốt Cái",
+    "batch": 10.8,
+    "unit": "L",
+    "components": [
+      {
+        "key": "p1467",
+        "name": "Nam Ngu Fish Sauce - Nước Mắm Nam Ngư",
+        "qty": 0.96,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 6.0,
+        "unit": "Kilogram"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/N06.webp",
+    "library_group": "sauces",
+    "library_order": 0
+  },
+  {
+    "key": "p818",
+    "name": "So Mot Fish Sauce - Nước Mắm Pha Sẵn Số Một",
+    "batch": 22.0,
+    "unit": "L",
+    "components": [
+      {
+        "key": "p870",
+        "name": "Pure Calamansi - Nước Cốt Tắc",
+        "qty": 1.5,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p847",
+        "name": "Peeled Garlic - Tỏi Bóc Vỏ",
+        "qty": 0.7,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p635",
+        "name": "Chili - Ớt Cay",
+        "qty": 0.1,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "N05",
+        "name": "Process Water - Nước Lọc Sản Xuất",
+        "qty": 9.0,
+        "unit": "L"
+      },
+      {
+        "key": "N06",
+        "name": "Mother Sauce - Sốt Cái",
+        "qty": 10.8,
+        "unit": "L"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p818.webp",
+    "library_group": "sauces",
+    "library_order": 1
+  },
+  {
+    "key": "p979",
+    "name": "Sweet And Sour Sauce - Xốt Chua Ngọt",
+    "batch": 4.0,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p781",
+        "name": "Lemongrass - Sả",
+        "qty": 0.25,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.25,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p847",
+        "name": "Peeled Garlic - Tỏi Bóc Vỏ",
+        "qty": 0.025,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p635",
+        "name": "Chili - Ớt Cay",
+        "qty": 0.007,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p552",
+        "name": "16L Freeto Cooking Oil - Dầu Ăn 16L",
+        "qty": 0.015625,
+        "unit": "Can"
+      },
+      {
+        "key": "p579",
+        "name": "Annatto Oil - Dầu Điều Đỏ",
+        "qty": 0.125,
+        "unit": "L"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 0.2,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1467",
+        "name": "Nam Ngu Fish Sauce - Nước Mắm Nam Ngư",
+        "qty": 0.025,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p941",
+        "name": "Sinigang Mix 22g - Gói Gia Vị Canh Chua 22g",
+        "qty": 3.772727272727273,
+        "unit": "Pack"
+      },
+      {
+        "key": "N06",
+        "name": "Mother Sauce - Sốt Cái",
+        "qty": 3.0,
+        "unit": "L"
+      },
+      {
+        "key": "p860",
+        "name": "Plastic Bag For Sauce 8x12 Pack - Túi Nilon Đựng Nước Sốt 8x12",
+        "qty": 0.08,
+        "unit": "Pack (100 pieces)"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p979.webp",
+    "library_group": "sauces",
+    "library_order": 2
+  },
+  {
+    "key": "p844",
+    "name": "Peanut Sauce - Xốt Đậu Phộng",
+    "batch": 12.0,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p842",
+        "name": "Peanut Butter - Bơ Đậu Phộng",
+        "qty": 4.0,
+        "unit": "Units"
+      },
+      {
+        "key": "p824",
+        "name": "Ong Chava Hoisin Sauce - Ông Chà Và Tương Đen 5.4 kg",
+        "qty": 0.7037037037037037,
+        "unit": "Galoon"
+      },
+      {
+        "key": "p847",
+        "name": "Peeled Garlic - Tỏi Bóc Vỏ",
+        "qty": 0.2,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.2,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p635",
+        "name": "Chili - Ớt Cay",
+        "qty": 0.02,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 1.6,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p552",
+        "name": "16L Freeto Cooking Oil - Dầu Ăn 16L",
+        "qty": 0.015,
+        "unit": "Can"
+      },
+      {
+        "key": "p860",
+        "name": "Plastic Bag For Sauce 8x12 Pack - Túi Nilon Đựng Nước Sốt 8x12",
+        "qty": 0.12,
+        "unit": "Pack (100 pieces)"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p844.webp",
+    "library_group": "sauces",
+    "library_order": 3
+  },
+  {
+    "key": "p734",
+    "name": "Fried Spring Roll - Nem Rán Chiên Sơ",
+    "batch": 320.0,
+    "unit": "pcs",
+    "components": [
+      {
+        "key": "p881",
+        "name": "Raw Ground Pork - Thịt Heo Xay",
+        "qty": 5.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p631",
+        "name": "Carrot - Cà Rốt",
+        "qty": 1.5,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1073",
+        "name": "Wood-Ear Mushroom - Nấm Tai Mèo (Mộc Nhĩ)",
+        "qty": 0.25,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1857",
+        "name": "Sanwa Noodle",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1062",
+        "name": "White Onion - Hành Tây Trắng",
+        "qty": 0.5,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p958",
+        "name": "Spring Onion - Hành Lá",
+        "qty": 0.1,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p709",
+        "name": "Egg - Trứng",
+        "qty": 25.0,
+        "unit": "Units"
+      },
+      {
+        "key": "p933",
+        "name": "Knor Powder 5kg Pack - Hạt Nêm 5kg",
+        "qty": 0.015,
+        "unit": "Pack"
+      },
+      {
+        "key": "p748",
+        "name": "Ground Black Pepper - Tiêu Đen Xay",
+        "qty": 0.06,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 0.03,
+        "unit": "Pack"
+      },
+      {
+        "key": "p1467",
+        "name": "Nam Ngu Fish Sauce - Nước Mắm Nam Ngư",
+        "qty": 0.012,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p1490",
+        "name": "Cha Gio Rice Paper Duy Anh - Bánh Tráng Chả Giò",
+        "qty": 7.0,
+        "unit": "Pack"
+      },
+      {
+        "key": "p860",
+        "name": "Plastic Bag For Sauce 8x12 Pack - Túi Nilon Đựng Nước Sốt 8x12",
+        "qty": 0.16,
+        "unit": "Pack (100 pieces)"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p734.webp",
+    "library_group": "semi",
+    "library_order": 33
+  },
+  {
+    "key": "p618",
+    "name": "Bánh Mì Salad Pickled Vegetables - Đồ Chua Cho Bánh Mì Salad",
+    "batch": 15.0,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p835",
+        "name": "Papaya - Đu Đủ",
+        "qty": 8.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p631",
+        "name": "Carrot - Cà Rốt",
+        "qty": 3.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 2.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1060",
+        "name": "Vinegar 4L - Giấm 4L",
+        "qty": 0.4,
+        "unit": "Galoon"
+      },
+      {
+        "key": "p764",
+        "name": "Iodized Salt Per Kilo - Muối I-ốt Mỗi Ký",
+        "qty": 0.384,
+        "unit": "Units"
+      },
+      {
+        "key": "p860",
+        "name": "Plastic Bag For Sauce 8x12 Pack - Túi Nilon Đựng Nước Sốt 8x12",
+        "qty": 0.1,
+        "unit": "Pack (100 pieces)"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p618.webp",
+    "library_group": "semi",
+    "library_order": 34
+  },
+  {
+    "key": "p693",
+    "name": "Duck Sauce - Xốt Vịt",
+    "batch": 5.0,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p781",
+        "name": "Lemongrass - Sả",
+        "qty": 0.3,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p847",
+        "name": "Peeled Garlic - Tỏi Bóc Vỏ",
+        "qty": 0.25,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 0.5,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p823",
+        "name": "Ong Cha Va Hot Chili Sauce 5kg - Tương Ớt Ông Chà Và 5kg",
+        "qty": 0.4,
+        "unit": "Galoon"
+      },
+      {
+        "key": "p804",
+        "name": "Mekong Soy Sauce 5L - Nước Tương Mekong 5L",
+        "qty": 0.3,
+        "unit": "Bottle"
+      },
+      {
+        "key": "N05",
+        "name": "Process Water - Nước Lọc Sản Xuất",
+        "qty": 0.9,
+        "unit": "L"
+      },
+      {
+        "key": "p860",
+        "name": "Plastic Bag For Sauce 8x12 Pack - Túi Nilon Đựng Nước Sốt 8x12",
+        "qty": 0.1,
+        "unit": "Pack (100 pieces)"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p693.webp",
+    "library_group": "sauces",
+    "library_order": 4
+  },
+  {
+    "key": "p600",
+    "name": "Beef Sauce - Xốt Bò",
+    "batch": 6.0,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p826",
+        "name": "Ong Chava Tomato Ketchup 5kg - Tương Cà Ông Chà Và 5kg",
+        "qty": 0.14,
+        "unit": "Galoon"
+      },
+      {
+        "key": "p722",
+        "name": "Fragrant Sesame Oil 250ml - Dầu Mè Thơm Con Két 250ml",
+        "qty": 0.6,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 0.4,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p828",
+        "name": "Oyster Sauce 1.2Kg - Dầu Hào 1.2Kg",
+        "qty": 2.0,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 0.2,
+        "unit": "Pack"
+      },
+      {
+        "key": "N05",
+        "name": "Process Water - Nước Lọc Sản Xuất",
+        "qty": 0.6,
+        "unit": "L"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p600.webp",
+    "library_group": "sauces",
+    "library_order": 5
+  },
+  {
+    "key": "p956",
+    "name": "Spice For Phở - Gia Vị Nấu Phở",
+    "batch": 1.0,
+    "unit": "packs",
+    "components": [
+      {
+        "key": "p910",
+        "name": "Rock Sugar - Đường Phèn",
+        "qty": 0.055,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p933",
+        "name": "Knor Powder 5kg Pack - Hạt Nêm 5kg",
+        "qty": 0.006,
+        "unit": "Pack"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 0.03,
+        "unit": "Pack"
+      },
+      {
+        "key": "p764",
+        "name": "Iodized Salt Per Kilo - Muối I-ốt Mỗi Ký",
+        "qty": 0.025,
+        "unit": "Units"
+      },
+      {
+        "key": "p1467",
+        "name": "Nam Ngu Fish Sauce - Nước Mắm Nam Ngư",
+        "qty": 0.0024,
+        "unit": "Bottle"
+      },
+      {
+        "key": "N62",
+        "name": "Plastic Bag 4x12 - Túi Nilon 4x12",
+        "qty": 0.01,
+        "unit": "Pack100pcs"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p956.webp",
+    "library_group": "spices",
+    "library_order": 12
+  },
+  {
+    "key": "p630",
+    "name": "Cardamom Oil - Tinh Dầu Phở",
+    "batch": 300.0,
+    "unit": "packs",
+    "components": [
+      {
+        "key": "p1493",
+        "name": "Kim Nga Cardamon - Thảo Quả Kim Nga",
+        "qty": 4.0,
+        "unit": "Pack"
+      },
+      {
+        "key": "p1489",
+        "name": "Kim Nga Star Anise - Bông Hồi",
+        "qty": 4.0,
+        "unit": "Pack"
+      },
+      {
+        "key": "p1488",
+        "name": "Kim Nga Cinnamon - Quế Khúc Kim Nga",
+        "qty": 4.0,
+        "unit": "Pack"
+      },
+      {
+        "key": "p1487",
+        "name": "Kim Nga Coriander Seeds - Hạt Ngò",
+        "qty": 4.0,
+        "unit": "Pack"
+      },
+      {
+        "key": "p885",
+        "name": "Raw Pork Fat - Mỡ Heo",
+        "qty": 15.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p873",
+        "name": "Raw Beef Fat - Thịt Mỡ Bò",
+        "qty": 5.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p552",
+        "name": "16L Freeto Cooking Oil - Dầu Ăn 16L",
+        "qty": 0.625,
+        "unit": "Can"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 2.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p743",
+        "name": "Ginger - Gừng",
+        "qty": 2.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p863",
+        "name": "Plastic Ice Bag - Túi Đựng Đá",
+        "qty": 3.0,
+        "unit": "Pack (100 pieces)"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p630.webp",
+    "library_group": "sauces",
+    "library_order": 6
+  },
+  {
+    "key": "p735",
+    "name": "Frozen Lemongrass Fried Pudding - Dồi Sụn Đông Lạnh",
+    "batch": 10.0,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p881",
+        "name": "Raw Ground Pork - Thịt Heo Xay",
+        "qty": 5.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p885",
+        "name": "Raw Pork Fat - Mỡ Heo",
+        "qty": 3.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p781",
+        "name": "Lemongrass - Sả",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p958",
+        "name": "Spring Onion - Hành Lá",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p809",
+        "name": "Mint - Húng Lũi",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.3,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p847",
+        "name": "Peeled Garlic - Tỏi Bóc Vỏ",
+        "qty": 0.3,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p892",
+        "name": "Raw Pork Small Intestines - Lòng Phèo Heo",
+        "qty": 2.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p933",
+        "name": "Knor Powder 5kg Pack - Hạt Nêm 5kg",
+        "qty": 0.016,
+        "unit": "Pack"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 0.08,
+        "unit": "Pack"
+      },
+      {
+        "key": "p748",
+        "name": "Ground Black Pepper - Tiêu Đen Xay",
+        "qty": 0.02,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1467",
+        "name": "Nam Ngu Fish Sauce - Nước Mắm Nam Ngư",
+        "qty": 0.012,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p635",
+        "name": "Chili - Ớt Cay",
+        "qty": 0.016,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "N86",
+        "name": "Plastic Bag 8x11 - Túi Nilon 8x11",
+        "qty": 40.0,
+        "unit": "pcs"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p735.webp",
+    "library_group": "semi",
+    "library_order": 35
+  },
+  {
+    "key": "p839",
+    "name": "Pate - Pâté",
+    "batch": 5.5,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p881",
+        "name": "Raw Ground Pork - Thịt Heo Xay",
+        "qty": 2.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p888",
+        "name": "Raw Pork Liver - Gan Heo",
+        "qty": 4.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p794",
+        "name": "Margarine - Bơ Thực Vật Tường An",
+        "qty": 0.25,
+        "unit": "Units"
+      },
+      {
+        "key": "p933",
+        "name": "Knor Powder 5kg Pack - Hạt Nêm 5kg",
+        "qty": 0.0048,
+        "unit": "Pack"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 0.024,
+        "unit": "Pack"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 0.064,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p847",
+        "name": "Peeled Garlic - Tỏi Bóc Vỏ",
+        "qty": 0.2,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.4,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p984",
+        "name": "Tapioca Starch - Bột Năng (400g)",
+        "qty": 0.25,
+        "unit": "Pack"
+      },
+      {
+        "key": "p764",
+        "name": "Iodized Salt Per Kilo - Muối I-ốt Mỗi Ký",
+        "qty": 0.024,
+        "unit": "Units"
+      },
+      {
+        "key": "p748",
+        "name": "Ground Black Pepper - Tiêu Đen Xay",
+        "qty": 0.01,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p552",
+        "name": "16L Freeto Cooking Oil - Dầu Ăn 16L",
+        "qty": 0.009375,
+        "unit": "Can"
+      },
+      {
+        "key": "p860",
+        "name": "Plastic Bag For Sauce 8x12 Pack - Túi Nilon Đựng Nước Sốt 8x12",
+        "qty": 0.16,
+        "unit": "Pack (100 pieces)"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p839.webp",
+    "library_group": "meat",
+    "library_order": 24
+  },
+  {
+    "key": "p937",
+    "name": "Shredded Chicken For Bánh Mì - Thịt Gà Xé Cho Bánh Mì",
+    "batch": 9.0,
+    "unit": "packs",
+    "components": [
+      {
+        "key": "p875",
+        "name": "Raw Chicken Fillet - Thịt Gà Sống Phi Lê",
+        "qty": 5.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.1,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1008",
+        "name": "Turmeric Powder Hasaco  - Bột Nghệ (500g)",
+        "qty": 0.1,
+        "unit": "Pack"
+      },
+      {
+        "key": "p933",
+        "name": "Knor Powder 5kg Pack - Hạt Nêm 5kg",
+        "qty": 0.0032,
+        "unit": "Pack"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 0.02,
+        "unit": "Pack"
+      },
+      {
+        "key": "p748",
+        "name": "Ground Black Pepper - Tiêu Đen Xay",
+        "qty": 0.008,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1467",
+        "name": "Nam Ngu Fish Sauce - Nước Mắm Nam Ngư",
+        "qty": 0.0032,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p860",
+        "name": "Plastic Bag For Sauce 8x12 Pack - Túi Nilon Đựng Nước Sốt 8x12",
+        "qty": 0.16,
+        "unit": "Pack (100 pieces)"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p937.webp",
+    "library_group": "meat",
+    "library_order": 25
+  },
+  {
+    "key": "p974",
+    "name": "Stir-Fried Pork Meat For Bánh Cuốn - Nhân Bánh Cuốn",
+    "batch": 6.92,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p1073",
+        "name": "Wood-Ear Mushroom - Nấm Tai Mèo (Mộc Nhĩ)",
+        "qty": 0.5,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p933",
+        "name": "Knor Powder 5kg Pack - Hạt Nêm 5kg",
+        "qty": 0.016,
+        "unit": "Pack"
+      },
+      {
+        "key": "p552",
+        "name": "16L Freeto Cooking Oil - Dầu Ăn 16L",
+        "qty": 0.03125,
+        "unit": "Can"
+      },
+      {
+        "key": "p748",
+        "name": "Ground Black Pepper - Tiêu Đen Xay",
+        "qty": 0.01,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p881",
+        "name": "Raw Ground Pork - Thịt Heo Xay",
+        "qty": 5.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 0.08,
+        "unit": "Pack"
+      },
+      {
+        "key": "N62",
+        "name": "Plastic Bag 4x12 - Túi Nilon 4x12",
+        "qty": 0.03,
+        "unit": "Pack100pcs"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p974.webp",
+    "library_group": "meat",
+    "library_order": 23
+  },
+  {
+    "key": "p579",
+    "name": "Annatto Oil - Dầu Điều Đỏ",
+    "batch": 16.5,
+    "unit": "L",
+    "components": [
+      {
+        "key": "p1846",
+        "name": "Anatto Seed - Hạt Điều Màu (1kg)",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p552",
+        "name": "16L Freeto Cooking Oil - Dầu Ăn 16L",
+        "qty": 0.9375,
+        "unit": "Can"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.05,
+        "unit": "Kilogram"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p579.webp",
+    "library_group": "sauces",
+    "library_order": 7
+  },
+  {
+    "key": "p772",
+    "name": "Kimchi Beef - Bắp Bò Chín",
+    "batch": 1.0,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p874",
+        "name": "Raw Beef Shank - Thịt Bắp Bò",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p772.webp",
+    "library_group": "meat",
+    "library_order": 16
+  },
+  {
+    "key": "p662",
+    "name": "Cooked Chicken Fillet - Filet Gà Chín",
+    "batch": 3.25,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p875",
+        "name": "Raw Chicken Fillet - Thịt Gà Sống Phi Lê",
+        "qty": 5.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "N62",
+        "name": "Plastic Bag 4x12 - Túi Nilon 4x12",
+        "qty": 0.03,
+        "unit": "Pack100pcs"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p662.webp",
+    "library_group": "meat",
+    "library_order": 17
+  },
+  {
+    "key": "p724",
+    "name": "Fresh Beef - Bò Tươi Lát",
+    "batch": 0.8,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p879",
+        "name": "Raw Beef Top Round- Thịt Bò Thăn Tươi",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p724.webp",
+    "library_group": "meat",
+    "library_order": 18
+  },
+  {
+    "key": "p632",
+    "name": "Chicken Leg - Đùi Gà",
+    "batch": 4.0,
+    "unit": "pcs",
+    "components": [
+      {
+        "key": "p876",
+        "name": "Raw Chicken Legs - Đùi Gà Sống",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p632.webp",
+    "library_group": "meat",
+    "library_order": 26
+  },
+  {
+    "key": "p725",
+    "name": "Pork For Fresh Rolls - Thịt Lợn Cho Gỏi Cuốn",
+    "batch": 0.8,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p889",
+        "name": "Raw Pork Pigue - Thịt Đùi Heo Sống",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p929",
+        "name": "Sando Eco Bag Tiny Pack - Túi Sando Eco Gói Nhỏ",
+        "qty": 0.01,
+        "unit": "Pack (100 pieces)"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p725.webp",
+    "library_group": "meat",
+    "library_order": 19
+  },
+  {
+    "key": "p634",
+    "name": "Chicken Wings - Cánh Gà",
+    "batch": 10.0,
+    "unit": "pcs",
+    "components": [
+      {
+        "key": "p878",
+        "name": "Raw Chicken Wings - Cánh Gà Sống",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p634.webp",
+    "library_group": "meat",
+    "library_order": 27
+  },
+  {
+    "key": "p1501",
+    "name": "Shrimp For SSS - Tôm Cho Tôm Chua Ngọt",
+    "batch": 45.0,
+    "unit": "pcs",
+    "components": [
+      {
+        "key": "p727",
+        "name": "Fresh Shrimp (Medium) - Tôm Tươi (Vừa)",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "N62",
+        "name": "Plastic Bag 4x12 - Túi Nilon 4x12",
+        "qty": 0.05,
+        "unit": "Pack100pcs"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p1501.webp",
+    "library_group": "seafood",
+    "library_order": 31
+  },
+  {
+    "key": "p845",
+    "name": "Peeled Cooked Shrimp - Tôm Luộc Chín",
+    "batch": 45.0,
+    "unit": "pcs",
+    "components": [
+      {
+        "key": "p727",
+        "name": "Fresh Shrimp (Medium) - Tôm Tươi (Vừa)",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "N62",
+        "name": "Plastic Bag 4x12 - Túi Nilon 4x12",
+        "qty": 0.05,
+        "unit": "Pack100pcs"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p845.webp",
+    "library_group": "seafood",
+    "library_order": 32
+  },
+  {
+    "key": "p810",
+    "name": "Mix Ingredients For Fried Rice - Nhân Cơm Chiên",
+    "batch": 1.0,
+    "unit": "packs",
+    "components": [
+      {
+        "key": "p648",
+        "name": "Chorizo - Lạp Xưởng",
+        "qty": 0.015,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1046",
+        "name": "Vietnamese Ham - Giò Lụa (500g)",
+        "qty": 0.03,
+        "unit": "Roll (500g)"
+      },
+      {
+        "key": "p1859",
+        "name": "Raw Mix Vegetables For Fried Rice",
+        "qty": 0.02,
+        "unit": "Kilogram"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p810.webp",
+    "library_group": "semi",
+    "library_order": 36
+  },
+  {
+    "key": "p932",
+    "name": "Seasoned Pork Chop - Sườn Cốt Lết Tẩm Gia Vị",
+    "batch": 5.816,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p1855",
+        "name": "Raw Pork Chop - Sườn Cốt Lết",
+        "qty": 5.0,
+        "unit": "kg"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 0.12,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.2,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 0.04,
+        "unit": "Pack"
+      },
+      {
+        "key": "p1467",
+        "name": "Nam Ngu Fish Sauce - Nước Mắm Nam Ngư",
+        "qty": 0.0096,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p764",
+        "name": "Iodized Salt Per Kilo - Muối I-ốt Mỗi Ký",
+        "qty": 0.016,
+        "unit": "Units"
+      },
+      {
+        "key": "p718",
+        "name": "Five Spice Powder - Ngũ Vị Hương",
+        "qty": 0.002,
+        "unit": "Pack"
+      },
+      {
+        "key": "p722",
+        "name": "Fragrant Sesame Oil 250ml - Dầu Mè Thơm Con Két 250ml",
+        "qty": 0.24,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p759",
+        "name": "Honey - Mật Ong",
+        "qty": 0.06,
+        "unit": "kg"
+      },
+      {
+        "key": "p781",
+        "name": "Lemongrass - Sả",
+        "qty": 0.2,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1492",
+        "name": "Cholimex Thịt Nướng BBQ",
+        "qty": 1.0,
+        "unit": "pack70g"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p932.webp",
+    "library_group": "meat",
+    "library_order": 20
+  },
+  {
+    "key": "p867",
+    "name": "Pork Spare Ribs - Sườn Heo Non",
+    "batch": 10.0,
+    "unit": "pcs",
+    "components": [
+      {
+        "key": "p891",
+        "name": "Raw Pork Ribs - Sườn Heo",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p867.webp",
+    "library_group": "meat",
+    "library_order": 21
+  },
+  {
+    "key": "N77",
+    "name": "Duck Spice Mix - Gia Vị Ướp Vịt",
+    "batch": 10.195,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p764",
+        "name": "Iodized Salt Per Kilo - Muối I-ốt Mỗi Ký",
+        "qty": 4.0,
+        "unit": "Units"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 5.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 1.0,
+        "unit": "Pack"
+      },
+      {
+        "key": "p748",
+        "name": "Ground Black Pepper - Tiêu Đen Xay",
+        "qty": 0.05,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p718",
+        "name": "Five Spice Powder - Ngũ Vị Hương",
+        "qty": 0.1,
+        "unit": "Pack"
+      },
+      {
+        "key": "N71",
+        "name": "Thirteen Spice Powder - Thập Tam Hương",
+        "qty": 0.045,
+        "unit": "kg"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/N77.webp",
+    "library_group": "spices",
+    "library_order": 13
+  },
+  {
+    "key": "N78",
+    "name": "Duck Marinating Sauce - Sốt Ướp Vịt",
+    "batch": 3.915,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p842",
+        "name": "Peanut Butter - Bơ Đậu Phộng",
+        "qty": 0.23076923076923078,
+        "unit": "Units"
+      },
+      {
+        "key": "p828",
+        "name": "Oyster Sauce 1.2Kg - Dầu Hào 1.2Kg",
+        "qty": 0.375,
+        "unit": "Bottle"
+      },
+      {
+        "key": "N72",
+        "name": "Red Fermented Bean Curd - Chao Đỏ",
+        "qty": 0.025,
+        "unit": "kg"
+      },
+      {
+        "key": "p933",
+        "name": "Knor Powder 5kg Pack - Hạt Nêm 5kg",
+        "qty": 0.018,
+        "unit": "Pack"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p824",
+        "name": "Ong Chava Hoisin Sauce - Ông Chà Và Tương Đen 5.4 kg",
+        "qty": 0.37037037037037035,
+        "unit": "Galoon"
+      },
+      {
+        "key": "N73",
+        "name": "Doi Seeds - Hạt Dổi",
+        "qty": 0.05,
+        "unit": "kg"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/N78.webp",
+    "library_group": "sauces",
+    "library_order": 8
+  },
+  {
+    "key": "N87",
+    "name": "Duck Coloring Glaze - Nước Màu Vịt",
+    "batch": 2.052,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "N05",
+        "name": "Process Water - Nước Lọc Sản Xuất",
+        "qty": 1.5,
+        "unit": "L"
+      },
+      {
+        "key": "p792",
+        "name": "Maltose - Mạch Nha 350g",
+        "qty": 0.7142857142857143,
+        "unit": "pack350g"
+      },
+      {
+        "key": "p1060",
+        "name": "Vinegar 4L - Giấm 4L",
+        "qty": 0.075,
+        "unit": "Galoon"
+      },
+      {
+        "key": "p720",
+        "name": "Food Color - Màu Thực Phẩm",
+        "qty": 2.0,
+        "unit": "g"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/N87.webp",
+    "library_group": "sauces",
+    "library_order": 9
+  },
+  {
+    "key": "p906",
+    "name": "Roasted Duck - Vịt Quay",
+    "batch": 1.0,
+    "unit": "pcs",
+    "components": [
+      {
+        "key": "p1500",
+        "name": "Raw Duck - Vịt Sống",
+        "qty": 1.0,
+        "unit": "Pieces"
+      },
+      {
+        "key": "N77",
+        "name": "Duck Spice Mix - Gia Vị Ướp Vịt",
+        "qty": 0.02,
+        "unit": "kg"
+      },
+      {
+        "key": "N78",
+        "name": "Duck Marinating Sauce - Sốt Ướp Vịt",
+        "qty": 0.08,
+        "unit": "kg"
+      },
+      {
+        "key": "p847",
+        "name": "Peeled Garlic - Tỏi Bóc Vỏ",
+        "qty": 0.005,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.01,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1489",
+        "name": "Kim Nga Star Anise - Bông Hồi",
+        "qty": 0.002,
+        "unit": "Pack"
+      },
+      {
+        "key": "p1488",
+        "name": "Kim Nga Cinnamon - Quế Khúc Kim Nga",
+        "qty": 0.01,
+        "unit": "Pack"
+      },
+      {
+        "key": "N79",
+        "name": "Fresh Mac Mat Leaves - Lá Mắc Mật Tươi",
+        "qty": 0.015,
+        "unit": "kg"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p906.webp",
+    "library_group": "meat",
+    "library_order": 29
+  },
+  {
+    "key": "p613",
+    "name": "Brewed Coffee - Cà Phê Pha Sẵn",
+    "batch": 3.0,
+    "unit": "L",
+    "components": [
+      {
+        "key": "p1000",
+        "name": "Trung Nguyen Coffee S 500g - Cà Phê Trung Nguyên S 500g",
+        "qty": 2.0,
+        "unit": "Pack"
+      },
+      {
+        "key": "N05",
+        "name": "Process Water - Nước Lọc Sản Xuất",
+        "qty": 1.56,
+        "unit": "L"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p613.webp",
+    "library_group": "spices",
+    "library_order": 15
+  },
+  {
+    "key": "p729",
+    "name": "Fried Garlic - Tỏi Phi (1kg)",
+    "batch": 2.0,
+    "unit": "kg",
+    "components": [
+      {
+        "key": "p847",
+        "name": "Peeled Garlic - Tỏi Bóc Vỏ",
+        "qty": 3.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p552",
+        "name": "16L Freeto Cooking Oil - Dầu Ăn 16L",
+        "qty": 0.125,
+        "unit": "Can"
+      },
+      {
+        "key": "N81",
+        "name": "Corn Starch - Bột Bắp",
+        "qty": 0.5,
+        "unit": "kg"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p729.webp",
+    "library_group": "spices",
+    "library_order": 14
+  },
+  {
+    "key": "p636",
+    "name": "Chili Lemongrass Sate Sauce - Sa Tế Ớt (200g)",
+    "batch": 5.0,
+    "unit": "jars",
+    "components": [
+      {
+        "key": "p781",
+        "name": "Lemongrass - Sả",
+        "qty": 0.4,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.12,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p847",
+        "name": "Peeled Garlic - Tỏi Bóc Vỏ",
+        "qty": 0.08,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1062",
+        "name": "White Onion - Hành Tây Trắng",
+        "qty": 0.04,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p579",
+        "name": "Annatto Oil - Dầu Điều Đỏ",
+        "qty": 0.4,
+        "unit": "L"
+      },
+      {
+        "key": "p552",
+        "name": "16L Freeto Cooking Oil - Dầu Ăn 16L",
+        "qty": 0.0125,
+        "unit": "Can"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p636.webp",
+    "library_group": "sauces",
+    "library_order": 10
+  },
+  {
+    "key": "p930",
+    "name": "Satay Shrimp Paste - Sa Tế Mắm Ruốc (200g)",
+    "batch": 9.0,
+    "unit": "jars",
+    "components": [
+      {
+        "key": "p636",
+        "name": "Chili Lemongrass Sate Sauce - Sa Tế Ớt (200g)",
+        "qty": 5.0,
+        "unit": "jar200g"
+      },
+      {
+        "key": "p1848",
+        "name": "Mắm Ruốc Bà Duệ (380g)",
+        "qty": 2.1052631578947367,
+        "unit": "Jar"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p930.webp",
+    "library_group": "sauces",
+    "library_order": 11
+  },
+  {
+    "key": "p866",
+    "name": "Pork Meat For BBQ - Thịt Heo Cho BBQ",
+    "batch": 10.0,
+    "unit": "packs",
+    "components": [
+      {
+        "key": "p895",
+        "name": "Raw Special Pork Shoulder Blade (Kasim) - Thịt Vai Heo Đặc Biệt",
+        "qty": 4.0,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1064",
+        "name": "White Sugar - Đường Trắng",
+        "qty": 0.12,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p903",
+        "name": "Red Onion - Hành Tím",
+        "qty": 0.2,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p573",
+        "name": "Ajinomoto MSG - Bột Ngọt Ajinomoto (1 Kg)",
+        "qty": 0.04,
+        "unit": "Pack"
+      },
+      {
+        "key": "p1467",
+        "name": "Nam Ngu Fish Sauce - Nước Mắm Nam Ngư",
+        "qty": 0.0096,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p764",
+        "name": "Iodized Salt Per Kilo - Muối I-ốt Mỗi Ký",
+        "qty": 0.016,
+        "unit": "Units"
+      },
+      {
+        "key": "p718",
+        "name": "Five Spice Powder - Ngũ Vị Hương",
+        "qty": 0.002,
+        "unit": "Pack"
+      },
+      {
+        "key": "p722",
+        "name": "Fragrant Sesame Oil 250ml - Dầu Mè Thơm Con Két 250ml",
+        "qty": 0.24,
+        "unit": "Bottle"
+      },
+      {
+        "key": "p759",
+        "name": "Honey - Mật Ong",
+        "qty": 0.06,
+        "unit": "kg"
+      },
+      {
+        "key": "p781",
+        "name": "Lemongrass - Sả",
+        "qty": 0.2,
+        "unit": "Kilogram"
+      },
+      {
+        "key": "p1492",
+        "name": "Cholimex Thịt Nướng BBQ",
+        "qty": 10.0,
+        "unit": "pack70g"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p866.webp",
+    "library_group": "meat",
+    "library_order": 22
+  },
+  {
+    "key": "p633",
+    "name": "Chicken Thigh - Má Đùi Gà",
+    "batch": 6.0,
+    "unit": "pcs",
+    "components": [
+      {
+        "key": "p877",
+        "name": "Raw Chicken Thigh - Má Đùi Gà Sống",
+        "qty": 1.0,
+        "unit": "Kilogram"
+      }
+    ],
+    "image_url": "/somot_cwh_dashboard/static/src/img/production-products/p633.webp",
+    "library_group": "meat",
+    "library_order": 28
+  }
+]

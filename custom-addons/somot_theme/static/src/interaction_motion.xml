@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="somot_theme.MotionSlot" t-inherit="somot_theme.RevenueSecondaryNav" t-inherit-mode="extension">
+        <xpath expr="//SidebarDemoControl" position="after">
+            <MotionControl/>
+        </xpath>
+    </t>
+    <t t-name="somot_theme.MotionControl">
+        <button t-if="trial" type="button" role="switch" aria-label="Motion"
+                t-att-aria-checked="state.enabled and !state.reduced ? 'true' : 'false'"
+                t-att-aria-disabled="state.reduced ? 'true' : 'false'"
+                t-att-data-tooltip="state.reduced ? 'Motion paused by system Reduce Motion' : 'Motion · UAT'"
+                t-att-class="'sm-hdr-demo sm-motion-toggle' + (state.enabled and !state.reduced ? ' is-on' : '')"
+                t-on-click="() => !state.reduced and this.toggle()">
+            <span class="sm-hdr-demo-track" aria-hidden="true"><i/></span>
+            <span>Motion</span>
+        </button>
+    </t>
+</templates>

@@ -23,7 +23,7 @@
 .currency-switch button[aria-pressed=true],.range-switch button[aria-pressed=true]{background:var(--sm-surface-white,#fff);color:var(--sm-level-1,#01613b);border-color:var(--sm-control-selected-border,#9fc3af)}
 .movement-net>strong{color:var(--sm-ui-ink,#18352c)}
 
-.currency-switch button[aria-pressed=true],.range-switch button[aria-pressed=true]{color:var(--sm-level-1,#008a45)}
+.currency-switch button[aria-pressed=true],.range-switch button[aria-pressed=true]{color:var(--sm-level-1,var(--sm-brand-green, #009B0F))}
 
 @keyframes sm-bar-grow {from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .sm-bar-enter {transform-box:fill-box;transform-origin:center bottom;animation:sm-bar-grow 650ms cubic-bezier(.22,.75,.25,1) backwards;}
@@ -40,3 +40,18 @@
 .hero-sales-tooltip{display:flex;flex-direction:column;gap:5px;padding:12px 16px;border:1px solid #ffffff26;border-radius:14px;background:#064e3bef;color:#f4ffe9;box-shadow:0 4px 12px #003b2920;font:600 12px/18px Nunito,sans-serif;}
 .hero-sales-tooltip strong{font-size:18px;line-height:24px;font-weight:800;font-variant-numeric:tabular-nums;}
 .revenue-hero-chart .movement-empty{color:#e6f6df;}
+
+/* Shadow-root chart tooltips share the backend tooltip tokens. */
+.sm-chart-tooltip,.hero-sales-tooltip{background:#000!important;color:#fff!important;border:0!important;border-radius:10px!important;box-shadow:none!important;font:600 15px/1.4 Nunito,sans-serif!important;padding:8px 12px!important}.sm-chart-tooltip span,.sm-chart-tooltip strong,.hero-sales-tooltip span,.hero-sales-tooltip strong{color:#fff!important;font-size:15px!important}
+
+/* Luma sales panels use a white surface. Keep the original hero colors elsewhere. */
+:host(.sm-chart-light) .revenue-hero-chart {
+  --sm-hero-chart-stroke: #008c32;
+  --sm-hero-chart-fill: #35b55f;
+  --sm-hero-chart-dot-ring: #fff;
+  --sm-hero-chart-tick: #555d57;
+}
+:host(.sm-chart-light) .revenue-hero-chart .sm-chart-container { height: 260px; }
+:host(.sm-chart-light) .revenue-hero-chart .recharts-cartesian-axis-tick-value { fill: var(--sm-hero-chart-tick) !important; }
+:host(.sm-chart-light) .revenue-hero-chart .recharts-cartesian-grid-horizontal line { stroke: #61736a !important; }
+:host(.sm-chart-light) .revenue-hero-chart .movement-empty { color: #60645f; }

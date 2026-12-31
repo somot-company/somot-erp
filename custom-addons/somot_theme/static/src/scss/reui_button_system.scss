@@ -1,0 +1,1854 @@
+/* ============================================================================
+   SO MOT UNIFIED 5-TIER BUTTON & NAVIGATION DESIGN SYSTEM
+   Canonical standard across Forms, Lists, Workspaces, Dashboards, Nav & Modals:
+   - Font: Nunito 15px Bold (700)
+   - Pill geometry: min-height 36px (38px primary/command), border-radius 999px
+   - Tier 1 (Primary Workflow CTA): Solid var(--sm-brand-green, #009B0F) (hover var(--sm-brand-green-hover, #007E0C)), #FFFFFF, borderless
+   - Tier 2 (Secondary & Navigation): Soft #F4F4F2 (hover #EAEAE6), #161816, borderless
+   - Tier 3 (Card Utility Pills): Clean #FFFFFF on #F8F8F8 card headers (or #F4F4F2 on #FFF), borderless
+   - Tier 4 (Segmented Switch / Tabs): #F4F4F2 track + #FFFFFF elevated active pill
+   - Tier 5 (Destructive): #F4F4F2 at rest -> #FEF2F2 / #B91C1C on hover (or confirm modal)
+   ============================================================================ */
+
+body.somot-shell-active:not(.somot-workspace-home) {
+ --sm-btn-h: 36px;
+ --sm-btn-font: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+ --sm-btn-size: 15px;
+ --sm-btn-weight: 900;
+ --sm-btn-radius: 999px;
+ --sm-btn-bg: #F4F4F2;
+ --sm-btn-bg-hover: #EAEAE6;
+ --sm-btn-bg-active: #E2E2DE;
+ --sm-btn-ink: #161816;
+ --sm-btn-primary-bg: var(--sm-brand-green, #009B0F);
+ --sm-btn-primary-hover: var(--sm-brand-green-hover, #007E0C);
+ --sm-btn-primary-active: #006B0A;
+ --sm-btn-primary-ink: #FFFFFF;
+ --sm-btn-danger-bg: #FEF2F2;
+ --sm-btn-danger-ink: #B91C1C;
+
+ /* --------------------------------------------------------------------------
+    TIER 1 — PRIMARY WORKFLOW CTA (var(--sm-brand-green, #009B0F) Solid Brand Green, Borderless Pill)
+    - Form primary workflow action (Send RFQ, Confirm Order, Validate, Post, Pay, Save)
+    - List / Kanban / Calendar "+ New"
+    - Purchase Workspace "+ New PO"
+    - Modal / Dialog / Wizard primary submit button
+    -------------------------------------------------------------------------- */
+ .o_control_panel .sm-form-header-portal .sm-compact-statusbar-buttons :is(.btn-primary, .oe_highlight),
+ .o_form_statusbar .o_statusbar_buttons :is(.btn-primary, .oe_highlight),
+ .o_form_view .o_control_panel .o_form_button_save,
+ .o_list_view .o_control_panel .o_list_button_add,
+ .o_kanban_view .o_control_panel .o-kanban-button-new,
+ .o_calendar_view .o_control_panel .o_calendar_button_add,
+ .o_control_panel_main_buttons > .btn-primary:not(.o_form_button_create),
+ .modal-footer > :is(.btn-primary, .oe_highlight),
+ .po-dg-new-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 18px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--sm-brand-green, #009B0F) !important;
+  background-color: var(--sm-brand-green, #009B0F) !important;
+  color: #FFFFFF !important;
+  font-family: var(--sm-btn-font) !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, transform 120ms ease;
+
+  &:hover:not(:disabled) {
+   background: var(--sm-brand-green-hover, #007E0C) !important;
+   background-color: var(--sm-brand-green-hover, #007E0C) !important;
+   color: #FFFFFF !important;
+  }
+
+  &:active:not(:disabled) {
+   background: #006B0A !important;
+   background-color: #006B0A !important;
+  }
+
+  &:disabled {
+   opacity: 0.48 !important;
+  }
+ }
+
+ /* --------------------------------------------------------------------------
+    TIER 2 — SECONDARY ACTION & NAVIGATION PILLS (#F4F4F2 Borderless, 15px Bold)
+    - Form Control Panel: <- Back, + New, Discard, Secondary statusbar actions, ... More, Pager
+    - List / Kanban / Standard Control Panel: Upload, Export, Actions, View Switcher, Pager
+    - Top Navbar: Company Switcher
+    - Modal / Dialog: Cancel / Discard / Secondary buttons
+    - Workspaces & Dashboards: Filter, Display, All Orders, Refresh, Period/Unit selectors
+    -------------------------------------------------------------------------- */
+ .o_form_view .o_control_panel .o_form_button_create,
+ .o_form_view .o_control_panel .o_form_button_cancel,
+ .o_control_panel .sm-form-header-portal .sm-compact-statusbar-buttons .btn:not(.btn-primary):not(.oe_highlight):not(.sm-form-more),
+ .o_form_statusbar .o_statusbar_buttons .btn:not(.btn-primary):not(.oe_highlight):not(.sm-form-more),
+ .o_control_panel .o_list_buttons .btn:not(.btn-primary):not(.o_list_button_add),
+ .o_control_panel .o_button_upload_bill,
+ .o_control_panel .o_file_uploader .btn,
+ .o_control_panel .o_file_uploader button,
+ .o_control_panel .o_cp_action_menus .dropdown-toggle,
+ .o_main_navbar .o_switch_company_menu > button,
+ .modal-footer > .btn:not(.btn-primary):not(.oe_highlight):not(.btn-danger):not(.btn-link),
+ .sm-luma-workspace .po-dg-saved-btn,
+ .sm-luma-workspace .po-dg-co-btn,
+ .sm-luma-workspace .po-dg-btn,
+ .sm-luma-workspace .po-dg-reset-btn,
+ .sm-luma-workspace .po-ws-refresh,
+ .sm-luma-workspace .po-dg-pg-btn,
+ .somot-cash-overview :is(.sf-btn, .sf-refresh-btn, .sc-refresh-btn, .sm-luma-btn, .sm-luma-pill-btn),
+ .sm-cwh-dashboard :is(.sm-cwh-btn, .sm-luma-btn, .sm-luma-pill-btn),
+ .sm-revenue-workspace :is(.sm-rev-btn, .sm-luma-btn, .sm-luma-pill-btn) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #F4F4F2 !important;
+  background-color: #F4F4F2 !important;
+  color: #161816 !important;
+  font-family: var(--sm-btn-font) !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover:not(:disabled) {
+   background: #EAEAE6 !important;
+   background-color: #EAEAE6 !important;
+   color: #161816 !important;
+  }
+
+  &:active:not(:disabled) {
+   background: #E2E2DE !important;
+   background-color: #E2E2DE !important;
+  }
+
+  &:disabled {
+   opacity: 0.45 !important;
+  }
+ }
+
+ /* Circular 36x36 Icon-Only Navigation Pills (<- Back, ... More, Pager < >, Cog, Export icon) */
+ .o_form_view .o_control_panel .somot-workspace-back:not(.has-prev-label),
+ .o_control_panel .sm-form-more-trigger,
+ .o_control_panel .o_cp_pager .o_pager_previous,
+ .o_control_panel .o_cp_pager .o_pager_next,
+ .o_control_panel .o_list_export_xlsx,
+ .o_control_panel .o_cp_switch_buttons > .o_switch_view {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #F4F4F2 !important;
+  background-color: #F4F4F2 !important;
+  color: #161816 !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover:not(:disabled) {
+   background: #EAEAE6 !important;
+   background-color: #EAEAE6 !important;
+   color: #161816 !important;
+  }
+
+  &.active {
+   background: #161816 !important;
+   background-color: #161816 !important;
+   color: #FFFFFF !important;
+  }
+ }
+
+ .o_control_panel .o_cp_pager {
+  gap: 6px !important;
+  align-items: center !important;
+
+  .o_pager_counter {
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   color: #555551 !important;
+   margin-right: 4px !important;
+  }
+
+  .btn-group {
+   gap: 4px !important;
+  }
+ }
+
+ .o_control_panel .o_cp_switch_buttons {
+  gap: 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+ }
+
+ /* Purchase Workspace segmented filter pills (Filter / Display / Group chips) */
+ .sm-luma-workspace .po-dg-seg-pill {
+  height: 36px !important;
+  min-height: 36px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #F4F4F2 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+
+  > button {
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   color: #161816 !important;
+   background: transparent !important;
+
+   &:hover {
+    background: #EAEAE6 !important;
+   }
+  }
+ }
+
+ /* --------------------------------------------------------------------------
+    TIER 3 — UTILITY / INLINE CARD PILLS (36px, 14.5-15px Bold, Borderless)
+    - Inside #F8F8F8 Card Headers (Documents 4 v, Open Vendor Bill ->): clean #FFFFFF pill
+    - Smart Rule: avoid double green CTA if Control Panel already has a green primary button!
+    -------------------------------------------------------------------------- */
+ .o_form_renderer.sm-po-wb-root {
+  .sm-po-docs-trigger,
+  .sm-po-inline-cta:not(.is-primary) {
+   height: 34px !important;
+   min-height: 34px !important;
+   padding: 0 14px !important;
+   border: 1px solid rgba(22, 24, 22, 0.06) !important;
+   border-radius: 999px !important;
+   background: #FFFFFF !important;
+   color: #161816 !important;
+   font-family: var(--sm-btn-font) !important;
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   box-shadow: 0 1px 2px rgba(16, 18, 16, 0.05) !important;
+
+   &:hover:not(:disabled) {
+    background: #F2F2F0 !important;
+    color: #161816 !important;
+   }
+  }
+
+  .sm-po-inline-cta.is-primary {
+   height: 34px !important;
+   min-height: 34px !important;
+   padding: 0 15px !important;
+   border: 0 !important;
+   border-radius: 999px !important;
+   background: var(--sm-brand-green, #009B0F) !important;
+   color: #FFFFFF !important;
+   font-family: var(--sm-btn-font) !important;
+   font-size: 15px !important;
+   font-weight: 700 !important;
+
+   &:hover:not(:disabled) {
+    background: var(--sm-brand-green-hover, #007E0C) !important;
+   }
+  }
+ }
+
+ /* Rule of One Green CTA: if Control Panel already has a green primary CTA, demote card CTA to crisp white pill */
+ .o_form_view:has(.sm-form-header-portal .sm-compact-statusbar-buttons > :is(.btn-primary, .oe_highlight)) {
+  .o_form_renderer.sm-po-wb-root .sm-po-inline-cta.is-primary {
+   background: #FFFFFF !important;
+   color: #161816 !important;
+   box-shadow: 0 1px 2px rgba(16, 18, 16, 0.05) !important;
+
+   &:hover:not(:disabled) {
+    background: #EFEFED !important;
+    color: #161816 !important;
+   }
+  }
+ }
+
+ /* Catalog button in line tables */
+ .o_form_renderer:is(.sm-luma-wb-root, .sm-po-wb-root) td.o_field_x2many_list_row_add button[name="action_add_from_catalog"] {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #F4F4F2 !important;
+  color: #161816 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+
+  &:hover {
+   background: #EAEAE6 !important;
+   color: #161816 !important;
+  }
+ }
+
+ /* --------------------------------------------------------------------------
+    TIER 4A — RIGHT CARD TABS (Exact Image 1: In vs Out | Net | Balance segmented track)
+    -------------------------------------------------------------------------- */
+ .o_action_manager .o_form_view .o_form_renderer:is(.sm-luma-wb-root, .sm-po-wb-root) {
+  .o_form_sheet .o_notebook > .o_notebook_headers .nav-tabs {
+   display: inline-flex !important;
+   align-items: center !important;
+   height: 36px !important;
+   min-height: 36px !important;
+   box-sizing: border-box !important;
+   gap: 2px !important;
+   padding: 2px !important;
+   border: 1px solid #ECECEB !important;
+   border-radius: 999px !important;
+   background: #F4F4F2 !important;
+
+   .nav-link {
+    height: 30px !important;
+    padding: 0 14px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: #6B6B66 !important;
+    font-family: var(--sm-btn-font) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    transition: background-color 150ms ease, color 150ms ease;
+
+    &:hover:not(.active) {
+     color: #161816 !important;
+     background: rgba(255, 255, 255, 0.55) !important;
+    }
+
+    &.active {
+     background: #FFFFFF !important;
+     color: #161816 !important;
+     font-weight: 700 !important;
+     box-shadow: 0 1px 3px rgba(16, 18, 16, 0.08) !important;
+    }
+   }
+  }
+
+  /* ------------------------------------------------------------------------
+     TIER 4B — LEFT CARD TITLE DROPDOWN PILL (Exact Image 2: White bordered pill + chevron)
+     ------------------------------------------------------------------------ */
+  .sm-left-panel-wrap {
+   display: inline-flex;
+   align-items: center;
+  }
+
+  .sm-left-panel-picker {
+   display: inline-flex !important;
+   align-items: center !important;
+   gap: 8px !important;
+   height: 34px !important;
+   padding: 0 13px !important;
+   border: 1px solid #E2E2DE !important;
+   border-radius: 999px !important;
+   background: #FFFFFF !important;
+   color: #161816 !important;
+   font-family: var(--sm-btn-font) !important;
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   line-height: 1 !important;
+   cursor: pointer;
+   box-shadow: 0 1px 2px rgba(16, 18, 16, 0.04) !important;
+   transition: background-color 150ms ease, border-color 150ms ease;
+
+   &:hover {
+    background: #FCFCFB !important;
+    border-color: #D2D2CC !important;
+   }
+
+   .sm-left-panel-ico {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    background-color: #555551;
+    -webkit-mask: var(--sm-ico-card) center / contain no-repeat;
+    mask: var(--sm-ico-card) center / contain no-repeat;
+   }
+
+   &[data-panel="chatter"] .sm-left-panel-ico {
+    -webkit-mask-image: var(--sm-ico-mail);
+    mask-image: var(--sm-ico-mail);
+   }
+
+   &[data-panel="preview"] .sm-left-panel-ico {
+    -webkit-mask-image: var(--sm-ico-preview);
+    mask-image: var(--sm-ico-preview);
+   }
+
+   .sm-left-panel-chev {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+    background-color: #6B6B66;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+   }
+  }
+
+  .sm-left-panel-menu {
+   width: 224px;
+   padding: 6px;
+   border: 1px solid #E6E6E3;
+   border-radius: 16px;
+   background: #FFFFFF;
+   color: #161816;
+   box-shadow: 0 12px 30px rgba(16, 18, 16, 0.12), 0 2px 6px rgba(16, 18, 16, 0.05);
+   font-family: var(--sm-btn-font);
+
+   &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+   }
+
+   .sm-left-panel-opt {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #161816;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 150ms ease;
+
+    &:hover {
+     background: #F8F8F8;
+    }
+
+    &.is-active {
+     background: #F4F4F2;
+     font-weight: 700;
+    }
+
+    .sm-left-panel-ico {
+     width: 15px;
+     height: 15px;
+     flex: 0 0 15px;
+     background-color: #555551;
+     -webkit-mask: var(--sm-ico-card) center / contain no-repeat;
+     mask: var(--sm-ico-card) center / contain no-repeat;
+    }
+
+    &[data-panel="chatter"] .sm-left-panel-ico {
+     -webkit-mask-image: var(--sm-ico-mail);
+     mask-image: var(--sm-ico-mail);
+    }
+
+    &[data-panel="preview"] .sm-left-panel-ico {
+     -webkit-mask-image: var(--sm-ico-preview);
+     mask-image: var(--sm-ico-preview);
+    }
+
+    .sm-left-panel-opt-lbl {
+     flex: 1 1 auto;
+     min-width: 0;
+    }
+
+    .sm-left-panel-opt-chk {
+     width: 14px;
+     height: 14px;
+     flex: 0 0 14px;
+     opacity: 0;
+     background-color: #161816;
+     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+
+    &.is-active .sm-left-panel-opt-chk {
+     opacity: 1;
+    }
+   }
+  }
+
+  /* ------------------------------------------------------------------------
+     CHATTER — CLEAN PRODUCT-STYLE COMPOSER & TRANSPARENT->WHITE-BORDERED TABS
+     Applies uniformly to .sm-luma-chatter-panel, .sm-po-chatter-panel & .sm-luma-chatter-frame
+     ------------------------------------------------------------------------ */
+  :is(.sm-luma-chatter-panel, .sm-po-chatter-panel, .sm-luma-chatter-frame) {
+   .o-mail-Chatter,
+   .o-mail-Chatter-content,
+   .o-mail-Thread,
+   .o-mail-Thread-content,
+   .o-mail-Message,
+   .o-mail-Message-core,
+   .o-mail-Message-content,
+   .o-mail-DateSection,
+   .o-mail-DateSection > span {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+   }
+
+   .o-mail-Chatter-top {
+    position: static !important;
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid #EFEFED !important;
+    padding: 0 !important;
+    margin: 0 !important;
+
+    /* Native Product-style clean 18px white composer card — zero internal flex breakage! */
+    .o-mail-Composer {
+     background: #FFFFFF !important;
+     border: 1px solid #E6E6E3 !important;
+     border-radius: 18px !important;
+     margin: 0 10px 10px !important;
+     padding: 10px 12px !important;
+    }
+   }
+
+   .o-mail-Chatter-topbar {
+    height: 50px !important;
+    min-height: 50px !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    gap: 3px !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+
+    /* 3 Chatter buttons: borderless transparent 15px -> active 15px Bold + white bg + #ECECEB border */
+    .o-mail-Chatter-sendMessage,
+    .o-mail-Chatter-logNote,
+    .o-mail-Chatter-activity {
+     height: 34px !important;
+     min-height: 34px !important;
+     padding: 0 10px !important;
+     margin: 0 !important;
+     border-radius: 999px !important;
+     border: 1px solid transparent !important;
+     background: transparent !important;
+     background-color: transparent !important;
+     color: #6B6B66 !important;
+     font-family: var(--sm-btn-font) !important;
+     font-size: 15px !important;
+     font-weight: 500 !important;
+     line-height: 1 !important;
+     box-shadow: none !important;
+     white-space: nowrap !important;
+     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+
+     &:hover:not(.active):not(.btn-primary) {
+      color: #161816 !important;
+      background: #F4F4F2 !important;
+     }
+
+     &.active,
+     &.btn-primary {
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
+      border: 1px solid #ECECEB !important;
+      color: #161816 !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      box-shadow: 0 1px 2px rgba(16, 18, 16, 0.05) !important;
+     }
+    }
+
+    .btn:not(.o-mail-Chatter-sendMessage):not(.o-mail-Chatter-logNote):not(.o-mail-Chatter-activity),
+    .o-mail-Chatter-attachFiles,
+    .o-mail-Followers-button {
+     min-width: 28px !important;
+     height: 28px !important;
+     padding: 0 4px !important;
+     border-radius: 999px !important;
+     background: transparent !important;
+     border: 0 !important;
+     color: #555551 !important;
+
+     &:hover {
+      background: #F4F4F2 !important;
+      color: #161816 !important;
+     }
+    }
+   }
+
+   .o-mail-Chatter-content {
+    padding: 12px 16px 20px !important;
+    margin: 0 !important;
+   }
+  }
+
+  /* Product's standalone Chatter card keeps its #F8F8F8 header topbar background cleanly */
+  .sm-luma-chatter-frame .o-mail-Chatter-top {
+   background: transparent !important;
+   background-color: transparent !important;
+   border-bottom: 0 !important;
+  }
+ }
+
+ @supports (position-area: block-end) {
+  .sm-left-panel-menu {
+   inset: auto;
+   margin: 6px 0 0 0;
+   position-area: block-end span-inline-end;
+   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+ }
+
+ @supports not (position-area: block-end) {
+  .sm-left-panel-menu {
+   position: fixed;
+   inset: 140px 180px auto auto;
+   margin: 0;
+  }
+ }
+
+ /* --------------------------------------------------------------------------
+    TIER 5 — DESTRUCTIVE ACTIONS (Neutral #F4F4F2 at rest -> Soft Red on Hover)
+    -------------------------------------------------------------------------- */
+ .o_control_panel .sm-form-header-portal .sm-compact-statusbar-buttons > .btn:not(.btn-primary):not(.oe_highlight):is([name*="cancel"], [name*="unlink"], [name*="delete"], [name*="scrap"]),
+ .o_form_statusbar .o_statusbar_buttons > .btn:not(.btn-primary):not(.oe_highlight):is([name*="cancel"], [name*="unlink"], [name*="delete"], [name*="scrap"]) {
+  &:hover:not(:disabled) {
+   background: #FEF2F2 !important;
+   background-color: #FEF2F2 !important;
+   color: #B91C1C !important;
+  }
+ }
+
+ .modal-footer > .btn-danger {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 18px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #DC2626 !important;
+  color: #FFFFFF !important;
+  font-family: var(--sm-btn-font) !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+
+  &:hover:not(:disabled) {
+   background: #B91C1C !important;
+   color: #FFFFFF !important;
+  }
+ }
+
+ /* Force uniform 15px Bold inside all Control Panel / Upload Bill button inner text & icons */
+ .o_control_panel :is(.btn, button.o_button_upload_bill, .o_file_uploader button) {
+  > span,
+  > a {
+   font-size: 15px !important;
+   font-weight: 900 !important;
+   line-height: 1 !important;
+   color: inherit !important;
+  }
+
+  > i.fa,
+  > i.oi {
+   font-size: 15px !important;
+   line-height: 1 !important;
+   color: inherit !important;
+  }
+ }
+
+ .o_control_panel .o_file_uploader {
+  display: inline-flex !important;
+  align-items: center !important;
+  font-size: 15px !important;
+ }
+}
+
+// ============================================================================
+// Focus Workspace Mode: Hide top navbar/breadcrumb on Forms, Inventory/Order & Pantry Today
+// (Desktop >= 768px only; mobile keeps navbar for drawer access; modals unaffected)
+// ============================================================================
+@media (min-width: 768px) {
+ body.somot-shell-active:not(.somot-workspace-home):has(
+  .o_action_manager .o_form_view,
+  .o_action_manager .somot-entry-workspace,
+  .o_action_manager .sm-pantry-action,
+  .o_action_manager .pp-app
+ ) {
+  --sm-header-height: 0px;
+
+  > .o_navbar,
+  > .o_web_client > .o_navbar {
+   display: none !important;
+   height: 0 !important;
+   min-height: 0 !important;
+  }
+
+  > .o_action_manager,
+  > .o_web_client > .o_action_manager {
+   margin-top: 8px !important;
+   margin-bottom: 0 !important;
+   margin-inline-start: calc(var(--sm-sidebar-width, 0px) + 8px) !important;
+   margin-inline-end: 10px !important;
+   width: calc(100% - var(--sm-sidebar-width, 0px) - 18px) !important;
+   height: calc(100vh - 8px) !important;
+   max-height: calc(100vh - 8px) !important;
+   border-radius: 20px 20px 0 0 !important;
+   border: 0 !important;
+   overflow: hidden !important;
+   box-shadow: 0 1px 2px rgba(15, 23, 20, .03), 0 6px 20px rgba(15, 23, 20, .045), 0 0 0 1px rgba(15, 23, 20, .025) !important;
+  }
+ }
+
+ body.somot-shell-active.somot-revenue-nav-active:not(.somot-workspace-home):not(.somot-dashboard-immersive) .o_action_manager:not(:empty):has(.sm-pantry-action, .pp-app),
+ body.somot-shell-active:not(.somot-workspace-home) > .o_action_manager:has(.sm-pantry-action, .pp-app),
+ body.somot-shell-active:not(.somot-workspace-home) > .o_web_client > .o_action_manager:has(.sm-pantry-action, .pp-app) {
+  border-radius: 28px 28px 0 0 !important;
+ }
+}
+
+// ============================================================================
+// Focus Topbar Option A: [Sidebar Toggle] [<- Previous Page] [Save/Discard]
+//                        and [Gear ActionMenus (Print/Duplicate/Archive/Delete)]
+// Strict Contract: 15px · 900 on Command Buttons, #F4F4F2 borderless 36px pills
+// ============================================================================
+body.somot-shell-active {
+ .o_form_view .o_control_panel .sm-focus-sidebar-btn,
+ .sm-focus-sidebar-btn {
+  order: -2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #F4F4F2 !important;
+  color: #161816 !important;
+  box-shadow: none !important;
+  &:hover { background: #EAEAE6 !important; }
+ }
+
+ @media (max-width: 767px) {
+  .sm-focus-sidebar-btn,
+  .sm-io-sidebar-btn,
+  .sm-pt-sidebar-btn { display: none !important; }
+ }
+
+ .o_form_view .o_control_panel .somot-workspace-back.has-prev-label,
+ .somot-workspace-back.has-prev-label {
+  order: -1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  width: auto !important;
+  min-width: auto !important;
+  max-width: 220px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #F4F4F2 !important;
+  color: #161816 !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  box-shadow: none !important;
+
+  &:hover { background: #EAEAE6 !important; }
+
+  .sm-back-label {
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   min-width: 0;
+  }
+ }
+
+ // Portalled Save / Discard status indicator beside + New
+ .sm-form-status-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  &:empty { display: none; }
+
+  .o_form_status_indicator {
+   display: inline-flex !important;
+   align-items: center !important;
+   gap: 6px !important;
+  }
+
+  .o_form_status_indicator_buttons {
+   display: inline-flex !important;
+   align-items: center !important;
+   gap: 6px !important;
+  }
+
+  .o_form_button_save,
+  .o_form_button_cancel {
+   display: inline-flex !important;
+   align-items: center !important;
+   justify-content: center !important;
+   width: 36px !important;
+   height: 36px !important;
+   padding: 0 !important;
+   border: 0 !important;
+   border-radius: 999px !important;
+   box-shadow: none !important;
+  }
+
+  .o_form_button_save {
+   background: var(--sm-brand-green, #009B0F) !important;
+   color: #FFFFFF !important;
+   &:hover { background: var(--sm-brand-green-hover, #007E0C) !important; }
+  }
+
+  .o_form_button_cancel {
+   background: #F4F4F2 !important;
+   color: #161816 !important;
+   &:hover { background: #EAEAE6 !important; }
+  }
+ }
+
+ // Portalled Odoo Core ActionMenus Gear (Print, Duplicate, Archive, Delete, Server Actions)
+ .sm-form-gear-slot {
+  display: inline-flex;
+  align-items: center;
+  &:empty { display: none; }
+
+  .o_cp_action_menus {
+   display: inline-flex !important;
+   align-items: center !important;
+   gap: 6px !important;
+  }
+
+  .o_cp_action_menus .dropdown-toggle,
+  .o_cp_action_menus button.btn {
+   display: inline-flex !important;
+   align-items: center !important;
+   justify-content: center !important;
+   width: 36px !important;
+   min-width: 36px !important;
+   height: 36px !important;
+   min-height: 36px !important;
+   padding: 0 !important;
+   border: 0 !important;
+   border-radius: 999px !important;
+   background: #F4F4F2 !important;
+   color: #161816 !important;
+   box-shadow: none !important;
+
+   &:hover { background: #EAEAE6 !important; }
+   &::after { display: none !important; }
+   > span:not(.fa) { display: none !important; }
+   .fa { font-size: 15px !important; margin: 0 !important; }
+  }
+ }
+}
+
+// ============================================================================
+// Split-Pane Mode for ALL Luma Forms & PO Form (Desktop >= 1120px)
+// - Both Left & Right cards locked to exact viewport height, 4 rounded corners 28px,
+//   12px breathing gap above bottom edge
+// - Left Details card paginates cleanly with < 1 / N > (Chatter scrolls smoothly)
+// - Right Table/Notebook card scrolls smoothly inside (hidden scrollbar, sticky thead + footer)
+// ============================================================================
+body.somot-shell-active {
+ .sm-pg-hidden,
+ .sm-pg-empty {
+  display: none !important;
+ }
+
+ // Shared Card Pager Pill (< 1 / 2 >) on Left Card 54px Header — Strict 13px · 700
+ .sm-reui-frame > .sm-reui-frame-head > .sm-card-pager {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 2px;
+  background: #FFFFFF;
+  border: 1px solid #ECECEB;
+  border-radius: 999px;
+  flex: 0 0 auto;
+
+  &.d-none { display: none !important; }
+
+  .sm-card-pager-btn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 24px;
+   height: 24px;
+   padding: 0 0 1px;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: #161816;
+   font-family: inherit;
+   font-size: 15px;
+   font-weight: 700;
+   line-height: 1;
+   cursor: pointer;
+
+   &:hover:not(:disabled) { background: #F4F4F2; }
+   &:disabled { opacity: 0.3; cursor: default; }
+  }
+
+  .sm-card-pager-num {
+   padding: 0 5px;
+   font-size: 13px;
+   font-weight: 700;
+   color: #6B6B66;
+   font-variant-numeric: tabular-nums;
+   white-space: nowrap;
+  }
+ }
+}
+
+@media (min-width: 1120px) {
+ body.somot-shell-active .o_form_view:has(.sm-luma-wb-split, .sm-luma-wb-split-chatter, .sm-po-wb-aside) {
+  > .o_content {
+   overflow: hidden !important;
+   height: 100% !important;
+   min-height: 0 !important;
+   display: flex !important;
+   flex-direction: column !important;
+  }
+
+  .o_form_renderer {
+   flex: 1 1 auto !important;
+   height: 100% !important;
+   min-height: 0 !important;
+   overflow: hidden !important;
+   padding: 10px 24px 12px !important;
+   grid-template-rows: minmax(0, 1fr) !important;
+
+   > .sm-luma-wb-aside,
+   > .sm-po-wb-aside {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+
+    > .sm-luma-wb-panel {
+     flex: 1 1 auto !important;
+     height: 100% !important;
+     min-height: 0 !important;
+     overflow: hidden !important;
+     display: flex !important;
+     flex-direction: column !important;
+
+     > .sm-reui-frame {
+      position: static !important;
+      flex: 1 1 auto !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      border-radius: 28px !important;
+      display: flex !important;
+      flex-direction: column !important;
+     }
+    }
+
+    > .sm-reui-frame {
+     position: static !important;
+     flex: 1 1 auto !important;
+     height: 100% !important;
+     max-height: 100% !important;
+     min-height: 0 !important;
+     overflow: hidden !important;
+     border-radius: 28px !important;
+     display: flex !important;
+     flex-direction: column !important;
+
+     > .sm-luma-details-panel,
+     > .sm-po-details-panel {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+     }
+
+     > .sm-luma-chatter-panel:not(.d-none),
+     > .sm-po-chatter-panel:not(.d-none) {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      scrollbar-width: none !important;
+      &::-webkit-scrollbar { display: none; }
+     }
+
+     > .sm-luma-preview-panel:not(.d-none) {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+     }
+    }
+   }
+
+   > .o_form_sheet_bg {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+
+    > .o_form_sheet {
+     flex: 1 1 auto !important;
+     height: 100% !important;
+     min-height: 0 !important;
+     overflow: hidden !important;
+     display: flex !important;
+     flex-direction: column !important;
+
+     > .sm-luma-sheet-card {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      border-radius: 28px !important;
+     }
+
+     > .sm-luma-wb-nb-wrap,
+     > .sm-po-wb-nb-wrap,
+     > .sm-luma-hero-card {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      border-radius: 28px !important;
+
+      > .o_notebook {
+       flex: 1 1 auto !important;
+       min-height: 0 !important;
+       overflow: hidden !important;
+       display: flex !important;
+       flex-direction: column !important;
+       border-radius: 28px !important;
+
+       > .tab-content {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+
+        > .tab-pane.active {
+         flex: 1 1 auto !important;
+         min-height: 0 !important;
+         display: flex !important;
+         flex-direction: column !important;
+         overflow-y: auto !important;
+         scrollbar-width: none !important;
+         &::-webkit-scrollbar { display: none; }
+        }
+
+        > .tab-pane.active:has(.o_field_x2many_list) {
+         overflow: hidden !important;
+
+         > .o_field_widget.o_field_one2many,
+         > .o_field_widget.o_field_x2many,
+         > .o_field_widget:has(.o_field_x2many_list) {
+          flex: 1 1 auto !important;
+          min-height: 0 !important;
+          display: flex !important;
+          flex-direction: column !important;
+          overflow: hidden !important;
+         }
+
+         .o_field_x2many_list {
+          flex: 1 1 auto !important;
+          min-height: 0 !important;
+          display: flex !important;
+          flex-direction: column !important;
+          overflow: hidden !important;
+
+          > .o_list_renderer {
+           flex: 1 1 auto !important;
+           min-height: 0 !important;
+           overflow: auto !important;
+           scrollbar-width: none !important;
+           &::-webkit-scrollbar { display: none; }
+
+           thead {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 3 !important;
+           }
+          }
+         }
+
+         // Keep Totals / Notes footer pinned solidly at the bottom of the right card
+         > .o_group,
+         > .row,
+         > .oe_subtotal_footer,
+         > .sm-po-totals-footer {
+          flex: 0 0 auto !important;
+          position: static !important;
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
+
+// ============================================================================
+// Vendor Bill Totals Alignment + Stock Picking 'Details' & 'Put in Pack' Fixes
+// Strict Contract: 13px / 15px · 500 / 700
+// ============================================================================
+body.somot-shell-active .o_form_view {
+ // 1. Vendor Bill & PO Totals: crisp 15px hierarchy + pixel-aligned 140px value rail
+ .oe_subtotal_footer,
+ .o_tax_totals_field {
+  font-variant-numeric: tabular-nums !important;
+
+  &.o_inner_group {
+   display: grid !important;
+   grid-template-columns: minmax(120px, 1fr) 144px !important;
+   column-gap: 16px !important;
+   row-gap: 4px !important;
+   align-items: baseline !important;
+
+   > .o_cell.o_wrap_label {
+    grid-column: 1 !important;
+    text-align: right !important;
+    justify-content: flex-end !important;
+    padding: 4px 0 !important;
+    label, .o_form_label {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: #6B6B66 !important;
+     margin: 0 !important;
+    }
+   }
+
+   > .o_cell.o_wrap_input:not(:has([name="tax_totals"])):not(:has([name="invoice_payments_widget"])):not(:has(.o_tax_totals_field)):not(:has(.o_field_payment)) {
+    grid-column: 2 !important;
+    width: 144px !important;
+    min-width: 144px !important;
+    text-align: right !important;
+    padding: 4px 0 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #161816 !important;
+    .o_field_monetary,
+    span {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: #161816 !important;
+    }
+   }
+  }
+
+  table {
+   width: 100% !important;
+   margin: 0 !important;
+   border-collapse: collapse !important;
+   table-layout: fixed !important;
+
+   td {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+    vertical-align: baseline !important;
+   }
+
+   td.o_td_label {
+    width: auto !important;
+    text-align: right !important;
+    padding-right: 16px !important;
+    label, .o_form_label {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: #6B6B66 !important;
+     margin: 0 !important;
+    }
+   }
+
+   td:last-child,
+   td.o_list_monetary,
+   td.o_tax_group_amount_value,
+   td.o_tax_total_amount {
+    width: 144px !important;
+    min-width: 144px !important;
+    max-width: 144px !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    color: #161816 !important;
+   }
+
+   tr.o_tax_total,
+   tr:has(.o_tax_total_amount),
+   tr:has(.oe_subtotal_footer_separator) {
+    td {
+     padding-top: 7px !important;
+     padding-bottom: 4px !important;
+     border-top: 1px solid #EAEAE7 !important;
+    }
+    td.o_td_label label,
+    td.o_td_label .o_form_label {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: #161816 !important;
+    }
+    td:last-child,
+    .o_tax_total_amount,
+    .oe_subtotal_footer_separator {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: #161816 !important;
+    }
+   }
+  }
+
+  .oe_subtotal_footer_separator,
+  .o_tax_total_amount {
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   line-height: 1.35 !important;
+   color: #161816 !important;
+  }
+ }
+
+ // 2. Stock Picking 'Details' column: clean 13px pill, zero overlap with trash icon
+ .o_list_table {
+  th.o_list_button,
+  td.o_list_button {
+   width: 86px !important;
+   min-width: 86px !important;
+   max-width: 96px !important;
+   padding: 4px 6px !important;
+   text-align: right !important;
+   vertical-align: middle !important;
+   overflow: hidden !important;
+
+   button.btn,
+   .btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #F4F4F2 !important;
+    color: #161816 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+
+    &:hover {
+     background: #EAEAE6 !important;
+     color: #161816 !important;
+    }
+   }
+  }
+
+  th.o_list_actions_header,
+  td.o_list_record_remove {
+   width: 38px !important;
+   min-width: 38px !important;
+   max-width: 38px !important;
+   padding: 0 8px 0 4px !important;
+   text-align: center !important;
+   overflow: visible !important;
+  }
+ }
+
+ // 3. Stock Picking 'Put in Pack' & direct action buttons below x2many table:
+ //    compact left-aligned pill instead of 100%-wide stretched bar
+ .o_notebook > .tab-content > .tab-pane.active:has(.o_field_x2many_list) {
+  > button.btn,
+  > .btn,
+  > div:has(> button[name="action_put_in_pack"]) {
+   flex: 0 0 auto !important;
+   align-self: flex-start !important;
+   width: auto !important;
+   max-width: fit-content !important;
+   margin: 10px 18px 14px !important;
+  }
+
+  > button.btn,
+  > .btn {
+   display: inline-flex !important;
+   align-items: center !important;
+   justify-content: center !important;
+   height: 36px !important;
+   min-height: 36px !important;
+   padding: 0 16px !important;
+   border: 0 !important;
+   border-radius: 999px !important;
+   background: #F4F4F2 !important;
+   color: #161816 !important;
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   white-space: nowrap !important;
+   box-shadow: none !important;
+
+   &:hover {
+    background: #EAEAE6 !important;
+   }
+  }
+ }
+}
+
+// ============================================================================
+// Right-Card Non-Table Tabs (Other Info, Additional Info, General Info, etc.)
+// - Unified Stacked-Label Layout (13px #6B6B66 label above 15px #F8F8F8 16px input)
+// - Lone sections (e.g. MISSING-DOCUMENT EXCEPTION) expand into balanced 2-col grid
+// - Automatic < 1 / N > pager in 54px notebook header (zero vertical scroll when paginated)
+// ============================================================================
+body.somot-shell-active {
+ // Notebook header hosts tabs on left + optional < 1 / N > pager on right
+ .o_notebook > .o_notebook_headers {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+
+  > .sm-card-pager.sm-rt-pager {
+   margin-left: auto;
+   display: inline-flex;
+   align-items: center;
+   gap: 2px;
+   height: 30px;
+   padding: 2px;
+   background: #FFFFFF;
+   border: 1px solid #ECECEB;
+   border-radius: 999px;
+   flex: 0 0 auto;
+   z-index: 4;
+
+   &.d-none { display: none !important; }
+
+   .sm-card-pager-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0 0 1px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #161816;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { background: #F4F4F2; }
+    &:disabled { opacity: 0.3; cursor: default; }
+   }
+
+   .sm-card-pager-num {
+    padding: 0 5px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #6B6B66;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+   }
+  }
+ }
+
+ // If card header also has floating right actions (Documents [N]), leave space on right
+ .sm-luma-wb-nb-wrap:has(> .sm-luma-nb-actions) > .o_notebook > .o_notebook_headers > .sm-rt-pager,
+ .sm-po-wb-nb-wrap:has(> .sm-po-nb-actions) > .o_notebook > .o_notebook_headers > .sm-rt-pager {
+  margin-right: 148px;
+ }
+
+ // Non-table tabs inside right card: clean stacked labels matching Left Details Card
+ .o_form_view .o_notebook > .tab-content > .tab-pane.active:not(:has(.o_field_x2many_list)) {
+  &.sm-rt-paginated {
+   overflow: hidden !important;
+  }
+
+  > .o_group {
+   display: grid !important;
+   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+   column-gap: 28px !important;
+   row-gap: 18px !important;
+   align-items: start !important;
+   margin: 0 0 18px 0 !important;
+   width: 100% !important;
+
+   &:last-child { margin-bottom: 0 !important; }
+
+   > .o_inner_group {
+    grid-column: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 0 !important;
+    column-gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+
+    // Lone section (e.g., MISSING-DOCUMENT EXCEPTION) spans full width as 2-col field grid!
+    &.sm-rt-lone-group {
+     grid-column: 1 / -1 !important;
+     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+     column-gap: 24px !important;
+    }
+
+    > .o_horizontal_separator {
+     grid-column: 1 / -1 !important;
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     letter-spacing: 0.04em !important;
+     text-transform: uppercase !important;
+     color: #161816 !important;
+     padding: 0 0 8px 0 !important;
+     margin: 0 0 10px 0 !important;
+     border-bottom: 1px solid #ECECEB !important;
+    }
+
+    > .o_cell.o_wrap_label {
+     width: 100% !important;
+     max-width: 100% !important;
+     min-width: 0 !important;
+     padding: 0 !important;
+     margin: 10px 0 4px 0 !important;
+     display: flex !important;
+     align-items: center !important;
+     gap: 6px !important;
+
+     &:first-child { margin-top: 0 !important; }
+
+     label,
+     .o_form_label {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      line-height: 1.35 !important;
+      color: #6B6B66 !important;
+      white-space: normal !important;
+      word-break: normal !important;
+      margin: 0 !important;
+     }
+    }
+
+    > .o_cell.o_wrap_input,
+    > .o_cell.o_cell_custom:not(.o_wrap_label) {
+     width: 100% !important;
+     max-width: 100% !important;
+     min-width: 0 !important;
+     padding: 0 !important;
+     margin: 0 0 2px 0 !important;
+
+     .o_field_boolean {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+     }
+    }
+   }
+  }
+ }
+}
+
+// ============================================================================
+// Document Identity System (Hero Left: Thick Colored Icon [no bg] + Type Label;
+//                           Hero Right: Record Code 24px · 700 + Progress Track)
+// ============================================================================
+body.somot-shell-active {
+ .sm-doc-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  max-width: 100%;
+
+  .sm-doc-ico {
+   display: inline-block;
+   width: 26px;
+   height: 26px;
+   flex: 0 0 26px;
+   background-color: var(--sm-doc-color, #161816);
+   -webkit-mask-position: center;
+   mask-position: center;
+   -webkit-mask-size: contain;
+   mask-size: contain;
+   -webkit-mask-repeat: no-repeat;
+   mask-repeat: no-repeat;
+   -webkit-mask-image: var(--sm-doc-svg);
+   mask-image: var(--sm-doc-svg);
+  }
+
+  .sm-doc-label {
+   font-family: "Nunito", system-ui, sans-serif;
+   font-size: 24px !important;
+   font-weight: 700 !important;
+   line-height: 1.2 !important;
+   letter-spacing: -0.02em !important;
+   color: #161816 !important;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+  }
+
+  // Thick stroke (2.4) colored icons — zero box/pill background
+  &[data-doc-kind="po"] {
+   --sm-doc-color: var(--sm-brand-green, #009B0F);
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/%3E%3Cline x1='3' y1='6' x2='21' y2='6'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="rfq"] {
+   --sm-doc-color: #D97706;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='8' y1='13' x2='16' y2='13'/%3E%3Cline x1='8' y1='17' x2='13' y2='17'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="so"],
+  &[data-doc-kind="so-quote"] {
+   --sm-doc-color: #2563EB;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z'/%3E%3Ccircle cx='7' cy='7' r='1.5' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="so-quote"] {
+   --sm-doc-color: #0284C7;
+  }
+
+  &[data-doc-kind="bill-draft"],
+  &[data-doc-kind="inv-draft"],
+  &[data-doc-kind="journal-draft"] {
+   --sm-doc-color: #D97706;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'/%3E%3Cpath d='M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="bill"] {
+   --sm-doc-color: #6D28D9;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3v18l2.5-1.5L9 21l3-1.5L15 21l2.5-1.5L20 21V3H4z'/%3E%3Cline x1='8' y1='9' x2='16' y2='9'/%3E%3Cline x1='8' y1='13' x2='14' y2='13'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="inv"] {
+   --sm-doc-color: #0D9488;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3v18l2.5-1.5L9 21l3-1.5L15 21l2.5-1.5L20 21V3H4z'/%3E%3Cpolyline points='9 11 11 13 15 9'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="bill-refund"] {
+   --sm-doc-color: #E11D48;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 14 4 9 9 4'/%3E%3Cpath d='M20 20v-7a4 4 0 0 0-4-4H4'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="journal"] {
+   --sm-doc-color: #475569;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="wh-in"] {
+   --sm-doc-color: #0284C7;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'/%3E%3Cpolyline points='3.27 6.96 12 12.01 20.73 6.96'/%3E%3Cline x1='12' y1='22.08' x2='12' y2='12'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="wh-out"] {
+   --sm-doc-color: #EA580C;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='1' y='3' width='15' height='13' rx='2'/%3E%3Cpolygon points='16 8 20 8 23 11 23 16 16 16 16 8'/%3E%3Ccircle cx='5.5' cy='18.5' r='2.5'/%3E%3Ccircle cx='18.5' cy='18.5' r='2.5'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="wh-int"] {
+   --sm-doc-color: #4F46E5;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='17 1 21 5 17 9'/%3E%3Cpath d='M3 11V9a4 4 0 0 1 4-4h14'/%3E%3Cpolyline points='7 23 3 19 7 15'/%3E%3Cpath d='M21 13v2a4 4 0 0 1-4 4H3'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="inv-daily"] {
+   --sm-doc-color: #0D9488;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpolyline points='9 14 11 16 15 12'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="inv-monthly"] {
+   --sm-doc-color: #7C3AED;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3Cpolyline points='9 15 11 17 15 13'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="inv-supplies"] {
+   --sm-doc-color: #0284C7;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'/%3E%3Cpolyline points='3.27 6.96 12 12.01 20.73 6.96'/%3E%3Cline x1='12' y1='22.08' x2='12' y2='12'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="mo"],
+  &[data-doc-kind="bom"] {
+   --sm-doc-color: #7C3AED;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2 2 7 12 12 22 7 12 2'/%3E%3Cpolyline points='2 17 12 22 22 17'/%3E%3Cpolyline points='2 12 12 17 22 12'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="product"] {
+   --sm-doc-color: var(--sm-brand-green, #009B0F);
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="partner"] {
+   --sm-doc-color: #2563EB;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="cancelled"] {
+   --sm-doc-color: #DC2626;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='15' y1='9' x2='9' y2='15'/%3E%3Cline x1='9' y1='9' x2='15' y2='15'/%3E%3C/svg%3E");
+  }
+
+  &[data-doc-kind="doc"] {
+   --sm-doc-color: #475569;
+   --sm-doc-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3C/svg%3E");
+  }
+ }
+
+ // On Right Hero Row (.sm-hero-code-row), hide duplicate old doc-type text/pills
+ // so ONLY the crisp Record Code <h1> + Progress Stepper appear on the right!
+ .o_form_view .o_form_sheet {
+  > .oe_title.sm-hero-code-row {
+   > span.o_form_label,
+   > .o_field_widget[name="state"],
+   > span:not(.sm-po-wb-head-progress):not(:has(h1)) {
+    display: none !important;
+   }
+
+   > h1 {
+    margin: 0 !important;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.02em !important;
+    color: #161816 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+   }
+  }
+
+  > .sm-luma-wb-titlebar.sm-hero-code-row {
+   .sm-luma-wb-title-left {
+    .oe_title {
+     display: flex !important;
+     align-items: center !important;
+     gap: 10px !important;
+     margin: 0 !important;
+     padding: 0 !important;
+
+     // Hide redundant type badges like 'Vendor Bill' / 'Draft' now shown on Left Hero
+     > span.o_text_overflow,
+     > .o_field_widget[name="move_type"],
+     > .o_field_widget[name="picking_type_code"] {
+      display: none !important;
+     }
+
+     > h1 {
+      margin: 0 !important;
+      font-size: 24px !important;
+      font-weight: 700 !important;
+      line-height: 1.2 !important;
+      letter-spacing: -0.02em !important;
+      color: #161816 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+     }
+    }
+   }
+  }
+ }
+}
+
+// ============================================================================
+// Stacked Hero Identity (Title over Record Code, Star pushed to right via order:2)
+// + Horizontal 'Order Journey' Progress Track (Green Check / Amber Clock / Gray)
+// ============================================================================
+body.somot-shell-active {
+
+ // Stacked Hero Left: [32px Colored Icon] + [Title 24px · 700 / Code 15px · 700 #6B6B66]
+ .sm-doc-identity.is-stacked {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+
+  .sm-doc-ico {
+   width: 32px;
+   height: 32px;
+   flex: 0 0 32px;
+  }
+
+  .sm-doc-stack {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+   min-width: 0;
+  }
+
+  .sm-doc-label {
+   font-size: 24px !important;
+   font-weight: 700 !important;
+   line-height: 1.12 !important;
+   letter-spacing: -0.02em !important;
+   color: #161816 !important;
+  }
+
+  .sm-doc-code {
+   display: flex;
+   align-items: center;
+   min-width: 0;
+
+   h1,
+   .sm-io-record-title {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0 !important;
+    color: #6B6B66 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+
+    .o_field_widget,
+    span,
+    input.o_input {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     line-height: 1.25 !important;
+     color: #6B6B66 !important;
+    }
+
+    // Push Priority Star AFTER record code so left text aligns cleanly across ALL forms!
+    > .o_field_priority,
+    > .o_priority,
+    > div[name="priority"] {
+     order: 2 !important;
+     margin: 0 0 0 2px !important;
+     display: inline-flex !important;
+     align-items: center !important;
+     font-size: 15px !important;
+     line-height: 1 !important;
+    }
+   }
+  }
+ }
+
+ // Left Workspace Hero Row: [Title + Colored Icon] pinned at top-left, [Progress Track] on right
+ .o_form_view .o_form_sheet {
+  > .oe_title.sm-hero-journey-only {
+   display: flex !important;
+   align-items: center !important;
+   justify-content: space-between !important;
+   gap: 16px !important;
+   min-height: 52px !important;
+   margin: 0 0 12px 0 !important;
+   padding: 0 4px !important;
+
+   > :not(.sm-po-wb-hero-id):not(.sm-po-wb-head-progress) {
+    display: none !important;
+   }
+
+   > .sm-po-wb-hero-id {
+    order: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+   }
+
+   > .sm-po-wb-head-progress {
+    order: 3;
+    flex: 0 0 auto;
+    margin-left: auto;
+   }
+  }
+
+  > .sm-luma-wb-titlebar.sm-hero-journey-only {
+   display: flex !important;
+   align-items: center !important;
+   justify-content: space-between !important;
+   gap: 16px !important;
+   min-height: 52px !important;
+   margin: 0 0 12px 0 !important;
+   padding: 0 4px !important;
+
+   > .sm-luma-wb-title-left {
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+   }
+
+   > .sm-sheet-progress.sm-luma-wb-head-progress {
+    flex: 0 1 auto !important;
+    max-width: 65% !important;
+    margin-left: auto !important;
+   }
+  }
+ }
+
+ // Native statusbars and marker assets live in statusbar_progress.scss.
+}
+
+// ============================================================================
+// Master Brand Green Single Source of Truth (#009B0F)
+// Change --sm-brand-green in brand_tokens.scss + variables.scss to re-theme app!
+// ============================================================================
+:root,
+body.somot-shell-active {
+ --bs-primary: var(--sm-brand-green, #009B0F);
+ --bs-primary-rgb: 0, 155, 15;
+ --bs-success: var(--sm-brand-green, #009B0F);
+ --bs-success-rgb: 0, 155, 15;
+ --bs-link-color: var(--sm-brand-green, #009B0F);
+ --bs-link-color-rgb: 0, 155, 15;
+ --bs-link-hover-color: var(--sm-brand-green-hover, #007E0C);
+ --o-action: var(--sm-brand-green, #009B0F);
+}
+
+body.somot-shell-active {
+ .form-check-input:checked {
+  background-color: var(--sm-brand-green, #009B0F) !important;
+  border-color: var(--sm-brand-green, #009B0F) !important;
+ }
+
+ .o_list_table a.o_form_uri,
+ .o_form_view a.o_form_uri {
+  color: var(--sm-brand-green, #009B0F);
+  &:hover { color: var(--sm-brand-green-hover, #007E0C); }
+ }
+}

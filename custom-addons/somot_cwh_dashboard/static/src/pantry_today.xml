@@ -1,0 +1,412 @@
+<templates xml:space="preserve">
+<t t-name="somot_cwh_dashboard.PantryToday">
+<div class="o_action sm-pantry-action">
+  <header class="sm-pt-controlbar" role="toolbar" aria-label="Pantry workspace controls">
+    <div class="sm-pt-cb-left">
+      <button type="button" class="sm-pt-btn sm-pt-btn-icon sm-pt-sidebar-btn" t-on-click="toggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3"/>
+          <line x1="9" y1="4" x2="9" y2="20"/>
+        </svg>
+      </button>
+      <button type="button" class="sm-pt-btn sm-pt-back-btn" t-on-click="goBack" t-att-title="previousPageName ? 'Back to ' + previousPageName : 'Back'" aria-label="Back">
+        <i class="fa fa-arrow-left" aria-hidden="true"/>
+        <span class="sm-pt-back-lbl" t-esc="previousPageName || 'Back'"/>
+      </button>
+    </div>
+    <div class="sm-pt-cb-right">
+      <form class="pw-hdr-search" role="search" t-on-submit="search">
+        <button type="submit" class="pw-hdr-search-ico" aria-label="Search reference"><i class="oi oi-search" aria-hidden="true"/></button>
+        <input class="pw-hdr-search-input" aria-label="Search reference" placeholder="Search reference…" t-model="state.query" maxlength="120" autocomplete="off"/>
+        <button t-if="state.query" type="button" class="pw-hdr-search-clear" t-on-click="clearSearch" aria-label="Clear search"><i class="oi oi-close" aria-hidden="true"/></button>
+      </form>
+      <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+        <button type="button" class="sm-pt-btn pw-cp-department o-dropdown-toggle-custo" aria-label="Department" t-att-disabled="state.busy">
+          <span t-esc="currentDepartmentLabel"/>
+          <i class="fa fa-angle-down" aria-hidden="true"/>
+        </button>
+        <t t-set-slot="content">
+          <DropdownItem t-foreach="departments" t-as="dept" t-key="dept.key" class="state.department === dept.key ? 'selected fw-bold' : ''" onSelected="() => this.select('department',dept.key)"><t t-esc="dept.label"/></DropdownItem>
+        </t>
+      </Dropdown>
+      <SomotCalendarPicker
+        mode="'single'"
+        futurePresets="true"
+        value="state.day"
+        placeholder="'Work date'"
+        ariaLabel="'Work date'"
+        title="'Select work date'"
+        triggerClass="'sm-pt-btn pw-cp-filter-toggle'"
+        position="'bottom-end'"
+        disabled="state.busy"
+        onChange="(iso) => iso &amp;&amp; this.select('day', iso)"/>
+      <button type="button" class="sm-pt-btn sm-pt-btn-icon" aria-label="Refresh" title="Refresh" t-on-click="load" t-att-disabled="state.busy"><i class="fa fa-refresh" aria-hidden="true"/></button>
+      <Dropdown t-if="quickActions.length > 1" menuClass="'sm-luma-menu'" position="'bottom-end'">
+        <button type="button" class="sm-pt-btn sm-pt-btn-primary o-dropdown-toggle-custo" t-att-disabled="state.busy">
+          <i class="fa fa-plus" aria-hidden="true"/>
+          <span>New</span>
+          <i class="fa fa-angle-down" aria-hidden="true"/>
+        </button>
+        <t t-set-slot="content">
+          <DropdownItem t-foreach="quickActions" t-as="act" t-key="act.key" onSelected="() => this.createWork(act.key)"><t t-esc="act.short"/></DropdownItem>
+        </t>
+      </Dropdown>
+      <button t-elif="quickActions.length === 1" type="button" class="sm-pt-btn sm-pt-btn-primary" t-att-disabled="state.busy" t-on-click="() => this.createWork(quickActions[0].key)">
+        <i class="fa fa-plus" aria-hidden="true"/>
+        <span>New</span>
+      </button>
+    </div>
+  </header>
+<main class="sm-pantry-today sm-pantry-content" t-att-aria-busy="state.busy">
+  <div class="pw-error" t-if="state.error" role="alert"><span t-esc="state.error"/><button type="button" t-on-click="load">Try again</button></div>
+  <div class="pw-loading" t-if="!state.data and !state.error" role="status">Loading today’s work…</div>
+  <t t-if="state.data">
+    <t t-if="state.view === 'board'">
+      <section class="pw-state-cards pm-stats" aria-label="Filter work by status">
+        <button t-foreach="boardStages" t-as="stage" t-key="stage.key" type="button" class="pm-stat pw-state-card" t-att-class="{'is-active':state.selectedStage === stage.key}" t-att-aria-pressed="state.selectedStage === stage.key ? 'true' : 'false'" t-att-aria-label="stage.label + ': ' + stage.total + ' tasks'" t-on-click="() => this.selectStage(stage.key)" t-att-disabled="state.busy">
+          <div><strong t-esc="statNumber(stage.total)"/><span t-esc="stage.label"/></div>
+          <img t-att-src="'/somot_cwh_dashboard/static/src/img/task-summary/'+stage.art+'.svg'" alt=""/>
+        </button>
+      </section>
+      <section class="pw-board pw-board-selected" aria-label="Daily work board" t-att-class="{'is-loading':state.busy}">
+        <section class="pw-column" t-foreach="selectedBoardColumns" t-as="column" t-key="column.key" t-att-aria-label="column.label">
+          <header class="pw-column-head pw-selected-heading"><div><h2 t-esc="column.label"/><span class="pw-count" t-esc="column.total"/></div><p t-esc="columnInfo[column.key].help"/></header>
+          <div t-if="column.key === 'needs' and readyDispatchRows.length" class="pw-trip-bar" role="region" aria-label="Group deliveries into a trip">
+            <div class="pw-trip-bar-info">
+              <i class="fa fa-truck" aria-hidden="true"/>
+              <span t-if="state.tripSelection.length"><strong t-esc="state.tripSelection.length"/> deliveries selected for 1 vehicle trip</span>
+              <span t-else=""><strong t-esc="readyDispatchRows.length"/> deliveries ready — select branches going on the same truck</span>
+            </div>
+            <div class="pw-trip-bar-actions">
+              <button t-if="state.tripSelection.length &lt; readyDispatchRows.length" type="button" class="pw-trip-link" t-on-click="selectAllReadyForTrip" t-att-disabled="state.creatingTrip">Select all (<t t-esc="readyDispatchRows.length"/>)</button>
+              <button t-if="state.tripSelection.length" type="button" class="pw-trip-link" t-on-click="clearTripSelection" t-att-disabled="state.creatingTrip">Clear</button>
+              <button type="button" class="pw-trip-create" t-att-disabled="!state.tripSelection.length or state.creatingTrip" t-on-click="createTripFromSelection"><i class="fa fa-plus" aria-hidden="true"/><t t-esc="state.creatingTrip ? 'Creating…' : 'Create Delivery Trip'"/></button>
+            </div>
+          </div>
+          <div class="pw-tasks">
+            <article t-foreach="column.rows || []" t-as="row" t-key="row.key" class="pw-illustrated-card" t-att-class="{'is-trip-selected': column.key === 'needs' and row.kind === 'dispatch' and isTripSelected(row.id)}">
+              <div class="pw-card-hero">
+                <div class="pw-card-content">
+                  <div class="pw-card-top-row">
+                    <span class="pw-card-type" t-esc="cardType(row)"/>
+                    <button t-if="column.key === 'needs' and row.kind === 'dispatch'" type="button" class="pw-trip-check" t-att-class="{'is-checked': isTripSelected(row.id)}" t-att-aria-pressed="isTripSelected(row.id) ? 'true' : 'false'" t-on-click.stop="() => this.toggleTripSelect(row.id)">
+                      <i t-att-class="isTripSelected(row.id) ? 'fa fa-check-circle' : 'fa fa-circle-o'" aria-hidden="true"/>
+                      <span t-esc="isTripSelected(row.id) ? 'In trip' : '+ Trip'"/>
+                    </button>
+                  </div>
+                  <p class="pw-card-amount" t-att-title="row.metric_label" t-att-aria-label="row.metric_label + ': ' + row.metric_display" t-esc="row.metric_display || '—'"/>
+                  <button type="button" class="pw-card-title" t-att-title="row.subnote ? row.title + ' · ' + row.subnote : row.title" t-on-click="() => this.openDrawer(row)" t-att-disabled="!!state.opening" t-esc="row.title || row.reference"/>
+                  <span class="pw-card-subtitle" t-att-title="row.reference" t-esc="row.reference"/>
+                  <span class="pw-card-time" t-att-class="{'is-overdue':row.overdue or row.kind === 'issue_branch_receipt'}" t-att-title="row.due_human" t-esc="row.kind === 'issue_branch_receipt' ? row.status : (row.due_short || row.due_human)"/>
+                </div>
+                <img class="pw-card-art" t-att-src="row.kind === 'buying' ? '/somot_cwh_dashboard/static/src/img/task-cards/purchase.svg' : illustration(row)" alt=""/>
+              </div>
+              <div class="pw-card-meta">
+                <div class="pw-card-footer">
+                  <div class="pw-card-owner">
+                    <img t-if="row.owner_id" class="pw-avatar" t-att-src="'/web/image/res.users/'+row.owner_id+'/avatar_128'" alt=""/>
+                    <img t-else="" class="pw-avatar pw-unassigned" t-att-src="icon('user')" alt=""/>
+                    <div><span>Assigned to</span><strong t-att-title="row.owner" t-esc="row.owner"/></div>
+                  </div>
+                  <button type="button" class="pw-card-review" t-att-aria-label="recordActionLabel(row) + ': ' + row.title" t-on-click="() => this.openDrawer(row)" t-att-disabled="!!state.opening"><span t-esc="column.key === 'done' ? 'View' : 'Review'"/><i class="fa fa-arrow-right" aria-hidden="true"/></button>
+                </div>
+              </div>
+            </article>
+            <div t-if="!column.rows.length" class="pw-column-empty"><img t-att-src="icon(columnInfo[column.key].icon)" alt=""/><p t-esc="column.key === 'done' ? 'Nothing completed today' : 'No work in this stage'"/></div>
+          </div>
+          <footer t-if="column.total > 12" class="pw-column-pages"><button type="button" t-att-disabled="column.page === 0 or state.busy" t-on-click="() => this.moveColumn(column,-1)">Previous</button><span t-esc="(column.page*12+1)+'–'+Math.min((column.page+1)*12,column.total)+' / '+column.total"/><button type="button" t-att-disabled="(column.page+1)*12 >= column.total or state.busy" t-on-click="() => this.moveColumn(column,1)">Next</button></footer>
+        </section>
+      </section>
+    </t>
+    <section t-else="" class="pw-personal" aria-label="My Task workspace" t-att-class="{'pm-detail-open':state.detailOpen}">
+      <div class="pm-layout" t-att-class="{'is-loading':state.busy}">
+        <section class="pm-list-pane" aria-label="Prioritized tasks">
+          <div class="pm-stats" aria-label="Task summary">
+            <button type="button" t-foreach="personalStats" t-as="stat" t-key="stat.key" t-att-class="'pm-stat pm-stat-'+stat.key+(state.personalStage === stat.key ? ' is-active' : '')" t-att-aria-pressed="state.personalStage === stat.key ? 'true' : 'false'" t-on-click="() => this.selectPersonalStage(stat.key)" t-att-disabled="state.busy"><div><strong t-esc="statNumber(stat.value)"/><span t-esc="stat.label"/></div><img t-att-src="'/somot_cwh_dashboard/static/src/img/task-summary/'+stat.key+'.svg'" alt=""/></button>
+          </div>
+          <div class="pm-table-card">
+            <header class="pm-list-heading"><h2>Do next</h2><div class="pw-cp-owner" role="group" aria-label="Task owner scope">
+              <button type="button" class="pw-owner-option" t-att-aria-pressed="state.workMode === 'team' ? 'true' : 'false'" t-on-click="() => this.selectWorkMode('team')" t-att-disabled="state.busy"><i class="fa fa-users" aria-hidden="true"/>Team</button>
+              <button type="button" class="pw-owner-option" t-att-aria-pressed="state.workMode === 'mine' ? 'true' : 'false'" t-on-click="() => this.selectWorkMode('mine')" t-att-disabled="state.busy"><i class="fa fa-user-o" aria-hidden="true"/>My work</button>
+            </div></header>
+            <div class="pm-work-list" tabindex="0" aria-label="Scrollable task list">
+              <button type="button" t-foreach="state.personal?.rows || []" t-as="row" t-key="row.key" class="pm-work-row" t-att-class="{'is-selected':state.selectedTask === row.key}" t-att-aria-pressed="state.selectedTask === row.key ? 'true':'false'" t-on-click="() => this.selectTask(row)">
+                <span class="pm-role"><img t-att-src="icon(roleIcon(row))" alt=""/></span><span class="pm-identity"><strong t-att-title="taskHeading(row)" t-esc="taskHeading(row)"/><span t-att-title="row.reference" t-esc="row.reference"/></span><span class="pm-task-time" t-att-class="{'is-overdue':row.overdue}" t-att-title="row.due_human" t-esc="row.due_short || row.due_human"/><img class="pm-chevron" t-att-src="icon('arrow')" alt=""/>
+              </button>
+              <div t-if="!state.personal?.total" class="pm-empty"><p t-esc="state.personalStage !== 'total' ? 'No tasks in this category.' : (state.workMode === 'mine' ? 'No open tasks assigned to you.' : 'No open work in this team.')"/><button t-if="state.personalStage !== 'total'" type="button" t-on-click="() => this.selectPersonalStage('total')">Show all tasks</button><button t-elif="state.workMode === 'mine'" type="button" t-on-click="() => this.selectWorkMode('team')">View team work</button></div>
+            </div>
+            <footer class="pm-pagination" t-if="state.personal?.total > 20"><button type="button" t-on-click="() => this.moveWorkPage(-1)" t-att-disabled="state.workPage === 0 or state.busy">Previous</button><span t-esc="(state.workPage*20+1)+'–'+Math.min((state.workPage+1)*20,state.personal.total)+' / '+state.personal.total"/><button type="button" t-on-click="() => this.moveWorkPage(1)" t-att-disabled="(state.workPage+1)*20 >= state.personal.total or state.busy">Next</button></footer>
+          </div>
+        </section>
+        <aside class="pm-next-step" aria-label="Selected task detail">
+          <button type="button" class="pm-mobile-back" t-on-click="() => state.detailOpen=false"><i class="fa fa-angle-left" aria-hidden="true"/> Back to tasks</button>
+          <h2>Selected task</h2>
+          <div t-if="selectedTask" class="pm-selected-hero"><div class="pm-selected-copy"><span class="pm-selected-type" t-esc="cardType(selectedTask)"/><h3 t-esc="taskHeading(selectedTask)"/><p class="pm-next-reference" t-esc="selectedTask.reference"/></div><img class="pm-next-image" t-att-src="selectedTask.kind === 'buying' ? '/somot_cwh_dashboard/static/src/img/task-cards/purchase.svg' : illustration(selectedTask,true)" alt=""/></div>
+          <section t-if="selectedTask" class="pm-document" aria-label="Task information slip">
+            <header class="pm-document-heading"><span>Document overview</span></header>
+            <dl class="pm-document-facts"><div t-foreach="selectedFacts" t-as="fact" t-key="fact.key"><dt><img t-att-src="icon(fact.icon)" alt=""/><span t-esc="fact.label"/></dt><dd t-att-title="fact.value" t-esc="fact.value"/></div></dl>
+            <div class="pm-document-total"><span t-esc="selectedTask.metric_label || 'Key figure'"/><strong t-esc="selectedTask.metric_display || '—'"/></div>
+          </section>
+          <p class="pm-instruction" t-esc="nextInstruction"/>
+          <button t-if="selectedTask" type="button" class="pm-open-record" t-on-click="() => this.openDrawer(selectedTask)" t-att-disabled="!!state.opening"><span t-esc="nextActionLabel"/><i class="fa fa-arrow-right" aria-hidden="true"/></button>
+          <p t-else="" class="pm-hint">Select Team to review work across your permitted departments.</p>
+        </aside>
+      </div>
+    </section>
+    <footer t-if="state.view === 'board'" class="pw-workspace-footer"><span t-esc="state.data.company.name"/><span>Updated <t t-esc="state.data.updated"/></span></footer>
+  </t>
+  <div t-if="state.drawer.open" class="sm-pt-sheet-backdrop" t-on-click.self="() => !state.drawer.acting and this.closeDrawer()">
+    <aside class="sm-pt-sheet" role="dialog" aria-modal="true" aria-label="Task action drawer">
+      <header class="sm-pt-sheet-topbar">
+        <div class="sm-pt-sheet-topbar-left">
+          <button type="button" class="sm-pt-sheet-back" t-on-click="closeDrawer" t-att-disabled="state.drawer.acting">
+            <i class="fa fa-angle-left" aria-hidden="true"/>
+            <span t-esc="workspaceTitle"/>
+          </button>
+          <span class="sm-pt-sheet-crumb-sep" aria-hidden="true">/</span>
+          <strong class="sm-pt-sheet-crumb-name" t-esc="state.drawer.detail?.reference || state.drawer.row?.reference || 'Loading…'"/>
+        </div>
+        <div class="sm-pt-sheet-topbar-right">
+          <button t-if="state.drawer.detail" type="button" class="sm-pt-sheet-tool" t-on-click="() => this.open(state.drawer.row)" t-att-disabled="state.drawer.acting">
+            <i class="fa fa-external-link" aria-hidden="true"/>
+            <span>Full Form</span>
+          </button>
+          <button type="button" class="sm-pt-sheet-close" aria-label="Close drawer" t-on-click="closeDrawer" t-att-disabled="state.drawer.acting">
+            <i class="fa fa-times" aria-hidden="true"/>
+          </button>
+        </div>
+      </header>
+
+      <div class="sm-pt-sheet-body">
+        <div t-if="state.drawer.loading" class="sm-pt-sheet-loading" role="status">Loading task breakdown…</div>
+        <div t-if="state.drawer.error" class="sm-pt-sheet-error" role="alert"><t t-esc="state.drawer.error"/></div>
+        <div t-if="!state.drawer.loading and state.drawer.detail" class="sm-pt-sheet-split">
+          <!-- LEFT COLUMN: BORDERLESS EDITORIAL TASK SHEET -->
+          <article class="sm-pt-sheet-main">
+            <div class="sm-pt-sheet-head">
+              <div class="sm-pt-sheet-head-top">
+                <span t-if="state.drawer.detail.status" t-att-class="'sm-pt-sheet-status tone-'+(state.drawer.detail.status_tone||'neutral')" t-esc="state.drawer.detail.status"/>
+                <span t-if="state.drawer.detail.due" class="sm-pt-sheet-date" t-esc="state.drawer.detail.due"/>
+              </div>
+              <div class="sm-pt-sheet-title-row">
+                <h2 t-esc="state.drawer.detail.title || state.drawer.row?.title || 'Task details'"/>
+                <div class="sm-pt-sheet-owner-chip">
+                  <span class="sm-pt-sheet-avatar" aria-hidden="true"><img t-att-src="drawerHeroIcon" alt=""/></span>
+                  <div class="sm-pt-sheet-owner-copy">
+                    <small>Assigned team</small>
+                    <strong t-esc="state.drawer.detail.owner || 'Unassigned'"/>
+                  </div>
+                </div>
+              </div>
+              <p class="sm-pt-sheet-ref-line">
+                <span>Reference</span>
+                <b t-esc="state.drawer.detail.origin || state.drawer.detail.reference"/>
+              </p>
+            </div>
+
+            <div class="sm-pt-sheet-meta-grid">
+              <div class="sm-pt-sheet-meta-col">
+                <h4>Department</h4>
+                <strong t-esc="state.drawer.detail.department_label || 'Workspace'"/>
+                <p t-esc="drawerRecordType"/>
+              </div>
+              <div class="sm-pt-sheet-meta-col">
+                <h4>Document</h4>
+                <strong t-esc="state.drawer.detail.reference"/>
+                <p t-if="state.drawer.detail.partner" t-esc="state.drawer.detail.partner"/>
+              </div>
+              <div class="sm-pt-sheet-meta-col">
+                <h4 t-esc="state.drawer.detail.total_display ? 'Order Total' : 'Items'"/>
+                <strong t-esc="state.drawer.detail.total_display || ((state.drawer.detail.lines?.length || 0) + ' lines')"/>
+                <p t-if="state.drawer.detail.receipt_summary" t-esc="state.drawer.detail.receipt_summary.caption"/>
+              </div>
+            </div>
+
+            <section t-if="state.drawer.detail.delivery" class="sm-pt-sheet-section">
+              <div class="sm-pt-sheet-sec-head"><h3>Delivery Unit &amp; Driver</h3></div>
+              <div class="sm-pt-sheet-form">
+                <div class="sm-pt-sheet-field">
+                  <span>Delivery unit</span>
+                  <SomotSelect
+                    value="state.drawer.deliveryMethod"
+                    options="state.drawer.detail.delivery.methods"
+                    ariaLabel="'Delivery unit'"
+                    searchable="false"
+                    disabled="!state.drawer.detail.delivery.editable or state.drawer.acting"
+                    onChange="(val) => this.state.drawer.deliveryMethod = val"/>
+                </div>
+                <div t-if="state.drawer.deliveryMethod === 'inhouse'" class="sm-pt-sheet-field">
+                  <span>In-house driver</span>
+                  <SomotSelect
+                    value="state.drawer.driverId"
+                    options="deliveryDriverOptions"
+                    placeholder="'Select driver (optional)…'"
+                    ariaLabel="'In-house driver'"
+                    disabled="!state.drawer.detail.delivery.editable or state.drawer.acting"
+                    onChange="(val) => this.state.drawer.driverId = val"/>
+                </div>
+                <label>
+                  <span>Vehicle / booking note</span>
+                  <input type="text" t-model="state.drawer.driverNote" placeholder="Plate number, driver name, Grab/Lalamove ref…" t-att-disabled="!state.drawer.detail.delivery.editable or state.drawer.acting"/>
+                </label>
+              </div>
+            </section>
+
+            <section t-if="state.drawer.detail.stops?.length" class="sm-pt-sheet-section">
+              <div class="sm-pt-sheet-sec-head">
+                <h3>Branch Stops</h3>
+                <span t-esc="state.drawer.detail.partner"/>
+              </div>
+              <div class="sm-pt-sheet-stop" t-foreach="state.drawer.detail.stops" t-as="stop" t-key="stop.id" t-att-class="{'is-done': stop.done}">
+                <div class="sm-pt-sheet-stop-head">
+                  <div>
+                    <strong t-esc="stop.branch"/>
+                    <small t-esc="stop.reference + (stop.origin ? ' · ' + stop.origin : '')"/>
+                  </div>
+                  <span t-att-class="'sm-pt-sheet-status ' + (stop.done ? 'tone-success' : stop.status === 'Out for Delivery' ? 'tone-info' : 'tone-warning')" t-esc="stop.status"/>
+                </div>
+                <ul class="sm-pt-sheet-stop-items" t-if="stop.items?.length">
+                  <li t-foreach="stop.items" t-as="it" t-key="it_index"><span t-esc="it.name"/><strong t-esc="it.qty + ' ' + it.uom"/></li>
+                </ul>
+                <div class="sm-pt-sheet-stop-actions" t-if="stop.can_deliver or stop.can_remove">
+                  <button t-if="stop.can_deliver" type="button" class="sm-pt-sheet-cta is-primary" t-on-click="() => this.triggerStopAction('deliver_stop', stop, false)" t-att-disabled="state.drawer.acting"><i class="fa fa-check" aria-hidden="true"/>Delivered</button>
+                  <button t-if="stop.can_remove" type="button" class="sm-pt-sheet-cta" t-on-click="() => this.triggerStopAction('remove_stop', stop, true)" t-att-disabled="state.drawer.acting">Remove</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="sm-pt-sheet-section">
+              <div class="sm-pt-sheet-sec-head">
+                <h3 t-esc="state.drawer.detail.stops?.length ? 'Total Vehicle Load' : 'Items Breakdown'"/>
+                <span t-esc="(state.drawer.detail.lines?.length || 0) + ' lines'"/>
+              </div>
+              <div class="sm-pt-sheet-lines" t-if="state.drawer.detail.lines?.length">
+                <div class="sm-pt-sheet-line" t-foreach="state.drawer.detail.lines" t-as="line" t-key="line.id">
+                  <div class="sm-pt-sheet-thumb"><img t-att-src="drawerLineImage(line)" t-on-error="drawerLineImageError" alt="" loading="lazy"/></div>
+                  <div class="sm-pt-sheet-line-main">
+                    <strong t-att-title="line.name" t-esc="drawerLineName(line)"/>
+                    <small t-if="line.code" t-esc="line.code"/>
+                    <div t-if="!line.receipt and (line.badge or drawerLineSecondary(line))" class="sm-pt-sheet-line-sub">
+                      <span t-if="line.badge" t-esc="line.badge"/><span t-if="line.badge and drawerLineSecondary(line)"> · </span><span t-if="drawerLineSecondary(line)" t-esc="drawerLineSecondary(line)"/>
+                    </div>
+                    <div t-if="line.receipt" class="sm-pt-sheet-progress">
+                      <progress max="100" t-att-value="drawerLinePercent(line)" t-att-aria-label="drawerLineName(line)+' receipt progress'"/>
+                      <small t-if="line.receipt.remaining > 0" class="is-warn"><t t-esc="drawerNumber(line.receipt.remaining)"/> short</small>
+                      <small t-else="">Received</small>
+                    </div>
+                  </div>
+                  <div t-if="line.editable" class="sm-pt-sheet-qty-edit">
+                    <input type="number" min="0" step="any" t-att-max="line.max_qty" t-att-value="line.approved_qty" t-on-change="(ev) => this.updateApprovedQty(line, ev)" t-att-disabled="state.drawer.acting"/>
+                    <small t-esc="line.uom"/>
+                  </div>
+                  <div t-else="" class="sm-pt-sheet-line-qty">
+                    <div t-if="line.receipt"><strong t-esc="drawerNumber(line.receipt.received)"/><span> / <t t-esc="drawerNumber(line.receipt.ordered)"/></span></div>
+                    <strong t-else="" t-esc="line.qty"/>
+                    <small t-esc="line.uom"/>
+                  </div>
+                </div>
+              </div>
+              <p t-else="" class="sm-pt-sheet-note">No item lines on this document.</p>
+            </section>
+          </article>
+
+          <!-- RIGHT RAIL: STICKY WHITE 24px SUMMARY & ACTIONS CARD -->
+          <aside class="sm-pt-sheet-rail" aria-label="Task summary and actions">
+            <div class="sm-pt-sheet-card">
+              <div class="sm-pt-sheet-card-title">
+                <i class="fa fa-clock-o" aria-hidden="true"/>
+                <span>Task Summary</span>
+              </div>
+
+              <div t-if="state.drawer.detail.alert_data" class="sm-pt-sheet-alert" role="alert">
+                <div class="sm-alert-box">
+                  <div class="sm-alert-head">
+                    <div class="sm-alert-head-main">
+                      <span class="sm-alert-dot" aria-hidden="true"/>
+                      <span class="sm-alert-title" t-esc="state.drawer.detail.alert_data.title"/>
+                    </div>
+                    <span t-if="(state.drawer.detail.alert_data.items || []).length" class="sm-alert-badge">
+                      <t t-esc="state.drawer.detail.alert_data.items.length"/> short
+                    </span>
+                  </div>
+                  <div t-if="state.drawer.detail.alert_data.meta" class="sm-alert-meta" t-esc="state.drawer.detail.alert_data.meta"/>
+                  <div t-if="state.drawer.detail.alert_data.case_label" class="sm-alert-case-line" t-esc="state.drawer.detail.alert_data.case_label"/>
+                  <div t-if="state.drawer.detail.alert_data.note" class="sm-alert-note" t-esc="state.drawer.detail.alert_data.note"/>
+                  <details t-if="(state.drawer.detail.alert_data.items || []).length" class="sm-alert-details" t-att-open="state.drawer.detail.alert_data.items.length &lt;= 3 ? 'open' : undefined">
+                    <summary>
+                      View <t t-esc="state.drawer.detail.alert_data.items.length"/> remaining item<t t-if="state.drawer.detail.alert_data.items.length &gt; 1">s</t>
+                    </summary>
+                    <div class="sm-alert-table-wrap">
+                      <table class="sm-alert-mini-table">
+                        <thead>
+                          <tr>
+                            <th>Product</th>
+                            <th class="is-num">Short</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr t-foreach="state.drawer.detail.alert_data.items" t-as="ait" t-key="ait_index">
+                            <td t-esc="ait.product"/>
+                            <td class="is-short">
+                              <t t-esc="ait.remaining"/> / <t t-esc="ait.ordered"/>
+                              <span class="sm-alert-uom" t-esc="ait.uom"/>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                </div>
+              </div>
+              <div t-elif="state.drawer.detail.alert" class="sm-pt-sheet-alert" role="alert">
+                <strong>Attention</strong>
+                <span t-esc="state.drawer.detail.alert"/>
+              </div>
+
+              <div t-if="state.drawer.detail.total_display" class="sm-pt-sheet-kpi">
+                <span>Order total</span>
+                <strong t-esc="state.drawer.detail.total_display"/>
+                <small>Total document value</small>
+              </div>
+
+              <div t-if="state.drawer.detail.receipt_summary" class="sm-pt-sheet-progress">
+                <div class="sm-pt-sheet-kpi">
+                  <span t-esc="state.drawer.detail.receipt_summary.label"/>
+                  <strong><t t-esc="state.drawer.detail.receipt_summary.percent"/>%</strong>
+                  <small t-esc="state.drawer.detail.receipt_summary.caption"/>
+                </div>
+                <progress max="100" t-att-value="state.drawer.detail.receipt_summary.percent" t-att-aria-label="state.drawer.detail.receipt_summary.label"/>
+                <small t-if="state.drawer.detail.receipt_summary.outstanding" class="is-warn" t-esc="state.drawer.detail.receipt_summary.pending"/>
+              </div>
+
+              <div class="sm-pt-sheet-next">
+                <span t-att-class="'sm-pt-sheet-kicker ' + (state.drawer.detail.status_tone === 'danger' ? 'is-danger' : state.drawer.detail.status_tone === 'warning' ? 'is-warn' : 'is-brand')" t-esc="state.drawer.confirmAction ? 'Confirm Action' : (state.drawer.detail.status || 'Next Step')"/>
+
+                <div t-if="state.drawer.confirmAction" class="sm-pt-sheet-confirm">
+                  <p t-esc="state.drawer.confirmAction.confirm"/>
+                  <div class="sm-pt-sheet-confirm-row">
+                    <button type="button" class="sm-pt-sheet-cta" t-on-click="() => state.drawer.confirmAction = null" t-att-disabled="state.drawer.acting">Cancel</button>
+                    <button type="button" t-att-class="'sm-pt-sheet-cta ' + (state.drawer.confirmAction.tone === 'danger' ? 'is-danger' : 'is-primary')" t-on-click="() => this.triggerDrawerAction(state.drawer.confirmAction, true)" t-att-disabled="state.drawer.acting"><t t-esc="state.drawer.acting ? 'Working…' : 'Confirm'"/></button>
+                  </div>
+                </div>
+
+                <div t-else="" class="sm-pt-sheet-btn-stack">
+                  <button t-foreach="state.drawer.detail.actions || []" t-as="act" t-key="act.key" type="button" t-att-class="'sm-pt-sheet-cta ' + (act.tone === 'primary' ? 'is-primary' : act.tone === 'danger' ? 'is-danger' : '')" t-on-click="() => this.triggerDrawerAction(act, false)" t-att-disabled="state.drawer.acting">
+                    <t t-esc="state.drawer.acting ? 'Working…' : act.label"/>
+                  </button>
+                  <button type="button" t-att-class="'sm-pt-sheet-cta' + (!state.drawer.detail.actions?.length ? ' is-primary' : '')" t-on-click="() => this.open(state.drawer.row)" t-att-disabled="state.drawer.acting">
+                    <span>Open Full Form</span>
+                    <i class="fa fa-arrow-right" aria-hidden="true"/>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+</div>
+</t>
+</templates>

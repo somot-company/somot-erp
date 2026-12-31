@@ -1,3 +1,4 @@
+from markupsafe import Markup, escape
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, UserError
 from odoo.tools.float_utils import float_compare
@@ -9,6 +10,88 @@ STATES = [('none', 'No case'), ('reported', 'Short receipt reported'),
           ('disputed', 'Disputed delivery'), ('accepted', 'Supplier accepted shortage'),
           ('backorder', 'Replacement / backorder agreed'), ('closed', 'Shortage closed by agreement'),
           ('received', 'Resolved: receipt completed')]
+
+
+def _fmt_qty_clean(val):
+    return ('%g' % (val or 0.0))
+
+
+def _render_receipt_alert_html(payload):
+    if not payload:
+        return False
+    title = escape(payload.get('title') or _('Branch Receipt Alert'))
+    meta = escape(payload.get('meta') or '')
+    case_label = escape(payload.get('case_label') or '')
+    note = escape(payload.get('note') or '')
+    items = payload.get('items') or []
+    badge_text = escape(
+        _('%d items remaining', len(items)) if len(items) > 1
+        else (_('1 item remaining') if len(items) == 1 else (payload.get('case_label') or _('Review')))
+    )
+    meta_html = Markup('<span class="sm-alert-meta">· %s</span>') % meta if meta else Markup('')
+    case_html = Markup('<div class="sm-alert-case-line">%s</div>') % case_label if case_label else Markup('')
+    note_html = Markup('<div class="sm-alert-note"><strong>%s:</strong> %s</div>') % (escape(_('Branch note')), note) if note else Markup('')
+    table_html = Markup('')
+    if items:
+        rows = []
+        for it in items:
+            rows.append(Markup(
+                '<tr>'
+                '<td>%(product)s</td>'
+                '<td class="is-num">%(ordered)s</td>'
+                '<td class="is-num">%(received)s</td>'
+                '<td class="is-short">%(remaining)s<span class="sm-alert-uom">%(uom)s</span></td>'
+                '</tr>'
+            ) % {
+                'product': escape(it['product']),
+                'ordered': escape(it['ordered']),
+                'received': escape(it['received']),
+                'remaining': escape(it['remaining']),
+                'uom': escape(it['uom']),
+            })
+        open_attr = Markup(' open="open"') if len(items) <= 4 else Markup('')
+        summary_label = escape(
+            _('View %d remaining items', len(items)) if len(items) > 1 else _('View 1 remaining item')
+        )
+        table_html = Markup(
+            '<details class="sm-alert-details"%(open)s>'
+            '<summary>%(summary)s</summary>'
+            '<div class="sm-alert-table-wrap">'
+            '<table class="sm-alert-mini-table">'
+            '<thead><tr><th>%(h_item)s</th><th class="is-num">%(h_ord)s</th><th class="is-num">%(h_recv)s</th><th class="is-num">%(h_rem)s</th></tr></thead>'
+            '<tbody>%(rows)s</tbody>'
+            '</table>'
+            '</div>'
+            '</details>'
+        ) % {
+            'open': open_attr,
+            'summary': summary_label,
+            'h_item': escape(_('Product')),
+            'h_ord': escape(_('Ordered')),
+            'h_recv': escape(_('Received')),
+            'h_rem': escape(_('Remaining')),
+            'rows': Markup('').join(rows),
+        }
+    return Markup(
+        '<div class="sm-alert-box">'
+        '<div class="sm-alert-head">'
+        '<div class="sm-alert-head-main">'
+        '<span class="sm-alert-dot" aria-hidden="true"></span>'
+        '<span class="sm-alert-title">%(title)s</span>'
+        '%(meta)s'
+        '</div>'
+        '<span class="sm-alert-badge">%(badge)s</span>'
+        '</div>'
+        '%(case)s%(note)s%(table)s'
+        '</div>'
+    ) % {
+        'title': title,
+        'meta': meta_html,
+        'badge': badge_text,
+        'case': case_html,
+        'note': note_html,
+        'table': table_html,
+    }
 
 
 class ReceiptCasePurchase(models.Model):
@@ -31,6 +114,33 @@ class ReceiptCasePurchase(models.Model):
         return any(float_compare(l.qty_received, l.product_qty,
                    precision_rounding=l.product_uom_id.rounding) < 0
                    for l in self.order_line if not l.display_type and l.product_qty > 0)
+
+    def _receipt_case_alert_payload(self):
+        self.ensure_one()
+        labels = dict(STATES)
+        state = self.somot_receipt_case_state or 'none'
+        items = []
+        for line in self.order_line:
+            if line.display_type or line.product_qty <= 0:
+                continue
+            diff = line.product_qty - line.qty_received
+            if float_compare(line.qty_received, line.product_qty, precision_rounding=line.product_uom_id.rounding) < 0:
+                items.append({
+                    'product': line.product_id.display_name,
+                    'ordered': _fmt_qty_clean(line.product_qty),
+                    'received': _fmt_qty_clean(line.qty_received),
+                    'remaining': _fmt_qty_clean(diff),
+                    'uom': line.product_uom_id.name or '',
+                })
+        if not items and not self.somot_receipt_case_note and state == 'none':
+            return None
+        return {
+            'title': _('Purchase receipt review'),
+            'meta': f'{self.partner_id.display_name} · {self.name}',
+            'case_label': labels.get(state, state) if state != 'none' else '',
+            'note': self.somot_receipt_case_note or '',
+            'items': items,
+        }
 
     def _supplier_receipt_case_respond(self, user, operation, note, files=None):
         self.ensure_one()
@@ -62,6 +172,9 @@ class ReceiptCasePurchase(models.Model):
 class ReceiptCaseSale(models.Model):
     _inherit = 'sale.order'
     somot_receipt_case_state = fields.Selection(STATES, compute='_compute_receipt_case_state')
+    somot_branch_receipt_alert = fields.Boolean(compute='_compute_branch_receipt_alert')
+    somot_branch_receipt_summary = fields.Text(compute='_compute_branch_receipt_alert')
+    somot_branch_receipt_alert_html = fields.Html(compute='_compute_branch_receipt_alert', sanitize=False)
 
     def _receipt_case_purchase(self):
         self.ensure_one()
@@ -82,6 +195,78 @@ class ReceiptCaseSale(models.Model):
                 sale.somot_receipt_case_state = purchase.somot_receipt_case_state or 'none'
             else:
                 sale.somot_receipt_case_state = 'none'
+
+    def _branch_receipt_alert_payload(self):
+        self.ensure_one()
+        labels = dict(STATES)
+        if (self.state != 'sale'
+                or not self.env.user.has_group('sales_team.group_sale_salesman')
+                or self.company_id not in self.env.companies):
+            return None
+        po = self._receipt_case_purchase()
+        if not po or po.state not in ('purchase', 'done'):
+            return None
+        open_bo = po.picking_ids.filtered(
+            lambda p: p.picking_type_code == 'incoming' and p.backorder_id and p.state not in ('done', 'cancel'))
+        done_in = po.picking_ids.filtered(lambda p: p.picking_type_code == 'incoming' and p.state == 'done')
+        partial = po.receipt_status == 'partial' and bool(done_in)
+        open_case = po.somot_receipt_case_state in ('reported', 'disputed', 'backorder')
+        if not (open_bo or partial or open_case):
+            return None
+        if open_bo:
+            title = _('Branch backorder open')
+            meta = f"{po.company_id.name} · {', '.join(open_bo.mapped('name'))}"
+            header_text = _('Branch backorder open (%s): %s', po.company_id.name, ', '.join(open_bo.mapped('name')))
+        elif partial:
+            title = _('Branch partial receipt')
+            meta = f'{po.company_id.name} · {po.name}'
+            header_text = _('Branch partial receipt (%s · %s)', po.company_id.name, po.name)
+        else:
+            title = _('Branch receipt review')
+            meta = f'{po.company_id.name} · {po.name}'
+            header_text = ''
+        case_label = _('Delivery review: %s', labels.get(po.somot_receipt_case_state, po.somot_receipt_case_state)) if open_case else ''
+        items = []
+        raw_lines = []
+        for line in po.order_line:
+            if line.display_type or line.product_qty <= 0:
+                continue
+            if float_compare(line.qty_received, line.product_qty, precision_rounding=line.product_uom_id.rounding) < 0:
+                rem = line.product_qty - line.qty_received
+                items.append({
+                    'product': line.product_id.display_name,
+                    'ordered': _fmt_qty_clean(line.product_qty),
+                    'received': _fmt_qty_clean(line.qty_received),
+                    'remaining': _fmt_qty_clean(rem),
+                    'uom': line.product_uom_id.name or '',
+                })
+                raw_lines.append(_('%s: ordered %g | branch received %g | remaining %g %s',
+                                   line.product_id.display_name, line.product_qty, line.qty_received,
+                                   rem, line.product_uom_id.name))
+        note = po.somot_receipt_case_note if (po.somot_receipt_case_note and open_case) else ''
+        headers = [h for h in (header_text, case_label) if h]
+        if note:
+            raw_lines.append(_('Branch note: %s', note))
+        return {
+            'title': title,
+            'meta': meta,
+            'case_label': case_label,
+            'note': note,
+            'items': items,
+            'summary_text': '\n'.join(headers + raw_lines),
+        }
+
+    def _compute_branch_receipt_alert(self):
+        for sale in self:
+            payload = sale._branch_receipt_alert_payload()
+            if not payload:
+                sale.somot_branch_receipt_alert = False
+                sale.somot_branch_receipt_summary = False
+                sale.somot_branch_receipt_alert_html = False
+                continue
+            sale.somot_branch_receipt_alert = True
+            sale.somot_branch_receipt_summary = payload['summary_text']
+            sale.somot_branch_receipt_alert_html = _render_receipt_alert_html(payload)
 
     def action_receipt_case(self):
         self.ensure_one()
@@ -213,10 +398,40 @@ class ReceiptCaseWizard(models.TransientModel):
         body = '%s — %s\n%s\n%s' % (label, self.env.user.name, note, order.somot_receipt_case_summary)
         order.write(order._private_values({'somot_receipt_case_state': target, 'somot_receipt_case_note': note}))
         # Audit on both documents; no stock moves, invoices, payments or emails are created.
-        for document in [order, self.sale_id] if self.sale_id else [order]:
-            document.with_context(mail_create_nosubscribe=True, mail_post_autofollow=False,
-                                  mail_notify_force_send=False).message_post(
+        linked_sale = self.sale_id
+        if not linked_sale:
+            candidate = self.env['sale.order'].sudo().search([('auto_purchase_order_id', '=', order.id)], limit=1)
+            if (candidate and candidate.company_id != order.company_id
+                    and order.partner_id.commercial_partner_id == candidate.company_id.partner_id.commercial_partner_id):
+                linked_sale = candidate
+        documents = [order, linked_sale] if linked_sale else [order]
+        for document in documents:
+            doc = document.sudo() if document._name == 'sale.order' and not self.sale_id else document
+            doc.with_company(doc.company_id).with_context(
+                mail_create_nosubscribe=True, mail_post_autofollow=False,
+                mail_notify_force_send=False).message_post(
                 body=body, message_type='comment',
-                subtype_xmlid='mail.mt_comment' if document._name == 'purchase.order' and document.somot_supplier_request else 'mail.mt_note',
+                subtype_xmlid='mail.mt_comment' if doc._name == 'purchase.order' and doc.somot_supplier_request else 'mail.mt_note',
                 author_id=self.env.user.partner_id.id, attachments=files)
+        if linked_sale and not self.sale_id:
+            sale_rec = linked_sale.sudo().with_company(linked_sale.company_id).with_context(
+                mail_activity_quick_update=True, mail_create_nosubscribe=True, mail_notify_force_send=False)
+            prefix = 'Branch Short Receipt [%s] ' % order.name
+            if operation == 'report':
+                summary = prefix + _('%s reported short receipt', order.company_id.name)
+                users = self.env['res.users'].sudo().search([
+                    ('company_ids', 'in', sale_rec.company_id.ids), ('share', '=', False)])
+                for user in users:
+                    target_so = sale_rec.with_user(user).with_context(allowed_company_ids=sale_rec.company_id.ids)
+                    if not target_so.has_access('read') or not target_so.env.user.has_group('sales_team.group_sale_salesman'):
+                        continue
+                    tasks = sale_rec.activity_ids.filtered(lambda a: a.user_id == user and (a.summary or '').startswith(prefix))
+                    if tasks:
+                        tasks.write({'summary': summary, 'note': body})
+                    else:
+                        sale_rec.activity_schedule('mail.mail_activity_data_todo', user_id=user.id, summary=summary, note=body)
+                    user._bus_send('simple_notification', {
+                        'title': sale_rec.company_id.name, 'message': summary, 'type': 'warning', 'sticky': False})
+            elif operation in ('received', 'closed'):
+                sale_rec.activity_ids.filtered(lambda a: (a.summary or '').startswith(prefix)).action_done()
         return {'type': 'ir.actions.act_window_close'}

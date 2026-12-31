@@ -8,7 +8,9 @@
  --sm-hero-card-ink:#f4fff6;
  --sm-hero-card-muted:#b5d4be;
  --sm-entry-background:var(--sm-hero-canvas);
- --sm-brand-dark:#007d0c;
+ --sm-brand-dark:#007e0c;
+ --sm-brand-green-hover:#007e0c;
+ --sm-brand-green-soft:rgba(0,155,15,.10);
  --sm-brand-green:#009b0f;
  --sm-brand-yellow:#fed350;
  --sm-brand-red:#ad1f25;
@@ -30,8 +32,8 @@
 
 // UI hierarchy: one source for all repeated surface roles (Notion Flat Neutral + #009B0F accent).
 :root {
- --sm-level-1:#009b0f;
- --sm-level-1-hover:#007d0c;
+ --sm-level-1:var(--sm-brand-green);
+ --sm-level-1-hover:var(--sm-brand-green-hover);
  --sm-level-2:#f2f2ef;
  --sm-level-3:#f7f7f5;
  --sm-surface-white:#fff;

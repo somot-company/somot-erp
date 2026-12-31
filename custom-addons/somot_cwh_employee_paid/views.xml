@@ -77,14 +77,14 @@
     <field name="model">somot.cwh.pay</field>
     <field name="arch" type="xml">
       <form string="Record Reimbursement">
-        <div class="alert alert-warning" role="alert">Record only money already returned to the employee. This does not transfer funds.</div>
+        <div class="alert alert-warning" role="alert">Record only cash already returned to the employee (does not transfer funds).</div>
         <group><field name="claim_ids" widget="many2many_tags" readonly="1" force_save="1"/>
           <field name="employee_id"/><field name="currency_id" invisible="1"/><field name="amount"/>
           <field name="method"/><field name="journal_id" domain="[('type','=','bank')]" invisible="method != 'bank'" required="method == 'bank'"/>
           <field name="bank_id" domain="[('partner_id','=',employee_id)]" invisible="method != 'bank'" required="method == 'bank'"/>
           <field name="date"/><field name="reference"/><field name="verified"/>
         </group>
-        <div class="alert alert-info" role="alert" invisible="method != 'history'">December 2026 only. This clears the employee payable against 209998 without another cash or bank entry.</div>
+        <div class="alert alert-info sm-note-hint" role="alert" invisible="method != 'history'">Dec 2026 only: clears employee payable against 209998 with no bank/cash entry.</div>
         <footer><button type="object" name="action_record" string="Record Reimbursement" class="btn-primary" invisible="not verified"/><button special="cancel" string="Cancel"/></footer>
       </form>
     </field>

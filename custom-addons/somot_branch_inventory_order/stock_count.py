@@ -42,7 +42,7 @@ class CountSheet(models.Model):
         return result
 
     def _auto_apply_submitted_count(self):
-        return True
+        return bool(self.date and self.date == fields.Date.context_today(self))
 
     def action_apply_submitted_count(self):
         """Compatibility for counts submitted before automatic application."""

@@ -3,7 +3,7 @@
         background-color: rgba(106, 157, 46, .055);
     }
     td:has(:is(input:not([type=checkbox]), textarea):focus) {
-        outline: 2px solid #65952d;
+        outline: 2px solid var(--sm-brand-green, #009B0F);
         outline-offset: -2px;
         background-color: white;
         scroll-margin-block: 52px;
@@ -29,5 +29,5 @@
         align-items: center;
         pointer-events: none;
     }
-    > input.somot_xl_editor { z-index: 2; border: 2px solid #65952d; }
+    > input.somot_xl_editor { z-index: 2; border: 2px solid var(--sm-brand-green, #009B0F); }
 }

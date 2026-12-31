@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <t t-name="somot_theme.SomotSelect">
+    <Dropdown state="dropdown" menuClass="computedMenuClass" position="props.position || 'bottom-start'">
+      <button type="button"
+              t-att-class="'sm-sel-trigger ' + (props.triggerClass || '') + (isPlaceholder ? ' is-placeholder' : '')"
+              t-att-disabled="props.disabled"
+              t-att-title="props.title || displayLabel"
+              t-att-aria-label="props.ariaLabel || props.title || displayLabel">
+        <span class="sm-sel-trigger-label" t-esc="displayLabel"/>
+        <t t-call="somot_theme.FluencyIcon">
+          <t t-set="name" t-value="'chevron-down'"/>
+          <t t-set="extraClass" t-value="'sm-sel-trigger-chev'"/>
+        </t>
+      </button>
+
+      <t t-set-slot="content">
+        <div class="sm-sel-panel" t-on-click.stop="noop">
+          <div t-if="showSearch" class="sm-sel-search-wrap">
+            <t t-call="somot_theme.FluencyIcon">
+              <t t-set="name" t-value="'search'"/>
+              <t t-set="extraClass" t-value="'sm-sel-search-ico'"/>
+            </t>
+            <input type="search"
+                   t-ref="searchInput"
+                   class="sm-sel-search-input"
+                   t-att-placeholder="props.searchPlaceholder || 'Search…'"
+                   t-att-value="state.query"
+                   t-on-input="onSearchInput"
+                   t-on-keydown="onSearchKeydown"
+                   autocomplete="off"/>
+          </div>
+          <div class="sm-sel-list" t-ref="optList" role="listbox" t-att-aria-label="props.ariaLabel || 'Options'">
+            <button t-foreach="filteredOptions" t-as="opt" t-key="opt.key"
+                    type="button"
+                    role="option"
+                    t-att-aria-selected="isOptionSelected(opt) ? 'true' : 'false'"
+                    t-att-class="'o-dropdown-item sm-sel-opt' + (isOptionSelected(opt) ? ' is-selected selected' : '')"
+                    t-on-click="() =&gt; this.selectOption(opt)">
+              <span class="sm-sel-opt-label" t-esc="opt.label"/>
+              <small t-if="opt.hint" class="sm-sel-opt-hint" t-esc="opt.hint"/>
+              <t t-if="isOptionSelected(opt)" t-call="somot_theme.FluencyIcon">
+                <t t-set="name" t-value="'check'"/>
+                <t t-set="extraClass" t-value="'sm-luma-menu-check'"/>
+              </t>
+            </button>
+            <div t-if="!filteredOptions.length" class="sm-sel-empty">No matching options</div>
+          </div>
+        </div>
+      </t>
+    </Dropdown>
+  </t>
+
+</templates>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <t t-name="somot_theme.SomotCalendarPicker">
+    <Dropdown state="dropdown" menuClass="'sm-rc-popover-menu'" position="props.position || 'bottom-end'">
+      <button type="button"
+              t-att-class="props.triggerClass || 'sm-hdr-btn is-primary'"
+              t-att-disabled="props.disabled"
+              t-att-title="props.title || displayLabel"
+              t-att-aria-label="props.ariaLabel || props.title || 'Select date'">
+        <t t-call="somot_theme.FluencyIcon">
+          <t t-set="name" t-value="triggerIconName"/>
+          <t t-set="extraClass" t-value="'sm-rc-trig-ico'"/>
+        </t>
+        <span class="sm-rc-trig-label" t-esc="displayLabel"/>
+        <t t-if="showChevron" t-call="somot_theme.FluencyIcon">
+          <t t-set="name" t-value="'chevron-down'"/>
+          <t t-set="extraClass" t-value="'sm-rc-trig-chev'"/>
+        </t>
+      </button>
+
+      <t t-set-slot="content">
+        <div t-att-class="'sm-rc-card is-mode-' + mode + (showPresets ? ' has-presets' : '')" t-on-click.stop="noop">
+          <!-- Left Presets Rail (Mẫu 2 Single + Presets & Mẫu 3 Range + Presets) -->
+          <div t-if="showPresets" class="sm-rc-presets" role="listbox" aria-label="Quick date presets">
+            <button t-foreach="presetItems" t-as="p" t-key="p.key"
+                    type="button"
+                    t-att-class="'sm-rc-preset-btn' + (isPresetActive(p) ? ' is-active' : '')"
+                    t-on-click="() =&gt; this.selectPreset(p)">
+              <span t-esc="p.label"/>
+            </button>
+            <t t-if="props.allowClear">
+              <div class="sm-rc-preset-sep" aria-hidden="true"/>
+              <button type="button"
+                      t-att-class="'sm-rc-preset-btn is-clear' + (isAllDatesActive ? ' is-active' : '')"
+                      t-on-click="() =&gt; this.clearSelection()">
+                <span t-esc="props.clearLabel || 'All dates'"/>
+              </button>
+            </t>
+          </div>
+
+          <!-- Center Calendar Surface (hidden in standalone time mode) -->
+          <div t-if="mode !== 'time'" class="sm-rc-cal">
+            <header class="sm-rc-head">
+              <button type="button" class="sm-rc-nav-btn" t-on-click="prevPeriod" aria-label="Previous">
+                <t t-call="somot_theme.FluencyIcon">
+                  <t t-set="name" t-value="'chevron-left'"/>
+                  <t t-set="extraClass" t-value="''"/>
+                </t>
+              </button>
+              <button type="button" class="sm-rc-title-btn" t-on-click="toggleMonthLevel" t-att-disabled="mode === 'month'">
+                <span t-esc="state.pickerLevel === 'month' ? state.viewYear : monthTitle"/>
+              </button>
+              <button type="button" class="sm-rc-nav-btn" t-on-click="nextPeriod" aria-label="Next">
+                <t t-call="somot_theme.FluencyIcon">
+                  <t t-set="name" t-value="'chevron-right'"/>
+                  <t t-set="extraClass" t-value="''"/>
+                </t>
+              </button>
+            </header>
+
+            <!-- Month Grid (for mode="month" or clicking Month/Year title) -->
+            <div t-if="state.pickerLevel === 'month'" class="sm-rc-months-grid" t-ref="grid">
+              <button t-foreach="monthsShort" t-as="mLabel" t-key="mLabel_index"
+                      type="button"
+                      t-att-class="'sm-rc-month-cell' + (state.viewMonth === mLabel_index ? ' is-active' : '')"
+                      t-on-click="() =&gt; this.selectMonth(mLabel_index)"
+                      t-esc="mLabel"/>
+            </div>
+
+            <!-- Day Grid (Su Mo Tu We Th Fr Sa) -->
+            <div t-else="" class="sm-rc-grid-wrap" t-ref="grid">
+              <div class="sm-rc-weekdays" aria-hidden="true">
+                <span t-foreach="weekdays" t-as="wd" t-key="wd" t-esc="wd"/>
+              </div>
+              <div class="sm-rc-days" t-on-mouseleave="onDaysMouseLeave">
+                <div t-foreach="calendarCells" t-as="c" t-key="c.iso"
+                     t-att-class="'sm-rc-cell-wrap' + (c.isInRange ? ' is-in-range' : '') + (c.isStart and !c.isSameEndpoint ? ' is-range-start' : '') + (c.isEnd and !c.isSameEndpoint ? ' is-range-end' : '')">
+                  <button type="button"
+                          t-att-class="'sm-rc-day' + (c.outside ? ' is-outside' : '') + (c.isToday ? ' is-today' : '') + (c.isSelected or c.isStart or c.isEnd ? ' is-selected' : '') + (c.isInRange ? ' is-in-range' : '')"
+                          t-on-mouseenter="() =&gt; this.onDayHover(c)"
+                          t-on-click="() =&gt; this.onDayClick(c)"
+                          t-att-aria-label="c.iso"
+                          t-esc="c.day"/>
+                </div>
+              </div>
+            </div>
+
+            <div t-if="mode === 'range' and state.pickingEnd" class="sm-rc-hint">
+              Select end date
+            </div>
+          </div>
+
+          <!-- Right Time Slots Column (Mẫu 1 — @reui/c-calendar-14 & standalone time mode) -->
+          <div t-if="mode === 'datetime' or mode === 'time'" t-att-class="'sm-rc-times' + (mode === 'time' ? ' is-standalone' : '')">
+            <div class="sm-rc-times-head" t-esc="mode === 'time' ? (props.title || 'Select time') : selectedDayHeading"/>
+            <div class="sm-rc-times-list" role="listbox" aria-label="Time slots">
+              <button t-foreach="timeSlots" t-as="slot" t-key="slot"
+                      type="button"
+                      t-att-class="'sm-rc-time-btn' + (state.draftTime === slot ? ' is-active' : '')"
+                      t-on-click="() =&gt; this.selectTimeSlot(slot)"
+                      t-esc="slot"/>
+            </div>
+          </div>
+        </div>
+      </t>
+    </Dropdown>
+  </t>
+
+  <!-- Native Odoo DateTimePicker ReUI Upgrade (@reui/c-calendar-14 Date+Time Slots & @reui/c-calendar-15 Single+Presets) -->
+  <t t-inherit="web.DateTimePicker" t-inherit-mode="extension">
+    <xpath expr="//div[hasclass('o_datetime_picker')]" position="attributes">
+      <attribute name="t-att-class">{'sm-odtp-has-time': smShowReuiTimeRail, 'sm-odtp-has-presets': smShowReuiDatePresets}</attribute>
+    </xpath>
+    <xpath expr="//div[hasclass('o_datetime_picker')]" position="inside">
+      <div t-if="smShowReuiDatePresets" class="sm-rc-presets sm-odtp-presets" role="listbox" aria-label="Quick date presets">
+        <button t-foreach="smDatePresets" t-as="preset" t-key="preset.key"
+                type="button"
+                tabindex="-1"
+                t-att-class="'sm-rc-preset-btn' + (smIsDatePresetActive(preset) ? ' is-active' : '')"
+                t-on-click.prevent="() =&gt; this.smSelectDatePreset(preset)">
+          <span t-esc="preset.label"/>
+        </button>
+      </div>
+      <div t-if="smShowReuiTimeRail" class="sm-rc-times sm-odtp-times">
+        <div class="sm-rc-times-head" t-esc="smSelectedDayHeading"/>
+        <div class="sm-rc-times-list" role="listbox" aria-label="Time slots">
+          <button t-foreach="smTimeSlots" t-as="slot" t-key="slot.key"
+                  type="button"
+                  tabindex="-1"
+                  t-att-class="'sm-rc-time-btn' + (smIsTimeSlotActive(slot) ? ' is-active' : '')"
+                  t-on-click.prevent="() =&gt; this.smSelectTimeSlot(slot)"
+                  t-esc="slot.label"/>
+        </div>
+      </div>
+    </xpath>
+  </t>
+
+</templates>

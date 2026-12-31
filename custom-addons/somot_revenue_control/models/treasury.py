@@ -72,6 +72,27 @@ class TreasuryMove(models.Model):
                 if debits and credits:(debits|credits).reconcile()
         return result
 
+    def _somot_check_treasury_protected(self):
+        if self.env.context.get('somot_treasury_internal'):
+            return
+        for move in self:
+            offset = getattr(move, 'somot_ho_offset_id', False)
+            if offset and offset.state == 'posted':
+                raise UserError('Use Reverse Settlement on Internal Settlement %s instead of resetting or cancelling this entry directly.' % offset.name)
+            if (move.somot_ho_bank_line_id or move.somot_ho_allocation_id) and not move.somot_ho_collection_reversed:
+                raise UserError('Reset the HO bank reconciliation to reverse HO collection entries instead of resetting or cancelling %s directly.' % (move.name or move.id))
+            ho_pay = getattr(move, 'somot_ho_payment_id', False)
+            if ho_pay and not getattr(move, 'somot_ho_payment_reversed', False):
+                raise UserError('Reset the HO bank reconciliation to reverse HO Pay-on-Behalf entries instead of resetting or cancelling %s directly.' % (move.name or move.id))
+
+    def button_draft(self):
+        self.filtered(lambda m: m.state == 'posted')._somot_check_treasury_protected()
+        return super().button_draft()
+
+    def button_cancel(self):
+        self._somot_check_treasury_protected()
+        return super().button_cancel()
+
 
 class TreasuryBankLine(models.Model):
     _inherit='account.bank.statement.line'

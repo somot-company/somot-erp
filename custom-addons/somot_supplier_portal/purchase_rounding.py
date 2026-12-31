@@ -90,6 +90,14 @@ class PurchaseOrderLine(models.Model):
                 raise ValidationError(_('Enter a valid quantity and supplier line total.'))
             if line.tax_ids.filtered(lambda tax: tax.amount or tax.amount_type == 'group'):
                 raise ValidationError(_('Supplier line rounding is available for lines without VAT. Check the taxes on this line.'))
+            base_abs = abs(line._supplier_line_unrounded_total())
+            limit = max(50.0, base_abs * 0.02)
+            if abs(line.somot_supplier_line_rounding) > limit:
+                raise ValidationError(_(
+                    'Supplier line rounding (%.2f) exceeds allowed tolerance (max %.2f — 2%% or ₱50). '
+                    'Update Unit Price or Quantity instead.',
+                    line.somot_supplier_line_rounding, limit,
+                ))
 
     def write(self, vals):
         if ({'somot_supplier_line_total', 'somot_supplier_line_rounding'}.intersection(vals)

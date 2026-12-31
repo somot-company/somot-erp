@@ -1,0 +1,608 @@
+/* The UAT switch shares the sidebar's Demo control style, even in the narrow rail. */
+#somot-revenue-navigation .sm-sidebar-demo:has(.sm-motion-toggle) {
+    flex-wrap: wrap;
+}
+.sm-motion-toggle[aria-disabled="true"] {
+    opacity: .6;
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.sm-motion-on body.o_web_client :is(
+        .btn, .o-dropdown, .o_main_navbar button, .sm-hdr-demo, .sm-luma-btn,
+        .sm-luma-pill-btn, .po-dg-new-btn, .po-dg-btn, .po-ws-refresh,
+        .sf-btn, .sf-refresh-btn, .sc-refresh-btn, .sm-cwh-btn, .sm-rev-btn,
+        .sm-pt-btn, .pw-card-review, .pm-open-record, .sm-ps-btn, .sm-ps-nav-btn, .sm-ps-step-btn, .sm-ps-icon-btn
+    ):not(:disabled, .disabled, [aria-disabled="true"], .btn-link, .dropdown-item) {
+        transition: scale 150ms cubic-bezier(.16, 1, .3, 1),
+                    background-color 140ms ease-out, border-color 140ms ease-out,
+                    color 140ms ease-out, box-shadow 140ms ease-out;
+    }
+    html.sm-motion-on body.o_web_client :is(
+        .btn, .o-dropdown, .o_main_navbar button, .sm-hdr-demo, .sm-luma-btn,
+        .sm-luma-pill-btn, .po-dg-new-btn, .po-dg-btn, .po-ws-refresh,
+        .sf-btn, .sf-refresh-btn, .sc-refresh-btn, .sm-cwh-btn, .sm-rev-btn,
+        .sm-pt-btn, .pw-card-review, .pm-open-record, .sm-ps-btn, .sm-ps-nav-btn, .sm-ps-step-btn, .sm-ps-icon-btn
+    ):not(:disabled, .disabled, [aria-disabled="true"], .btn-link, .dropdown-item):active {
+        scale: .985;
+        transition-duration: 80ms, 140ms, 140ms, 140ms, 140ms;
+        transition-timing-function: ease-out;
+    }
+
+    /* Native Odoo dialogs, recipe details and React Schedule forms (original spring rebound). */
+    html.sm-motion-on :is(
+        .o_dialog > .modal > .modal-dialog > .modal-content,
+        .pp-modal-backdrop > .pp-modal,
+        .sm-ps-modal-backdrop > .sm-ps-modal
+    ) {
+        animation: sm-motion-dialog 640ms var(--sm-workspace-spring);
+    }
+
+    /* Custom workspace menus do not use the Odoo Popover positioning service. */
+    html.sm-motion-on :is(.po-dg-val-popover, .po-dg-filter-popover, .sm-form-more-popover:popover-open) {
+        animation: sm-motion-options 520ms var(--sm-workspace-spring);
+    }
+    html.sm-motion-on .po-dg-val-popover { transform-origin: top left; }
+    html.sm-motion-on .po-dg-filter-popover { transform-origin: top right; }
+}
+
+/* Leave transform available for dragging and positioning the native dialog. */
+@keyframes sm-motion-dialog {
+    from { opacity: 0; scale: .92; translate: 0 24px; }
+    to   { opacity: 1; scale: 1; translate: 0 0; }
+}
+@keyframes sm-motion-options {
+    from { opacity: 0; scale: .89; }
+    to   { opacity: 1; scale: 1; }
+}
+
+/* Move the seam with the original 680ms rebound ONLY when toggling the sidebar rail
+   (never during normal app switches, preventing Focus Mode <-> Navbar layout wobble). */
+@media screen and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    html.sm-motion-on.sm-sidebar-resizing body.somot-shell-active.somot-revenue-nav-active:not(.somot-workspace-home) {
+        --sm-seam-spring: cubic-bezier(.27,.82,.26,1.21);
+    }
+    @supports (transition-timing-function: linear(0, 1)) {
+        html.sm-motion-on.sm-sidebar-resizing body.somot-shell-active.somot-revenue-nav-active:not(.somot-workspace-home) {
+            --sm-seam-spring: linear(0, .095, .301, .529, .729, .88, .979, 1.035, 1.058, 1.06,
+                                     1.051, 1.037, 1.024, 1.013, 1.005, 1, .997, .996, .997, .997, 1);
+        }
+    }
+    html.sm-motion-on.sm-sidebar-resizing body.somot-shell-active.somot-revenue-nav-active:not(.somot-workspace-home)
+        #somot-revenue-navigation.sm-unified-nav {
+        overflow: hidden;
+        transition: width 680ms var(--sm-seam-spring) !important;
+    }
+    html.sm-motion-on.sm-sidebar-resizing body.somot-shell-active.somot-revenue-nav-active:not(.somot-workspace-home)
+        > :is(.o_action_manager, .o_navbar),
+    html.sm-motion-on.sm-sidebar-resizing body.somot-shell-active.somot-revenue-nav-active:not(.somot-workspace-home)
+        > .o_web_client > :is(.o_action_manager, .o_navbar) {
+        transition: margin-inline-start 680ms var(--sm-seam-spring),
+                    width 680ms var(--sm-seam-spring) !important;
+    }
+}
+
+/* Page transitions are confined to the breadcrumb, its underline and the active link. */
+.sm-navigation-accent, .sm-previous-title {
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.sm-navigation-accent {
+    inset: auto 0 0;
+    height: 2px;
+}
+.sm-navigation-accent > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #009b0f 42%, #009b0f 75%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.sm-motion-on #somot-revenue-navigation .sm-moving-selection.is-current {
+        position: relative;
+        isolation: isolate;
+        background-color: transparent;
+        transition: none;
+    }
+    html.sm-motion-on #somot-revenue-navigation .sm-moving-selection.is-current::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: inherit;
+        background: #edf7ee;
+        animation: sm-selection-shift 260ms cubic-bezier(.16, 1, .3, 1);
+    }
+    html.sm-motion-on #somot-revenue-navigation .sm-unav-app-row.sm-moving-selection.is-current::before {
+        background: #f4f4f2;
+    }
+}
+@keyframes sm-selection-shift {
+    from { transform: translateY(var(--sm-from-y)); }
+    to { transform: translateY(0); }
+}
+
+/* ============================================================================
+   BATCH 1 — UNIVERSAL FLIP SLIDING INDICATORS (Tactile Spring, Zero Layout Shift)
+   Shared across ALL Segmented Controls, KPI Filter Strips, Category Pills,
+   Odoo Notebook Tabs, and Master-Detail Active Row Rails.
+   ============================================================================ */
+@media (prefers-reduced-motion: no-preference) {
+    html.sm-motion-on .sm-flip-measure {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    /* 1. Sliding Active Pill (Segmented Controls, KPI Filters, Category Pills) */
+    html.sm-motion-on .sm-flip-pill-anim {
+        position: relative !important;
+        isolation: isolate !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        transition: none !important;
+    }
+    html.sm-motion-on .sm-flip-pill-anim::before {
+        content: "" !important;
+        position: absolute !important;
+        inset: 0 !important;
+        z-index: -1 !important;
+        pointer-events: none !important;
+        border-radius: inherit !important;
+        background: var(--sm-flip-bg, #FFFFFF) !important;
+        box-shadow: var(--sm-flip-shadow, none) !important;
+        transform-origin: 0 0 !important;
+        will-change: transform;
+        animation: sm-flip-pill-glide 260ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)) both !important;
+    }
+
+    /* 2. Sliding Active Underline for Odoo Notebook Tabs */
+    html.sm-motion-on .o_notebook .nav-tabs .nav-link.sm-flip-tab-anim {
+        position: relative !important;
+        border-bottom-color: transparent !important;
+    }
+    html.sm-motion-on .o_notebook .nav-tabs .nav-link.sm-flip-tab-anim::after {
+        content: "" !important;
+        position: absolute !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: -1px !important;
+        height: 2px !important;
+        border-radius: 999px !important;
+        background: var(--sm-brand-green, #009B0F) !important;
+        pointer-events: none !important;
+        transform-origin: 0 0 !important;
+        will-change: transform;
+        animation: sm-flip-tab-glide 240ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)) both !important;
+    }
+
+    /* 3. Sliding Vertical 3px Accent Rail for Master-Detail Lists */
+    html.sm-motion-on .sm-flip-rail-anim {
+        position: relative !important;
+        box-shadow: none !important;
+    }
+    html.sm-motion-on .sm-flip-rail-anim::before {
+        content: "" !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        width: 3px !important;
+        background: var(--sm-brand-green, #009B0F) !important;
+        pointer-events: none !important;
+        transform-origin: 0 0 !important;
+        will-change: transform;
+        animation: sm-flip-rail-glide 240ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)) both !important;
+    }
+}
+
+@keyframes sm-flip-pill-glide {
+    from {
+        transform: translate3d(var(--sm-flip-x, 0px), var(--sm-flip-y, 0px), 0)
+                   scale(var(--sm-flip-sx, 1), var(--sm-flip-sy, 1));
+    }
+    to {
+        transform: translate3d(0, 0, 0) scale(1, 1);
+    }
+}
+@keyframes sm-flip-tab-glide {
+    from {
+        transform: translate3d(var(--sm-flip-x, 0px), 0, 0) scaleX(var(--sm-flip-sx, 1));
+    }
+    to {
+        transform: translate3d(0, 0, 0) scaleX(1);
+    }
+}
+@keyframes sm-flip-rail-glide {
+    from {
+        transform: translate3d(0, var(--sm-flip-y, 0px), 0) scaleY(var(--sm-flip-sy, 1));
+    }
+    to {
+        transform: translate3d(0, 0, 0) scaleY(1);
+    }
+}
+
+/* ============================================================================
+   BATCH 2 — UNIFIED 3-TIER FLOATING RIGHT SHEET CHOREOGRAPHY (Unhurried & Silky)
+   Applies identically to Purchase/Sales/Dashboard sheets (dialog.sm-luma-sheet)
+   AND Pantry Today / Schedule sheets (.sm-pt-sheet).
+   ============================================================================ */
+@media (prefers-reduced-motion: no-preference) {
+    /* Backdrop soft fade */
+    html.sm-motion-on .sm-pt-sheet-backdrop {
+        animation: sm-sheet-backdrop-in 260ms ease-out both;
+    }
+    html.sm-motion-on dialog.sm-luma-sheet[open]::backdrop {
+        animation: sm-sheet-backdrop-in 260ms ease-out both;
+    }
+
+    /* Outer floating sheet slides in smoothly from right */
+    html.sm-motion-on .sm-pt-sheet-backdrop > .sm-pt-sheet,
+    html.sm-motion-on dialog.sm-luma-sheet[open] {
+        animation: sm-sheet-spring-in 440ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)) both !important;
+    }
+
+    /* Tier 1: Left editorial / receipt cluster settles cleanly */
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) :is(.sm-pt-sheet-main, .po-rcpt-card) {
+        animation: sm-sheet-tier-in 380ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)) 95ms both;
+    }
+
+    /* Tier 2: Right sticky white Journey & Linked Documents cards float in sequentially */
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) :is(
+        .sm-pt-sheet-rail > .sm-pt-sheet-card:nth-child(1),
+        .po-rcpt-rail > .po-journey-card
+    ) {
+        animation: sm-sheet-card-in 420ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)) 175ms both;
+    }
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) :is(
+        .sm-pt-sheet-rail > .sm-pt-sheet-card:nth-child(2),
+        .po-rcpt-rail > .po-journey-docs-card
+    ) {
+        animation: sm-sheet-card-in 420ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)) 265ms both;
+    }
+
+    /* Tier 3A: Progress bar sweep inside sheet */
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) .sm-pt-sheet-progress progress {
+        transform-origin: left center;
+        animation: sm-sheet-progress-sweep 520ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)) 240ms both;
+    }
+
+    /* Tier 3B: Journey / Progress timeline dots & connector lines step in sequentially */
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) :is(
+        .sm-pt-journey-line,
+        .po-journey-line
+    ) {
+        transform-origin: top center;
+        animation: sm-journey-line-draw 380ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)) 300ms both;
+    }
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) :is(
+        .sm-pt-journey-step .sm-pt-journey-dot,
+        .po-journey-step .po-journey-dot
+    ) {
+        animation: sm-journey-dot-pop 380ms cubic-bezier(.22, 1.12, .36, 1) 260ms both;
+    }
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) :is(.sm-pt-journey-step, .po-journey-step):nth-child(2) :is(.sm-pt-journey-dot, .po-journey-dot) {
+        animation-delay: 330ms;
+    }
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) :is(.sm-pt-journey-step, .po-journey-step):nth-child(3) :is(.sm-pt-journey-dot, .po-journey-dot) {
+        animation-delay: 400ms;
+    }
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) :is(.sm-pt-journey-step, .po-journey-step):nth-child(4) :is(.sm-pt-journey-dot, .po-journey-dot) {
+        animation-delay: 470ms;
+    }
+    html.sm-motion-on :is(.sm-pt-sheet, dialog.sm-luma-sheet[open]) :is(.sm-pt-journey-step, .po-journey-step):nth-child(5) :is(.sm-pt-journey-dot, .po-journey-dot) {
+        animation-delay: 540ms;
+    }
+}
+
+@keyframes sm-sheet-backdrop-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes sm-sheet-spring-in {
+    from { opacity: 0; translate: 28px 0; }
+    to   { opacity: 1; translate: 0 0; }
+}
+@keyframes sm-sheet-tier-in {
+    from { opacity: 0; translate: 0 12px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+@keyframes sm-sheet-card-in {
+    from { opacity: 0; translate: 0 16px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+@keyframes sm-sheet-progress-sweep {
+    from { opacity: 0.4; transform: scaleX(0); }
+    to   { opacity: 1; transform: scaleX(1); }
+}
+@keyframes sm-journey-line-draw {
+    from { opacity: 0; transform: scaleY(0); }
+    to   { opacity: 1; transform: scaleY(1); }
+}
+@keyframes sm-journey-dot-pop {
+    from { opacity: 0; scale: .55; }
+    to   { opacity: 1; scale: 1; }
+}
+
+/* ============================================================================
+   BATCH 3 — REUI LUMA DASHBOARDS, CHARTS & LIVE DATA TRANSITIONS
+   Smooth bar/allocation morphing on filter switch + interactive hover focus
+   across Financial Overview, Central Warehouse, and So Mot Revenue Overview.
+   ============================================================================ */
+@media (prefers-reduced-motion: no-preference) {
+    /* Smooth bar, progress & stacked allocation morph when switching Live/Posted, Branch or Date */
+    html.sm-motion-on :is(
+        .sf-bm-share-track > i,
+        .sf-op-rank-bar > span,
+        .sf-op-kpi-seg,
+        .sf-op-seg-piece,
+        .sf-v3-ratio-bar > span,
+        .sf-v3-health-track > span,
+        .sf-cash-alloc-seg,
+        .sm-luma-bar-fill,
+        .sm-luma-mini-seg,
+        .sm-luma-col-bar-fill,
+        .cwh-cat-bar,
+        .sm-luma-alloc-seg,
+        .sm-luma-progress-fill
+    ) {
+        transition: width 520ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)),
+                    height 520ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)),
+                    flex-basis 520ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)),
+                    flex-grow 520ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)),
+                    opacity 180ms ease-out !important;
+    }
+
+    /* Subtle tactile hover lift on clickable Luma KPI cards */
+    html.sm-motion-on :is(.sf-op-kpi-card, .sm-luma-kpi-card):not(.is-skeleton, .is-disabled) {
+        transition: translate 180ms var(--sm-ease-editorial, cubic-bezier(.16, 1, .3, 1)),
+                    border-color 160ms ease-out,
+                    box-shadow 180ms ease-out;
+    }
+    html.sm-motion-on :is(.sf-op-kpi-card, .sm-luma-kpi-card):not(.is-skeleton, .is-disabled):hover {
+        translate: 0 -2px;
+    }
+
+    /* Interactive hover focus dimming on ranking lists & Branch Performance matrix */
+    html.sm-motion-on :is(.sf-bm-table tbody > tr, .sf-op-rank-list > *, .sm-luma-rank-list > *) {
+        transition: opacity 160ms ease-out, background-color 140ms ease-out;
+    }
+    html.sm-motion-on .sf-bm-table tbody:hover > tr.sf-bm-row:not(:hover) {
+        opacity: 0.65;
+    }
+    html.sm-motion-on :is(.sf-op-rank-list, .sm-luma-rank-list):hover > :not(:hover) {
+        opacity: 0.65;
+    }
+
+    /* ========================================================================
+       APPLE STOCKS / WALLET PER-DIGIT ODOMETER (<AnimatedAmount>)
+       Shared across Financial Overview, CWH, So Mot Revenue, Purchase & Sales.
+       ======================================================================== */
+    html.sm-motion-on .sm-odo-root {
+        display: inline-flex;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+        white-space: nowrap;
+        line-height: var(--sm-odo-h, 1.2em);
+        height: var(--sm-odo-h, 1.2em);
+        vertical-align: middle;
+    }
+    html.sm-motion-on .sm-odo-sep {
+        display: inline-flex;
+        align-items: center;
+        height: var(--sm-odo-h, 1.2em);
+        line-height: var(--sm-odo-h, 1.2em);
+    }
+    html.sm-motion-on .sm-odo-slot {
+        display: inline-block;
+        height: var(--sm-odo-h, 1.2em);
+        line-height: var(--sm-odo-h, 1.2em);
+        overflow: hidden;
+        flex: 0 0 auto;
+    }
+    html.sm-motion-on .sm-odo-slot.is-rolling {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+    html.sm-motion-on .sm-odo-strip {
+        display: flex;
+        flex-direction: column;
+        will-change: transform;
+    }
+    html.sm-motion-on .sm-odo-strip > .sm-odo-cell,
+    html.sm-motion-on .sm-odo-strip > i {
+        font-style: normal;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: var(--sm-odo-h, 1.2em);
+        line-height: var(--sm-odo-h, 1.2em);
+        flex: 0 0 var(--sm-odo-h, 1.2em);
+        margin: 0;
+        padding: 0;
+    }
+
+    /* ========================================================================
+       APPLE FINANCIAL OVERVIEW SIGNATURE POLISH (Subtle / Tinh tế)
+       - 32-capsule Financial Health Gauge liquid color transitions
+       - Bank Accounts Apple Pay virtual card deck lift + specular sheen
+       - Branch Performance Heatmap row focus dimming
+       ======================================================================== */
+    html.sm-motion-on .sf-v3-gauge-notch rect {
+        transition: fill 360ms cubic-bezier(.16, 1, .3, 1), opacity 260ms ease-out;
+    }
+    html.sm-motion-on .sf-v3-vcard {
+        animation: sm-vcard-rise 380ms cubic-bezier(.16, 1, .3, 1) both;
+    }
+    html.sm-motion-on .sf-v3-vcard .sf-v3-vcard-sheen {
+        animation: sm-vcard-sheen-sweep 760ms cubic-bezier(.16, 1, .3, 1) 120ms both;
+    }
+    html.sm-motion-on .sf-v3-hm-row {
+        transition: opacity 160ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out;
+    }
+    html.sm-motion-on .sf-v3-hm-rows:hover > .sf-v3-hm-row:not(:hover) {
+        opacity: 0.58;
+    }
+}
+
+@keyframes sm-vcard-rise {
+    from { opacity: 0.55; transform: translate3d(0, 8px, 0) scale(0.978); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes sm-vcard-sheen-sweep {
+    0%   { opacity: 0; transform: translateX(-65%) skewX(-18deg); }
+    35%  { opacity: 0.24; }
+    100% { opacity: 0; transform: translateX(135%) skewX(-18deg); }
+}
+
+/* ============================================================================
+   BATCH 5 — APPLE-STYLE SPATIAL STAGE TRANSITIONS (Scoped ViewTransition)
+   - List/Workspace -> Form (e.g. Purchase Workspace -> PO): Container Zoom-In
+   - Form -> Back to Workspace: Container Zoom-Out
+   - Sidebar App / Menu Switch: Smooth GPU Morph + Directional Glide
+   - Zero BlankComponent white flashes; Sidebar stays 100% live & untouched.
+   ============================================================================ */
+.sm-stage-progress {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2.5px;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+}
+.sm-stage-progress > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #009b0f 38%, #16b826 68%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Non-blocking top-layer transition container */
+    ::view-transition {
+        pointer-events: none;
+    }
+
+    /* Scope ViewTransition strictly to the content stage + header so the Sidebar
+       stays 100% live, interactive, and never freezes or flashes. */
+    html.sm-motion-on.sm-vt-active {
+        view-transition-name: none;
+    }
+    html.sm-motion-on.sm-vt-active .o_action_manager {
+        view-transition-name: sm-stage;
+    }
+    html.sm-motion-on.sm-vt-active .o_navbar {
+        view-transition-name: sm-header;
+    }
+
+    /* Smooth geometry morph even when switching Standard Navbar <-> Focus Mode */
+    ::view-transition-group(sm-stage) {
+        animation-duration: 320ms;
+        animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        overflow: clip;
+    }
+    ::view-transition-group(sm-header) {
+        animation-duration: 220ms;
+        animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    ::view-transition-old(sm-header) {
+        animation: sm-vt-fade-out 180ms ease-out both;
+    }
+    ::view-transition-new(sm-header) {
+        animation: sm-vt-fade-in 220ms ease-out both;
+    }
+
+    ::view-transition-old(sm-stage),
+    ::view-transition-new(sm-stage) {
+        animation-fill-mode: both;
+        mix-blend-mode: normal;
+    }
+
+    /* 1. IN-PAGE OPEN / CREATE (e.g. Purchase Workspace -> + New PO):
+       Old page zooms out + softly blurs away, new page expands smoothly full up into focus. */
+    html.sm-vt-zoom-in::view-transition-old(sm-stage) {
+        z-index: 1;
+        transform-origin: center center;
+        animation: sm-vt-recede-blur 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    html.sm-vt-zoom-in::view-transition-new(sm-stage) {
+        z-index: 2;
+        transform-origin: var(--sm-vt-origin-x, 50%) var(--sm-vt-origin-y, 38%);
+        animation: sm-vt-expand-full 400ms cubic-bezier(0.16, 1, 0.3, 1) 45ms both;
+    }
+
+    /* 2. BACK / CLOSE FORM (e.g. PO Form -> Back to Purchase Workspace):
+       Outgoing form zooms out + softens away while workspace focuses back to full scale. */
+    html.sm-vt-zoom-out::view-transition-old(sm-stage) {
+        z-index: 2;
+        transform-origin: var(--sm-vt-origin-x, 50%) var(--sm-vt-origin-y, 38%);
+        animation: sm-vt-shrink-blur 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    html.sm-vt-zoom-out::view-transition-new(sm-stage) {
+        z-index: 1;
+        transform-origin: center center;
+        animation: sm-vt-emerge-focus 340ms cubic-bezier(0.16, 1, 0.3, 1) 25ms both;
+    }
+
+    /* 3. SIDEBAR VERTICAL SWITCH:
+       - Clicked LOWER tab (slide-down): smooth vertical downward scroll flow
+       - Clicked HIGHER tab (slide-up): smooth vertical upward scroll flow */
+    html.sm-vt-slide-down::view-transition-old(sm-stage) {
+        animation: sm-vt-slide-out-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    html.sm-vt-slide-down::view-transition-new(sm-stage) {
+        animation: sm-vt-slide-in-from-bottom 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    html.sm-vt-slide-up::view-transition-old(sm-stage) {
+        animation: sm-vt-slide-out-down 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    html.sm-vt-slide-up::view-transition-new(sm-stage) {
+        animation: sm-vt-slide-in-from-top 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+}
+
+@keyframes sm-vt-fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+@keyframes sm-vt-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes sm-vt-recede-blur {
+    from { opacity: 1; transform: scale(1); filter: blur(0px); }
+    to   { opacity: 0; transform: scale(0.955); filter: blur(6px); }
+}
+@keyframes sm-vt-expand-full {
+    from { opacity: 0; transform: scale(0.93); filter: blur(4px); }
+    to   { opacity: 1; transform: scale(1); filter: blur(0px); }
+}
+@keyframes sm-vt-shrink-blur {
+    from { opacity: 1; transform: scale(1); filter: blur(0px); }
+    to   { opacity: 0; transform: scale(0.93); filter: blur(5px); }
+}
+@keyframes sm-vt-emerge-focus {
+    from { opacity: 0.35; transform: scale(0.955); filter: blur(5px); }
+    to   { opacity: 1; transform: scale(1); filter: blur(0px); }
+}
+@keyframes sm-vt-slide-out-up {
+    from { opacity: 1; transform: translate3d(0, 0, 0); }
+    to   { opacity: 0; transform: translate3d(0, -18px, 0); }
+}
+@keyframes sm-vt-slide-in-from-bottom {
+    from { opacity: 0; transform: translate3d(0, 24px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes sm-vt-slide-out-down {
+    from { opacity: 1; transform: translate3d(0, 0, 0); }
+    to   { opacity: 0; transform: translate3d(0, 18px, 0); }
+}
+@keyframes sm-vt-slide-in-from-top {
+    from { opacity: 0; transform: translate3d(0, -24px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}

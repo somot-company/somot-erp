@@ -7,7 +7,7 @@
     padding: 18px 16px; border-radius: 16px; border: 1px solid #ECECEB; background: #F7F7F5;
     .somot-card-metric-icon {
       display: flex; align-items: center; justify-content: center; flex: 0 0 52px;
-      width: 52px; height: 52px; color: #009b0f; font-size: 30px;
+      width: 52px; height: 52px; color: var(--sm-brand-green, #009B0F); font-size: 30px;
       background: #EFEFED; border-radius: 14px;
     }
     .somot-card-metric-value { min-width: 0; }
@@ -16,7 +16,7 @@
   }
   .somot-card-sales-pair .somot-card-net {
     background: #F4F4F2;
-    .somot-card-metric-icon { background: #009b0f; color: #fff; }
+    .somot-card-metric-icon { background: var(--sm-brand-green, #009B0F); color: #fff; }
   }
 }
 @media (max-width: 575.98px) {

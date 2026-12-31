@@ -1,0 +1,46 @@
+/* Libsass-safe host shell for So Mot Company P&L Matrix React Island */
+.sm-pnl-action-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #FCFCFB;
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.sm-pnl-island-host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 100%;
+}
+
+.sm-pnl-boot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 56px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6F6F6B;
+}
+
+.sm-pnl-boot-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #009B0F;
+}
+
+.sm-pnl-boot-error {
+  margin: 24px auto;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 16px;
+}

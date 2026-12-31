@@ -86,7 +86,7 @@ class SupplierPayment(models.Model):
         self._lock();self._validate_header()
         if self.state!='draft':raise UserError(_('Only draft payments can load bills.'))
         routes=self.env['somot.treasury.route'].search([('treasury_company_id','=',self.company_id.id)])
-        bills=self.env['account.move'].search([('move_type','=','in_invoice'),('state','=','posted'),('commercial_partner_id','=',self.partner_id.commercial_partner_id.id),('company_id','child_of',routes.source_company_id.ids),('currency_id','=',self.currency_id.id),('amount_residual','>',0),('invoice_date','>=',self.date_from),('invoice_date','<=',self.date_to)],order='invoice_date,id')
+        bills=self.env['account.move'].search([('move_type','=','in_invoice'),('state','=','posted'),('payment_state','!=','blocked'),('commercial_partner_id','=',self.partner_id.commercial_partner_id.id),('company_id','child_of',routes.source_company_id.ids),('currency_id','=',self.currency_id.id),('amount_residual','>',0),('invoice_date','>=',self.date_from),('invoice_date','<=',self.date_to)],order='invoice_date,id')
         existing=set(self.line_ids.bill_id.ids)
         values=[]
         for bill in bills:
@@ -184,6 +184,8 @@ class SupplierPaymentLine(models.Model):
     def _validate_bills(self):
         for line in self:
             batch=line.batch_id;bill=line.bill_id;bill.check_access('read')
+            if bill.payment_state=='blocked':
+                raise ValidationError(_('Payment is blocked for %s. Remove it or ask Accounting to review.',bill.display_name))
             if bill.state!='posted' or bill.move_type!='in_invoice' or bill.commercial_partner_id!=batch.partner_id.commercial_partner_id or bill.currency_id!=batch.currency_id:raise ValidationError(_('Select posted bills for this supplier in the same currency.'))
             if not bill.invoice_date or not batch.date_from<=bill.invoice_date<=batch.date_to:raise ValidationError(_('The selected bill date is outside this payment period.'))
             if not math.isfinite(line.amount) or line.amount<=0 or abs(line.amount-batch.currency_id.round(line.amount))>1e-9 or batch.currency_id.compare_amounts(line.amount,bill.amount_residual)>0:raise ValidationError(_('Payment amount must be positive and cannot exceed the remaining bill balance.'))

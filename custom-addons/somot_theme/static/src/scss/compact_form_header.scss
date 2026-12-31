@@ -7,10 +7,10 @@ body.somot-shell-active .o_form_statusbar:has(.sm-compact-statusbar-buttons) {
  border-bottom:1px solid #ECECEB !important;box-shadow:none !important;padding:8px 16px !important;
  >.sm-compact-statusbar-buttons {grid-column:1;grid-row:1;display:flex !important;flex-wrap:nowrap !important;gap:8px !important;min-width:0;max-width:100%;width:100%;min-height:36px;}
  .sm-compact-statusbar-buttons>.btn {flex:0 1 auto;min-width:0;height:36px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 !important;font:500 16px Nunito,sans-serif;}
- .sm-compact-statusbar-buttons>.btn-secondary,.sm-compact-statusbar-buttons>.btn-light {background:#009b0f !important;color:#fff !important;border:1px solid #009b0f !important;}
- .sm-compact-statusbar-buttons>.btn-secondary:hover,.sm-compact-statusbar-buttons>.btn-light:hover {background:#007d0c !important;color:#fff !important;}
- .sm-form-more {flex:0 0 36px !important;min-width:36px !important;width:36px;height:36px;padding:0;border-radius:50%;background:#009b0f !important;color:#fff !important;border:0 !important;}
- .sm-form-more:hover {background:#007d0c !important;}
+ .sm-compact-statusbar-buttons>.btn-secondary,.sm-compact-statusbar-buttons>.btn-light {background:#F4F4F2 !important;color:#161816 !important;border:0 !important;}
+ .sm-compact-statusbar-buttons>.btn-secondary:hover,.sm-compact-statusbar-buttons>.btn-light:hover {background:#EAEAE6 !important;color:#161816 !important;}
+ .sm-form-more {flex:0 0 36px !important;min-width:36px !important;width:36px;height:36px;padding:0;border-radius:50%;background:var(--sm-brand-green, #009B0F) !important;color:#fff !important;border:0 !important;}
+ .sm-form-more:hover {background:var(--sm-brand-green-hover, #007E0C) !important;}
  >.o_field_statusbar,>.o_field_widget.o_field_statusbar {grid-column:1;grid-row:2;display:block !important;position:relative !important;inset:auto !important;float:none !important;flex:none !important;width:100% !important;max-width:100% !important;min-width:0 !important;margin:8px 0 0 !important;padding:8px 0 0 !important;border-top:1px solid #ECECEB;overflow-x:auto;box-sizing:border-box;}
  .o_field_statusbar>.o_statusbar_status {display:flex;justify-content:flex-start !important;float:none !important;width:100% !important;max-width:100%;margin:0 !important;background:#F8F8F7 !important;}
  .somot-progress-track {min-height:48px;}
@@ -34,8 +34,8 @@ body.somot-shell-active .o_form_statusbar:has(.sm-compact-statusbar-buttons) {
 /* Commands share the control-panel row with New; Owl portal preserves native actions. */
 .sm-form-header-portal {display:inline-flex;align-items:center;min-width:0;max-width:100%;margin-left:8px;}
 .sm-form-header-portal .sm-compact-statusbar-buttons {display:flex;flex-wrap:nowrap !important;gap:8px;min-width:0;}
-.sm-form-header-portal .sm-compact-statusbar-buttons>.btn {height:36px;min-width:0;flex:0 1 auto;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:500 16px Nunito,sans-serif;background:#009b0f !important;color:white !important;border:0 !important;}
-.sm-form-header-portal .sm-compact-statusbar-buttons>.btn:hover {background:#007d0c !important;}
+.sm-form-header-portal .sm-compact-statusbar-buttons>.btn {height:36px;min-width:0;flex:0 1 auto;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:900 15px Nunito,sans-serif;border:0 !important;}
+/* Hover colors delegated to reui_button_system.scss */
 .sm-form-header-portal .sm-form-more {flex:0 0 36px !important;width:36px;padding:0;border-radius:50%;}
 body.somot-shell-active .o_form_statusbar.sm-header-actions-portalled {display:block !important;background:#F8F8F7 !important;padding:8px 16px !important;min-height:0 !important;border-bottom:1px solid #ECECEB;}
 body.somot-shell-active .o_form_statusbar.sm-header-actions-portalled>.o_field_statusbar {display:block !important;width:100% !important;max-width:100%;margin:0 !important;padding:0 !important;float:none !important;overflow-x:auto;}
@@ -51,7 +51,7 @@ body.somot-shell-active .o_form_statusbar.sm-header-actions-portalled:not(:has(.
 .sm-form-header-portal .sm-compact-statusbar-buttons>.sm-form-more,
 .sm-form-header-portal .sm-compact-statusbar-buttons>.sm-form-more:hover,
 .sm-form-header-portal .sm-compact-statusbar-buttons>.sm-form-more:focus,
-.sm-form-header-portal .sm-compact-statusbar-buttons>.sm-form-more:active {display:inline-flex !important;align-items:center;justify-content:center;flex:0 0 36px !important;width:36px !important;height:36px !important;min-width:36px !important;max-width:36px !important;padding:0 !important;overflow:visible !important;border-radius:50% !important;background:#009b0f !important;color:#fff !important;opacity:1 !important;}
+.sm-form-header-portal .sm-compact-statusbar-buttons>.sm-form-more:active {display:inline-flex !important;align-items:center;justify-content:center;flex:0 0 36px !important;width:36px !important;height:36px !important;min-width:36px !important;max-width:36px !important;padding:0 !important;overflow:visible !important;border-radius:50% !important;background:var(--sm-brand-green, #009B0F) !important;color:#fff !important;opacity:1 !important;}
 .sm-form-more::after {display:none !important;}
 .sm-form-more svg {display:block;flex:none;}
 @media(max-width:767px){.sm-sheet-progress {float:none;max-width:100%;width:100%;margin:0 0 12px;overflow-x:auto;}}
@@ -63,8 +63,303 @@ body.somot-shell-active .o_control_panel .o_form_button_create,
 body.somot-shell-active .o_switch_company_menu>button,
 body.somot-shell-active .o_switch_company_menu button[data-hotkey="shift+u"],
 body.somot-shell-active .o_switch_company_menu .oe_topbar_name {
- font-family:Nunito,sans-serif !important;font-weight:800 !important;font-size:16px !important;
+ font-family:Nunito,sans-serif !important;font-weight:900 !important;font-size:15px !important;
 }
 
 /* Separate the document sheet from the command bar without changing its inner layout. */
 body.somot-shell-active .somot-form-workspace .o_form_sheet_bg {padding-top:16px !important;}
+
+/* ============================================================================
+   UNIFIED RIGHT-SIDE CONTROL PANEL BAR & REUI LUMA `...` POPOVER
+   (Groups Overflow Actions + Smart Buttons cleanly with Fluency icons)
+   ============================================================================ */
+.sm-form-right-bar {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ flex-shrink: 0;
+
+ .sm-form-header-portal {
+  margin-left: 0 !important;
+ }
+}
+
+.sm-form-more-wrap {
+ display: inline-flex;
+ align-items: center;
+
+ &:not(:has(.sm-more-pop-list button:not(.d-none))) {
+  display: none !important;
+ }
+}
+
+body.somot-shell-active .sm-form-more-trigger {
+ display: inline-flex !important;
+ align-items: center !important;
+ justify-content: center !important;
+ width: 36px !important;
+ height: 36px !important;
+ min-width: 36px !important;
+ min-height: 36px !important;
+ padding: 0 !important;
+ border-radius: 999px !important;
+ border: 1px solid #DCDCD8 !important;
+ background: #FFFFFF !important;
+ color: #161816 !important;
+ box-shadow: none !important;
+ cursor: pointer;
+ transition: background-color 150ms ease, border-color 150ms ease;
+
+ &:hover {
+  background: #F2F2F0 !important;
+  border-color: #CFCFC9 !important;
+  color: #161816 !important;
+ }
+}
+
+.sm-form-more-popover {
+ width: 316px;
+ max-width: calc(100vw - 24px);
+ max-height: #{"min(480px, calc(100vh - 130px))"};
+ padding: 8px;
+ border: 1px solid #E6E6E3;
+ border-radius: 20px;
+ background: #FFFFFF;
+ color: #161816;
+ box-shadow: 0 14px 36px rgba(16, 18, 16, 0.12), 0 2px 6px rgba(16, 18, 16, 0.06);
+ overflow-y: auto;
+ font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+ &:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+ }
+
+ .sm-more-pop-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &:not(:has(button:not(.d-none))) {
+   display: none !important;
+  }
+ }
+
+ .sm-more-pop-actions:has(button:not(.d-none)) + .sm-more-pop-smart:has(button:not(.d-none)) {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #EFEFED;
+ }
+
+ .sm-more-pop-heading {
+  padding: 4px 10px 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8A8A84;
+ }
+
+ .sm-more-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+ }
+
+ /* Section 1: Overflow Form Actions */
+ .sm-more-action-item {
+  width: 100%;
+
+  > button,
+  > .btn {
+   width: 100% !important;
+   min-height: 38px !important;
+   height: auto !important;
+   padding: 7px 10px !important;
+   margin: 0 !important;
+   border: 0 !important;
+   border-radius: 10px !important;
+   background: transparent !important;
+   color: #161816 !important;
+   font-family: inherit !important;
+   font-size: 14px !important;
+   font-weight: 600 !important;
+   line-height: 1.3 !important;
+   text-align: left !important;
+   display: flex !important;
+   align-items: center !important;
+   gap: 9px !important;
+   box-shadow: none !important;
+   white-space: normal !important;
+   transition: background-color 150ms ease, color 150ms ease;
+
+   &::before {
+    content: "";
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    background-color: #6B6B66;
+    -webkit-mask: var(--sm-ico-default) center / contain no-repeat;
+    mask: var(--sm-ico-default) center / contain no-repeat;
+   }
+
+   i.fa,
+   i.oi {
+    display: none !important;
+   }
+
+   &:hover {
+    background: #F8F8F8 !important;
+    color: #161816 !important;
+   }
+
+   &[name*="cancel"]:hover,
+   &[name*="unlink"]:hover,
+   &[name*="delete"]:hover {
+    background: #FEF2F2 !important;
+    color: #B91C1C !important;
+
+    &::before {
+     background-color: #B91C1C;
+    }
+   }
+  }
+ }
+
+ /* Section 2: Related Smart Buttons (replaces green Control Panel stat buttons!) */
+ .sm-more-smart-item {
+  width: 100%;
+
+  > button.oe_stat_button,
+  > .oe_stat_button {
+   width: 100% !important;
+   max-width: 100% !important;
+   min-height: 40px !important;
+   height: auto !important;
+   padding: 7px 10px !important;
+   margin: 0 !important;
+   border: 0 !important;
+   border-radius: 10px !important;
+   background: transparent !important;
+   color: #161816 !important;
+   display: flex !important;
+   align-items: center !important;
+   gap: 10px !important;
+   text-align: left !important;
+   box-shadow: none !important;
+   transition: background-color 150ms ease;
+
+   &::before {
+    content: "";
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    background-color: #555551;
+    -webkit-mask: var(--sm-ico-link) center / contain no-repeat;
+    mask: var(--sm-ico-link) center / contain no-repeat;
+   }
+
+   > .o_button_icon {
+    display: none !important;
+   }
+
+   > .o_stat_info,
+   > .o_field_statinfo,
+   > .o_field_widget {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: row-reverse !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    text-align: left !important;
+   }
+
+   .o_stat_text {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #161816 !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: none !important;
+   }
+
+   .o_stat_value {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 24px !important;
+    height: 22px !important;
+    padding: 0 8px !important;
+    border-radius: 999px !important;
+    background: #F2F2F0 !important;
+    color: #161816 !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+   }
+
+   /* Handle buttons with raw text/span children (like Price Comparison or Moves) */
+   > span:not(.o_stat_info) {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #161816 !important;
+   }
+
+   &:hover {
+    background: #F8F8F8 !important;
+   }
+  }
+ }
+
+ /* Map data-sm-ico Fluency tokens inside popover */
+ [data-sm-ico="user"]::before { -webkit-mask-image: var(--sm-ico-user) !important; mask-image: var(--sm-ico-user) !important; }
+ [data-sm-ico="truck"]::before { -webkit-mask-image: var(--sm-ico-truck) !important; mask-image: var(--sm-ico-truck) !important; }
+ [data-sm-ico="link"]::before { -webkit-mask-image: var(--sm-ico-link) !important; mask-image: var(--sm-ico-link) !important; }
+ [data-sm-ico="clock"]::before { -webkit-mask-image: var(--sm-ico-clock) !important; mask-image: var(--sm-ico-clock) !important; }
+ [data-sm-ico="building"]::before { -webkit-mask-image: var(--sm-ico-building) !important; mask-image: var(--sm-ico-building) !important; }
+ [data-sm-ico="calendar"]::before { -webkit-mask-image: var(--sm-ico-calendar) !important; mask-image: var(--sm-ico-calendar) !important; }
+ [data-sm-ico="bank"]::before { -webkit-mask-image: var(--sm-ico-bank) !important; mask-image: var(--sm-ico-bank) !important; }
+ [data-sm-ico="percent"]::before { -webkit-mask-image: var(--sm-ico-percent) !important; mask-image: var(--sm-ico-percent) !important; }
+ [data-sm-ico="trend"]::before { -webkit-mask-image: var(--sm-ico-trend) !important; mask-image: var(--sm-ico-trend) !important; }
+ [data-sm-ico="currency"]::before { -webkit-mask-image: var(--sm-ico-currency) !important; mask-image: var(--sm-ico-currency) !important; }
+ [data-sm-ico="chart"]::before { -webkit-mask-image: var(--sm-ico-chart) !important; mask-image: var(--sm-ico-chart) !important; }
+ [data-sm-ico="box"]::before { -webkit-mask-image: var(--sm-ico-box) !important; mask-image: var(--sm-ico-box) !important; }
+ [data-sm-ico="qty"]::before { -webkit-mask-image: var(--sm-ico-qty) !important; mask-image: var(--sm-ico-qty) !important; }
+ [data-sm-ico="ruler"]::before { -webkit-mask-image: var(--sm-ico-ruler) !important; mask-image: var(--sm-ico-ruler) !important; }
+ [data-sm-ico="receipt"]::before { -webkit-mask-image: var(--sm-ico-receipt) !important; mask-image: var(--sm-ico-receipt) !important; }
+ [data-sm-ico="mail"]::before { -webkit-mask-image: var(--sm-ico-mail) !important; mask-image: var(--sm-ico-mail) !important; }
+ [data-sm-ico="phone"]::before { -webkit-mask-image: var(--sm-ico-phone) !important; mask-image: var(--sm-ico-phone) !important; }
+ [data-sm-ico="pin"]::before { -webkit-mask-image: var(--sm-ico-pin) !important; mask-image: var(--sm-ico-pin) !important; }
+ [data-sm-ico="check"]::before { -webkit-mask-image: var(--sm-ico-check) !important; mask-image: var(--sm-ico-check) !important; }
+ [data-sm-ico="text"]::before { -webkit-mask-image: var(--sm-ico-text) !important; mask-image: var(--sm-ico-text) !important; }
+ [data-sm-ico="card"]::before { -webkit-mask-image: var(--sm-ico-card) !important; mask-image: var(--sm-ico-card) !important; }
+}
+
+@supports (position-area: block-end) {
+ .sm-form-more-popover {
+  inset: auto;
+  margin: 6px 0 0 0;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+ }
+}
+
+@supports not (position-area: block-end) {
+ .sm-form-more-popover {
+  position: fixed;
+  inset: 112px 24px auto auto;
+  margin: 0;
+ }
+}

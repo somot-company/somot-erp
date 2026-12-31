@@ -24,5 +24,5 @@ body.somot-shell-active {
  .somot-user-profile-menu .is-logout:hover{background:rgba(173,31,37,.08);}
  .somot-profile-logout-icon{width:18px;text-align:center;flex:0 0 18px;}
  .o-mail-ImStatusDropdown .dropdown-item{border-radius:var(--sm-dropdown-inner-radius,10px) !important;padding:8px 10px;white-space:normal;}
- .o-mail-ImStatusDropdown .dropdown-item.active{background:rgba(55,53,47,.085);color:#009b0f;}
+ .o-mail-ImStatusDropdown .dropdown-item.active{background:rgba(55,53,47,.085);color:var(--sm-brand-green, #009B0F);}
 }

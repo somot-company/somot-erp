@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+ <t t-name="somot_purchase_workspace.PoWorkbenchProgress">
+  <!-- Mode 1: Fixed borderless 5-step progress pinned to far right of .oe_title -->
+  <div t-if="mode === 'steps'" class="sm-po-inline-prog" aria-label="Order progress">
+   <ol class="sm-po-hsteps">
+    <li t-foreach="viewData.journey" t-as="st" t-key="st.key"
+     t-att-class="'sm-po-hstep is-' + st.status + (state.activeStepKey === st.key ? ' is-inspected' : '')">
+     <button type="button" class="sm-po-hstep-btn" t-att-title="st.label + ' — ' + st.sub"
+      t-on-click="() =&gt; this.selectStep(st.key)">
+      <span class="sm-po-hstep-rail" aria-hidden="true">
+       <span t-if="!st_first" class="sm-po-hstep-line is-left"/>
+       <i class="sm-po-hstep-dot"/>
+       <span t-if="!st_last" class="sm-po-hstep-line is-right"/>
+      </span>
+      <span class="sm-po-hstep-lbl" t-esc="st.shortLabel"/>
+     </button>
+    </li>
+   </ol>
+  </div>
+
+  <!-- Mode 2: Single Documents popover pill + next-step CTA seated in the right side of the 54px Products card header -->
+  <div t-elif="mode === 'actions'" class="sm-po-inline-acts" aria-label="Related documents and next step">
+   <div t-if="linkedDocsCount &gt; 0" class="sm-po-docs-wrap">
+    <button type="button"
+     class="sm-po-docs-trigger"
+     t-att-popovertarget="docsPopoverId"
+     t-att-title="linkedDocsSummary">
+     <span class="sm-po-docs-ico" aria-hidden="true"/>
+     <span class="sm-po-docs-lbl">Documents</span>
+     <span class="sm-po-docs-count" t-esc="linkedDocsCount"/>
+     <span class="sm-po-docs-caret" aria-hidden="true">▾</span>
+    </button>
+    <div t-att-id="docsPopoverId" popover="auto" class="sm-po-docs-popover">
+     <div class="sm-po-docs-pop-head">
+      <span class="sm-po-docs-pop-title">Linked Documents</span>
+      <span class="sm-po-docs-pop-badge" t-esc="linkedDocsCount"/>
+     </div>
+     <div class="sm-po-docs-pop-body">
+      <div t-if="viewData.pickings.length" class="sm-po-docs-section">
+       <div class="sm-po-docs-sec-lbl">
+        Receipts (<t t-esc="viewData.pickings.length"/>)
+       </div>
+       <button t-foreach="viewData.pickings" t-as="pk" t-key="'pk-' + pk.id"
+        type="button" class="sm-po-doc-row"
+        t-on-click="() =&gt; this.openRelatedFromPopover('stock.picking', pk.id)">
+        <span class="sm-po-doc-row-ico is-receipt" aria-hidden="true"/>
+        <span class="sm-po-doc-row-main">
+         <strong class="sm-po-doc-row-name" t-esc="pk.name"/>
+         <span t-if="pk.dateDone or pk.scheduledDate" class="sm-po-doc-row-sub"
+          t-esc="pk.dateDone or pk.scheduledDate"/>
+        </span>
+        <span t-att-class="'sm-po-doc-status ' + pickingTone(pk.state)" t-esc="pk.stateLabel"/>
+       </button>
+      </div>
+      <div t-if="viewData.invoices.length" class="sm-po-docs-section">
+       <div class="sm-po-docs-sec-lbl">
+        Vendor Bills (<t t-esc="viewData.invoices.length"/>)
+       </div>
+       <button t-foreach="viewData.invoices" t-as="inv" t-key="'inv-' + inv.id"
+        type="button" class="sm-po-doc-row"
+        t-on-click="() =&gt; this.openRelatedFromPopover('account.move', inv.id)">
+        <span class="sm-po-doc-row-ico is-bill" aria-hidden="true"/>
+        <span class="sm-po-doc-row-main">
+         <strong class="sm-po-doc-row-name" t-esc="inv.name"/>
+         <span t-if="inv.invoiceDate" class="sm-po-doc-row-sub" t-esc="inv.invoiceDate"/>
+        </span>
+        <span t-att-class="'sm-po-doc-status ' + billTone(inv)" t-esc="inv.paymentLabel"/>
+       </button>
+      </div>
+     </div>
+    </div>
+   </div>
+   <button t-if="viewData.nextStep.actionType !== 'open_form' and viewData.nextStep.actionType !== 'save_new'"
+    type="button"
+    t-att-class="'sm-po-inline-cta' + (isPrimaryCta ? ' is-primary' : '')"
+    t-att-title="viewData.nextStep.note"
+    t-att-disabled="state.actionBusy"
+    t-on-click="() =&gt; this.runPrimary()">
+    <span t-esc="viewData.nextStep.actionLabel"/>
+    <span aria-hidden="true">→</span>
+   </button>
+  </div>
+ </t>
+</templates>

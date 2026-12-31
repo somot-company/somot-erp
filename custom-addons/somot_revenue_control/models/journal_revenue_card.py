@@ -1,5 +1,6 @@
 import calendar
 import json
+from itertools import chain
 from datetime import datetime, time, timedelta
 from dateutil.relativedelta import relativedelta
 import pytz
@@ -33,9 +34,47 @@ class RevenueOverviewCompany(models.Model):
             return dict(self.env.context,allowed_company_ids=[self.env.company.id]+[c.id for c in self.env.user.company_ids if c!=self.env.company])
         return dict(self.env.context)
 
+    @api.model
+    def _somot_revenue_overview_context(self, roots=None):
+        """Company context for the dedicated Revenue Overview workspace.
+
+        Never sudos financial records and strictly restricts allowed_company_ids
+        to self.env.user.company_ids. Mirrors CWH dashboard's company resolution
+        so opening Revenue Overview while CWH or HO is active in the sidebar
+        still displays the user's authorized restaurant branches.
+        """
+        authorized=self.env.user.company_ids
+        selected=self.env.companies
+        if roots is None:
+            heads=self.env['somot.treasury.route'].sudo().search([]).treasury_company_id
+            selected_non_cwh=(selected-heads).filtered(lambda c:not c._somot_is_cwh())
+            roots=selected_non_cwh or (authorized-heads).filtered(lambda c:not c._somot_is_cwh())
+        extra_ids=[c.id for c in (roots | authorized.filtered(lambda c:c in roots or c.root_id in roots)) if c in authorized]
+        allowed_ids=list(dict.fromkeys(extra_ids+[c.id for c in selected if c in authorized]))
+        if not allowed_ids:
+            return dict(self.env.context)
+        return dict(self.env.context,allowed_company_ids=allowed_ids)
+
+    @api.model
+    def _somot_revenue_overview_units(self):
+        # Routing metadata identifies HO; financial records are never sudoed.
+        self.env.companies  # Validate the caller's selected-company context.
+        heads=self.env['somot.treasury.route'].sudo().search([]).treasury_company_id
+        authorized=self.env.user.company_ids
+        selected_non_cwh=(self.env.companies-heads).filtered(lambda c:not c._somot_is_cwh())
+        roots=selected_non_cwh or (authorized-heads).filtered(lambda c:not c._somot_is_cwh())
+        if not roots:
+            return self.browse()
+        Company=self.with_context(self._somot_revenue_overview_context(roots=roots))
+        units=Company.search([('id','child_of',roots.ids),('id','not in',heads.ids)])
+        return units.filtered(lambda c:not c._somot_is_cwh() and (c in authorized or c.root_id in authorized))
+
     def _somot_require_overview_unit(self):
         self.ensure_one()
-        if not self.env.user.has_group('account.group_account_user') or self not in self._somot_overview_units():
+        if not self.env.user.has_group('account.group_account_user'):
+            raise AccessError(_('This revenue unit is outside the current company scope.'))
+        allowed=self._somot_overview_units() | self._somot_revenue_overview_units()
+        if self not in allowed:
             raise AccessError(_('This revenue unit is outside the current company scope.'))
 
     @api.model
@@ -132,17 +171,32 @@ class RevenueOverviewCompany(models.Model):
             values[key+'_display']=format_amount(self.env,values[key],self.currency_id) if not values.get('access_required') and key not in values['unavailable_metrics'] else '—'
         return values
 
-    def _somot_revenue_summary_values(self, exact_unit=False, date_from=None, date_to=None, include_daily=False):
+    def _somot_pending_dashboard_sources(self, start, end):
+        """Preview sales once per branch until management has confirmed the source."""
+        return self.env['somot.revenue.firebase.source'].search([
+            ('company_id', 'in', self.root_id.filtered(lambda c: c.somot_pnl_source == 'management').ids),
+            ('branch_id', 'in', self.ids),
+            ('date', '>=', start), ('date', '<=', end),
+            ('management_ids', 'not any', [('state', '=', 'confirmed')]),
+            '|', ('day_id', '=', False), ('day_id.is_sample', '=', False),
+        ])
+
+    def _somot_revenue_summary_values(self, exact_unit=False, date_from=None, date_to=None, include_daily=False, include_drafts=False):
         self._somot_require_overview_unit()
         start,today=self._somot_overview_dates(date_from,date_to)
         if self._somot_is_cwh():
             return self._somot_cwh_sales_values(start,today)
-        ctx=self._somot_overview_data_context()
+        ctx=self._somot_revenue_overview_context(roots=self.root_id) if self not in self._somot_overview_units() else self._somot_overview_data_context()
         domain=[('company_id','=',self.root_id.id),('date','>=',start),('date','<=',today)]
         if self.parent_id:domain.append(('branch_id','=',self.id))
         elif exact_unit:domain.append(('branch_id','in',[False,self.id]))
         records=self.env['somot.revenue.management'].with_context(ctx).search(domain+[('state','=','confirmed'),('day_id.is_sample','=',False)])
-        pending=self.env['somot.revenue.firebase.source'].with_context(ctx).search_count(domain+[('management_ids','not any',[('state','=','confirmed')])])
+        sources = self.env['somot.revenue.firebase.source'].with_context(ctx)
+        if include_drafts:
+            sources = self.with_context(ctx)._somot_pending_dashboard_sources(start, today)
+            pending = len(sources)
+        else:
+            pending = sources.search_count(domain+[('management_ids','not any',[('state','=','confirmed')])])
         posted=records.filtered(lambda r:r.day_id.account_move_id.state=='posted')
         expectations=self.env['somot.revenue.expectation'].with_context(ctx)
         for record in records:
@@ -154,26 +208,38 @@ class RevenueOverviewCompany(models.Model):
                  'expected':sum(records.mapped('expected_receipts')),'posted_net_sales':sum(posted.mapped('net_sales')),
                  'received':sum(expectations.mapped('accounting_received_amount')),
                  'needs_attention':len(records.filtered(lambda r:r.source_state in ('changed','missing')))}
+        if sources:
+            summary['count'] += len(sources)
+            summary['gross_sales'] += sum(sources.mapped('gross'))
+            summary['net_sales'] += sum(self.currency_id.round(s.gross - s.commission) for s in sources)
+            summary['marketing'] += sum(sources.mapped('marketing'))
+            summary['sales_expense'] += sum(sources.mapped('sales_expense'))
+            summary['expected'] += sum(sources.mapped('payout'))
+            summary['basis'] = f'Live · {pending} pending sales sources. Received amounts reflect reconciled receipts.'
         if include_daily:
             days={}
             channels_map={}
             deductions_map={}
-            for record in records:
+            for record in chain(records, sources):
+                confirmed = record._name == 'somot.revenue.management'
+                net_sales = record.net_sales if confirmed else self.currency_id.round(record.gross - record.commission)
+                expected = record.expected_receipts if confirmed else record.payout
+                classification = record.classification_json if confirmed else record.mapping_json
                 key=str(record.date)
                 day=days.setdefault(key,{'date':key,'gross_sales':0,'net_sales':0})
                 day['gross_sales']+=record.gross
-                day['net_sales']+=record.net_sales
+                day['net_sales']+=net_sales
                 ch=record.channel or 'other'
                 ch_row=channels_map.setdefault(ch,{'channel':ch,'gross_sales':0.0,'commission':0.0,'net_sales':0.0,'marketing':0.0,'sales_expense':0.0,'expected':0.0,'count':0})
                 ch_row['gross_sales']+=record.gross
                 ch_row['commission']+=record.commission
-                ch_row['net_sales']+=record.net_sales
+                ch_row['net_sales']+=net_sales
                 ch_row['marketing']+=record.marketing
                 ch_row['sales_expense']+=record.sales_expense
-                ch_row['expected']+=record.expected_receipts
+                ch_row['expected']+=expected
                 ch_row['count']+=1
                 try:
-                    cls_data=json.loads(record.classification_json or '{}')
+                    cls_data=json.loads(classification or '{}')
                 except (ValueError,TypeError):
                     cls_data={}
                 comps=cls_data.get('components') or []
@@ -203,19 +269,20 @@ class RevenueOverviewCompany(models.Model):
         return summary
 
     @api.model
-    def somot_overview_workspace(self, date_from=None, date_to=None):
+    def somot_overview_workspace(self, date_from=None, date_to=None, include_drafts=False):
         if not self.env.user.has_group('account.group_account_user'):
             raise AccessError(_('Accounting access is required.'))
         start,end=self._somot_overview_dates(date_from,date_to)
-        units=self._somot_overview_units().filtered(lambda c:not c._somot_is_cwh())
+        units=self._somot_revenue_overview_units()
+        rev_ctx=self._somot_revenue_overview_context()
         rows=[]
         for unit in units.sorted(lambda c:c.name):
-            values=unit._somot_revenue_summary_values(exact_unit=True,date_from=start,date_to=end,include_daily=True)
+            values=unit.with_context(rev_ctx)._somot_revenue_summary_values(exact_unit=True,date_from=start,date_to=end,include_daily=True,include_drafts=include_drafts)
             rows.append(dict(values,id=unit.id,name=unit.name,parent_path=unit.parent_path,is_restaurant_group=(not unit.parent_id and 'restaurant' in unit.name.lower()),currency_id=unit.currency_id.id,currency_name=unit.currency_id.name,is_cwh=False))
         return {'rows':rows,'period':str(start)+' - '+str(end),'dateFrom':str(start),'dateTo':str(end),'uiDemoAllowed':self.env.cr.dbname=='somot_uat_20261120'}
 
     def _somot_overview_pnl_context(self, unit_id=None):
-        units=self._somot_overview_units().filtered(lambda c:not c._somot_is_cwh())
+        units=self._somot_revenue_overview_units()
         if unit_id:
             chosen=units.filtered(lambda c:c.id==int(unit_id))
             if not chosen:
@@ -241,12 +308,12 @@ class RevenueOverviewCompany(models.Model):
         target_units=scope_units & valid_allowed
         if not target_units:
             return None,None,None
-        ctx=self._somot_overview_data_context()
+        ctx=self._somot_revenue_overview_context(roots=target_units)
         allowed_ids=list(dict.fromkeys(target_units.ids+valid_allowed.ids))
         return target_units,currency,dict(ctx,allowed_company_ids=allowed_ids)
 
     @api.model
-    def somot_overview_pnl(self, date_from=None, date_to=None, unit_id=None):
+    def somot_overview_pnl(self, date_from=None, date_to=None, unit_id=None, include_drafts=False):
         if not self.env.user.has_group('account.group_account_user'):
             return dict(available=False,uiDemoAllowed=self.env.cr.dbname=='somot_uat_20261120',reason='Accounting access is required.')
         start,end=self._somot_overview_dates(date_from,date_to)
@@ -260,9 +327,32 @@ class RevenueOverviewCompany(models.Model):
         prev_end=start-timedelta(days=1)
         Report=self.env['somot.pnl.report'].with_context(report_ctx)
         consolidate=len(target_units.root_id)>1
-        def extract(rep):
+        def extract(rep, trend=None):
             payload=json.loads(rep.totals_json or '{}')
             matrix=payload.get('matrix',{})
+            if include_drafts:
+                draft_costs,_=rep._dashboard_draft_costs(target_units)
+                sources = target_units.with_context(report_ctx)._somot_pending_dashboard_sources(rep.date_from, rep.date_to)
+                net_sales = matrix.setdefault('net_sales', {})
+                pending_net = 0.0
+                for source in sources:
+                    amount = currency.round(source.gross - source.commission)
+                    pending_net += amount
+                    if trend is not None:
+                        day = trend[str(source.date)]
+                        day['in_amount'] += amount
+                        day['has_data'] = True
+                    # Commission is already deducted from sales. Only the remaining fees go to OpEx.
+                    draft_costs['marketing'] += source.marketing
+                    draft_costs['sales_expense'] += source.sales_expense
+                net_sales['total'] = currency.round((net_sales.get('total') or 0) + pending_net)
+                for category,amount in draft_costs.items():
+                    row=matrix.setdefault(category,{})
+                    row['total']=(row.get('total') or 0)-amount
+                for key,categories in (('total_cogs',COGS),('total_opex',OPEX)):
+                    row=matrix.setdefault(key,{})
+                    row['total']=(row.get('total') or 0)-sum(draft_costs.get(code,0) for code in categories)
+                matrix.setdefault('ebit',{})['total']=(matrix.get('net_sales',{}).get('total') or 0)+matrix['total_cogs']['total']+matrix['total_opex']['total']
             net=matrix.get('net_sales',{}).get('total')
             raw_cogs=matrix.get('total_cogs',{}).get('total')
             raw_opex=matrix.get('total_opex',{}).get('total')
@@ -275,11 +365,11 @@ class RevenueOverviewCompany(models.Model):
             with self.env.cr.savepoint():
                 report=Report.create({'date_from':start,'date_to':end,'company_ids':[(6,0,target_units.ids)],'consolidate':consolidate})
                 report.action_generate()
-                payload,matrix,cur=extract(report)
+                trend={str(start+timedelta(days=i)):dict(date=str(start+timedelta(days=i)),in_amount=0.0,out_amount=0.0,has_data=False) for i in range(days)}
+                payload,matrix,cur=extract(report, trend)
                 prev_report=Report.create({'date_from':prev_start,'date_to':prev_end,'company_ids':[(6,0,target_units.ids)],'consolidate':consolidate})
                 prev_report.action_generate()
                 _,_,prior=extract(prev_report)
-                trend={str(start+timedelta(days=i)):dict(date=str(start+timedelta(days=i)),in_amount=0.0,out_amount=0.0,has_data=False) for i in range(days)}
                 for line in report.line_ids.filtered(lambda l:l.category in ('sales','deductions')):
                     when=line.move_line_id.date or line.management_id.date
                     if when and str(when) in trend:
@@ -331,13 +421,13 @@ class RevenueOverviewCompany(models.Model):
             row['share']=round(abs(row['amount'])/abs(opex_val)*100,1) if opex_val else 0
         expenses.sort(key=lambda row:abs(row['amount']),reverse=True)
         issues=payload.get('issues',[])
-        provisional=bool(issues or cur['ebit'] is None)
+        provisional=bool(include_drafts or issues or cur['ebit'] is None)
         net_val=cur['net_sales']
         ebit_val=cur['ebit']
         exp_val=cur['total_expenses']
         margin=round(ebit_val/net_val*100,1) if (ebit_val is not None and net_val) else None
         ratio=round(exp_val/net_val*100,1) if (exp_val is not None and net_val) else None
-        note='Provisional · inventory closing pending' if ebit_val is None else ('Provisional · review required' if provisional else 'Company P&L · selected period')
+        note='Live · includes pending sales and draft bills' if include_drafts else 'Provisional · inventory closing pending' if ebit_val is None else ('Provisional · review required' if provisional else 'Company P&L · selected period')
         return dict(
             available=True,
             uiDemoAllowed=self.env.cr.dbname=='somot_uat_20261120',
@@ -384,12 +474,14 @@ class RevenueOverviewCompany(models.Model):
     def somot_overview_open(self, unit_ids, report=False, date_from=None, date_to=None):
         start,end=self._somot_overview_dates(date_from,date_to)
         units=self.browse(unit_ids).exists()
-        if not units or units-self._somot_overview_units():
+        allowed=self._somot_overview_units() | self._somot_revenue_overview_units()
+        if not units or units-allowed:
             raise AccessError(_('This revenue unit is outside the current company scope.'))
         for unit in units:unit._somot_require_overview_unit()
         if len(units)==1 and units._somot_is_cwh():
             return {'type':'ir.actions.act_window','name':'CWH Posted Sales Invoices / Credit Notes','res_model':'account.move','view_mode':'list,form','views':[(False,'list'),(False,'form')],'domain':units._somot_cwh_invoice_domain(start,end),'context':dict(self._somot_overview_data_context(),default_move_type='out_invoice'),'target':'current'}
         action=(units[0].action_somot_revenue_report() if report else units[0].action_somot_daily_revenue())
+        action['context']=self._somot_revenue_overview_context(roots=units.root_id)
         action['domain']=[d for d in action['domain'] if not isinstance(d,(tuple,list)) or d[0] not in ('company_id','branch_id','date')]
         action['domain'] += [('date','>=',str(start)),('date','<=',str(end))]
         scope=['|']*(len(units)-1)

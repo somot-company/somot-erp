@@ -2,50 +2,294 @@
   <t t-name="somot_petty_cash.WorksheetForm" t-inherit="web.FormView" t-inherit-mode="primary">
     <xpath expr="//t[@t-set-slot='control-panel-create-button']" position="replace">
       <t t-set-slot="control-panel-create-button">
-        <div class="somot-petty-toolbar d-flex align-items-center gap-2 flex-wrap">
-          <t t-if="['draft','returned'].includes(model.root.data.state)">
-            <ViewButton record="model.root" string="'Save Draft'" className="'btn btn-secondary'" clickParams="{type:'object',name:'action_save_draft'}"/>
-            <ViewButton record="model.root" string="'Submit Batch'" className="'btn btn-primary'" clickParams="{type:'object',name:'action_submit'}"/>
+        <div class="somot-petty-toolbar sm-pw-toolbar d-flex align-items-center gap-2 flex-wrap">
+          <t t-if="wsCanEdit">
+            <ViewButton record="model.root" string="'Save Draft'" className="'btn btn-secondary sm-pw-btn-sec'" clickParams="{type:'object',name:'action_save_draft'}"/>
+            <ViewButton record="model.root" string="'Submit Batch'" className="'btn btn-primary sm-pw-btn-primary'" clickParams="{type:'object',name:'action_submit'}"/>
           </t>
-          <ViewButton record="model.root" string="'New Worksheet'" className="'btn btn-secondary'" clickParams="{type:'object',name:'action_new_worksheet'}"/>
-          <ViewButton record="model.root" string="'Batch History'" className="'btn btn-secondary'" clickParams="{type:'object',name:'action_batch_history'}"/>
-          <ViewButton record="model.root" string="'My Tasks'" className="'btn btn-secondary'" clickParams="{type:'object',name:'action_open_my_tasks'}"/>
+          <div class="sm-pw-more-wrap">
+            <button type="button" class="sm-pw-more-btn" t-att-popovertarget="wsMorePopoverId" popovertargetaction="toggle" aria-label="More worksheet actions" title="More actions">
+              <span aria-hidden="true">&#8226;&#8226;&#8226;</span>
+            </button>
+            <div t-att-id="wsMorePopoverId" popover="auto" class="sm-pw-popover" role="menu" aria-label="Worksheet actions">
+              <div class="sm-pw-popover-section">
+                <div class="sm-pw-popover-title">WORKSHEET</div>
+                <div t-on-click="() =&gt; this.wsClosePopover(this.wsMorePopoverId)">
+                  <ViewButton record="model.root" string="'New Worksheet'" className="'sm-pw-popover-item'" clickParams="{type:'object',name:'action_new_worksheet'}"/>
+                </div>
+                <div t-on-click="() =&gt; this.wsClosePopover(this.wsMorePopoverId)">
+                  <ViewButton record="model.root" string="'Batch History'" className="'sm-pw-popover-item'" clickParams="{type:'object',name:'action_batch_history'}"/>
+                </div>
+                <div t-on-click="() =&gt; this.wsClosePopover(this.wsMorePopoverId)">
+                  <ViewButton record="model.root" string="'My Tasks'" className="'sm-pw-popover-item'" clickParams="{type:'object',name:'action_open_my_tasks'}"/>
+                </div>
+              </div>
+              <div class="sm-pw-popover-section">
+                <div class="sm-pw-popover-title">VIEW</div>
+                <button type="button" class="sm-pw-popover-item" role="menuitem" t-on-click="wsToggleCollapsed">
+                  <span t-esc="wsUi.collapsed ? 'Show Summary Panel' : 'Hide Summary Panel'"/>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </t>
     </xpath>
-    <xpath expr="//Layout/t[@t-component='props.Renderer']" position="after">
-      <aside t-if="previewFile" class="somot-receipt-preview" aria-label="Receipt preview">
-        <div class="somot-receipt-preview-header">
-          <i class="fa fa-file-text-o" aria-hidden="true"/>
-          <span class="somot-receipt-filename" t-att-title="previewFile.name" t-esc="previewFile.name"/>
-          <div class="somot-receipt-navigation" t-if="receiptPreview.files.length &gt; 1">
-            <button type="button" class="btn btn-link" title="Previous receipt" t-att-disabled="receiptPreview.index === 0" t-on-click="previousReceipt">
-              <i class="fa fa-chevron-left"/>
+    <xpath expr="//Layout/t[@t-component='props.Renderer']" position="replace">
+      <!-- HERO BAR (Col 1, Row 1): [Icon + Worksheet Title / Batch Code] + [4-Step Progress] -->
+      <div class="sm-pw-hero-bar">
+        <div class="sm-doc-identity is-stacked" data-doc-kind="petty">
+          <span class="sm-doc-ico" aria-hidden="true"/>
+          <div class="sm-doc-stack">
+            <span class="sm-doc-label" t-esc="wsDocTitle"/>
+            <div class="sm-doc-code">
+              <h1 class="sm-pw-record-title" t-esc="wsBatchName"/>
+            </div>
+          </div>
+        </div>
+        <ol class="sm-pw-progress" aria-label="Worksheet progress">
+          <li t-foreach="wsProgressSteps" t-as="step" t-key="step.key" class="sm-pw-step" t-att-class="'is-' + step.status">
+            <span class="sm-pw-step-dot" aria-hidden="true"/>
+            <span class="sm-pw-step-label" t-esc="step.label"/>
+          </li>
+        </ol>
+      </div>
+
+      <!-- LEFT LUMA CARD (Col 1, Row 2): EXPENSE LINES WORKSPACE -->
+      <section class="sm-pw-card sm-pw-table-card" aria-label="Petty cash expenses">
+        <div class="sm-pw-card-head">
+          <nav class="sm-pw-tabs" aria-label="Worksheet sections">
+            <button type="button" class="sm-pw-tab" t-att-class="{'is-active': wsEffectiveLeftTab === 'expenses'}" t-on-click="() =&gt; this.wsSetLeftTab('expenses')">
+              <span>Petty Cash</span>
+              <span class="sm-pw-tab-cnt" t-esc="wsLinesSummary.count"/>
             </button>
-            <span>
-              <t t-esc="receiptPreview.index + 1"/> / <t t-esc="receiptPreview.files.length"/>
+            <button t-if="wsHasCwhPurchases" type="button" class="sm-pw-tab" t-att-class="{'is-active': wsEffectiveLeftTab === 'purchases'}" t-on-click="() =&gt; this.wsSetLeftTab('purchases')">
+              <span>Custodian POs</span>
+            </button>
+            <button t-if="wsHasCwhTransfers" type="button" class="sm-pw-tab" t-att-class="{'is-active': wsEffectiveLeftTab === 'transfers'}" t-on-click="() =&gt; this.wsSetLeftTab('transfers')">
+              <span>Transfers</span>
+            </button>
+          </nav>
+
+          <div class="sm-pw-card-head-tools">
+            <span t-if="wsLinesSummary.missingReceipts &gt; 0" class="sm-pw-missing-pill" title="Lines without an attached receipt or No receipt confirmation">
+              <i class="sm-cash-icon sm-warning" aria-hidden="true"/>
+              <span><t t-esc="wsLinesSummary.missingReceipts"/> missing receipt</span>
             </span>
-            <button type="button" class="btn btn-link" title="Next receipt" t-att-disabled="receiptPreview.index === receiptPreview.files.length - 1" t-on-click="nextReceipt">
-              <i class="fa fa-chevron-right"/>
+            <button t-if="wsCanEdit" type="button" class="sm-pw-add-btn" t-on-click="wsTriggerAddExpense">
+              <i class="sm-cash-icon sm-add" aria-hidden="true"/>
+              <span>Add Expense</span>
             </button>
           </div>
-          <button type="button" class="btn btn-link" title="Close preview (Esc)" aria-label="Close receipt preview" t-on-click="closeReceiptPreview">
-            <i class="fa fa-times"/>
-          </button>
         </div>
-        <div class="somot-receipt-preview-body">
-          <img t-if="previewIsImage" t-att-src="previewURL" t-att-alt="previewFile.name"/>
-          <iframe t-elif="previewIsPDF" t-att-src="pdfPreviewURL" title="PDF receipt preview"/>
-          <div t-else="" class="p-4 text-center">Preview is available for images and PDF files.<br/>
-            <a t-att-href="previewURL" target="_blank" rel="noopener">Open file</a>
+
+        <div class="sm-pw-card-inner sm-pw-table-inner">
+          <div class="sm-pw-renderer-scroll">
+            <t t-component="props.Renderer" record="model.root" Compiler="props.Compiler" readonly="props.readonly" archInfo="archInfo" translateAlert="translateAlert" onNotebookPageChange.bind="onNotebookPageChange" activeNotebookPages="props.state and props.state.activeNotebookPages"/>
+          </div>
+
+          <footer class="sm-pw-table-footer">
+            <div class="sm-pw-footer-note">
+              <t t-if="wsCanEdit">Click Add Expense or double-click a row to edit · Purchases with VAT must use Vendor Bills</t>
+              <t t-else="">Read-only batch · Click Receipt on any row to inspect attached proof on the right</t>
+            </div>
+            <div class="sm-pw-footer-totals">
+              <span class="sm-pw-total-item">Lines: <strong t-esc="wsLinesSummary.count"/></span>
+              <span class="sm-pw-total-item">Batch Total: <strong class="is-accent" t-esc="wsFmtMoney(wsLinesSummary.total)"/></span>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <!-- RIGHT LUMA CARD (Col 2, Row 1–2): WORKSHEET SUMMARY / RECEIPT PREVIEW INSPECTOR -->
+      <aside t-if="!wsUi.collapsed" class="sm-pw-card sm-pw-inspector" aria-label="Worksheet summary and receipt preview">
+        <div class="sm-pw-card-head">
+          <div class="sm-pw-picker-wrap">
+            <button type="button" class="sm-pw-panel-picker" t-att-popovertarget="wsPanelMenuId" popovertargetaction="toggle" t-att-data-panel="wsUi.rightTab">
+              <span class="sm-pw-panel-ico" aria-hidden="true"/>
+              <span t-esc="wsUi.rightTab === 'preview' ? 'Receipt Preview' : 'Worksheet Summary'"/>
+              <span class="sm-pw-panel-chev" aria-hidden="true"/>
+            </button>
+            <div t-att-id="wsPanelMenuId" popover="auto" class="sm-pw-panel-menu" role="menu">
+              <button type="button" class="sm-pw-panel-opt" t-att-class="{'is-active': wsUi.rightTab === 'summary'}" data-panel="summary" t-on-click="() =&gt; this.wsSetRightTab('summary')">
+                <span class="sm-pw-panel-ico" aria-hidden="true"/>
+                <span class="sm-pw-panel-opt-lbl">Worksheet Summary</span>
+                <span class="sm-pw-panel-opt-chk" aria-hidden="true"/>
+              </button>
+              <button type="button" class="sm-pw-panel-opt" t-att-class="{'is-active': wsUi.rightTab === 'preview'}" data-panel="preview" t-on-click="() =&gt; this.wsSetRightTab('preview')">
+                <span class="sm-pw-panel-ico" aria-hidden="true"/>
+                <span class="sm-pw-panel-opt-lbl">Receipt Preview</span>
+                <span class="sm-pw-panel-opt-chk" aria-hidden="true"/>
+              </button>
+            </div>
+          </div>
+
+          <div class="sm-pw-card-head-right">
+            <div t-if="wsUi.rightTab === 'preview' and receiptPreview.files.length &gt; 1" class="sm-pw-pager" role="navigation" aria-label="Receipt pages">
+              <button type="button" class="sm-pw-pager-btn" title="Previous receipt" t-att-disabled="receiptPreview.index === 0" t-on-click="previousReceipt">&#8249;</button>
+              <span class="sm-pw-pager-num"><t t-esc="receiptPreview.index + 1"/> / <t t-esc="receiptPreview.files.length"/></span>
+              <button type="button" class="sm-pw-pager-btn" title="Next receipt" t-att-disabled="receiptPreview.index === receiptPreview.files.length - 1" t-on-click="nextReceipt">&#8250;</button>
+            </div>
+            <span t-else="" class="sm-pw-status-pill" t-att-class="'is-' + wsStatusMeta.tone" t-esc="wsStatusMeta.label"/>
+          </div>
+        </div>
+
+        <!-- PANEL A: WORKSHEET SUMMARY -->
+        <div t-if="wsUi.rightTab === 'summary'" class="sm-pw-card-inner sm-pw-summary-body">
+          <!-- Hero Metric: Cash on Hand -->
+          <div class="sm-pw-hero-metric">
+            <span class="sm-pw-metric-label">
+              <span class="sm-pw-ico" data-sm-ico="wallet" aria-hidden="true"/>
+              <span>Cash on Hand</span>
+            </span>
+            <strong class="sm-pw-metric-val is-brand" t-esc="wsFmtMoney(wsRootData.fund_cash_available)"/>
+          </div>
+
+          <!-- 2x2 Mini KPI Grid -->
+          <div class="sm-pw-kpi-grid">
+            <div class="sm-pw-kpi-tile">
+              <span class="sm-pw-kpi-label">
+                <span class="sm-pw-ico" data-sm-ico="receipt" aria-hidden="true"/>
+                <span>To Submit</span>
+              </span>
+              <strong class="sm-pw-kpi-val" t-esc="wsFmtMoney(wsRootData.sheet_to_submit)"/>
+              <span class="sm-pw-kpi-sub">Current draft</span>
+            </div>
+            <div class="sm-pw-kpi-tile">
+              <span class="sm-pw-kpi-label">
+                <span class="sm-pw-ico" data-sm-ico="clock" aria-hidden="true"/>
+                <span>Waiting Approval</span>
+              </span>
+              <strong class="sm-pw-kpi-val" t-esc="wsFmtMoney(wsRootData.sheet_waiting_approval)"/>
+              <span class="sm-pw-kpi-sub">In treasury review</span>
+            </div>
+            <div class="sm-pw-kpi-tile">
+              <span class="sm-pw-kpi-label">
+                <span class="sm-pw-ico" data-sm-ico="refresh" aria-hidden="true"/>
+                <span>Waiting Replenish</span>
+              </span>
+              <strong class="sm-pw-kpi-val" t-esc="wsFmtMoney(wsRootData.sheet_waiting_replenishment)"/>
+              <span class="sm-pw-kpi-sub">Approved balance</span>
+            </div>
+            <div class="sm-pw-kpi-tile">
+              <span class="sm-pw-kpi-label">
+                <span class="sm-pw-ico" data-sm-ico="preview" aria-hidden="true"/>
+                <span>Receipts</span>
+              </span>
+              <strong class="sm-pw-kpi-val" t-att-class="{'is-warn': wsLinesSummary.missingReceipts &gt; 0}">
+                <t t-esc="wsLinesSummary.attachedCount"/> / <t t-esc="wsLinesSummary.count"/>
+              </strong>
+              <span class="sm-pw-kpi-sub" t-esc="wsLinesSummary.missingReceipts &gt; 0 ? (wsLinesSummary.missingReceipts + ' missing proof') : 'All accounted'"/>
+            </div>
+          </div>
+
+          <!-- Context Readonly Fields -->
+          <div class="sm-pw-field-stack">
+            <div class="sm-pw-field">
+              <span class="sm-pw-field-label">
+                <span class="sm-pw-ico" data-sm-ico="building" aria-hidden="true"/>
+                <span>Branch</span>
+              </span>
+              <div class="sm-pw-readonly" t-att-title="wsBranchName" t-esc="wsBranchName"/>
+            </div>
+            <div class="sm-pw-two-up">
+              <div class="sm-pw-field">
+                <span class="sm-pw-field-label">
+                  <span class="sm-pw-ico" data-sm-ico="currency" aria-hidden="true"/>
+                  <span>Petty Fund</span>
+                </span>
+                <div class="sm-pw-readonly" t-att-title="wsFundName" t-esc="wsFundName"/>
+              </div>
+              <div class="sm-pw-field">
+                <span class="sm-pw-field-label">
+                  <span class="sm-pw-ico" data-sm-ico="user" aria-hidden="true"/>
+                  <span>Custodian</span>
+                </span>
+                <div class="sm-pw-readonly" t-att-title="wsCustodianName" t-esc="wsCustodianName"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contextual Warnings -->
+          <div t-if="wsRootData.return_instructions and wsCanEdit" class="sm-pw-callout is-warning">
+            <strong>Correction Required</strong>
+            <span t-esc="wsRootData.return_instructions"/>
+          </div>
+          <div t-if="wsRootData.receipt_duplicate_warning" class="sm-pw-callout is-warning">
+            <strong>Shared Receipt Image</strong>
+            <span>A receipt image is shared with other lines. Treasury will verify before approval.</span>
+          </div>
+          <div t-if="wsRootData.cwh_bank_mode and !wsRootData.cwh_opening_recorded" class="sm-pw-callout is-warning">
+            <strong>Opening Cash Pending</strong>
+            <span>Confirm the custodian opening balance in Branch Funds before submitting fund-paid expenses.</span>
+          </div>
+
+          <!-- CWH Bank Settlement Summary (only in CWH bank mode) -->
+          <div t-if="wsRootData.cwh_bank_mode" class="sm-pw-cwh-card">
+            <div class="sm-pw-cwh-head">
+              <span class="sm-pw-cwh-title">
+                <span class="sm-pw-ico" data-sm-ico="bank" aria-hidden="true"/>
+                <span>CWH Bank Settlement</span>
+              </span>
+              <span class="sm-pw-status-pill is-neutral" t-esc="wsCwhStageLabel"/>
+            </div>
+            <div class="sm-pw-cwh-rows">
+              <div class="sm-pw-cwh-row">
+                <span class="sm-pw-cwh-row-lbl">
+                  <span class="sm-pw-ico" data-sm-ico="currency" aria-hidden="true"/>
+                  <span>Fund Replenishment</span>
+                </span>
+                <strong t-esc="wsFmtMoney(wsRootData.amount)"/>
+              </div>
+              <div class="sm-pw-cwh-row">
+                <span class="sm-pw-cwh-row-lbl">
+                  <span class="sm-pw-ico" data-sm-ico="user" aria-hidden="true"/>
+                  <span>Employee Reimbursements</span>
+                </span>
+                <strong t-esc="wsFmtMoney(wsRootData.cwh_employee_due)"/>
+              </div>
+            </div>
+            <div class="sm-pw-cwh-actions" t-if="(wsUi.isTreasurer and wsState === 'approved' and wsRootData.cwh_has_pending) or wsRootData.cwh_can_receive">
+              <ViewButton t-if="wsUi.isTreasurer and wsState === 'approved' and wsRootData.cwh_has_pending"
+                          record="model.root" string="'Record Actual HO Transfers'"
+                          className="'btn btn-primary sm-pw-btn-primary w-100'"
+                          clickParams="{type:'object',name:'action_record_cwh_transfers',confirm:'Record transfers already made outside Odoo? This does not send bank payments.'}"/>
+              <ViewButton t-if="wsRootData.cwh_can_receive"
+                          record="model.root" string="'Confirm Fund Received'"
+                          className="'btn btn-secondary sm-pw-btn-sec w-100'"
+                          clickParams="{type:'object',name:'action_receive_cwh_fund',confirm:'Confirm the replenishment cash is actually held in the CWH fund?'}"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL B: RECEIPT PREVIEW -->
+        <div t-else="" class="sm-pw-card-inner sm-pw-preview-body">
+          <div t-if="previewFile" class="sm-pw-preview-meta">
+            <div class="sm-pw-preview-meta-copy">
+              <strong t-att-title="previewHeading" t-esc="previewHeading"/>
+              <span t-if="receiptPreview.lineMeta" t-esc="receiptPreview.lineMeta"/>
+            </div>
+            <button type="button" class="sm-pw-back-btn" t-on-click="closeReceiptPreview">Summary</button>
+          </div>
+          <div class="sm-pw-preview-stage">
+            <t t-if="previewFile">
+              <img t-if="previewIsImage" t-att-src="previewURL" t-att-alt="previewFile.name"/>
+              <iframe t-elif="previewIsPDF" t-att-src="pdfPreviewURL" title="PDF receipt preview"/>
+              <div t-else="" class="sm-pw-preview-empty">
+                <strong>Preview unavailable for this file type</strong>
+                <a t-att-href="previewURL" target="_blank" rel="noopener">Open file in new tab</a>
+              </div>
+            </t>
+            <div t-else="" class="sm-pw-preview-empty">
+              <i class="sm-cash-icon sm-attach" aria-hidden="true"/>
+              <strong>No receipt selected</strong>
+              <span>Click the Receipt pill on any expense row to inspect its proof right here.</span>
+            </div>
           </div>
         </div>
       </aside>
     </xpath>
-  <xpath expr="//Layout" position="inside">
-<t t-set-slot="control-panel-always-buttons"><button t-if="somotWorkspaceFormEligible" type="button" class="btn btn-light somot-workspace-back" t-on-click="somotBackFromWorkspace" title="Back" aria-label="Back"><i class="fa fa-arrow-left"/></button></t>
-<t t-set-slot="control-panel-navigation-additional"><div t-if="somotWorkspaceFormEligible" class="somot-workspace-navigation d-flex align-items-center gap-1"><button type="button" class="btn btn-light" t-on-click="somotToggleFormWorkspace" t-att-title="somotFormWorkspace.expanded ? 'Restore page layout' : 'Expand workspace'" t-att-aria-expanded="somotFormWorkspace.expanded" aria-label="Toggle workspace size"><i t-att-class="somotFormWorkspace.expanded ? 'fa fa-window-restore' : 'fa fa-expand'"/></button><button type="button" class="btn btn-light" t-on-click="somotBackFromWorkspace" title="Close workspace" aria-label="Close workspace"><i class="fa fa-times"/></button></div></t>
-</xpath></t>
+  </t>
   <t t-name="somot_petty_cash.CompactReceipts">
     <div class="somot-compact-receipts" t-on-click.stop="">
       <t t-if="files.length">
@@ -210,8 +454,5 @@
         </div>
       </aside>
     </xpath>
-  <xpath expr="//Layout" position="inside">
-<t t-set-slot="control-panel-always-buttons"><button t-if="somotWorkspaceFormEligible" type="button" class="btn btn-light somot-workspace-back" t-on-click="somotBackFromWorkspace" title="Back" aria-label="Back"><i class="fa fa-arrow-left"/></button></t>
-<t t-set-slot="control-panel-navigation-additional"><div t-if="somotWorkspaceFormEligible" class="somot-workspace-navigation d-flex align-items-center gap-1"><button type="button" class="btn btn-light" t-on-click="somotToggleFormWorkspace" t-att-title="somotFormWorkspace.expanded ? 'Restore page layout' : 'Expand workspace'" t-att-aria-expanded="somotFormWorkspace.expanded" aria-label="Toggle workspace size"><i t-att-class="somotFormWorkspace.expanded ? 'fa fa-window-restore' : 'fa fa-expand'"/></button><button type="button" class="btn btn-light" t-on-click="somotBackFromWorkspace" title="Close workspace" aria-label="Close workspace"><i class="fa fa-times"/></button></div></t>
-</xpath></t>
+  </t>
 </templates>

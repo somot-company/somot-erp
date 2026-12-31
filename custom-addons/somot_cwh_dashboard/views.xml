@@ -1,8 +1,8 @@
 <odoo>
-<record id="action_cwh_sales" model="ir.actions.client"><field name="name">Central Ware House</field><field name="tag">somot_cwh_dashboard.overview</field><field name="path" eval="False"/></record>
-<record id="spreadsheet_dashboard.ir_actions_dashboard_action" model="ir.actions.client"><field name="name">Central Ware House</field><field name="tag">somot_cwh_dashboard.overview</field><field name="path">cwh-sales</field></record>
+<record id="action_cwh_sales" model="ir.actions.client"><field name="name">Central Warehouse</field><field name="tag">somot_cwh_dashboard.overview</field><field name="path" eval="False"/></record>
+<record id="spreadsheet_dashboard.ir_actions_dashboard_action" model="ir.actions.client"><field name="name">Central Warehouse</field><field name="tag">somot_cwh_dashboard.overview</field><field name="path">cwh-sales</field></record>
 <record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" model="ir.ui.menu"><field name="action" eval="False"/></record>
-<record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_dashboard" model="ir.ui.menu"><field name="name">Central Ware House</field><field name="action" ref="spreadsheet_dashboard.ir_actions_dashboard_action"/></record>
+<record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_dashboard" model="ir.ui.menu"><field name="name">Central Warehouse</field><field name="action" ref="spreadsheet_dashboard.ir_actions_dashboard_action"/></record>
 <record id="action_warehouse_metrics" model="ir.actions.client">
  <field name="name">Warehouse Metrics</field><field name="tag">somot_cwh_dashboard.warehouse_metrics</field>
  <field name="path">warehouse-metrics</field>

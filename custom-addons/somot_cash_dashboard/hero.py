@@ -23,94 +23,97 @@ class FinanceHero(models.Model):
         if not self.env.su and not self.env.user.has_group('account.group_account_user'):
             return dict(response, reason='Full accounting access is required to view the financial overview.')
         # Same accounting, source policy, analytic allocation, inventory and
-        # consolidation rules as Company P&L. Only transient report records are made.
+        # consolidation rules as Company P&L, computed in-memory (no DB inserts).
         Report = self.env['somot.pnl.report']
         try:
-            with self.env.cr.savepoint():
-                report = Report.create({'date_from':start,'date_to':end,'company_ids':[(6,0,chosen.ids)],'consolidate':True})
-                report.action_generate()
-                payload = json.loads(report.totals_json)
-                matrix = payload['matrix']; scope = [int(k) for k in payload['units']]
-                source_domain = [('branch_id','in',scope),('date','>=',start),('date','<=',end)]
-                Source = self.env['somot.revenue.firebase.source']
-                pending = Source.search_count(source_domain+[('management_ids','not any',[('state','=','confirmed')])])
-                confirmed = self.env['somot.revenue.management'].search_count(source_domain+[('state','=','confirmed'),('day_id.is_sample','=',False)])
-                draft_domain = [('company_id','in',scope),('move_type','in',['in_invoice','in_refund']),('state','=','draft'),('date','>=',start),('date','<=',end)]
-                drafts = self.env['account.move'].search_count(draft_domain)
-                cogs=matrix['total_cogs']['total'];opex=matrix['total_opex']['total'];net=matrix['net_sales']['total'];profit=matrix['ebit']['total']
-                costs = -(cogs+opex) if cogs is not None and opex is not None else None
-                activity = bool(report.line_ids)
-                issues = payload.get('issues',[])
-                provisional = bool(issues or drafts or pending)
-                currency = report.currency_id
-                def fmt(value):
-                    return currency.format(value) if value is not None and activity else None
-                labor_tot = matrix.get('labor',{}).get('total')
-                cogs_abs = max(0.0, -(cogs or 0.0))
-                labor_abs = max(0.0, -(labor_tot or 0.0))
-                opex_abs = max(0.0, -(opex or 0.0))
-                oper_ex_labor = max(0.0, opex_abs - labor_abs)
-                def ratio(val, base):
-                    return round(val / base * 100.0, 1) if (val is not None and base and abs(base) > 0.01) else None
-                health = {
-                    'available': bool(activity and net and abs(net) > 0.01),
-                    'cogs_pct': ratio(cogs_abs, net), 'cogs_display': fmt(cogs_abs),
-                    'labor_pct': ratio(labor_abs, net), 'labor_display': fmt(labor_abs),
-                    'operating_pct': ratio(oper_ex_labor, net), 'operating_display': fmt(oper_ex_labor),
-                    'income_pct': ratio(profit, net), 'income_display': fmt(profit),
-                }
-                branch_heatmap = []
-                scope_companies = self.env['res.company'].browse(scope).exists()
-                def is_cwh_unit(comp):
-                    nm = (comp.name or '').lower()
-                    return 'warehouse' in nm or 'cwh' in nm
-                def is_ho_unit(comp):
-                    nm = (comp.name or '').lower()
-                    return 'head office' in nm or nm.strip() in ('so mot', 'ho', 'so mot ho')
-                op_units = [c for c in scope_companies if not is_ho_unit(c) and (is_cwh_unit(c) or not c.child_ids)]
-                op_units.sort(key=lambda c: (1 if is_cwh_unit(c) else 0, c.id))
-                for comp in op_units:
-                    uk = str(comp.id)
-                    u_net = matrix['net_sales'].get(uk)
-                    u_cogs_raw = matrix['total_cogs'].get(uk)
-                    u_labor_raw = matrix.get('labor',{}).get(uk)
-                    u_opex_raw = matrix['total_opex'].get(uk)
-                    u_ebit = matrix['ebit'].get(uk)
-                    u_cogs = max(0.0, -(u_cogs_raw or 0.0)) if u_cogs_raw is not None else None
-                    u_labor = max(0.0, -(u_labor_raw or 0.0)) if u_labor_raw is not None else None
-                    u_opex_tot = max(0.0, -(u_opex_raw or 0.0)) if u_opex_raw is not None else None
-                    u_oper = max(0.0, u_opex_tot - (u_labor or 0.0)) if u_opex_tot is not None else None
-                    u_has_sales = bool(u_net and abs(u_net) > 0.01)
-                    cwh_flag = is_cwh_unit(comp)
-                    short_name = 'Central Warehouse' if cwh_flag else (comp.name or '').replace('So Mot — ', '').replace('So Mot - ', '')
-                    branch_heatmap.append({
-                        'id': comp.id,
-                        'name': short_name,
-                        'is_cwh': cwh_flag,
-                        'tag': 'CWH' if cwh_flag else 'Restaurant',
-                        'net_sales': u_net or 0.0,
-                        'net_sales_display': currency.format(u_net or 0.0) if u_has_sales else '—',
-                        'cogs_pct': ratio(u_cogs, u_net) if u_has_sales else None,
-                        'labor_pct': ratio(u_labor, u_net) if u_has_sales else None,
-                        'operating_pct': ratio(u_oper, u_net) if u_has_sales else None,
-                        'margin_pct': ratio(u_ebit, u_net) if u_has_sales else None,
-                        'cogs_display': currency.format(u_cogs) if (u_has_sales and u_cogs is not None) else '—',
-                        'labor_display': currency.format(u_labor) if (u_has_sales and u_labor is not None) else '—',
-                        'operating_display': currency.format(u_oper) if (u_has_sales and u_oper is not None) else '—',
-                        'ebit_display': currency.format(u_ebit) if (u_has_sales and u_ebit is not None) else '—',
-                    })
-                response.update({'available':True,'report_id':report.id,'scope_ids':scope,'currency':currency.name,'activity':activity,
-                    'net_sales':fmt(net),'net_sales_amount':net,'recognized_costs':fmt(costs),'operating_result':fmt(profit),'operating_result_amount':profit,
-                    'operating_margin':round(profit/net*100,1) if (profit is not None and net) else None,
-                    'health':health,'branch_heatmap':branch_heatmap,
-                    'negative_result':profit is not None and profit<0,'ui_demo_allowed':self.env.cr.dbname=='somot_uat_20261120',
-                    'confirmed_sources':confirmed,'pending_sources':pending,'draft_bills':drafts,'review_count':len(issues),'review_notes':issues,
-                    'provisional':provisional,'status':'Review required' if provisional else ('Available for review' if activity else 'No period activity'),
-                    'scope_name':chosen.name if len(chosen)==1 else str(len(chosen))+' selected companies'})
-                response.update(self._somot_obligation_kpis(scope, start, end, currency))
+            snap = Report._compute_snapshot(start, end, chosen.ids, consolidate=True)
+            response.update(self._somot_build_hero_from_snapshot(snap, start, end, chosen, options))
         except (AccessError, UserError) as exc:
             return dict(response, reason=str(exc))
         return response
+
+    def _somot_build_hero_from_snapshot(self, snap, start, end, chosen, options, pending_override=None, drafts_override=None):
+        payload = snap['payload']
+        matrix = payload['matrix']; scope = [int(k) for k in payload['units']]
+        source_domain = [('branch_id','in',scope),('date','>=',start),('date','<=',end)]
+        Source = self.env['somot.revenue.firebase.source']
+        pending = pending_override if pending_override is not None else Source.search_count(source_domain+[('management_ids','not any',[('state','=','confirmed')])])
+        confirmed = self.env['somot.revenue.management'].search_count(source_domain+[('state','=','confirmed'),('day_id.is_sample','=',False)])
+        draft_domain = [('company_id','in',scope),('move_type','in',['in_invoice','in_refund']),('state','=','draft'),('date','>=',start),('date','<=',end)]
+        drafts = drafts_override if drafts_override is not None else self.env['account.move'].search_count(draft_domain)
+        cogs=matrix['total_cogs']['total'];opex=matrix['total_opex']['total'];net=matrix['net_sales']['total'];profit=matrix['ebit']['total']
+        costs = -(cogs+opex) if cogs is not None and opex is not None else None
+        activity = bool(snap['details'])
+        issues = payload.get('issues',[])
+        provisional = bool(issues or drafts or pending)
+        currency = snap['currency']
+        def fmt(value):
+            return currency.format(value) if value is not None and activity else None
+        labor_tot = matrix.get('labor',{}).get('total')
+        cogs_abs = max(0.0, -(cogs or 0.0))
+        labor_abs = max(0.0, -(labor_tot or 0.0))
+        opex_abs = max(0.0, -(opex or 0.0))
+        oper_ex_labor = max(0.0, opex_abs - labor_abs)
+        def ratio(val, base):
+            return round(val / base * 100.0, 1) if (val is not None and base and abs(base) > 0.01) else None
+        health = {
+            'available': bool(activity and net and abs(net) > 0.01),
+            'cogs_pct': ratio(cogs_abs, net), 'cogs_display': fmt(cogs_abs),
+            'labor_pct': ratio(labor_abs, net), 'labor_display': fmt(labor_abs),
+            'operating_pct': ratio(oper_ex_labor, net), 'operating_display': fmt(oper_ex_labor),
+            'income_pct': ratio(profit, net), 'income_display': fmt(profit),
+        }
+        branch_heatmap = []
+        scope_companies = self.env['res.company'].browse(scope).exists()
+        def is_cwh_unit(comp):
+            nm = (comp.name or '').lower()
+            return 'warehouse' in nm or 'cwh' in nm
+        def is_ho_unit(comp):
+            nm = (comp.name or '').lower()
+            return 'head office' in nm or nm.strip() in ('so mot', 'ho', 'so mot ho')
+        op_units = [c for c in scope_companies if not is_ho_unit(c) and (is_cwh_unit(c) or not c.child_ids)]
+        op_units.sort(key=lambda c: (1 if is_cwh_unit(c) else 0, c.id))
+        for comp in op_units:
+            uk = str(comp.id)
+            u_net = matrix['net_sales'].get(uk)
+            u_cogs_raw = matrix['total_cogs'].get(uk)
+            u_labor_raw = matrix.get('labor',{}).get(uk)
+            u_opex_raw = matrix['total_opex'].get(uk)
+            u_ebit = matrix['ebit'].get(uk)
+            u_cogs = max(0.0, -(u_cogs_raw or 0.0)) if u_cogs_raw is not None else None
+            u_labor = max(0.0, -(u_labor_raw or 0.0)) if u_labor_raw is not None else None
+            u_opex_tot = max(0.0, -(u_opex_raw or 0.0)) if u_opex_raw is not None else None
+            u_oper = max(0.0, u_opex_tot - (u_labor or 0.0)) if u_opex_tot is not None else None
+            u_has_sales = bool(u_net and abs(u_net) > 0.01)
+            cwh_flag = is_cwh_unit(comp)
+            short_name = 'Central Warehouse' if cwh_flag else (comp.name or '').replace('So Mot — ', '').replace('So Mot - ', '')
+            branch_heatmap.append({
+                'id': comp.id,
+                'name': short_name,
+                'is_cwh': cwh_flag,
+                'tag': 'CWH' if cwh_flag else 'Restaurant',
+                'net_sales': u_net or 0.0,
+                'net_sales_display': currency.format(u_net or 0.0) if u_has_sales else '—',
+                'cogs_pct': ratio(u_cogs, u_net) if u_has_sales else None,
+                'labor_pct': ratio(u_labor, u_net) if u_has_sales else None,
+                'operating_pct': ratio(u_oper, u_net) if u_has_sales else None,
+                'margin_pct': ratio(u_ebit, u_net) if u_has_sales else None,
+                'cogs_display': currency.format(u_cogs) if (u_has_sales and u_cogs is not None) else '—',
+                'labor_display': currency.format(u_labor) if (u_has_sales and u_labor is not None) else '—',
+                'operating_display': currency.format(u_oper) if (u_has_sales and u_oper is not None) else '—',
+                'ebit_display': currency.format(u_ebit) if (u_has_sales and u_ebit is not None) else '—',
+            })
+        res = {'available':True,'report_id':False,'can_open_pnl':True,'units':options,'date_from':str(start),'date_to':str(end),
+            'scope_ids':scope,'currency':currency.name,'activity':activity,
+            'net_sales':fmt(net),'net_sales_amount':net,'recognized_costs':fmt(costs),'operating_result':fmt(profit),'operating_result_amount':profit,
+            'operating_margin':round(profit/net*100,1) if (profit is not None and net) else None,
+            'health':health,'branch_heatmap':branch_heatmap,
+            'negative_result':profit is not None and profit<0,'ui_demo_allowed':self.env.cr.dbname=='somot_uat_20261120',
+            'confirmed_sources':confirmed,'pending_sources':pending,'draft_bills':drafts,'review_count':len(issues),'review_notes':issues,
+            'provisional':provisional,'status':'Review required' if provisional else ('Available for review' if activity else 'No period activity'),
+            'scope_name':chosen.name if len(chosen)==1 else str(len(chosen))+' selected companies'}
+        res.update(self._somot_obligation_kpis(scope, start, end, currency))
+        return res
 
     def _somot_obligation_kpis(self, scope, start, end, fallback_currency):
         """Current outstanding balances; no payments, posting or FX assumptions."""

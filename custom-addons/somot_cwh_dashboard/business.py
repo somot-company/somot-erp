@@ -43,7 +43,7 @@ class CwhBusiness(models.AbstractModel):
         values['total_opex'] = -values['total_opex'] if values['total_opex'] is not None else None
         return payload, values, closing_complete
 
-    def _operations_snapshot(self, company, Sales, report, start, end, ctx, fmt, opex):
+    def _operations_snapshot(self, company, Sales, report, start, end, ctx, fmt, opex, draft_costs=None):
         """Operational comparison for the selected period. No accounting entries are created."""
         Move = self.env['stock.move'].with_context(ctx)
         if not Move.has_access('read') or not self.env['purchase.order.line'].with_context(ctx).has_access('read'):
@@ -96,12 +96,22 @@ class CwhBusiness(models.AbstractModel):
                     move.quantity, line.product_uom_id, round=False
                 )
         received_value = {}
+        purchases_by_category = defaultdict(float)
         for line, quantity in received.items():
             if quantity > 0 and line.product_qty > 0:
                 value = line.price_subtotal * quantity / line.product_qty
                 received_value[line.id] = line.order_id.currency_id._convert(
                     value, company_currency, company, line.order_id.date_order.date()
                 )
+                category = line.product_id.categ_id
+                purchases_by_category[category] += received_value[line.id]
+        purchases = sum(received_value.values())
+        purchase_groups = [
+            dict(key=category.id, label=category.name or 'Other', amount=company_currency.round(amount),
+                 value=fmt(amount), share=round(amount / purchases * 100, 1) if purchases else 0)
+            for category, amount in sorted(purchases_by_category.items(), key=lambda item: -item[1])
+            if not company_currency.is_zero(amount)
+        ]
         # Where an expense contribution already contains the same received PO
         # line, count that part once. Other expenses retain the P&L source.
         overlapping = defaultdict(float)
@@ -109,13 +119,19 @@ class CwhBusiness(models.AbstractModel):
             po_line = contribution.move_line_id.purchase_line_id
             if po_line.id in received_value:
                 overlapping[po_line.id] -= contribution.amount
+        draft_costs = draft_costs or {}
+        additional_draft = sum(draft_costs.values())
+        draft_overlap = sum(
+            min(max(0, value - max(0, overlapping[line_id])), max(0, draft_costs.get(line_id, 0)))
+            for line_id, value in received_value.items()
+        )
         overlap = sum(
             min(received_value[line_id], max(0, amount)) for line_id, amount in overlapping.items()
         )
-        purchases = sum(received_value.values())
-        operating_expenses = opex - overlap
+        operating_expenses = opex - overlap + additional_draft - draft_overlap
         return dict(
-            orderValue=fmt(order_value), purchases=fmt(purchases), operatingExpenses=fmt(opex),
+            purchaseGroups=purchase_groups,
+            orderValue=fmt(order_value), purchases=fmt(purchases), operatingExpenses=fmt(opex + additional_draft - draft_overlap),
             balance=fmt(order_value - purchases - operating_expenses),
             balanceAmount=order_value - purchases - operating_expenses,
             orderAmount=order_value, purchaseAmount=purchases, totalCost=purchases + operating_expenses,
@@ -124,7 +140,7 @@ class CwhBusiness(models.AbstractModel):
         )
 
     @api.model
-    def business_overview(self, date_from=None, date_to=None, branch_id=None):
+    def business_overview(self, date_from=None, date_to=None, branch_id=None, include_drafts=False):
         company, branches, Sales, base, start, end, ctx = self._scope(date_from, date_to, branch_id)
         if not self.env.su and not self.env.user.has_group('account.group_account_user'):
             return dict(available=False, reason='Accounting access is required to view CWH financial results.')
@@ -200,7 +216,12 @@ class CwhBusiness(models.AbstractModel):
         total_expenses = (values['total_cogs'] + values['total_opex']) if (values['total_cogs'] is not None and values['total_opex'] is not None) else None
         prior_expenses = (prior['total_cogs'] + prior['total_opex']) if (prior['total_cogs'] is not None and prior['total_opex'] is not None) else None
         total_expenses_change = round((total_expenses - prior_expenses) / abs(prior_expenses) * 100, 1) if (total_expenses is not None and prior_expenses not in (None, 0)) else None
-        operations = self._operations_snapshot(company, Sales, report, start, end, ctx, fmt, values['total_opex'])
+        draft_by_line = None
+        if include_drafts:
+            draft_totals, draft_by_line = report._dashboard_draft_costs(company)
+            # Include unlinked bill lines as well as lines tied to purchase orders.
+            draft_by_line[None] = sum(draft_totals.values()) - sum(draft_by_line.values())
+        operations = self._operations_snapshot(company, Sales, report, start, end, ctx, fmt, values['total_opex'] or 0, draft_by_line)
         return dict(available=True,uiDemoAllowed=self.env.cr.dbname == 'somot_uat_20261120',metrics=metrics,currency=currency.name,company=company.name,operations=operations,
                     totalExpenses=total_expenses,totalExpensesDisplay=fmt(total_expenses),totalExpensesChange=total_expenses_change,cogsBreakdown=cogs_breakdown,
                     totalOrderCount=sum(order_counts.values()),fullyInvoiced=sum(invoiced_counts.values()),notFullyInvoiced=sum(order_counts.values())-sum(invoiced_counts.values()),provisional=provisional,cogsClosed=closed,reviews=reviews,customers=customers,expenses=expenses,
@@ -301,7 +322,7 @@ class CwhBusiness(models.AbstractModel):
             domain=bank+[('amount','>' if kind=='receipts' else '<',0)] if bank_kind else invoice+[('move_type','in',['out_invoice','out_refund'] if kind=='receivables' else ['in_invoice','in_refund'])]
             return dict(type='ir.actions.act_window',name='CWH '+kind.title(),res_model='account.bank.statement.line' if bank_kind else 'account.move',view_mode='list,form',views=[(False,'list'),(False,'form')],domain=domain,context=ctx,target='current')
         if kind not in groups and kind not in ('pnl','category'):raise ValidationError(_('Invalid financial dashboard link.'))
-        if kind=='category' and record_id not in OPEX:raise ValidationError(_('Invalid expense category.'))
+        if kind=='category' and record_id not in OPEX and record_id not in COGS:raise ValidationError(_('Invalid expense category.'))
         report=self._business_report(company,ctx,start,end)
         if kind=='pnl':return dict(type='ir.actions.act_window',res_model=report._name,res_id=report.id,view_mode='form',views=[(False,'form')],context=dict(report.env.context),target='current')
         action=report.action_open_details()

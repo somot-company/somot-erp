@@ -12,7 +12,7 @@ body.somot-shell-active .somot-cash-overview:not(.sf-v3-dashboard){
  .sc-bank-table .sc-bank-name small,.sc-bank-table td small{display:block;font-size:.875rem!important;line-height:20px!important;color:var(--sf-text-muted)!important;font-weight:500;}
  .sc-summary-table tbody td:not(:first-child),.sc-bank-table tbody td:not(:first-child){font-variant-numeric:tabular-nums;}
  .sc-summary-table .sc-net-column strong,.sc-bank-table td>strong{font-weight:700;}
- .sc-bank-table tbody .sc-in{color:#009b0f!important;}
+ .sc-bank-table tbody .sc-in{color:var(--sm-brand-green, #009B0F)!important;}
  .sc-bank-table .sc-actions{align-items:center;min-height:32px;}
  .sf-reference-aux .sf-review-cell .sf-review-list,
  .sf-reference-aux .sf-reconcile-cell .sf-reconcile-frame{display:block;height:auto;min-height:0;max-height:240px;overflow:auto;}

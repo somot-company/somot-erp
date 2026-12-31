@@ -45,16 +45,20 @@
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//form/sheet/*[1]" position="before">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2" invisible="not can_copy_cwh_order or not id">
-                <field name="can_copy_cwh_order" invisible="1"/>
-                <button name="action_cwh_sale_draft" type="object" class="btn btn-secondary" icon="fa-copy" string="Create Sales Draft"
+            <xpath expr="//header" position="inside">
+                <button name="action_cwh_sale_draft" type="object" class="btn btn-secondary sm-popover-only" icon="fa-copy" string="Create Sales Draft"
                         invisible="not can_copy_cwh_order or not id" groups="sales_team.group_sale_salesman"/>
-                <button name="action_cwh_linked_sales" type="object" class="btn btn-link" icon="fa-link" string="Linked Sales"
-                        invisible="not can_copy_cwh_order or not id" groups="sales_team.group_sale_salesman"/>
-                </div>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_cwh_linked_sales" type="object" class="oe_stat_button" icon="fa-link"
+                        invisible="not can_copy_cwh_order or not id" groups="sales_team.group_sale_salesman">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Linked Sales</span>
+                    </div>
+                </button>
             </xpath>
             <xpath expr="//sheet" position="inside">
+                <field name="can_copy_cwh_order" invisible="1"/>
                 <group>
                     <field name="somot_from_sale_id" groups="sales_team.group_sale_salesman" invisible="not somot_from_sale_id"/>
                     <field name="somot_from_request_ids" widget="many2many_tags" invisible="not somot_from_request_ids" groups="purchase.group_purchase_manager"/>
@@ -67,16 +71,20 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//form/sheet/*[1]" position="before">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2" invisible="not can_copy_cwh_order or not id">
-                <field name="can_copy_cwh_order" invisible="1"/>
-                <button name="action_cwh_purchase_draft" type="object" class="btn btn-secondary" icon="fa-copy" string="Create Purchase Draft"
+            <xpath expr="//header" position="inside">
+                <button name="action_cwh_purchase_draft" type="object" class="btn btn-secondary sm-popover-only" icon="fa-copy" string="Create Purchase Draft"
                         invisible="not can_copy_cwh_order or not id" groups="purchase.group_purchase_user"/>
-                <button name="action_cwh_linked_purchases" type="object" class="btn btn-link" icon="fa-link" string="Linked Purchases"
-                        invisible="not can_copy_cwh_order or not id" groups="purchase.group_purchase_user"/>
-                </div>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_cwh_linked_purchases" type="object" class="oe_stat_button" icon="fa-link"
+                        invisible="not can_copy_cwh_order or not id" groups="purchase.group_purchase_user">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Linked Purchases</span>
+                    </div>
+                </button>
             </xpath>
             <xpath expr="//sheet" position="inside">
+                <field name="can_copy_cwh_order" invisible="1"/>
                 <group groups="purchase.group_purchase_user">
                     <field name="somot_from_purchase_id" invisible="not somot_from_purchase_id"/>
                     <field name="somot_from_request_id" invisible="not somot_from_request_id" groups="purchase.group_purchase_manager"/>
@@ -89,12 +97,22 @@
         <field name="model">somot.cwh.order.request</field>
         <field name="inherit_id" ref="somot_supplier_portal.cwh_order_request_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//form/sheet/*[1]" position="before">
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2" invisible="not id">
-                <button name="action_cwh_purchase_draft" type="object" class="btn btn-secondary" icon="fa-copy" string="Create Purchase Draft" invisible="state not in ('pending','approved')"/>
-                <button name="action_cwh_sale_draft" type="object" class="btn btn-secondary" icon="fa-copy" string="Create Sales Draft" invisible="state != 'pending'" groups="sales_team.group_sale_salesman"/>
-                <button name="action_cwh_linked_purchases" type="object" class="btn btn-link" icon="fa-link" string="Linked Purchases"/>
-                <button name="action_cwh_linked_sales" type="object" class="btn btn-link" icon="fa-link" string="Linked Sales" groups="sales_team.group_sale_salesman"/>
+            <xpath expr="//header" position="inside">
+                <button name="action_cwh_purchase_draft" type="object" class="btn btn-secondary sm-popover-only" icon="fa-copy" string="Create Purchase Draft" invisible="not id or state not in ('pending','approved')"/>
+                <button name="action_cwh_sale_draft" type="object" class="btn btn-secondary sm-popover-only" icon="fa-copy" string="Create Sales Draft" invisible="not id or state != 'pending'" groups="sales_team.group_sale_salesman"/>
+            </xpath>
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_cwh_linked_purchases" type="object" class="oe_stat_button" icon="fa-link" invisible="not id">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Linked Purchases</span>
+                        </div>
+                    </button>
+                    <button name="action_cwh_linked_sales" type="object" class="oe_stat_button" icon="fa-link" invisible="not id" groups="sales_team.group_sale_salesman">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Linked Sales</span>
+                        </div>
+                    </button>
                 </div>
             </xpath>
         </field>

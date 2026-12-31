@@ -51,7 +51,7 @@ body.somot-shell-active .somot-cash-overview.sm-finance-v2 {
  .sf-attention-tabs button,.sf-workspace-segment button {border:1px solid transparent!important;}
  .sf-attention-tabs button.active,.sf-workspace-segment button.active {background:#FFFFFF!important;color:#1F1F1D!important;border:1px solid #D4D4D0!important;font-weight:750;}
  .sf-bank-action:not(:disabled) {color:#1F1F1D!important;background:#F4F4F2!important;opacity:1;}
- .sf-bank-action:not(:disabled):hover {background:#EAEAE7!important;color:#009B0F!important;}
+ .sf-bank-action:not(:disabled):hover {background:#EAEAE7!important;color:var(--sm-brand-green, #009B0F)!important;}
  .sf-bank-action:disabled {opacity:.4!important;}
 }
 

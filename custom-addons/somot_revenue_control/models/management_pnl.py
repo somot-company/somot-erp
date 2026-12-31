@@ -158,8 +158,13 @@ class ManagementDay(models.Model):
             day.management_pending_count=len(day.firebase_source_ids.filtered(lambda s:not s.management_confirmed or s.state!='imported'))
 
     def action_confirm_management(self):
+        return self._confirm_day_sources(self.firebase_source_ids)
+
+    def _confirm_day_sources(self, sources):
         for day in self:
-            candidates=day.firebase_source_ids.filtered(lambda s:s.state=='imported')
+            candidates=(day.firebase_source_ids & sources).filtered(lambda s:s.state=='imported')
+            if not candidates:
+                continue
             for source in candidates:
                 data=source._management_mapping()
                 if not data['issues']:source.action_confirm_management()
@@ -179,5 +184,7 @@ class ManagementSync(models.TransientModel):
     def action_import_preview(self):
         self=self._sync_wizard_context()
         action=super().action_import_preview()
-        self.preview_source_ids.day_id.action_confirm_management()
+        # A late channel must not also confirm an earlier review or a reopened sibling.
+        eligible = self.preview_source_ids.filtered(lambda s: s.state == 'imported' and not s.management_ids)
+        eligible.day_id._confirm_day_sources(eligible)
         return action

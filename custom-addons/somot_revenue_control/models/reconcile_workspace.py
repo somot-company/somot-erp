@@ -146,8 +146,13 @@ class ReconciliationWorkspace(models.Model):
         result['audit']=[{'id':m.id,'user':m.author_id.display_name,'date':str(m.date),'text':html2plaintext(m.body or '')} for m in messages]
         result['cash_breakdowns'] = []
         if hasattr(self.env['somot.revenue.expectation'], '_cash_breakdown_data'):
-            sources = self.somot_allocation_ids.expectation_id.filtered(lambda source: source.channel == 'cash')
-            result['cash_breakdowns'] = [source._cash_breakdown_data() for source in sources]
+            try:
+                sources = self.somot_allocation_ids.expectation_id.filtered(lambda source: source.channel == 'cash')
+                result['cash_breakdowns'] = [source._cash_breakdown_data() for source in sources]
+            except AccessError:
+                # Keep reconciliation usable when the optional revenue-expectation
+                # breakdown belongs to a company the current user cannot read.
+                result['cash_breakdowns'] = []
         result['statement_id']=self.statement_id.id
         return result
 

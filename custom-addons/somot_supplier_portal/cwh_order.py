@@ -110,6 +110,17 @@ class CwhOrderRequest(models.Model):
         if not approved:
             raise UserError(_('Approve at least one positive quantity, or decline the request.'))
         pricelist, prices = self._get_prices(order)
+        zero_price_items = [
+            row.product_id.display_name
+            for row in approved
+            if (prices.get(row.id) or 0.0) <= 0.0
+        ]
+        if zero_price_items and not self.env.context.get('somot_allow_zero_price'):
+            raise UserError(_(
+                'Cannot approve request %s because the following item(s) have ₱0 CWH sales price: %s. '
+                'Set an approved sales price or remove them before approving.',
+                self.name, ', '.join(zero_price_items[:10]),
+            ))
         precision = self.env['decimal.precision'].precision_get('Product Price')
         if self.priced_pricelist_id != pricelist or any(
             float_compare(row.preview_price_unit, prices[row.id], precision_digits=precision)

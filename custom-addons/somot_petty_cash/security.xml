@@ -72,7 +72,7 @@
     <field name="name">Petty fund own fund</field>
     <field name="model_id" ref="model_somot_petty_fund" />
     <field name="groups" eval="[(6,0,[ref('group_viewer')])]" />
-    <field name="domain_force">[('employee_id.user_id','=',user.id)]</field>
+    <field name="domain_force">['|',('employee_id.user_id','=',user.id),('company_id','in',company_ids)]</field>
   </record>
   <record id="rule_fund_treasurer" model="ir.rule">
     <field name="name">Petty fund treasury</field>
@@ -89,7 +89,7 @@
     <field name="name">Petty batch own fund</field>
     <field name="model_id" ref="model_somot_petty_batch" />
     <field name="groups" eval="[(6,0,[ref('group_viewer')])]" />
-    <field name="domain_force">[('employee_id.user_id','=',user.id)]</field>
+    <field name="domain_force">['|',('employee_id.user_id','=',user.id),('company_id','in',company_ids)]</field>
   </record>
   <record id="rule_batch_treasurer" model="ir.rule">
     <field name="name">Petty batch treasury</field>

@@ -1,6 +1,6 @@
 <templates xml:space="preserve">
   <t t-name="somot_workspace_home.SidebarLink" t-inherit="somot_theme.RevenueSecondaryNav" t-inherit-mode="extension">
-    <xpath expr="//footer" position="replace"><footer><button type="button" class="somot-workspace-home-link" t-on-click="goWorkspace">Workspace Home <i class="fa fa-angle-right" aria-hidden="true"/></button></footer></xpath>
+    <xpath expr="//footer" position="inside"><button type="button" class="somot-workspace-home-link" t-on-click="goWorkspace">Workspace Home <i class="fa fa-angle-right" aria-hidden="true"/></button></xpath>
   </t>
   <t t-name="somot_workspace_home.Home">
     <main class="sw-home">

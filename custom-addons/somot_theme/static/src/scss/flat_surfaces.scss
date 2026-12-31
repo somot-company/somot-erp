@@ -14,11 +14,11 @@
    .somot-shell-sidebar {border-inline-end:0;background:var(--sm-bg);}
    .somot-shell-footer {border-top:0;}
    .somot-shell-search {border-color:transparent;background:#fff;}
-   .somot-shell-search:focus-within {outline:2px solid #009b0f;outline-offset:2px;}
+   .somot-shell-search:focus-within {outline:2px solid var(--sm-brand-green, #009B0F);outline-offset:2px;}
    .o_main_navbar {border:0;box-shadow:none;}
    .o_control_panel {border-bottom:0;--ControlPanel-border-bottom:0;box-shadow:none;background:#fff;}
    .o_control_panel .o_searchview {border-color:var(--sm-border);background:var(--sm-bg);box-shadow:none;}
-   .o_control_panel .o_searchview:focus-within {border-color:#009b0f;box-shadow:0 0 0 2px rgba(0,155,15,.12);}
+   .o_control_panel .o_searchview:focus-within {border-color:var(--sm-brand-green, #009B0F);box-shadow:0 0 0 2px rgba(0,155,15,.12);}
    .o_control_panel .o_cp_searchview>.dropdown-toggle {border-color:var(--sm-border);background:var(--sm-bg);}
 
    // White documents and cards rest on a quiet Notion-neutral workspace.
@@ -40,7 +40,7 @@
    .o_form_view .o_notebook>.o_notebook_headers {border-bottom-color:var(--sm-flat-divider);}
    .o_form_view .o_notebook .nav-tabs {border-bottom-color:var(--sm-flat-divider);gap:4px;}
    .o_form_view .o_notebook .nav-link:not(.active) {border-color:transparent;background:transparent;color:#6F6F6B;}
-   .o_form_view .o_notebook .nav-link.active {border-color:transparent;border-bottom:2px solid #009b0f;background:transparent;color:#1F1F1D;}
+   .o_form_view .o_notebook .nav-link.active {border-color:transparent;border-bottom:2px solid var(--sm-brand-green, #009B0F);background:transparent;color:#1F1F1D;}
 
    // Custom finance surfaces use the same treatment; no changes to their contents.
    .somot-cash-overview {
@@ -62,7 +62,7 @@
    // Outlines are meaningful on controls; retain invalid, focus and disabled states.
    .btn {box-shadow:none;}
    .btn:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible {
-    outline:2px solid #009b0f;outline-offset:2px;
+    outline:2px solid var(--sm-brand-green, #009B0F);outline-offset:2px;
    }
   }
  }
@@ -72,7 +72,7 @@
 @if $o-webclient-color-scheme == bright {
  @media screen {
   body.somot-shell-active {
-   .somot-shell-sidebar {background:#007d0c;color:#dce8e0;border:0;}
+   .somot-shell-sidebar {background:var(--sm-brand-green-hover, #007E0C);color:#dce8e0;border:0;}
    .somot-shell-brand {margin:0 4px 4px;padding-inline:12px;border-radius:20px;background:transparent;}
    .somot-shell-mark {color:#fed350;}
    .somot-shell-close {color:#dce8e0;}

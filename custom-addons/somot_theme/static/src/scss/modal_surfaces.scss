@@ -61,7 +61,7 @@ body.somot-shell-active .o_dialog .modal-content .modal-body {
   background:transparent !important;box-shadow:none !important;
  }
  .o_field_many2many_tags input.o_input{min-height:28px !important;padding:2px 4px !important;}
- .o_field_many2many_tags .o_tags_input:focus-within{border-color:#009B0F !important;}
+ .o_field_many2many_tags .o_tags_input:focus-within{border-color:var(--sm-brand-green, #009B0F) !important;}
 }
 
 // Shared popup glass: crisp Notion flat surface.
@@ -176,7 +176,7 @@ body.somot-shell-active {
    .btn-link:not(.o-mail-MessagingMenu-headerFilter){
     margin:0 !important;padding:6px 12px !important;border-radius:12px !important;
     box-shadow:none !important;text-decoration:none !important;
-    font-size:14px !important;font-weight:700 !important;color:#009B0F !important;
+    font-size:14px !important;font-weight:700 !important;color:var(--sm-brand-green, #009B0F) !important;
     &:hover{background:rgba(0,155,15,.08) !important;}
    }
   }
@@ -194,39 +194,77 @@ body.somot-shell-active {
   .nav-link,.btn{border-radius:12px;box-shadow:none;}
  }
  .o_switch_company_menu_dropdown {
+  display:flex !important;
+  flex-direction:column !important;
   padding:10px !important;
-  min-width:300px;
+  min-width:328px !important;
+  max-height:unquote("min(600px, calc(100dvh - 32px))") !important;
+  overflow:hidden !important;
   >div.d-flex.flex-row:not(.o_switch_company_menu_buttons){
-   padding:0 !important;margin:0 0 10px 0 !important;gap:6px;align-items:center;
-   .form-control{min-height:38px;border-radius:12px !important;background:#F4F4F2 !important;border:1px solid #E5E5E2 !important;padding:4px 12px !important;}
+   flex:0 0 auto !important;
+   padding:0 !important;margin:0 0 8px 0 !important;gap:6px;align-items:center;
+   .form-control{min-height:36px;border-radius:12px !important;background:#F4F4F2 !important;border:1px solid #E5E5E2 !important;padding:4px 12px !important;}
   }
   .o_switch_company_menu_items{
-   background:transparent;padding:0 !important;
-   display:flex;flex-direction:column;gap:4px;
+   flex:1 1 auto !important;
+   min-height:0 !important;
+   max-height:calc(100dvh - 170px) !important;
+   overflow-y:auto !important;
+   overflow-x:hidden !important;
+   background:transparent;padding:0 2px 0 0 !important;
+   display:flex;flex-direction:column;gap:2px;
   }
   .o_switch_company_item.dropdown-item{
-   height:auto !important;min-height:40px !important;
-   padding:2px 10px 2px 6px !important;
+   flex:0 0 auto !important;
+   height:auto !important;min-height:36px !important;
+   padding:2px 6px 2px 4px !important;
    border-radius:12px !important;overflow:hidden;
    background:transparent !important;color:#1F1F1D !important;
-   align-items:center;gap:2px;
+   align-items:center;gap:4px;
    &:hover,&.focus{background:rgba(55,53,47,.055) !important;}
    &.focus>*{background:transparent !important;}
-   &:has(.log_into.bg-primary-subtle){background:rgba(55,53,47,.08) !important;font-weight:700 !important;}
+   &:has(.log_into.bg-primary-subtle){background:rgba(0,155,15,.08) !important;font-weight:700 !important;}
    >[role="menuitemcheckbox"]{
     border:0 !important;background:transparent !important;flex:0 0 auto;
-    .btn{padding:6px 8px !important;background:transparent !important;box-shadow:none !important;}
+    .btn{padding:4px 6px !important;background:transparent !important;box-shadow:none !important;}
    }
    >.log_into{
     background:transparent !important;border:0 !important;box-shadow:none !important;
-    padding:6px 8px 6px 4px !important;min-height:36px;color:#1F1F1D !important;
+    padding:4px 6px 4px 2px !important;min-height:32px;min-width:0 !important;color:#1F1F1D !important;
    }
-   .company_label{color:#1F1F1D !important;font-weight:inherit;}
+   .company_label{color:#1F1F1D !important;font-weight:inherit;font-size:14px !important;}
+   .sm-company-only-btn{
+    flex:0 0 auto !important;
+    height:26px !important;
+    padding:0 10px !important;
+    border-radius:999px !important;
+    border:1px solid #E5E5E2 !important;
+    background:#F4F4F2 !important;
+    color:#555551 !important;
+    font-size:12px !important;
+    font-weight:700 !important;
+    line-height:1 !important;
+    cursor:pointer;
+    transition:background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    &:hover{
+     background:var(--sm-brand-green, #009B0F) !important;
+     border-color:var(--sm-brand-green, #009B0F) !important;
+     color:#FFFFFF !important;
+    }
+    &.is-active{
+     background:rgba(0,155,15,.12) !important;
+     border-color:rgba(0,155,15,.35) !important;
+     color:var(--sm-brand-green, #009B0F) !important;
+    }
+   }
   }
   .o_switch_company_menu_buttons{
-   padding:10px 0 0 0 !important;margin:8px 0 0 0 !important;
+   flex:0 0 auto !important;
+   position:sticky;bottom:0;z-index:2;
+   background:inherit;
+   padding:10px 0 2px 0 !important;margin:6px 0 0 0 !important;
    border-top:1px solid #ECECEB !important;gap:8px !important;
-   .btn{min-height:38px;border-radius:12px !important;box-shadow:none !important;}
+   .btn{min-height:38px !important;height:38px !important;border-radius:12px !important;box-shadow:none !important;}
   }
  }
 }
@@ -251,7 +289,7 @@ body.somot-shell-active .o_dialog .o_command_palette > .modal-body {
 
 // Compact system toasts: retain native placement, timing, live announcements and actions.
 body.somot-shell-active .o_notification_manager .o_notification {
- --sm-toast-accent: #009b0f;
+ --sm-toast-accent: var(--sm-brand-green, #009B0F);
  --sm-toast-tint: #F4F4F2;
  --sm-toast-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
  background:rgba(255,255,255,.97) !important;

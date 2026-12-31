@@ -1,19 +1,20 @@
 /** @odoo-module **/
 
-// Smart immersive headroom for the 3 executive dashboards ONLY:
+// Smart immersive containerless plane for the 3 executive dashboards + Purchase/Sales Workspaces:
 // - Central Ware House (.sm-cwh-dashboard)
-// - Financial Overview (.somot-cash-overview.sm-finance-v2)
+// - Financial Overview (.somot-cash-overview)
 // - So Mot Revenue Overview (.sm-revenue-workspace)
+// - Purchase Workspace (.sm-po-workspace) & Sales Workspace (.sm-so-workspace)
 // Other Odoo screens remain completely unchanged.
 
 const DASHBOARD_SEL =
-    ".sm-cwh-dashboard, .somot-cash-overview.sf-v3-dashboard, .somot-cash-overview.sm-finance-v2, .somot-cash-overview, .sm-revenue-workspace";
+    ".sm-cwh-dashboard, .somot-cash-overview.sf-v3-dashboard, .somot-cash-overview.sm-finance-v2, .somot-cash-overview, .sm-revenue-workspace, .sm-po-workspace, .sm-so-workspace, .sm-luma-workspace";
 const NON_DASHBOARD_VIEW_SEL =
     ".o_list_view, .o_form_view, .o_graph_view, .o_pivot_view, .o_calendar_view, .o_activity_view, .o-mail-Discuss, .o_settings_container";
 const DASHBOARD_PATH_RE =
-    /^\/odoo\/(?:financial-overview|cwh-sales|dashboards|revenue-overview)(?:\/|$)/i;
+    /^\/odoo\/(?:financial-overview|cwh-sales|dashboards|revenue-overview|purchase-workspace|sales-workspace)(?:\/|$)/i;
 const MAIN_SCROLLER_SEL =
-    ".sm-cwh-dashboard, .sm-revenue-workspace, .o_kanban_renderer, .o_content, .o_action_manager";
+    ".sm-cwh-dashboard, .sm-revenue-workspace, .sm-po-workspace, .sm-so-workspace, .sm-luma-workspace, .o_kanban_renderer, .o_content, .o_action_manager";
 const IGNORE_SCROLLER_SEL =
     ".cwh-distribution-list, .sc-table-wrap, .sm-revenue-table-scroll, .o-dropdown--menu, .dropdown-menu, .sm-glass-picker-menu, .modal";
 const OPEN_OVERLAY_SEL =

@@ -4,7 +4,7 @@
     <field name="model">somot.demo.payment</field>
     <field name="arch" type="xml">
       <form string="Historical Payment">
-        <div class="alert alert-warning" role="alert">Only for bills already paid in full outside Odoo. This clears the payable against Historical Payment Clearing. No bank transfer or statement match will be created.</div>
+        <div class="alert alert-warning" role="alert"><strong>Historical Payment Only:</strong> For bills paid outside Odoo. Clears payable via Historical Payment Clearing (no bank transfer).</div>
         <group>
           <field name="bill_id" readonly="1" force_save="1"/>
           <field name="partner_id"/>

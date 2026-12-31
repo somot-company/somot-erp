@@ -5,7 +5,7 @@ import { loadJS } from "@web/core/assets";
 
 let runtimePromise;
 function chartRuntime() {
-    if (!runtimePromise) runtimePromise = loadJS("/somot_cash_dashboard/static/lib/movement-chart/movement-chart.js?v=f8f4bec53df8").then(() => {
+    if (!runtimePromise) runtimePromise = loadJS("/somot_cash_dashboard/static/lib/movement-chart/movement-chart.js?v=358319fd664c").then(() => {
         if (!window.SomotMovementChart) throw new Error("Movement chart runtime unavailable");
         return window.SomotMovementChart;
     }).catch(error => { runtimePromise = null; throw error; });

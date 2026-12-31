@@ -2,12 +2,20 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { SomotCalendarPicker } from "@somot_theme/reui_calendar";
+import { SomotSelect } from "@somot_theme/reui_select";
 export class RevenueWorkbench extends Component {
  static template = "somot_revenue_control.Workbench";
+ static components = { SomotCalendarPicker, SomotSelect };
  static props = ["*"];
  setup() {
   this.orm=useService("orm"); this.action=useService("action"); this.notification=useService("notification");
   this.state=useState({rows:[],branches:[],total:0,offset:0,selected:0,detail:null,busy:false,loading:true,error:"",kind:"transfer",query:"",branch:"",status:"waiting",start:"",end:"",bankQuery:"",allDates:false});
+  this.onSourceDateRange = async ({ from, to }) => {
+   this.state.start = from || "";
+   this.state.end = to || "";
+   await this.load();
+  };
   const scope=this.props.action?.params || {};
   if(scope.branch_id)this.state.branch=String(scope.branch_id);
   if(scope.date){this.state.start=scope.date;this.state.end=scope.date;}
@@ -15,6 +23,9 @@ export class RevenueWorkbench extends Component {
   onWillStart(()=>this.load());
  }
  isBranchSelected(id){return String(id) === String(this.state.branch);}
+ get kindOptions(){return [{value:"transfer",label:"Dine-in Bank Transfers"},{value:"settlement",label:"Cash / Card / Delivery"}];}
+ get branchOptions(){return [{value:"",label:"All branches"},...(this.state.branches||[]).map(b=>({value:String(b.id),label:b.name}))];}
+ get statusOptions(){return [{value:"waiting",label:"Not received"},{value:"progress",label:"In progress / Partial"},{value:"linked",label:"Fully linked"},{value:"all",label:"All sources"}];}
  get pageEnd(){return Math.min(this.state.offset+50,this.state.total);}
  get sourceModel(){return this.state.kind === "transfer" ? "somot.revenue.receipt" : "somot.revenue.expectation";}
  async filterChanged(field,value){this.state[field]=value;if(field === "kind"){this.state.selected=0;this.state.detail=null;}await this.load();}

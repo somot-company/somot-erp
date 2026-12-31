@@ -1,9 +1,14 @@
+import logging
+_logger = logging.getLogger(__name__)
 import base64
 import hashlib
 import json
+from datetime import timedelta
 from odoo import api, fields, models, Command
 from odoo.exceptions import UserError
 from ..firebase_sales import normalize, digest, fetch_sales
+
+LOOKBACK_DAYS = 14
 
 
 class FirebaseSource(models.Model):
@@ -20,6 +25,7 @@ class FirebaseSource(models.Model):
     source_branch=fields.Char(readonly=True,index=True)
     document_id=fields.Char(required=True,readonly=True,index=True)
     source_hash=fields.Char(readonly=True)
+    late_arrival=fields.Boolean(string='Late arrival', readonly=True, copy=False)
     source_json=fields.Text(readonly=True)
     incoming_json=fields.Text(readonly=True)
     mapping_json=fields.Text(readonly=True)
@@ -35,12 +41,24 @@ class FirebaseSource(models.Model):
     sales_expense=fields.Monetary(readonly=True)
     tax_pending=fields.Monetary(readonly=True)
     _unique_source=models.Constraint('unique(company_id,document_id)','Firebase source already exists.')
+    _unique_daily_channel = models.Constraint(
+        'unique(company_id,branch_id,date,channel)',
+        'This branch already has a Firebase sales summary for that date and channel. Preview again and check the source IDs.',
+    )
 
     @api.model
-    def _stage(self,row,mapping):
+    def _stage(self,row,mapping, *, late_arrival=False):
         if row.get('branchId')!=mapping.source_name:raise UserError('Source branch does not match the selected mapping.')
         key=digest(row)
         record=self.search([('company_id','=',mapping.company_id.id),('document_id','=',row['_document_id'])],limit=1)
+        if record and (record.branch_id != mapping.branch_id or str(record.date) != row['date'] or record.channel != row['channelId']):
+            raise UserError('A Firebase ID moved to another branch, date or channel. Review the source identity before syncing.')
+        if late_arrival and record:
+            raise UserError('A prior-day source was added by another sync. Preview again.')
+        if record and record.source_hash == key:
+            if record.state in ('changed','missing'):
+                record.write({'state':'imported' if record.day_id else 'preview','incoming_json':False})
+            return record
         mapped=record._normalized_sales(row) if record else normalize(row)
         payload=json.dumps(row,sort_keys=True,ensure_ascii=False)
         values={'name':'%s / %s / %s' % (mapping.branch_id.name,row['date'],row['channelId']),
@@ -50,15 +68,12 @@ class FirebaseSource(models.Model):
             'issue_text':'\n'.join(mapped['issues']),'reviewed':False,
             **{k:mapped[k] for k in ('gross','payout','commission','marketing','sales_expense','tax_pending')}}
         if record:
-            if record.source_hash==key:
-                if record.state in ('changed','missing'):record.write({'state':'imported' if record.day_id else 'preview','incoming_json':False})
-                return record
             if record.day_id:
                 record.write({'state':'changed','incoming_json':payload,'reviewed':False})
                 return record
             record.write(values|{'state':'preview'})
             return record
-        return self.create(values)
+        return self.create(dict(values, late_arrival=late_arrival))
 
     def action_review(self):
         for rec in self:
@@ -136,6 +151,11 @@ class FirebaseSyncWizard(models.TransientModel):
             wizard.available_branch_ids=self.env['somot.revenue.branch.map'].search([('company_id','=',wizard.company_id.id)]).branch_id
     date_from=fields.Date(required=True,default=fields.Date.context_today)
     date_to=fields.Date(required=True,default=fields.Date.context_today)
+    lookback_note=fields.Text(readonly=True)
+
+    def _scan_start(self):
+        return self.date_from - timedelta(days=LOOKBACK_DAYS)
+
     @api.model
     def _default_sync_company(self):
         current=self.env.company.root_id
@@ -169,13 +189,61 @@ class FirebaseSyncWizard(models.TransientModel):
             raise UserError('No accessible configured branches were found under this legal company.')
         return mappings
 
-    def _preview_scope_key(self):
+    def _preview_scope_key(self, sources=None):
         self.ensure_one()
-        if self.sync_scope=='single':
-            return '%s:%s:%s' % (self.branch_id.id,self.date_from,self.date_to)
         mappings=self._sync_mappings()
-        return 'all:%s:%s:%s:%s' % (self.company_id.id,self.date_from,self.date_to,
-            ','.join('%s=%s' % (m.id,m.source_name) for m in mappings))
+        scope = [self.company_id.id, self.sync_scope, str(self.date_from), str(self.date_to),
+                 [(m.id, m.branch_id.id, m.analytic_id.id, m.source_name) for m in mappings]]
+        if sources is not None:
+            scope.append(sorted((s.id, s.source_hash, s.incoming_json or '', s.late_arrival) for s in sources))
+        return hashlib.sha256(json.dumps(scope, separators=(',', ':')).encode()).hexdigest()
+
+    def _prior_day_blocked(self, day):
+        if not day:
+            return False
+        return bool(day.state != 'draft' or day.account_move_id or not day.firebase_source_ids
+                    or day.expectation_ids.allocation_ids or day.receipt_ids.allocation_ids
+                    or any(e.reviewed or e.amount_confirmed for e in day.expectation_ids))
+
+    def _prior_sources(self, rows, mappings):
+        """Backfill absent daily summaries only. Never reclassify older sources implicitly."""
+        Source = self.env['somot.revenue.firebase.source']
+        prior = Source.browse()
+        notices = set()
+        if rows:
+            domain = [('company_id', '=', self.company_id.id), ('branch_id', 'in', mappings.branch_id.ids),
+                      ('date', '>=', self._scan_start()), ('date', '<', self.date_from)]
+            existing = Source.search(domain)
+            by_slot = {(s.branch_id.id, str(s.date), s.channel): s for s in existing}
+            by_id = {s.document_id: s for s in existing}
+            days = self.env['somot.revenue.day'].search(domain + [('is_sample', '=', False)])
+            blocked = {(d.branch_id.id, str(d.date)) for d in days if self._prior_day_blocked(d)}
+            for slot, candidates in rows.items():
+                row, mapping = candidates[0]
+                label = '%s · %s · %s' % (slot[1], mapping.source_name, slot[2])
+                match = by_slot.get(slot)
+                if len(candidates) != 1 or by_id.get(row['_document_id']) != match:
+                    notices.add(label + ' (conflicting IDs)')
+                    continue
+                if match:
+                    if match.source_hash != digest(row) or match.state in ('missing', 'changed'):
+                        notices.add(label + ' (source changed)')
+                        continue
+                    if not match.late_arrival or match.state != 'preview' or match.day_id:
+                        continue
+                if slot[:2] in blocked:
+                    notices.add(label + ' (existing day needs review)')
+                    continue
+                try:
+                    prior |= match or Source._stage(row, mapping, late_arrival=True)
+                except ValueError:
+                    notices.add(label + ' (invalid source)')
+        note = 'Checked %s through %s for late sales. %d earlier source(s) included.' % (
+            self._scan_start(), self.date_from - timedelta(days=1), len(prior))
+        if notices:
+            note += ' Select these dates separately to review skipped records. ' + ' / '.join(sorted(notices))
+        self.lookback_note = note
+        return prior
 
     def action_preview(self):
         self.ensure_one()
@@ -183,15 +251,34 @@ class FirebaseSyncWizard(models.TransientModel):
         if self.date_from>self.date_to or (self.date_to-self.date_from).days>31:
             raise UserError('Choose a valid range of up to 32 days.')
         mappings=self._sync_mappings()
+        start = self._scan_start()
         rows=[]
         try:
             for mapping in mappings:
-                for row in fetch_sales(mapping.source_name,str(self.date_from),str(self.date_to)):
+                for row in fetch_sales(mapping.source_name,str(start),str(self.date_to)):
                     rows.append((row,mapping))
         except Exception as exc:
             raise UserError('Firebase preview could not complete for all selected branches. Check authentication, network and Firestore indexes. No drafts were imported.') from exc
         source=self.env['somot.revenue.firebase.source'];records=source.browse()
+        previous, current, seen = {}, {}, {}
         for row,mapping in rows:
+            doc = row.get('_document_id')
+            slot = (mapping.branch_id.id, row.get('date'), row.get('channelId'))
+            if (not doc or row.get('branchId') != mapping.source_name or not slot[2]
+                    or not isinstance(slot[1], str) or not str(start) <= slot[1] <= str(self.date_to)):
+                raise UserError('Firebase returned a row outside the requested branch/date scope or without an ID.')
+            if doc in seen:
+                if seen[doc] != row:
+                    raise UserError('Firebase returned two different rows for one ID. Preview again.')
+                continue
+            seen[doc] = row
+            if slot[1] < str(self.date_from):
+                previous.setdefault(slot, []).append((row, mapping))
+            elif slot in current:
+                raise UserError('Two Firebase documents cover the same branch, day and channel. Review the source before importing.')
+            else:
+                current[slot] = (row, mapping)
+        for row, mapping in current.values():
             try:records|=source._stage(row,mapping)
             except ValueError as exc:raise UserError(str(exc)) from exc
         old=source.search([('company_id','=',self.company_id.id),('branch_id','in',mappings.branch_id.ids),
@@ -199,7 +286,46 @@ class FirebaseSyncWizard(models.TransientModel):
             ('date','>=',self.date_from),('date','<=',self.date_to),('id','not in',records.ids)])
         old.write({'state':'missing','reviewed':False})
         records|=old
+        records |= self._prior_sources(previous, mappings)
         return {'type':'ir.actions.act_window','name':'Firebase Sales Preview','res_model':source._name,'view_mode':'list,form','domain':[('id','in',records.ids)]}
+
+    @api.model
+    def _cron_daily_firebase_sync(self):
+        """Daily 08:00 Asia/Manila preview sync of yesterday's (T-1) Firebase sales for all configured branches."""
+        tz_self = self.with_context(tz='Asia/Manila')
+        yesterday = fields.Date.context_today(tz_self) - timedelta(days=1)
+        mappings = self.env['somot.revenue.branch.map'].sudo().search([])
+        roots = mappings.mapped('company_id').filtered(lambda c: c.active and c == c.root_id)
+        for root in roots:
+            root_maps = mappings.filtered(lambda m: m.company_id == root)
+            allowed = (root | root_maps.mapped('branch_id')).ids
+            wiz = self.sudo().with_company(root).with_context(allowed_company_ids=allowed, tz='Asia/Manila').create({
+                'company_id': root.id,
+                'sync_scope': 'all',
+                'date_from': yesterday,
+                'date_to': yesterday,
+            })
+            try:
+                wiz.action_preview()
+            except Exception as exc:
+                _logger.warning('Daily Firebase sync failed for %s (%s): %s', root.name, yesterday, exc)
+                continue
+            found_branches = set(self.env['somot.revenue.firebase.source'].sudo().search([
+                ('company_id', '=', root.id),
+                ('date', '=', yesterday),
+                ('state', '!=', 'missing'),
+            ]).mapped('branch_id').ids)
+            missing = root_maps.filtered(lambda m: m.branch_id.id not in found_branches)
+            if missing:
+                _logger.warning(
+                    'Daily Firebase sync (%s) missing T-1 sales for branches: %s',
+                    yesterday, ', '.join(missing.mapped('source_name')),
+                )
+            else:
+                _logger.info(
+                    'Daily Firebase sync (%s) staged preview cleanly for all %d branches under %s.',
+                    yesterday, len(root_maps), root.name,
+                )
 
 
 class FirebaseBranchLabel(models.Model):

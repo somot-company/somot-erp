@@ -1,13 +1,1353 @@
 <templates xml:space="preserve">
-  <t t-name="somot_cwh_dashboard.Overview">
-    <main class="sm-cwh-dashboard" t-att-aria-busy="state.busy">
-<header class="cwh-space-header"><div class="cwh-space-left"><div class="cwh-space-title"><h1>Central Ware House</h1></div></div><div class="cwh-controls cwh-space-dock"><button t-if="state.business?.uiDemoAllowed" type="button" role="switch" t-att-aria-checked="state.demo?'true':'false'" t-att-class="'cwh-demo-toggle'+(state.demo?' is-on':'')" t-att-title="state.demo?'Sample figures for layout preview; detail links disabled':'Real UAT data'" t-on-click="toggleDemo"><span class="cwh-demo-track" aria-hidden="true"><i/></span><span>Demo</span></button><button class="cwh-date" t-att-class="{'has-pending-period':hasPendingPeriod}" t-att-title="hasPendingPeriod ? 'Selection not applied. Click Apply to update the dashboard.' : 'Select date range'" t-ref="cwh-date-range" t-on-click="()=&gt;this.picker.open(0)"><i class="fa fa-calendar-o"/><span t-esc="rangeLabel"/><small class="sm-period-pending" t-if="hasPendingPeriod">Not applied</small><i class="fa fa-angle-down"/></button><button class="btn btn-primary" t-on-click="load" t-att-disabled="state.busy">Apply</button><button class="btn btn-light" t-on-click="load" t-att-disabled="state.busy" aria-label="Refresh"><i class="fa fa-refresh"/></button></div></header>
-<div class="sm-dashboard-body">
-<section class="cwh-summary"><p t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
-<section class="cwh-panel cwh-profit-hero" t-if="state.business?.available and profitCard"><header><div><h2><t t-esc="profitCard.title"/></h2></div><span t-if="profitCard.margin!==null" t-att-class="'cwh-profit-margin-pill'+(profitCard.negative?' is-negative':'')"><t t-esc="profitCard.margin"/>% Margin</span></header><div class="cwh-profit-hero-total"><div t-att-class="'cwh-profit-hero-value'+(profitCard.negative?' is-negative':'')"><AnimatedAmount value="profitCard.value"/><button type="button" class="cwh-profit-hero-open" aria-label="View posted operating profit details" t-on-click="()=&gt;this.openBusiness('ebit')"><i class="fa fa-angle-right" aria-hidden="true"/></button></div><div class="cwh-profit-hero-growth"><t t-if="profitCard.change!==null"><span t-att-class="'sf-kpi-trend '+(profitCard.change===0?'neutral':profitCard.change&gt;0?'favorable':'unfavorable')"><i t-att-class="'fa '+(profitCard.change&gt;0?'fa-arrow-up':profitCard.change&lt;0?'fa-arrow-down':'fa-minus')" aria-hidden="true"/><b t-esc="Math.abs(profitCard.change)+'%'"/></span><span>vs previous period</span></t><t t-else="" t-esc="profitCard.note"/></div></div><div class="cwh-profit-kpis"><div t-foreach="profitCard.kpis" t-as="kpi" t-key="kpi.key" t-att-class="'cwh-profit-kpi is-'+kpi.tone"><img class="cwh-hero-kpi-icon" t-att-src="'/somot_cwh_dashboard/static/src/img/hero-kpi-icons/'+kpi.key+'.png?v=pulsar'" alt="" loading="lazy"/><div class="cwh-hero-kpi-copy"><strong t-esc="kpi.value"/><small t-esc="kpi.label"/></div></div></div><div class="cwh-cost-donut-stage"><div class="cwh-cost-donut-wrap" aria-label="Cost breakdown chart"><svg viewBox="0 0 120 120" class="cwh-cost-donut-svg"><circle cx="60" cy="60" r="53" fill="none" stroke="#f3f6f4" stroke-width="2"/><circle cx="60" cy="60" r="42" fill="none" stroke="#edf1ee" stroke-width="14"/><g t-if="profitCard.hasDonutData" transform="rotate(-90 60 60)"><circle t-foreach="profitCard.groups" t-as="grp" t-key="grp.key" t-if="grp.amount &gt; 0" cx="60" cy="60" r="42" fill="none" t-att-stroke="grp.color" t-att-stroke-width="state.hoveredCostGroup===grp.key?17:14" t-att-stroke-dasharray="grp.dasharray" t-att-stroke-dashoffset="grp.dashoffset" t-att-class="'cwh-donut-slice'+(state.hoveredCostGroup and state.hoveredCostGroup!==grp.key?' is-dim':'')" t-on-mouseenter="()=&gt;this.state.hoveredCostGroup=grp.key" t-on-mouseleave="()=&gt;this.state.hoveredCostGroup=null" t-on-click="()=&gt;grp.kind and this.openBusiness(grp.kind,grp.cat)"/></g></svg><div class="cwh-cost-donut-center"><small t-esc="profitCard.centerLabel"/><strong t-esc="profitCard.centerValue"/><span t-esc="profitCard.centerSub"/></div></div><div class="cwh-cost-legend"><button t-foreach="profitCard.groups" t-as="grp" t-key="grp.key" type="button" t-att-class="'cwh-cost-legend-row'+(state.hoveredCostGroup===grp.key?' is-active':'')" t-on-mouseenter="()=&gt;this.state.hoveredCostGroup=grp.key" t-on-mouseleave="()=&gt;this.state.hoveredCostGroup=null" t-on-click="()=&gt;grp.kind and this.openBusiness(grp.kind,grp.cat)"><div class="cwh-cost-row-top"><span class="cwh-cost-dot" t-att-style="'background:'+grp.color"/><span class="cwh-cost-name" t-esc="grp.label"/><span class="cwh-cost-share" t-esc="grp.share+'%'"/><b class="cwh-cost-amt" t-esc="grp.value"/></div></button></div></div></section>
-<div class="cwh-kpis" t-if="state.business?.available"><button t-foreach="state.business.metrics" t-as="metric" t-key="metric.key" t-att-class="'cwh-kpi cwh-kpi-'+metric.tone+(metric.key==='ebit'?' cwh-kpi-result':'')+(metric.negative?' is-negative':'')+(metric.amount===null?' is-missing':'')" t-on-click="()=&gt;this.openBusiness(metric.key)"><span class="cwh-card-scene" t-att-style="'--cwh-scene:url(/somot_cwh_dashboard/static/src/img/hero-scenes/'+metric.key+'.svg)'" aria-hidden="true"/><div class="cwh-kpi-heading"><span class="cwh-kpi-icon" t-att-style="'--sm-card-icon:url(/somot_theme/static/src/img/card-puffy-filled/'+metric.icon+'.png)'" aria-hidden="true"/><span t-esc="metric.label"/><svg class="cwh-kpi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></div><strong t-att-title="metric.amount===null?metric.note:moneyLabel(metric.value)"><AnimatedAmount value="moneyLabel(metric.value)"/></strong><span class="cwh-kpi-note" t-att-title="metric.note+(metric.margin!==null?' · Margin '+metric.margin+'%':'')"><t t-if="metric.amount===null">Not closed · insufficient data</t><t t-elif="metric.change!==null"><span t-att-class="'sf-kpi-trend '+(metric.change===0?'neutral':((['total_cogs','total_opex'].includes(metric.key)?metric.change&lt;0:metric.change&gt;0)?'favorable':'unfavorable'))"><i t-att-class="'fa '+(metric.change&gt;0?'fa-arrow-up':metric.change&lt;0?'fa-arrow-down':'fa-minus')" aria-hidden="true"/><b t-esc="Math.abs(metric.change)+'%'"/></span><span class="sf-kpi-compare-label">vs previous period</span></t><t t-else="" t-esc="operationsHero ? 'Whole CWH, including B2B' : (state.business.provisional?'Provisional':'Comparison not available')"/></span></button></div><p t-elif="state.business" class="alert alert-info" t-esc="state.business.reason"/></section>
-<t t-if="state.data"><div t-att-class="'cwh-operations'+(state.demo?' is-demo':'')"><div class="cwh-sales-insights"><t t-if="state.business?.available"><section class="cwh-panel cwh-sales-trend"><header><div><h2 t-att-title="operationsHero ? 'Confirmed sales orders by order date, including B2B' : 'Net sales by accounting date'"><span class="cwh-trend-title-mobile" t-esc="operationsHero ? 'Confirmed Sales Trend' : 'Recognized Sales Trend'"/><span class="cwh-sales-hero-title" t-esc="operationsHero ? 'Confirmed Sales Orders' : 'Net Sales'"/></h2></div></header><div class="cwh-sales-hero-total"><t t-set="salesMetric" t-value="state.business.metrics.find(m=&gt;m.key==='net_sales')"/><t t-if="salesMetric"><div class="cwh-sales-hero-value"><AnimatedAmount value="moneyLabel(operationsHero ? operationsHero.orderValue : salesMetric.value)"/><button type="button" class="cwh-sales-hero-open" aria-label="View posted net sales details" t-on-click="()=&gt;this.openBusiness('net_sales')"><i class="fa fa-angle-right" aria-hidden="true"/></button></div><div class="cwh-sales-hero-growth"><t t-if="!operationsHero and salesMetric.change!==null"><span t-att-class="'sf-kpi-trend '+(salesMetric.change===0?'neutral':salesMetric.change&gt;0?'favorable':'unfavorable')"><i t-att-class="'fa '+(salesMetric.change&gt;0?'fa-arrow-up':salesMetric.change&lt;0?'fa-arrow-down':'fa-minus')" aria-hidden="true"/><b t-esc="Math.abs(salesMetric.change)+'%'"/></span><span>vs previous period</span></t><t t-else="" t-esc="operationsHero ? 'Whole CWH, including B2B' : (state.business.provisional?'Provisional':'Comparison not available')"/></div></t></div><div class="cwh-trend-kpis"><div t-foreach="trendKpis" t-as="kpi" t-key="kpi.key" t-att-title="kpi.detail"><img class="cwh-hero-kpi-icon" t-att-src="'/somot_cwh_dashboard/static/src/img/hero-kpi-icons/'+kpi.key+'.png?v=pulsar'" alt="" loading="lazy"/><div class="cwh-hero-kpi-copy"><strong t-esc="kpi.value"/><small t-esc="kpi.label"/></div></div></div><RevenueBarChart variant="'hero'" days="heroTrend" currency="state.business.currency" placeholders="true" hideNotes="true" stretch="true"/></section></t><section class="cwh-panel cwh-distribution"><header><div><h2>Branch Sales Distribution</h2></div><div class="cwh-distribution-actions"><button type="button" class="cwh-distribution-selection" t-on-click="()=&gt;this.state.selectedCustomer=null" t-att-title="distributionSelected?'Show all branches':'All branches selected'" t-esc="distributionSelected?distributionSelected.name:'All branches'"/></div></header><div class="cwh-dist-stage"><t t-if="state.business?.available"><div class="cwh-distribution-kpis"><div t-foreach="distributionKpis" t-as="kpi" t-key="kpi.label"><strong t-esc="kpi.value"/><small t-esc="kpi.label"/></div></div><div class="cwh-distribution-body" t-att-class="{'has-map':state.data.mapConfiguration?.key and state.data.mapConfiguration.locations.length}"><div class="cwh-distribution-list"><button t-foreach="distributionRows" t-as="customer" t-key="customer.id" t-att-class="'cwh-distribution-row'+(state.selectedCustomer===customer.id?' is-selected':'')" t-att-aria-pressed="state.selectedCustomer===customer.id" t-on-click="()=&gt;this.selectCustomer(customer)"><div><strong t-esc="customer.name"/><b t-esc="moneyLabel(customer.value)"/></div><div class="cwh-distribution-bottom"><span class="cwh-distribution-bar"><i t-att-style="'width:'+Math.min(100,Math.max(0,customer.share||0))+'%'"/></span><small t-esc="customer.share===null?'—':customer.share+'%'"/></div></button><div t-if="!distributionRows.length" class="cwh-no-data"><div t-foreach="[1,2,3]" t-as="slot" t-key="slot" class="cwh-placeholder-row"><span/><i/></div><p>No recorded customer sales · gray placeholders only</p></div></div><CwhLocationMap t-if="state.data.mapConfiguration?.key and state.data.mapConfiguration.locations.length" data="mapData" onOpenLocation="(location)=&gt;this.openMapLocation(location)" onSelectLocation="(location)=&gt;this.selectMapCustomer(location)"/></div></t><p t-else="" class="cwh-empty">Accounting access is required.</p></div></section>
-</div>
-<section t-if="state.business?.available" class="cwh-panel cwh-top-sales"><div class="cwh-top-sales-bento"><div class="cwh-top-sales-left"><header class="cwh-top-col-head"><div class="cwh-top-sales-heading"><h2>Top Sales</h2><div class="cwh-top-totals"><span><b t-esc="topSales.productCount"/> products</span><span title="Recognized net revenue attributed to products; unassigned ledger entries are excluded"><b t-esc="moneyLabel(topSales.netRevenueDisplay)"/></span></div></div><div class="cwh-top-sales-controls"><select t-if="state.topSalesTab==='quantity' and topSales.quantityGroups.length&gt;1" t-model="state.quantityUnit" class="cwh-unit-select" aria-label="Quantity ranking unit"><option t-foreach="topSales.quantityGroups" t-as="unit" t-key="unit.id" t-att-value="unit.id" t-esc="unit.name"/></select><div class="cwh-segmented" role="tablist" aria-label="Top sales ranking mode"><button type="button" role="tab" t-att-aria-selected="state.topSalesTab==='revenue'" t-att-class="{'is-active':state.topSalesTab==='revenue'}" t-on-click="()=&gt;this.state.topSalesTab='revenue'">Net Revenue</button><button type="button" role="tab" t-att-aria-selected="state.topSalesTab==='quantity'" t-att-class="{'is-active':state.topSalesTab==='quantity'}" t-on-click="()=&gt;this.state.topSalesTab='quantity'">Quantity</button></div></div></header><div class="cwh-top-leaderboard"><div t-foreach="activeTopSalesRanking.rows" t-as="row" t-key="row.id" t-att-class="'cwh-leader-row is-rank-'+(row_index+1)"><span class="cwh-leader-rank" t-esc="'#'+(row_index+1)"/><div class="cwh-leader-main"><strong t-esc="row.name" t-att-title="row.name"/></div><span t-if="row.share!==null" class="cwh-leader-share" t-esc="row.share+'%'"/><b class="cwh-leader-val" t-esc="row.display"/></div><div t-if="!activeTopSalesRanking.rows.length" class="cwh-no-data"><div t-foreach="[1,2,3,4,5]" t-as="slot" t-key="slot" class="cwh-placeholder-row"><span/><i/></div><p>No recorded product sales</p></div></div></div><aside class="cwh-category-mix" t-on-mouseleave="()=&gt;this.state.hoveredCategory=null"><header class="cwh-category-mix-head"><div class="cwh-cat-head-left"><h2>Category Mix</h2><span class="cwh-cat-groups-pill" t-esc="categoryMixChart.items.length+' groups'"/></div><div t-if="activeHoveredCategory" class="cwh-cat-hover-readout"><span class="is-name" t-esc="activeHoveredCategory.name"/><span class="is-cur">Now <b t-esc="activeHoveredCategory.display"/></span><span class="is-prev">Prev <b t-esc="activeHoveredCategory.prevDisplay"/></span><span t-att-class="'is-delta is-'+activeHoveredCategory.changeTone" t-esc="activeHoveredCategory.changeLabel"/></div><div t-else="" class="cwh-cat-bar-legend"><span><i class="is-cur"/>Current</span><span><i class="is-prev"/>Previous</span></div></header><div class="cwh-cat-chart" t-if="categoryMixChart.hasItems"><div class="cwh-cat-chart-body"><div class="cwh-cat-grid-layer" aria-hidden="true"><span class="cwh-cat-grid-spacer"/><div class="cwh-cat-grid-lines"><i t-foreach="categoryMixChart.ticks" t-as="tick" t-key="tick.idx" t-att-class="tick.idx===0?'is-zero':''" t-att-style="tick.leftStyle"/></div></div><div class="cwh-cat-rows"><div t-foreach="categoryMixChart.items" t-as="cat" t-key="cat.id" t-att-class="'cwh-cat-bar-row'+(cat.isHovered?' is-hovered':'')+(cat.isDim?' is-dim':'')" t-att-title="cat.name+' · Current: '+cat.display+' · Previous: '+cat.prevDisplay+' ('+cat.changeLabel+')'" t-on-mouseenter="()=&gt;this.state.hoveredCategory=cat.id"><div class="cwh-cat-label"><span class="cwh-cat-name" t-att-title="cat.name" t-esc="cat.name"/></div><div class="cwh-cat-plot"><div class="cwh-cat-bars-stack"><span t-if="cat.hasCur" class="cwh-cat-bar is-cur" t-att-style="cat.curBarStyle"/><span t-if="cat.hasPrev" class="cwh-cat-bar is-prev" t-att-style="cat.prevBarStyle"/></div><div t-if="cat.isHovered" class="cwh-cat-float-tip"><strong t-esc="cat.name"/><span>Current <b t-esc="cat.display"/></span><span>Previous <b t-esc="cat.prevDisplay"/></span><span t-att-class="'is-'+cat.changeTone" t-esc="cat.changeLabel"/></div></div></div></div></div><div class="cwh-cat-axis-row" aria-hidden="true"><span class="cwh-cat-grid-spacer"/><div class="cwh-cat-axis-ticks"><span t-foreach="categoryMixChart.ticks" t-as="tick" t-key="tick.idx" t-att-class="tick.align" t-att-style="tick.leftStyle" t-esc="tick.label"/></div></div></div><p t-else="" class="cwh-empty">No category breakdown yet.</p></aside></div></section>
-<section t-if="state.business?.available and costStructure" class="cwh-panel cwh-cost-structure"><header><div class="cwh-cost-heading"><h2>Cost &amp; Margin Breakdown</h2></div><button type="button" class="cwh-ops-link" t-on-click="()=&gt;this.openBusiness('total_opex')">View ledger <i class="fa fa-angle-right" aria-hidden="true"/></button></header><div class="cwh-cost-bento"><div class="cwh-cogs-column"><div class="cwh-subblock-head"><div class="cwh-subblock-title"><h3>Cost of Goods Sold</h3><span class="cwh-sub-pill" t-esc="costStructure.cogsTotal"/></div><span class="cwh-subblock-meta" t-esc="costStructure.cogsGroups.length+' material groups'"/></div><div class="cwh-cogs-grid"><button t-foreach="costStructure.cogsGroups" t-as="grp" t-key="grp.key" type="button" t-att-class="'cwh-cogs-tile'+(grp_index===0?' is-lead':'')" t-on-click="()=&gt;this.openBusiness('category',grp.key)"><div class="cwh-cogs-tile-top"><img class="cwh-cost-icon" t-att-src="grp.icon" alt="" loading="lazy"/><span class="cwh-cogs-share" t-esc="grp.share+'%'"/></div><div class="cwh-cogs-tile-body"><strong class="cwh-cogs-name" t-esc="grp.label"/><b class="cwh-cogs-amt" t-esc="grp.display"/></div></button><p t-if="!costStructure.cogsGroups.length" class="cwh-empty">No recorded COGS categories in this period.</p></div></div><div class="cwh-opex-column"><div class="cwh-subblock-head"><div class="cwh-subblock-title"><h3>Operating Expenses</h3><span class="cwh-sub-pill" t-esc="costStructure.opexTotal"/></div><span class="cwh-subblock-meta" t-esc="costStructure.opexGroups.length+' accounts'"/></div><div class="cwh-opex-stack"><button t-foreach="costStructure.opexGroups" t-as="grp" t-key="grp.key" type="button" t-att-class="'cwh-opex-card'+(grp_index===0?' is-lead':'')" t-on-click="()=&gt;this.openBusiness('category',grp.key)"><img class="cwh-cost-icon" t-att-src="grp.icon" alt="" loading="lazy"/><div class="cwh-opex-copy"><strong t-esc="grp.label"/><small t-esc="grp.share+'% of OPEX'"/></div><b class="cwh-opex-amt" t-esc="grp.display"/></button><p t-if="!costStructure.opexGroups.length" class="cwh-empty">No recorded operating expenses in this period.</p></div></div></div></section>
-</div></t></div></main></t><t t-name="somot_cwh_dashboard.LocationMap"><section class="cwh-panel cwh-geo-map" aria-label="Warehouse and branch map"><div class="cwh-map-controls"><button type="button" class="cwh-map-fit" t-on-click="fitAll" aria-label="View all locations" title="View all locations"><i class="fa fa-expand" aria-hidden="true"/></button></div><div class="cwh-map-canvas" t-ref="map"/><div t-if="state.business?.uiDemoAllowed" class="cwh-demo-banner" role="status"><span t-esc="state.demo?'UI DEMO · Sample financial figures · Detail links disabled':'UAT · Real data'"/><button class="btn btn-light" t-on-click="toggleDemo" t-esc="state.demo?'Show real data':'Preview sample data'"/></div><p t-if="state.error" class="cwh-map-error" role="status" t-esc="state.error"/></section></t></templates>
+ <t t-name="somot_cwh_dashboard.Overview">
+  <main class="sm-cwh-dashboard sm-luma-workspace" t-att-aria-busy="state.busy">
+   <!-- MOBILE FALLBACK HEADER + DESKTOP TOP NAVBAR PORTAL -->
+   <header class="sm-luma-header">
+    <div class="sm-luma-header-left">
+     <h1>Central Warehouse</h1>
+     <span t-if="state.business?.provisional and !state.demo" class="sm-luma-pill is-warn">Provisional</span>
+    </div>
+    <div class="sm-dash-header-fallback"/>
+   </header>
+
+   <t t-portal="'.sm-header-dashboard-slot, .sm-dash-header-fallback'">
+    <div class="sm-hdr-bar" role="toolbar" aria-label="Central Warehouse filters">
+     <span t-if="state.business?.provisional and !state.demo" class="sm-luma-pill is-warn">Provisional</span>
+     <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+      <button type="button" class="sm-hdr-btn o-dropdown-toggle-custo" t-att-disabled="state.busy || state.demo" aria-label="Select accounting basis">
+       <span t-esc="state.includeDrafts ? 'Live (incl. Draft)' : 'Posted (P&amp;L)'"/>
+       <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-down'"/><t t-set="extraClass" t-value="''"/></t>
+      </button>
+      <t t-set-slot="content">
+       <div class="sm-luma-menu-label">Accounting basis</div>
+       <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.setIncludeDrafts(true)">
+        <span>Live (incl. Draft)</span>
+        <t t-if="state.includeDrafts" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'sm-luma-menu-check'"/></t>
+       </DropdownItem>
+       <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.setIncludeDrafts(false)">
+        <span>Posted (P&amp;L)</span>
+        <t t-if="!state.includeDrafts" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'sm-luma-menu-check'"/></t>
+       </DropdownItem>
+      </t>
+     </Dropdown>
+     <span class="sm-hdr-sep" aria-hidden="true"/>
+     <SomotCalendarPicker
+      mode="'range'"
+      from="state.from"
+      to="state.to"
+      label="rangeLabel"
+      title="'Select date range'"
+      ariaLabel="'Select date range'"
+      triggerClass="'sm-hdr-btn is-primary'"
+      onChange="onDateRangeChange"/>
+     <t t-if="state.business?.uiDemoAllowed">
+<t t-if="env.services.ui.isSmall"><button aria-label="Demo" type="button" role="switch" t-att-aria-checked="state.demo ? 'true' : 'false'" t-att-class="'sm-hdr-demo' + (state.demo ? ' is-on' : '')" t-att-title="state.demo ? 'Sample figures for layout preview; detail links disabled' : 'Real UAT data'" t-on-click="toggleDemo">
+       <span class="sm-hdr-demo-track" aria-hidden="true"><i/></span>
+       <span>Demo</span>
+      </button></t>
+</t>
+     <span class="sm-hdr-sep" aria-hidden="true"/>
+     <button type="button" class="sm-hdr-btn is-icon" t-on-click="load" t-att-disabled="state.busy" title="Refresh" aria-label="Refresh">
+      <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'refresh'"/><t t-set="extraClass" t-value="state.busy ? 'is-spin' : ''"/></t>
+     </button>
+     <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+      <button type="button" class="sm-hdr-btn is-icon o-dropdown-toggle-custo" title="Warehouse actions" aria-label="Warehouse actions">
+       <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
+      </button>
+      <t t-set-slot="content">
+       <div class="sm-luma-menu-label">Export</div>
+       <DropdownItem tag="'button'" attrs="{type: 'button', disabled: !distributionRows.length}" onSelected="() =&gt; this.exportBranchDistributionCsv()">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+        <span>Branch sales (CSV)</span>
+       </DropdownItem>
+       <DropdownItem tag="'button'" attrs="{type: 'button', disabled: !filteredTopSales.totalCount}" onSelected="() =&gt; this.exportTopSalesCsv()">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+        <span>Top products (CSV)</span>
+       </DropdownItem>
+       <DropdownItem tag="'button'" attrs="{type: 'button', disabled: !costStructure}" onSelected="() =&gt; this.exportCostBreakdownCsv()">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+        <span>Cost breakdown (CSV)</span>
+       </DropdownItem>
+       <t t-if="!state.demo">
+        <div class="sm-luma-menu-label">Odoo</div>
+        <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.openBusiness('pnl')">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>
+         <span>Open CWH P&amp;L</span>
+        </DropdownItem>
+        <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.open('orders')">
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>
+         <span>Open sales orders</span>
+        </DropdownItem>
+       </t>
+      </t>
+     </Dropdown>
+    </div>
+   </t>
+
+   <div class="sm-luma-body">
+    <p t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
+    <p t-if="state.business and !state.business.available" class="sm-luma-empty" t-esc="state.business.reason"/>
+
+    <!-- INITIAL SKELETON LOADING -->
+    <t t-if="state.busy and !state.business">
+     <section class="sm-luma-kpi-grid" aria-label="Loading warehouse key performance indicators">
+      <div t-foreach="[1, 2, 3, 4]" t-as="sk" t-key="sk" class="sm-luma-kpi-card is-skeleton" aria-hidden="true">
+       <div class="sm-luma-kpi-head"><span class="sm-luma-sk-line is-sm"/></div>
+       <div class="sm-luma-kpi-panel">
+        <span class="sm-luma-sk-line is-lg"/>
+        <span class="sm-luma-sk-line is-bar"/>
+        <span class="sm-luma-sk-line is-md"/>
+       </div>
+      </div>
+     </section>
+     <section class="sm-luma-grid-60-40" aria-hidden="true">
+      <article class="sm-luma-frame"><div class="sm-luma-panel sm-luma-sk-pad"><span class="sm-luma-sk-line is-sm"/><span class="sm-luma-sk-line is-chart"/></div></article>
+      <article class="sm-luma-frame"><div class="sm-luma-panel sm-luma-sk-pad"><span class="sm-luma-sk-line is-sm"/><span class="sm-luma-sk-line is-circle"/><span class="sm-luma-sk-line is-md"/></div></article>
+     </section>
+    </t>
+
+    <t t-if="state.business?.available">
+     <!-- ROW 1: 4 HORIZONTALLY LOCKED REUI LUMA KPI CARDS (Exact Financial Overview FrameHeader + Flush FramePanel) -->
+     <section class="sm-luma-kpi-grid" aria-label="Central Warehouse key performance indicators">
+      <button t-foreach="cwhKpiCards" t-as="card" t-key="card.key" type="button"
+       t-att-class="'sm-luma-kpi-card' + (activeSheet?.kind === card.key ? ' is-active' : '')"
+       t-att-aria-pressed="activeSheet?.kind === card.key ? 'true' : 'false'"
+       t-on-click="() =&gt; this.openKpiSheet(card.key)">
+       <div class="sm-luma-kpi-head">
+        <span class="sm-luma-kpi-title">
+         <svg t-if="card.key === 'profit'" class="sm-luma-kpi-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 11.5 6.2 7.8 9 10.4 13.5 5"/><path d="M10.5 5h3v3"/></svg>
+         <svg t-elif="card.key === 'sales'" class="sm-luma-kpi-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="3.5" width="11.6" height="9.2" rx="1.8"/><path d="M2.2 6.8h11.6"/></svg>
+         <svg t-elif="card.key === 'cogs'" class="sm-luma-kpi-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2.2 5.6 3-5.6 3-5.6-3 5.6-3Z"/><path d="m2.4 8.2 5.6 3 5.6-3"/><path d="m2.4 11 5.6 3 5.6-3"/></svg>
+         <svg t-else="" class="sm-luma-kpi-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h8v11l-1.6-1.1-1.6 1.1L7.2 12.4 5.6 13.5 4 12.4v-9.9Z"/><path d="M6.2 5.8h3.6M6.2 8.4h3.6"/></svg>
+         <span class="sm-luma-kpi-label" t-esc="card.label"/>
+        </span>
+        <span class="sm-luma-kpi-sub" t-esc="card.pill ? card.pill.label : 'In period'"/>
+       </div>
+       <div class="sm-luma-kpi-panel">
+        <div class="sm-luma-kpi-val-row">
+         <strong t-att-class="'sm-luma-kpi-val' + (card.isBrand ? ' is-brand' : '') + (card.isNegative ? ' is-negative' : '')">
+          <AnimatedAmount value="card.value"/>
+         </strong>
+         <span t-if="card.trend" t-att-class="'sm-luma-trend ' + card.trend.tone">
+          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="card.trend.icon"/><t t-set="extraClass" t-value="''"/></t>
+          <span t-esc="card.trend.label"/>
+         </span>
+        </div>
+        <div class="sm-luma-kpi-viz">
+         <t t-if="card.isHero and card.spark">
+          <svg class="sm-luma-kpi-spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true">
+           <defs>
+            <linearGradient id="cwhHeroSparkGrad" x1="0" y1="0" x2="0" y2="1">
+             <stop offset="0%" t-att-stop-color="card.isNegative ? '#dc2626' : '#009B0F'" stop-opacity="0.18"/>
+             <stop offset="100%" t-att-stop-color="card.isNegative ? '#dc2626' : '#009B0F'" stop-opacity="0.01"/>
+            </linearGradient>
+           </defs>
+           <path t-att-d="card.spark.area" fill="url(#cwhHeroSparkGrad)"/>
+           <path t-att-d="card.spark.line" fill="none" t-att-stroke="card.isNegative ? '#dc2626' : '#009B0F'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+           <circle t-att-cx="card.spark.endX" t-att-cy="card.spark.endY" r="3" t-att-fill="card.isNegative ? '#dc2626' : '#009B0F'" stroke="#ffffff" stroke-width="1.2"/>
+          </svg>
+          <div class="sm-luma-kpi-spark-note">
+           <span t-esc="card.sparkLeft"/>
+           <span t-if="card.sparkRight" t-esc="card.sparkRight"/>
+          </div>
+         </t>
+         <t t-else="">
+          <div t-att-class="'sm-luma-kpi-bar' + (!card.segments.length ? ' is-empty' : '')" aria-hidden="true">
+           <span t-foreach="card.segments" t-as="seg" t-key="seg.key" t-att-style="'flex-grow:' + seg.flex + ';background:' + seg.color" t-att-title="seg.label + ': ' + seg.pct + '%'"/>
+          </div>
+          <div class="sm-luma-kpi-legend">
+           <div t-foreach="card.segments" t-as="seg" t-key="seg.key" class="sm-luma-leg-item">
+            <i t-att-style="'background:' + seg.color"/>
+            <span t-esc="seg.label"/>
+            <b t-esc="seg.pct + '%'"/>
+           </div>
+          </div>
+         </t>
+        </div>
+        <div class="sm-luma-kpi-foot">
+         <span t-esc="card.footer"/>
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+        </div>
+       </div>
+      </button>
+     </section>
+
+     <!-- ROW 2: SALES TREND (60%) + COST ALLOCATION DONUT (40%) -->
+     <section class="sm-luma-grid-60-40" aria-label="Sales trend and cost allocation">
+      <article class="sm-luma-frame">
+       <header class="sm-luma-head">
+        <div class="sm-luma-head-left">
+         <h2 t-esc="operationsHero ? 'Confirmed Sales Trend' : 'Net Sales Trend'"/>
+         <span class="sm-luma-pill" t-esc="appliedRangeLabel"/>
+        </div>
+        <div class="sm-luma-head-right">
+         <div class="sm-luma-mini-seg" role="group" aria-label="Chart view">
+          <button type="button" t-att-class="state.trendChartMode === 'bars' ? 'is-active' : ''" t-att-aria-pressed="state.trendChartMode === 'bars' ? 'true' : 'false'" t-on-click="() =&gt; this.state.trendChartMode = 'bars'">Bars</button>
+          <button type="button" t-att-class="state.trendChartMode === 'line' ? 'is-active' : ''" t-att-aria-pressed="state.trendChartMode === 'line' ? 'true' : 'false'" t-on-click="() =&gt; this.state.trendChartMode = 'line'">Line</button>
+         </div>
+         <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+          <button type="button" class="sm-luma-icon-btn" aria-label="Sales trend actions" title="Sales trend actions">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+          <t t-set-slot="content">
+           <div class="sm-luma-menu-label">Export</div>
+           <DropdownItem tag="'button'" attrs="{type: 'button', disabled: !heroTrend.length}" onSelected="() =&gt; this.exportDailyTrendCsv()">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+            <span>Export daily sales (CSV)</span>
+           </DropdownItem>
+           <t t-if="!state.demo">
+            <div class="sm-luma-menu-label">Odoo</div>
+            <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.openBusiness('net_sales')">
+             <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>
+             <span>Open net sales</span>
+            </DropdownItem>
+           </t>
+          </t>
+         </Dropdown>
+        </div>
+       </header>
+       <div class="sm-luma-panel cwh-trend-panel">
+        <div class="sm-luma-stat-strip">
+         <div t-foreach="trendKpis" t-as="tk" t-key="tk.key" class="sm-luma-stat-cell" t-att-title="tk.detail">
+          <span t-att-class="'sm-hero-ico is-sm' + (tk.iconTone ? ' ' + tk.iconTone : '')" aria-hidden="true">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="tk.icon"/><t t-set="extraClass" t-value="''"/></t>
+          </span>
+          <div class="sm-luma-stat-body">
+           <small t-esc="tk.label"/>
+           <div class="sm-luma-stat-val-row">
+            <strong t-att-class="tk.isBrand ? 'is-brand' : ''" t-esc="tk.value"/>
+            <span t-if="tk.meta" class="sm-luma-stat-meta" t-esc="tk.meta"/>
+           </div>
+          </div>
+         </div>
+        </div>
+        <div t-if="state.trendChartMode === 'bars'" class="sm-luma-col-chart" t-on-mouseleave="() =&gt; this.state.hoveredTrendDay = null">
+         <div class="sm-luma-col-readout">
+          <t t-if="trendColumnChart.hoveredBar">
+           <div class="sm-luma-col-ro-main">
+            <strong t-esc="trendColumnChart.hoveredBar.fullDate"/>
+            <b t-esc="trendColumnChart.hoveredBar.display"/>
+           </div>
+           <span t-att-class="'sm-luma-col-ro-delta ' + trendColumnChart.hoveredBar.vsAvgTone" t-esc="trendColumnChart.hoveredBar.vsAvgLabel"/>
+          </t>
+          <t t-else="">
+           <span t-esc="trendColumnChart.hasData ? 'Hover a day to inspect sales vs daily average' : 'No sales recorded in selected period'"/>
+           <div class="sm-luma-col-ro-legend" aria-hidden="true">
+            <span><i class="is-peak"/>Peak</span>
+            <span><i class="is-bar"/>Sales</span>
+            <span t-if="trendColumnChart.hasAvg"><i class="is-avg"/>Avg</span>
+           </div>
+          </t>
+         </div>
+         <div class="sm-luma-col-plot-row">
+          <div class="sm-luma-col-yaxis" aria-hidden="true">
+           <span t-foreach="trendColumnChart.yTicks" t-as="yt" t-key="yt.idx" t-att-style="yt.bottomStyle" t-esc="yt.label"/>
+          </div>
+          <div class="sm-luma-col-canvas">
+           <div class="sm-luma-col-grid" aria-hidden="true">
+            <i t-foreach="trendColumnChart.yTicks" t-as="yt" t-key="yt.idx" t-att-style="yt.bottomStyle" t-att-class="yt.isZero ? 'is-zero' : ''"/>
+           </div>
+           <div t-if="trendColumnChart.hasAvg" class="sm-luma-col-avg-line" t-att-style="trendColumnChart.avgLineStyle" aria-hidden="true">
+            <span t-att-style="trendColumnChart.avgPillStyle" t-esc="trendColumnChart.avgLabel"/>
+           </div>
+           <div t-if="trendColumnChart.hoveredBar" class="sm-col-popover" t-att-style="trendColumnChart.hoveredBar.popStyle" role="status">
+            <div class="sm-rose-pop-head">
+             <i t-att-style="'background:' + trendColumnChart.hoveredBar.dotColor"/>
+             <strong t-esc="trendColumnChart.hoveredBar.fullDate"/>
+             <span t-if="trendColumnChart.hoveredBar.isPeak" class="sm-col-pop-badge">Peak</span>
+            </div>
+            <div class="sm-rose-pop-rows">
+             <div class="sm-rose-pop-row">
+              <span t-esc="operationsHero ? 'Confirmed Sales' : 'Net Sales'"/>
+              <b t-att-class="trendColumnChart.hoveredBar.isZero ? 'is-muted' : 'is-pos'" t-esc="trendColumnChart.hoveredBar.display"/>
+             </div>
+             <div class="sm-rose-pop-row">
+              <span>Daily Avg</span>
+              <b t-esc="trendColumnChart.hoveredBar.avgDisplay"/>
+             </div>
+             <div class="sm-rose-pop-row">
+              <span>vs Average</span>
+              <b t-att-class="trendColumnChart.hoveredBar.vsAvgTone === 'is-up' ? 'is-pos' : 'is-muted'" t-esc="trendColumnChart.hoveredBar.vsAvgLabel"/>
+             </div>
+             <div t-if="trendColumnChart.hoveredBar.periodShare &gt; 0" class="sm-rose-pop-row">
+              <span>Period Share</span>
+              <b t-esc="trendColumnChart.hoveredBar.periodShare + '%'"/>
+             </div>
+            </div>
+           </div>
+           <div t-att-class="'sm-luma-col-bars' + trendColumnChart.densityClass" role="list" aria-label="Daily sales columns">
+            <button t-foreach="trendColumnChart.bars" t-as="bar" t-key="bar.date" type="button"
+             t-att-class="'sm-luma-col-bar-btn' + (bar.isPeak ? ' is-peak' : '') + (bar.isZero ? ' is-zero' : '') + (bar.isHovered ? ' is-hovered' : '') + (bar.isDim ? ' is-dim' : '')"
+             t-att-aria-label="bar.fullDate + ': ' + bar.display"
+             t-on-mouseenter="() =&gt; this.state.hoveredTrendDay = bar.date"
+             t-on-focus="() =&gt; this.state.hoveredTrendDay = bar.date"
+             t-on-blur="() =&gt; this.state.hoveredTrendDay = null">
+             <span class="sm-luma-col-bar-fill" t-att-style="bar.heightStyle"/>
+            </button>
+           </div>
+          </div>
+         </div>
+         <div class="sm-luma-col-xaxis" aria-hidden="true">
+          <span/>
+          <div class="sm-luma-col-xticks">
+           <span t-foreach="trendColumnChart.xTicks" t-as="xt" t-key="xt.key" t-att-style="xt.leftStyle" t-att-class="xt.align" t-esc="xt.label"/>
+          </div>
+         </div>
+        </div>
+        <div t-else="" class="cwh-chart-stage">
+         <RevenueBarChart variant="'hero'" days="heroTrend" currency="state.business.currency" placeholders="true" hideNotes="true" stretch="true"/>
+        </div>
+       </div>
+       <footer class="sm-luma-foot">
+        <span t-esc="operationsHero ? 'Confirmed sales orders by order date' : 'Recognized net sales by accounting date'"/>
+        <span><b t-esc="heroTrend.length"/> days</span>
+       </footer>
+      </article>
+
+      <article class="sm-luma-frame" t-if="profitCard">
+       <header class="sm-luma-head">
+        <div class="sm-luma-head-left">
+         <h2>Cost Allocation</h2>
+         <span class="sm-luma-pill" t-esc="profitCard.kpis[0].value"/>
+        </div>
+        <div class="sm-luma-head-right">
+         <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+          <button type="button" class="sm-luma-icon-btn" aria-label="Cost allocation actions" title="Cost allocation actions">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+          <t t-set-slot="content">
+           <div class="sm-luma-menu-label">Export</div>
+           <DropdownItem tag="'button'" attrs="{type: 'button', disabled: !costStructure}" onSelected="() =&gt; this.exportCostBreakdownCsv()">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+            <span>Export cost breakdown (CSV)</span>
+           </DropdownItem>
+           <t t-if="!state.demo">
+            <div class="sm-luma-menu-label">Odoo</div>
+            <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.openBusiness('ebit')">
+             <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>
+             <span>Open CWH P&amp;L</span>
+            </DropdownItem>
+           </t>
+          </t>
+         </Dropdown>
+        </div>
+       </header>
+       <div class="sm-luma-panel sm-luma-donut-panel">
+        <div class="sm-luma-stat-strip">
+         <div t-foreach="profitCard.statStrip" t-as="st" t-key="st.key" class="sm-luma-stat-cell" t-att-title="st.detail">
+          <span t-att-class="'sm-hero-ico is-sm' + (st.iconTone ? ' ' + st.iconTone : '')" aria-hidden="true">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="st.icon"/><t t-set="extraClass" t-value="''"/></t>
+          </span>
+          <div class="sm-luma-stat-body">
+           <small t-esc="st.label"/>
+           <div class="sm-luma-stat-val-row">
+            <strong t-esc="st.value"/>
+            <span t-if="st.meta" class="sm-luma-stat-meta" t-esc="st.meta"/>
+           </div>
+          </div>
+         </div>
+        </div>
+        <div class="sm-luma-donut-split" t-on-mouseleave="() =&gt; this.setCostHover(null)">
+         <div class="sm-luma-donut-wrap" aria-label="Cost breakdown chart">
+          <svg class="sm-rose-svg" viewBox="0 0 180 180" role="img" aria-label="Cost allocation chart">
+           <circle t-if="!profitCard.hasDonutData" cx="90" cy="90" r="66" class="sm-rose-empty-ring"/>
+           <g t-foreach="profitCard.roseSlices" t-as="sl" t-key="sl.key"
+            t-att-class="'sm-rose-slice-g' + (state.hoveredCostGroup === sl.key ? ' is-hovered' : '') + (state.hoveredCostGroup and state.hoveredCostGroup !== sl.key ? ' is-dim' : '')"
+            t-att-style="sl.rosePopStyle"
+            t-on-mouseenter="() =&gt; this.setCostHover(sl.key, 'chart')"
+            t-on-click="() =&gt; this.openKpiSheet(sl.key === 'total_cogs' ? 'cogs' : 'opex')">
+            <path t-att-d="sl.rosePath" t-att-fill="sl.color" t-att-fill-rule="sl.roseFillRule"/>
+            <text t-if="sl.roseShowLabel" t-att-x="sl.roseLabelX" t-att-y="sl.roseLabelY"
+             text-anchor="middle" dominant-baseline="central"
+             t-att-fill="sl.roseLabelFill"
+             t-att-class="'sm-rose-label' + (sl.roseLabelLight ? ' is-dark-ink' : '')"
+             t-esc="sl.roseLabel"/>
+           </g>
+          </svg>
+         </div>
+         <div t-if="profitCard.activePopover" t-att-class="'sm-rose-popover' + (profitCard.activePopover.besideChart ? ' is-beside-chart' : '')" role="status">
+          <div class="sm-rose-pop-head">
+           <i t-att-style="'background:' + profitCard.activePopover.color"/>
+           <strong t-esc="profitCard.activePopover.label"/>
+          </div>
+          <div class="sm-rose-pop-rows">
+           <div t-foreach="profitCard.activePopover.rows" t-as="pr" t-key="pr.key" class="sm-rose-pop-row">
+            <span t-esc="pr.label"/>
+            <b t-esc="pr.value"/>
+           </div>
+          </div>
+         </div>
+         <div class="sm-luma-rank-list">
+          <button t-foreach="profitCard.groups" t-as="grp" t-key="grp.key" type="button"
+           t-att-class="'sm-luma-rank-row' + (state.hoveredCostGroup === grp.key ? ' is-active' : '') + (grp.isZero ? ' is-zero' : '')"
+           t-on-mouseenter="() =&gt; this.setCostHover(grp.key, 'list')"
+           t-on-click="() =&gt; this.openKpiSheet(grp.key === 'total_cogs' ? 'cogs' : 'opex')">
+           <span class="sm-luma-dot" t-att-style="'background:' + grp.color"/>
+           <span class="sm-luma-rank-name" t-esc="grp.label"/>
+           <span class="sm-luma-rank-share" t-esc="grp.share + '%'"/>
+           <b class="sm-luma-rank-amt" t-esc="grp.value"/>
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+         </div>
+        </div>
+       </div>
+       <footer class="sm-luma-foot">
+        <span t-esc="profitCard.note || 'Hover or click a group to inspect costs'"/>
+        <span>Ratio <b t-esc="profitCard.kpis[2].value"/></span>
+       </footer>
+      </article>
+     </section>
+
+     <!-- ROW 3: UNIQUE CWH FEATURE #1 — BRANCH SALES DISTRIBUTION + INTERACTIVE MAP -->
+     <section t-if="state.data" class="sm-luma-frame" aria-label="Branch Sales Distribution and Map">
+      <header class="sm-luma-head">
+       <div class="sm-luma-head-left">
+        <h2>Branch Sales Distribution</h2>
+        <button t-if="distributionSelected" type="button" class="sm-luma-chip" t-on-click="() =&gt; this.state.selectedCustomer = null" title="Show all branches">
+         <span t-esc="distributionSelected.name"/>
+         <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+        </button>
+        <span t-else="" class="sm-luma-pill">All branches</span>
+       </div>
+       <div class="sm-luma-head-right">
+        <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+         <button type="button" class="sm-luma-icon-btn" aria-label="Branch distribution actions" title="Branch distribution actions">
+          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
+         </button>
+         <t t-set-slot="content">
+          <div class="sm-luma-menu-label">Export</div>
+          <DropdownItem tag="'button'" attrs="{type: 'button', disabled: !distributionRows.length}" onSelected="() =&gt; this.exportBranchDistributionCsv()">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+           <span>Export branch sales (CSV)</span>
+          </DropdownItem>
+          <t t-if="!state.demo">
+           <div class="sm-luma-menu-label">Odoo</div>
+           <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.open('orders')">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>
+            <span>Open sales orders</span>
+           </DropdownItem>
+          </t>
+         </t>
+        </Dropdown>
+       </div>
+      </header>
+      <div class="sm-luma-panel">
+       <div class="cwh-dist-kpis">
+        <div t-foreach="distributionKpis" t-as="dk" t-key="dk.label" class="cwh-dist-kpi-cell">
+         <small t-esc="dk.label"/>
+         <strong t-esc="dk.value"/>
+        </div>
+       </div>
+       <div t-att-class="'cwh-dist-body' + (state.data.mapConfiguration?.key and state.data.mapConfiguration.locations.length ? ' has-map' : '')">
+        <div class="sm-luma-rank-list cwh-dist-list">
+         <div t-foreach="distributionRows" t-as="customer" t-key="customer.id"
+          role="button" tabindex="0"
+          t-att-aria-pressed="state.selectedCustomer === customer.id ? 'true' : 'false'"
+          t-att-class="'sm-luma-rank-row' + (state.selectedCustomer === customer.id ? ' is-active' : '')"
+          t-on-click="() =&gt; this.selectCustomer(customer)"
+          t-on-keydown="(ev) =&gt; this.onBranchRowKeydown(ev, customer)">
+          <span class="sm-luma-dot" t-att-style="'background:' + customer.color"/>
+          <span class="sm-luma-rank-name" t-esc="customer.name"/>
+          <span class="sm-luma-rank-share" t-esc="customer.share === null ? '—' : customer.share + '%'"/>
+          <b class="sm-luma-rank-amt" t-esc="moneyLabel(customer.value)"/>
+          <button type="button" class="sm-luma-icon-btn cwh-row-inspect" t-on-click.stop="() =&gt; this.openBranchSheet(customer)" title="Inspect branch orders" t-att-aria-label="'Inspect ' + customer.name">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+         </div>
+         <p t-if="!distributionRows.length" class="sm-luma-empty">No recorded branch sales in this period.</p>
+        </div>
+        <div t-if="state.data.mapConfiguration?.key and state.data.mapConfiguration.locations.length" class="cwh-dist-map-col">
+         <CwhLocationMap data="mapData" onOpenLocation="(location) =&gt; this.openMapLocation(location)" onSelectLocation="(location) =&gt; this.selectMapCustomer(location)"/>
+        </div>
+       </div>
+      </div>
+      <footer class="sm-luma-foot">
+       <span>Click a branch row to focus on the map; click › for order &amp; billing details</span>
+       <span><b t-esc="distributionRows.length"/> branches</span>
+      </footer>
+     </section>
+
+     <!-- ROW 4: UNIQUE CWH FEATURE #2 — TOP SALES LEADERBOARD + CATEGORY MIX -->
+     <t t-set="ts" t-value="filteredTopSales"/>
+     <section class="sm-luma-grid-50" aria-label="Top Sales and Category Mix">
+      <article class="sm-luma-frame">
+       <header class="sm-luma-head">
+        <div class="sm-luma-head-left">
+         <h2>Top Sales</h2>
+         <span class="sm-luma-pill"><b t-esc="topSales.productCount"/> products</span>
+        </div>
+        <div class="sm-luma-head-right">
+         <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+          <button type="button" class="sm-luma-icon-btn" aria-label="Top sales actions" title="Top sales actions">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+          <t t-set-slot="content">
+           <div class="sm-luma-menu-label">Export</div>
+           <DropdownItem tag="'button'" attrs="{type: 'button', disabled: !ts.matchedCount}" onSelected="() =&gt; this.exportTopSalesCsv()">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+            <span>Export top products (CSV)</span>
+           </DropdownItem>
+          </t>
+         </Dropdown>
+        </div>
+       </header>
+       <div class="sm-luma-panel">
+        <div class="sm-luma-toolbar">
+         <div class="sm-luma-toolbar-left">
+          <div class="sm-luma-search-combo">
+           <label class="sm-luma-search-field">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'search'"/><t t-set="extraClass" t-value="''"/></t>
+            <input type="search" t-ref="cwh-top-sales-search" aria-label="Search products" placeholder="Search products…" t-att-value="state.topSalesQuery" t-on-input="(ev) =&gt; this.setTopSalesQuery(ev.target.value)"/>
+            <kbd t-if="!state.topSalesQuery" class="sm-luma-kbd" aria-hidden="true">/</kbd>
+           </label>
+           <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+            <button type="button" t-att-class="'sm-luma-combo-filter' + (ts.filterBadge ? ' is-filtered' : '')" aria-label="Filter top sales ranking">
+             <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'filter'"/><t t-set="extraClass" t-value="''"/></t>
+             <span>Filter</span>
+             <b t-if="ts.filterBadge" class="sm-luma-dd-cnt" t-esc="ts.filterBadge"/>
+            </button>
+            <t t-set-slot="content">
+             <div class="sm-luma-menu-label">Rank by</div>
+             <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.setTopSalesTab('revenue')">
+              <span>Net Revenue</span>
+              <t t-if="state.topSalesTab === 'revenue'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'sm-luma-menu-check'"/></t>
+             </DropdownItem>
+             <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.setTopSalesTab('quantity')">
+              <span>Quantity</span>
+              <t t-if="state.topSalesTab === 'quantity'" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'sm-luma-menu-check'"/></t>
+             </DropdownItem>
+             <t t-if="state.topSalesTab === 'quantity' and topSales.quantityGroups.length &gt; 1">
+              <div class="sm-luma-menu-label">Unit of measure</div>
+              <DropdownItem t-foreach="topSales.quantityGroups" t-as="unit" t-key="unit.id" tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.setTopSalesUnit(unit.id)">
+               <span t-esc="unit.name"/>
+               <t t-if="('' + (quantityGroup?.id ?? '')) === ('' + unit.id)" t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'check'"/><t t-set="extraClass" t-value="'sm-luma-menu-check'"/></t>
+              </DropdownItem>
+             </t>
+            </t>
+           </Dropdown>
+          </div>
+          <t t-foreach="ts.chips" t-as="chip" t-key="chip.key">
+           <button type="button" class="sm-luma-chip" t-on-click="chip.onRemove">
+            <span t-esc="chip.label"/>
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+           </button>
+          </t>
+          <button t-if="ts.hasFilters" type="button" class="sm-luma-clear-btn" t-on-click="clearTopSalesFilters">Clear</button>
+         </div>
+        </div>
+
+        <div class="sm-luma-table-wrap" t-if="ts.rows.length">
+         <table class="sm-luma-table">
+          <thead>
+           <tr>
+            <th style="width:44px">#</th>
+            <th>
+             <button type="button" class="sm-luma-th-btn" t-on-click="() =&gt; this.toggleTopSalesSort('name')">
+              <span>Product</span>
+              <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="state.topSalesSortKey === 'name' ? (state.topSalesSortDir === 'ascending' ? 'sort-asc' : 'sort-desc') : 'sort'"/><t t-set="extraClass" t-value="''"/></t>
+             </button>
+            </th>
+            <th class="is-num">
+             <button type="button" class="sm-luma-th-btn" t-on-click="() =&gt; this.toggleTopSalesSort('share')">
+              <span>Share</span>
+              <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="state.topSalesSortKey === 'share' ? (state.topSalesSortDir === 'ascending' ? 'sort-asc' : 'sort-desc') : 'sort'"/><t t-set="extraClass" t-value="''"/></t>
+             </button>
+            </th>
+            <th class="is-num">
+             <button type="button" class="sm-luma-th-btn" t-on-click="() =&gt; this.toggleTopSalesSort('value')">
+              <span t-esc="ts.modeLabel"/>
+              <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="state.topSalesSortKey === 'value' ? (state.topSalesSortDir === 'ascending' ? 'sort-asc' : 'sort-desc') : 'sort'"/><t t-set="extraClass" t-value="''"/></t>
+             </button>
+            </th>
+           </tr>
+          </thead>
+          <tbody>
+           <tr t-foreach="ts.rows" t-as="row" t-key="row.id">
+            <td class="is-muted" t-esc="row.rank"/>
+            <td class="is-strong" t-att-title="row.name" t-esc="row.name"/>
+            <td class="is-num is-muted" t-esc="row.share !== null ? row.share + '%' : '—'"/>
+            <td class="is-num is-strong" t-esc="row.display"/>
+           </tr>
+          </tbody>
+         </table>
+        </div>
+        <p t-else="" class="sm-luma-empty">No matching product sales in this period.</p>
+        <div t-if="ts.pageCount &gt; 1" class="sm-luma-pagination" aria-label="Top sales pagination">
+         <span aria-live="polite"><t t-esc="ts.firstRow"/>–<t t-esc="ts.lastRow"/> of <t t-esc="ts.matchedCount"/></span>
+         <div class="sm-luma-pg-nav">
+          <button type="button" class="sm-luma-pg-btn" aria-label="Previous page" t-att-disabled="ts.page === 1" t-on-click="() =&gt; this.setTopSalesPage(ts.page - 1)">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-left'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+          <span>Page <t t-esc="ts.page"/> of <t t-esc="ts.pageCount"/></span>
+          <button type="button" class="sm-luma-pg-btn" aria-label="Next page" t-att-disabled="ts.page === ts.pageCount" t-on-click="() =&gt; this.setTopSalesPage(ts.page + 1)">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+         </div>
+        </div>
+       </div>
+       <footer class="sm-luma-foot">
+        <span>Showing <b t-esc="ts.firstRow"/>–<b t-esc="ts.lastRow"/> of <b t-esc="ts.matchedCount"/> products</span>
+        <span>Attributed revenue <b t-esc="moneyLabel(topSales.netRevenueDisplay)"/></span>
+       </footer>
+      </article>
+
+      <article class="sm-luma-frame" t-on-mouseleave="() =&gt; this.state.hoveredCategory = null">
+       <header class="sm-luma-head">
+        <div class="sm-luma-head-left">
+         <h2>Category Mix</h2>
+         <span class="sm-luma-pill"><b t-esc="categoryMixChart.items.length"/> groups</span>
+        </div>
+        <div class="sm-luma-head-right">
+         <div class="cwh-cat-legend">
+          <span><i class="is-cur"/>Current</span>
+          <span><i class="is-prev"/>Previous</span>
+         </div>
+         <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+          <button type="button" class="sm-luma-icon-btn" aria-label="Category mix actions" title="Category mix actions">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
+          </button>
+          <t t-set-slot="content">
+           <div class="sm-luma-menu-label">Export</div>
+           <DropdownItem tag="'button'" attrs="{type: 'button', disabled: !categoryMixChart.hasItems}" onSelected="() =&gt; this.exportCategoryMixCsv()">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+            <span>Export category mix (CSV)</span>
+           </DropdownItem>
+          </t>
+         </Dropdown>
+        </div>
+       </header>
+       <div class="sm-luma-panel cwh-cat-panel">
+        <div t-if="categoryMixChart.hasItems" class="cwh-cat-rows">
+         <button t-foreach="categoryMixChart.items" t-as="cat" t-key="cat.id" type="button"
+          t-att-class="'cwh-cat-row' + (cat.isHovered ? ' is-hovered' : '') + (cat.isDim ? ' is-dim' : '')"
+          t-on-mouseenter="() =&gt; this.state.hoveredCategory = cat.id"
+          t-on-click="() =&gt; this.openCategorySheet(cat)">
+          <div class="cwh-cat-row-head">
+           <span class="cwh-cat-name-wrap">
+            <span class="sm-luma-dot" t-att-style="'background:' + cat.color"/>
+            <span class="cwh-cat-name" t-esc="cat.name"/>
+           </span>
+           <div class="cwh-cat-vals">
+            <b t-esc="cat.display"/>
+            <span t-att-class="'sm-luma-pill ' + (cat.changeTone === 'good' ? 'is-brand' : cat.changeTone === 'bad' ? 'is-danger' : '')" t-esc="cat.changeLabel"/>
+           </div>
+          </div>
+          <div class="cwh-cat-bars">
+           <span t-if="cat.hasCur" class="cwh-cat-bar is-cur" t-att-style="cat.curBarStyle"/>
+           <span t-if="cat.hasPrev" class="cwh-cat-bar is-prev" t-att-style="cat.prevBarStyle"/>
+          </div>
+         </button>
+        </div>
+        <p t-else="" class="sm-luma-empty">No category breakdown yet.</p>
+       </div>
+       <footer class="sm-luma-foot">
+        <span t-if="activeHoveredCategory">
+         <b t-esc="activeHoveredCategory.name"/> · Now <b t-esc="activeHoveredCategory.display"/> vs Prev <b t-esc="activeHoveredCategory.prevDisplay"/>
+        </span>
+        <span t-else="">Click any category to compare current vs prior period</span>
+       </footer>
+      </article>
+     </section>
+
+     <!-- ROW 5: COST & MARGIN BREAKDOWN (COGS + OPEX) -->
+     <section t-if="costStructure" class="sm-luma-frame" aria-label="Cost and Margin Breakdown">
+      <header class="sm-luma-head">
+       <div class="sm-luma-head-left">
+        <h2>Cost &amp; Margin Breakdown</h2>
+        <span class="sm-luma-pill">COGS <b t-esc="costStructure.cogsTotal"/></span>
+        <span class="sm-luma-pill">OpEx <b t-esc="costStructure.opexTotal"/></span>
+       </div>
+       <div class="sm-luma-head-right">
+        <Dropdown menuClass="'sm-luma-menu'" position="'bottom-end'">
+         <button type="button" class="sm-luma-icon-btn" aria-label="Cost breakdown actions" title="Cost breakdown actions">
+          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'settings'"/><t t-set="extraClass" t-value="''"/></t>
+         </button>
+         <t t-set-slot="content">
+          <div class="sm-luma-menu-label">Export</div>
+          <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.exportCostBreakdownCsv()">
+           <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+           <span>Export cost breakdown (CSV)</span>
+          </DropdownItem>
+          <t t-if="!state.demo">
+           <div class="sm-luma-menu-label">Odoo</div>
+           <DropdownItem tag="'button'" attrs="{type: 'button'}" onSelected="() =&gt; this.openBusiness('total_opex')">
+            <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>
+            <span>View full ledger</span>
+           </DropdownItem>
+          </t>
+         </t>
+        </Dropdown>
+       </div>
+      </header>
+      <div class="sm-luma-panel cwh-cost-split">
+       <div class="cwh-cost-col">
+        <div class="cwh-cost-col-head">
+         <h3>Cost of Goods Sold</h3>
+         <span t-esc="costStructure.cogsGroups.length + ' groups'"/>
+        </div>
+        <div class="sm-luma-rank-list" t-if="costStructure.cogsGroups.length">
+         <button t-foreach="costStructure.cogsGroups" t-as="grp" t-key="grp.key" type="button" class="sm-luma-rank-row" t-on-click="() =&gt; this.openBusiness('category', grp.key)">
+          <span class="sm-luma-dot" t-att-style="'background:' + grp.color"/>
+          <span class="sm-luma-rank-name" t-esc="grp.label"/>
+          <span class="sm-luma-rank-share" t-esc="grp.share + '%'"/>
+          <b class="sm-luma-rank-amt" t-esc="grp.display"/>
+          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+         </button>
+        </div>
+        <p t-else="" class="sm-luma-empty">No recorded COGS categories in this period.</p>
+       </div>
+
+       <div class="cwh-cost-col">
+        <div class="cwh-cost-col-head">
+         <h3>Operating Expenses</h3>
+         <span t-esc="costStructure.opexGroups.length + ' accounts'"/>
+        </div>
+        <div class="sm-luma-rank-list" t-if="costStructure.opexGroups.length">
+         <button t-foreach="costStructure.opexGroups" t-as="grp" t-key="grp.key" type="button" class="sm-luma-rank-row" t-on-click="() =&gt; this.openBusiness('category', grp.key)">
+          <span class="sm-luma-dot" t-att-style="'background:' + grp.color"/>
+          <span class="sm-luma-rank-name" t-esc="grp.label"/>
+          <span class="sm-luma-rank-share" t-esc="grp.share + '%'"/>
+          <b class="sm-luma-rank-amt" t-esc="grp.display"/>
+          <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+         </button>
+        </div>
+        <p t-else="" class="sm-luma-empty">No recorded operating expenses in this period.</p>
+       </div>
+      </div>
+     </section>
+    </t>
+   </div>
+
+   <!-- RIGHT DETAIL SHEET (ReUI Luma — Financial Overview parity · max-width: 600px) -->
+   <dialog t-ref="cwh-sheet-dialog" class="sm-luma-sheet" t-att-aria-label="(activeSheet?.eyebrow || 'Warehouse') + ' details'" t-on-cancel.prevent="closeSheet" t-on-click="(ev) =&gt; ev.target === ev.currentTarget and this.closeSheet()">
+    <t t-set="sh" t-value="activeSheet"/>
+    <t t-if="sh">
+     <header class="sm-luma-sheet-head">
+      <div class="sm-luma-sheet-title">
+       <button t-if="sh.returnTo" type="button" class="sm-luma-sheet-back" t-on-click="backFromSheet">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-left'"/><t t-set="extraClass" t-value="''"/></t>
+        <span t-esc="'Back to ' + sh.returnTo.label"/>
+       </button>
+       <small class="sm-luma-sheet-eyebrow" t-esc="sh.eyebrow"/>
+       <h3 t-esc="sh.title"/>
+       <p t-if="sh.subtitle" t-esc="sh.subtitle"/>
+      </div>
+      <button type="button" class="sm-luma-sheet-close" t-on-click="closeSheet" aria-label="Close detail panel" autofocus="autofocus">
+       <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'dismiss'"/><t t-set="extraClass" t-value="''"/></t>
+      </button>
+     </header>
+
+     <div class="sm-luma-sheet-body">
+      <!-- Inline Live / Posted Switcher -->
+      <div t-if="sh.showBasisSwitch" class="sm-luma-sheet-toolbar">
+       <div class="sm-luma-sheet-seg" role="group" aria-label="Accounting basis inside warehouse panel">
+        <button type="button" t-att-class="{'is-active': state.includeDrafts}" t-att-disabled="state.busy || state.demo" t-on-click="() =&gt; this.setSheetIncludeDrafts(true)">Live (incl. draft)</button>
+        <button type="button" t-att-class="{'is-active': !state.includeDrafts}" t-att-disabled="state.busy || state.demo" t-on-click="() =&gt; this.setSheetIncludeDrafts(false)">Posted (P&amp;L)</button>
+       </div>
+       <span t-if="state.busy" class="sm-luma-sheet-syncing" role="status">Updating…</span>
+      </div>
+
+      <!-- MODE 1: OPERATING PROFIT / PROVISIONAL SURPLUS RECONCILIATION -->
+      <t t-if="sh.kind === 'profit'">
+       <t t-set="pd" t-value="sheetProfitData"/>
+       <t t-if="pd">
+        <!-- BAND 1: HERO RESULT & COST ALLOCATION -->
+        <section class="sm-luma-sheet-frame" aria-label="Warehouse result summary">
+         <div class="sm-luma-sheet-panel sm-luma-sheet-hero-panel">
+          <div class="sm-luma-sheet-hero-top">
+           <div class="sm-luma-sheet-hero-val">
+            <span class="sm-luma-sheet-hero-eyebrow" t-esc="pd.title"/>
+            <strong t-att-class="pd.isMissing ? '' : (pd.negative ? 'is-danger' : 'is-brand')" t-esc="pd.value"/>
+           </div>
+           <span t-if="pd.tagLabel" t-att-class="'sm-luma-sheet-tag ' + pd.tagTone" t-esc="pd.tagLabel"/>
+          </div>
+          <div t-if="pd.allocSegments.length" class="sm-luma-sheet-alloc">
+           <div class="sm-luma-seg-bar" aria-hidden="true">
+            <span t-foreach="pd.allocSegments" t-as="seg" t-key="seg.key" class="sm-luma-seg-piece" t-att-style="'flex-grow:' + seg.flex + ';background:' + seg.color"/>
+           </div>
+           <div class="sm-luma-sheet-alloc-legend">
+            <span t-foreach="pd.allocSegments" t-as="seg" t-key="seg.key" class="sm-luma-sheet-alloc-item">
+             <i t-att-style="'background:' + seg.color" aria-hidden="true"/>
+             <span t-esc="seg.label"/>
+             <strong t-esc="seg.pct + '%'"/>
+            </span>
+           </div>
+          </div>
+         </div>
+         <footer class="sm-luma-sheet-frame-foot">
+          <span t-esc="pd.footnote"/>
+         </footer>
+        </section>
+
+        <!-- BAND 2: INTERACTIVE P&L / SURPLUS WATERFALL BRIDGE -->
+        <section class="sm-luma-sheet-frame" aria-label="Warehouse profit and loss bridge">
+         <header class="sm-luma-sheet-frame-head">
+          <h4>Profit &amp; Loss bridge</h4>
+          <span class="sm-luma-sheet-hint">Click a line to inspect</span>
+         </header>
+         <div class="sm-luma-sheet-panel sm-luma-wf-list">
+          <!-- Step 1: Sales -->
+          <button type="button" class="sm-luma-wf-row is-clickable" t-on-click="() =&gt; this.openKpiSheet('sales', { kind: 'profit', label: 'profit' })">
+           <div class="sm-luma-wf-main">
+            <div class="sm-luma-wf-left">
+             <span class="sm-luma-wf-op is-plus">+</span>
+             <span class="sm-luma-wf-name" t-esc="pd.salesLabel"/>
+            </div>
+            <div class="sm-luma-wf-right">
+             <strong class="sm-luma-wf-amt" t-esc="pd.salesDisplay"/>
+             <span class="sm-luma-wf-pct">100%</span>
+             <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="'sm-luma-wf-chev'"/></t>
+            </div>
+           </div>
+          </button>
+
+          <!-- Step 2: COGS / Purchases -->
+          <button type="button" class="sm-luma-wf-row is-clickable" t-on-click="() =&gt; this.openKpiSheet('cogs', { kind: 'profit', label: 'profit' })">
+           <div class="sm-luma-wf-main">
+            <div class="sm-luma-wf-left">
+             <span class="sm-luma-wf-op is-minus">−</span>
+             <span class="sm-luma-wf-name" t-esc="pd.cogsLabel"/>
+            </div>
+            <div class="sm-luma-wf-right">
+             <strong class="sm-luma-wf-amt is-deduct" t-esc="pd.cogsHasAmount ? ('−' + pd.cogsDisplay) : pd.cogsDisplay"/>
+             <span class="sm-luma-wf-pct" t-esc="pd.cogsPct !== null ? (pd.cogsPct + '%') : '—'"/>
+             <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="'sm-luma-wf-chev'"/></t>
+            </div>
+           </div>
+          </button>
+
+          <!-- Step 3: Gross Profit / Margin -->
+          <div class="sm-luma-wf-row is-subtotal">
+           <div class="sm-luma-wf-main">
+            <div class="sm-luma-wf-left">
+             <span class="sm-luma-wf-op is-eq">=</span>
+             <span class="sm-luma-wf-name" t-esc="pd.grossLabel"/>
+            </div>
+            <div class="sm-luma-wf-right">
+             <strong class="sm-luma-wf-amt" t-esc="pd.grossDisplay"/>
+             <span class="sm-luma-wf-pct" t-esc="pd.grossPct !== null ? (pd.grossPct + '%') : '—'"/>
+             <span class="sm-luma-wf-chev-pad" aria-hidden="true"/>
+            </div>
+           </div>
+          </div>
+
+          <!-- Step 4: Expandable Operating Expenses -->
+          <div class="sm-luma-wf-group-wrap">
+           <button type="button" class="sm-luma-wf-row is-clickable"
+            t-att-aria-expanded="pd.showOpex ? 'true' : 'false'"
+            t-on-click="() =&gt; pd.opexGroups.length ? this.toggleSheetOpex() : this.openKpiSheet('opex', { kind: 'profit', label: 'profit' })">
+            <div class="sm-luma-wf-main">
+             <div class="sm-luma-wf-left">
+              <span class="sm-luma-wf-op is-minus">−</span>
+              <span class="sm-luma-wf-name" t-esc="pd.opexLabel"/>
+              <span t-if="pd.opexGroups.length" class="sm-luma-wf-chip" t-esc="pd.opexGroups.length + ' accounts'"/>
+             </div>
+             <div class="sm-luma-wf-right">
+              <strong class="sm-luma-wf-amt is-deduct" t-esc="'−' + pd.opexDisplay"/>
+              <span class="sm-luma-wf-pct" t-esc="pd.opexPct !== null ? (pd.opexPct + '%') : '—'"/>
+              <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="pd.opexGroups.length and pd.showOpex ? 'chevron-down' : 'chevron-right'"/><t t-set="extraClass" t-value="'sm-luma-wf-chev'"/></t>
+             </div>
+            </div>
+           </button>
+
+           <div t-if="pd.showOpex and pd.opexGroups.length" class="sm-luma-wf-sublist" role="list">
+            <button t-foreach="pd.opexGroups" t-as="og" t-key="og.key" type="button" role="listitem"
+             class="sm-luma-wf-subrow"
+             t-on-click="() =&gt; this.openSheetCategoryLedger(og.key)">
+             <span class="sm-luma-wf-sub-left">
+              <i t-att-style="'background:' + og.color" aria-hidden="true"/>
+              <span t-esc="og.label"/>
+             </span>
+             <span class="sm-luma-wf-sub-right">
+              <strong t-esc="og.display"/>
+              <span t-if="og.pctOfSales !== null" t-esc="og.pctOfSales + '%'"/>
+              <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="'sm-luma-wf-chev'"/></t>
+             </span>
+            </button>
+            <div class="sm-luma-wf-subfoot">
+             <button type="button" class="sm-luma-sheet-link" t-on-click="() =&gt; this.openKpiSheet('opex', { kind: 'profit', label: 'profit' })">
+              <span>Inspect full OpEx breakdown</span>
+              <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+             </button>
+            </div>
+           </div>
+          </div>
+
+          <!-- Step 5: Final Operating Result -->
+          <div t-att-class="'sm-luma-wf-row is-total ' + (pd.isMissing ? '' : (pd.negative ? 'is-danger' : 'is-brand'))">
+           <div class="sm-luma-wf-main">
+            <div class="sm-luma-wf-left">
+             <span class="sm-luma-wf-op is-eq">=</span>
+             <span class="sm-luma-wf-name" t-esc="pd.resultLabel"/>
+            </div>
+            <div class="sm-luma-wf-right">
+             <strong class="sm-luma-wf-amt" t-esc="pd.resultDisplay"/>
+             <span class="sm-luma-wf-pct" t-esc="pd.marginPct !== null ? (pd.marginPct + '%') : '—'"/>
+             <span class="sm-luma-wf-chev-pad" aria-hidden="true"/>
+            </div>
+           </div>
+          </div>
+         </div>
+         <footer class="sm-luma-sheet-frame-foot">
+          <span>Total expense ratio</span>
+          <strong t-esc="pd.ratioLabel"/>
+         </footer>
+        </section>
+       </t>
+      </t>
+
+      <!-- MODE 2: SALES & BRANCH SUPPLY INSIGHTS -->
+      <t t-elif="sh.kind === 'sales'">
+       <t t-set="sd" t-value="sheetSalesData"/>
+       <t t-if="sd">
+        <!-- BAND 1: HERO SALES & BRANCH SHARE ALLOCATION -->
+        <section class="sm-luma-sheet-frame" aria-label="Warehouse sales summary">
+         <div class="sm-luma-sheet-panel sm-luma-sheet-hero-panel">
+          <div class="sm-luma-sheet-hero-top">
+           <div class="sm-luma-sheet-hero-val">
+            <span class="sm-luma-sheet-hero-eyebrow" t-esc="sd.eyebrow"/>
+            <strong class="is-brand" t-esc="sd.value"/>
+           </div>
+           <span class="sm-luma-sheet-tag is-brand" t-esc="sd.orderCount + ' orders'"/>
+          </div>
+          <div t-if="sd.allocSegments.length" class="sm-luma-sheet-alloc">
+           <div class="sm-luma-seg-bar" aria-hidden="true">
+            <span t-foreach="sd.allocSegments" t-as="seg" t-key="seg.key" class="sm-luma-seg-piece" t-att-style="'flex-grow:' + seg.flex + ';background:' + seg.color"/>
+           </div>
+           <div class="sm-luma-sheet-alloc-legend">
+            <span t-foreach="sd.allocSegments" t-as="seg" t-key="seg.key" class="sm-luma-sheet-alloc-item">
+             <i t-att-style="'background:' + seg.color" aria-hidden="true"/>
+             <span t-esc="seg.label"/>
+             <strong t-esc="seg.pct + '%'"/>
+            </span>
+           </div>
+          </div>
+         </div>
+         <footer class="sm-luma-sheet-frame-foot">
+          <span t-esc="sd.footnote"/>
+         </footer>
+        </section>
+
+        <!-- BAND 2: SORTABLE & EXPANDABLE BRANCH SUPPLY RANKING -->
+        <section class="sm-luma-sheet-frame" aria-label="Supply by branch">
+         <header class="sm-luma-sheet-frame-head">
+          <div class="sm-luma-sheet-frame-title">
+           <h4>By branch</h4>
+           <span class="sm-luma-sheet-count" t-esc="sd.branches.length + ' units'"/>
+          </div>
+          <div class="sm-luma-sheet-seg is-compact" role="group" aria-label="Sort branches">
+           <button type="button" t-att-class="{'is-active': sd.sortMode === 'sales'}" t-on-click="() =&gt; this.setSheetBranchSort('sales')">Sales</button>
+           <button type="button" t-att-class="{'is-active': sd.sortMode === 'orders'}" t-on-click="() =&gt; this.setSheetBranchSort('orders')">Orders</button>
+           <button type="button" t-att-class="{'is-active': sd.sortMode === 'open'}" t-on-click="() =&gt; this.setSheetBranchSort('open')">Open</button>
+          </div>
+         </header>
+         <div t-if="sd.branches.length" class="sm-luma-sheet-panel sm-luma-entity-list" role="list">
+          <div t-foreach="sd.branches" t-as="br" t-key="br.id" role="listitem" t-att-class="'sm-luma-entity-item' + (br.isExpanded ? ' is-expanded' : '')">
+           <button type="button" class="sm-luma-entity-row is-clickable" t-att-aria-expanded="br.isExpanded ? 'true' : 'false'" t-on-click="() =&gt; this.toggleSheetBranch(br.id)">
+            <div class="sm-luma-entity-top">
+             <span class="sm-luma-entity-name">
+              <i class="sm-luma-dot" t-att-style="'background:' + br.color" aria-hidden="true"/>
+              <span t-esc="br.name"/>
+             </span>
+             <span class="sm-luma-entity-right">
+              <strong class="sm-luma-entity-amt" t-esc="br.display"/>
+              <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="br.isExpanded ? 'chevron-down' : 'chevron-right'"/><t t-set="extraClass" t-value="'sm-luma-wf-chev'"/></t>
+             </span>
+            </div>
+            <div class="sm-luma-entity-bottom">
+             <span class="sm-luma-entity-meta"><b t-esc="br.orderCount || 0"/> orders · <b t-esc="br.shareLabel"/> share</span>
+             <span t-att-class="'sm-luma-entity-pill ' + br.invTone" t-esc="br.invLabel"/>
+            </div>
+           </button>
+           <div t-if="br.isExpanded" class="sm-luma-entity-actions">
+            <button type="button" class="sm-luma-entity-act-btn is-primary" t-on-click="() =&gt; this.openBranchSheet(br, { kind: 'sales', label: 'sales' })">
+             <span>Inspect branch</span>
+             <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="''"/></t>
+            </button>
+            <button type="button" class="sm-luma-entity-act-btn" t-on-click="() =&gt; this.focusSheetBranch(br)">
+             <span>Focus on dashboard</span>
+            </button>
+            <button t-if="!state.demo" type="button" class="sm-luma-entity-act-btn" t-on-click="() =&gt; this.openSheetBranchOrders(br.id)">
+             <span>Open orders</span>
+             <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'open'"/><t t-set="extraClass" t-value="''"/></t>
+            </button>
+           </div>
+          </div>
+         </div>
+         <div t-else="" class="sm-luma-sheet-panel">
+          <p class="sm-luma-empty">No branch supply recorded in this period.</p>
+         </div>
+        </section>
+
+        <!-- BAND 3: DAILY SALES PULSE -->
+        <section t-if="sd.pulseDays.length" class="sm-luma-sheet-frame" aria-label="Daily sales pulse">
+         <header class="sm-luma-sheet-frame-head">
+          <h4>Daily sales pulse</h4>
+          <span class="sm-luma-sheet-count" t-esc="sd.dayCount + ' days'"/>
+         </header>
+         <div class="sm-luma-sheet-panel sm-luma-pulse-panel">
+          <div class="sm-luma-pulse-stats">
+           <div t-foreach="sd.trendKpis" t-as="tk" t-key="tk.key" class="sm-luma-pulse-stat" t-att-title="tk.detail">
+            <small t-esc="tk.label"/>
+            <strong t-att-class="tk.key === 'peak' ? 'is-brand' : ''" t-esc="tk.value"/>
+           </div>
+          </div>
+          <div class="sm-luma-pulse-bars" aria-label="Daily sales bar sparkline">
+           <div t-foreach="sd.pulseDays" t-as="d" t-key="d.date" t-att-class="'sm-luma-pulse-col' + (d.isPeak ? ' is-peak' : '') + (d.isZero ? ' is-zero' : '')" t-att-title="d.tooltip">
+            <div class="sm-luma-pulse-bar-wrap">
+             <span class="sm-luma-pulse-bar" t-att-style="d.heightStyle"/>
+            </div>
+            <span class="sm-luma-pulse-tick" t-esc="d.tick"/>
+           </div>
+          </div>
+         </div>
+        </section>
+       </t>
+      </t>
+
+      <!-- MODE 3: COGS / GOODS RECEIVED (PO) INSIGHTS -->
+      <t t-elif="sh.kind === 'cogs'">
+       <t t-set="cd" t-value="sheetCogsData"/>
+       <t t-if="cd">
+        <!-- BAND 1: HERO COGS & MATERIAL GROUP ALLOCATION -->
+        <section class="sm-luma-sheet-frame" aria-label="Direct cost summary">
+         <div class="sm-luma-sheet-panel sm-luma-sheet-hero-panel">
+          <div class="sm-luma-sheet-hero-top">
+           <div class="sm-luma-sheet-hero-val">
+            <span class="sm-luma-sheet-hero-eyebrow" t-esc="cd.eyebrow"/>
+            <strong t-esc="cd.value"/>
+           </div>
+           <span t-att-class="'sm-luma-sheet-tag ' + cd.tagTone" t-esc="cd.tagLabel"/>
+          </div>
+          <div t-if="cd.allocSegments.length" class="sm-luma-sheet-alloc">
+           <div class="sm-luma-seg-bar" aria-hidden="true">
+            <span t-foreach="cd.allocSegments" t-as="seg" t-key="seg.key" class="sm-luma-seg-piece" t-att-style="'flex-grow:' + seg.flex + ';background:' + seg.color"/>
+           </div>
+           <div class="sm-luma-sheet-alloc-legend">
+            <span t-foreach="cd.allocSegments" t-as="seg" t-key="seg.key" class="sm-luma-sheet-alloc-item">
+             <i t-att-style="'background:' + seg.color" aria-hidden="true"/>
+             <span t-esc="seg.label"/>
+             <strong t-esc="seg.pct + '%'"/>
+            </span>
+           </div>
+          </div>
+         </div>
+         <footer class="sm-luma-sheet-frame-foot">
+          <span t-esc="cd.footnote"/>
+         </footer>
+        </section>
+
+        <!-- BAND 2: MATERIAL GROUPS VS SALES -->
+        <section class="sm-luma-sheet-frame" aria-label="Material groups breakdown">
+         <header class="sm-luma-sheet-frame-head">
+          <div class="sm-luma-sheet-frame-title">
+           <h4>Material groups</h4>
+           <span class="sm-luma-sheet-count" t-esc="cd.groups.length + ' groups'"/>
+          </div>
+          <span class="sm-luma-sheet-hint" t-esc="cd.shareBasisLabel"/>
+         </header>
+         <div t-if="cd.groups.length" class="sm-luma-sheet-panel sm-luma-entity-list">
+          <div t-foreach="cd.groups" t-as="grp" t-key="grp.key" class="sm-luma-entity-item">
+           <button t-if="grp.canOpenLedger" type="button" class="sm-luma-entity-row is-clickable" t-on-click="() =&gt; this.openSheetCategoryLedger(grp.key)">
+            <div class="sm-luma-entity-top">
+             <span class="sm-luma-entity-name">
+              <i class="sm-luma-dot" t-att-style="'background:' + grp.color" aria-hidden="true"/>
+              <span t-esc="grp.label"/>
+             </span>
+             <span class="sm-luma-entity-right">
+              <strong class="sm-luma-entity-amt" t-esc="grp.display"/>
+              <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="'sm-luma-wf-chev'"/></t>
+             </span>
+            </div>
+            <div class="sm-luma-entity-bottom">
+             <span class="sm-luma-entity-meta"><b t-esc="grp.shareOfCogs + '%'"/> <t t-esc="cd.shareBasisLabel.replace('% ', '')"/></span>
+             <span t-if="grp.shareOfSales !== null" class="sm-luma-entity-pill" t-esc="grp.shareOfSales + '% of sales'"/>
+            </div>
+            <span class="sm-luma-entity-bar" aria-hidden="true"><i t-att-style="grp.barStyle"/></span>
+           </button>
+           <div t-else="" class="sm-luma-entity-row">
+            <div class="sm-luma-entity-top">
+             <span class="sm-luma-entity-name">
+              <i class="sm-luma-dot" t-att-style="'background:' + grp.color" aria-hidden="true"/>
+              <span t-esc="grp.label"/>
+             </span>
+             <span class="sm-luma-entity-right">
+              <strong class="sm-luma-entity-amt" t-esc="grp.display"/>
+             </span>
+            </div>
+            <div class="sm-luma-entity-bottom">
+             <span class="sm-luma-entity-meta"><b t-esc="grp.shareOfCogs + '%'"/> <t t-esc="cd.shareBasisLabel.replace('% ', '')"/></span>
+             <span t-if="grp.shareOfSales !== null" class="sm-luma-entity-pill" t-esc="grp.shareOfSales + '% of sales'"/>
+            </div>
+            <span class="sm-luma-entity-bar" aria-hidden="true"><i t-att-style="grp.barStyle"/></span>
+           </div>
+          </div>
+         </div>
+         <div t-else="" class="sm-luma-sheet-panel">
+          <p class="sm-luma-empty">No material groups recorded in this period.</p>
+         </div>
+        </section>
+
+        <!-- BAND 3: TOP PRODUCTS SUPPLIED -->
+        <section t-if="cd.topProducts.length" class="sm-luma-sheet-frame" aria-label="Top supplied products">
+         <header class="sm-luma-sheet-frame-head">
+          <div class="sm-luma-sheet-frame-title">
+           <h4>Top products supplied</h4>
+           <span class="sm-luma-sheet-count" t-esc="cd.productCount + ' products'"/>
+          </div>
+          <span class="sm-luma-sheet-hint">By net revenue</span>
+         </header>
+         <div class="sm-luma-sheet-panel sm-luma-entity-list">
+          <div t-foreach="cd.topProducts" t-as="prod" t-key="prod.id" class="sm-luma-entity-item">
+           <div class="sm-luma-entity-row">
+            <div class="sm-luma-entity-top">
+             <span class="sm-luma-entity-name">
+              <span class="sm-luma-sheet-count" t-esc="'#' + (prod_index + 1)"/>
+              <span t-esc="prod.name"/>
+             </span>
+             <span class="sm-luma-entity-right">
+              <strong class="sm-luma-entity-amt" t-esc="prod.display"/>
+             </span>
+            </div>
+            <div t-if="prod.share !== null" class="sm-luma-entity-bottom">
+             <span class="sm-luma-entity-meta"><b t-esc="prod.share + '%'"/> of product sales</span>
+            </div>
+           </div>
+          </div>
+         </div>
+        </section>
+       </t>
+      </t>
+
+      <!-- MODE 4: OPERATING EXPENSES INSIGHTS -->
+      <t t-elif="sh.kind === 'opex'">
+       <t t-set="od" t-value="sheetOpexData"/>
+       <t t-if="od">
+        <!-- BAND 1: HERO OPEX & ACCOUNT ALLOCATION -->
+        <section class="sm-luma-sheet-frame" aria-label="Operating expenses summary">
+         <div class="sm-luma-sheet-panel sm-luma-sheet-hero-panel">
+          <div class="sm-luma-sheet-hero-top">
+           <div class="sm-luma-sheet-hero-val">
+            <span class="sm-luma-sheet-hero-eyebrow" t-esc="od.eyebrow"/>
+            <strong t-esc="od.value"/>
+           </div>
+           <span class="sm-luma-sheet-tag" t-esc="od.tagLabel"/>
+          </div>
+          <div t-if="od.allocSegments.length" class="sm-luma-sheet-alloc">
+           <div class="sm-luma-seg-bar" aria-hidden="true">
+            <span t-foreach="od.allocSegments" t-as="seg" t-key="seg.key" class="sm-luma-seg-piece" t-att-style="'flex-grow:' + seg.flex + ';background:' + seg.color"/>
+           </div>
+           <div class="sm-luma-sheet-alloc-legend">
+            <span t-foreach="od.allocSegments" t-as="seg" t-key="seg.key" class="sm-luma-sheet-alloc-item">
+             <i t-att-style="'background:' + seg.color" aria-hidden="true"/>
+             <span t-esc="seg.label"/>
+             <strong t-esc="seg.pct + '%'"/>
+            </span>
+           </div>
+          </div>
+         </div>
+         <footer class="sm-luma-sheet-frame-foot">
+          <span t-esc="od.footnote"/>
+         </footer>
+        </section>
+
+        <!-- BAND 2: EXPENSE ACCOUNTS VS SALES -->
+        <section class="sm-luma-sheet-frame" aria-label="Operating expense accounts">
+         <header class="sm-luma-sheet-frame-head">
+          <div class="sm-luma-sheet-frame-title">
+           <h4>Expense accounts</h4>
+           <span class="sm-luma-sheet-count" t-esc="od.groups.length + ' accounts'"/>
+          </div>
+          <span class="sm-luma-sheet-hint">Click to open ledger</span>
+         </header>
+         <div t-if="od.groups.length" class="sm-luma-sheet-panel sm-luma-entity-list">
+          <div t-foreach="od.groups" t-as="grp" t-key="grp.key" class="sm-luma-entity-item">
+           <button t-if="grp.canOpenLedger" type="button" class="sm-luma-entity-row is-clickable" t-on-click="() =&gt; this.openSheetCategoryLedger(grp.key)">
+            <div class="sm-luma-entity-top">
+             <span class="sm-luma-entity-name">
+              <i class="sm-luma-dot" t-att-style="'background:' + grp.color" aria-hidden="true"/>
+              <span t-esc="grp.label"/>
+             </span>
+             <span class="sm-luma-entity-right">
+              <strong class="sm-luma-entity-amt" t-esc="grp.display"/>
+              <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'chevron-right'"/><t t-set="extraClass" t-value="'sm-luma-wf-chev'"/></t>
+             </span>
+            </div>
+            <div class="sm-luma-entity-bottom">
+             <span class="sm-luma-entity-meta"><b t-esc="grp.shareOfOpex + '%'"/> of OpEx</span>
+             <span t-if="grp.shareOfSales !== null" class="sm-luma-entity-pill" t-esc="grp.shareOfSales + '% of sales'"/>
+            </div>
+            <span class="sm-luma-entity-bar" aria-hidden="true"><i t-att-style="grp.barStyle"/></span>
+           </button>
+           <div t-else="" class="sm-luma-entity-row">
+            <div class="sm-luma-entity-top">
+             <span class="sm-luma-entity-name">
+              <i class="sm-luma-dot" t-att-style="'background:' + grp.color" aria-hidden="true"/>
+              <span t-esc="grp.label"/>
+             </span>
+             <span class="sm-luma-entity-right">
+              <strong class="sm-luma-entity-amt" t-esc="grp.display"/>
+             </span>
+            </div>
+            <div class="sm-luma-entity-bottom">
+             <span class="sm-luma-entity-meta"><b t-esc="grp.shareOfOpex + '%'"/> of OpEx</span>
+             <span t-if="grp.shareOfSales !== null" class="sm-luma-entity-pill" t-esc="grp.shareOfSales + '% of sales'"/>
+            </div>
+            <span class="sm-luma-entity-bar" aria-hidden="true"><i t-att-style="grp.barStyle"/></span>
+           </div>
+          </div>
+         </div>
+         <div t-else="" class="sm-luma-sheet-panel">
+          <p class="sm-luma-empty">No operating expenses recorded in this period.</p>
+         </div>
+        </section>
+       </t>
+      </t>
+
+      <!-- MODE 5: BRANCH SUPPLY PROFILE -->
+      <t t-elif="sh.kind === 'branch'">
+       <t t-set="bd" t-value="sheetBranchData"/>
+       <t t-if="bd">
+        <section class="sm-luma-sheet-frame" aria-label="Branch supply summary">
+         <div class="sm-luma-sheet-panel sm-luma-sheet-hero-panel">
+          <div class="sm-luma-sheet-hero-top">
+           <div class="sm-luma-sheet-hero-val">
+            <span class="sm-luma-sheet-hero-eyebrow">Supply value</span>
+            <strong class="is-brand" t-esc="bd.value"/>
+           </div>
+           <span t-if="bd.shareLabel" class="sm-luma-sheet-tag is-brand" t-esc="bd.shareLabel"/>
+          </div>
+          <div t-if="bd.coverageSegments.length" class="sm-luma-sheet-alloc">
+           <div class="sm-luma-seg-bar" aria-hidden="true">
+            <span t-foreach="bd.coverageSegments" t-as="seg" t-key="seg.key" class="sm-luma-seg-piece" t-att-style="'flex-grow:' + seg.flex + ';background:' + seg.color"/>
+           </div>
+           <div class="sm-luma-sheet-alloc-legend">
+            <span t-foreach="bd.coverageSegments" t-as="seg" t-key="seg.key" class="sm-luma-sheet-alloc-item">
+             <i t-att-style="'background:' + seg.color" aria-hidden="true"/>
+             <span t-esc="seg.label"/>
+             <strong t-esc="seg.pct + '%'"/>
+            </span>
+           </div>
+          </div>
+         </div>
+         <footer class="sm-luma-sheet-frame-foot">
+          <span>Confirmed sales orders and invoicing coverage for this branch.</span>
+          <strong t-if="bd.coveragePct !== null" t-esc="bd.coveragePct + '% invoiced'"/>
+         </footer>
+        </section>
+
+        <section class="sm-luma-sheet-frame" aria-label="Branch order and invoicing metrics">
+         <header class="sm-luma-sheet-frame-head">
+          <h4>Order &amp; invoicing status</h4>
+          <span class="sm-luma-sheet-count" t-esc="bd.orders + ' orders'"/>
+         </header>
+         <div class="sm-luma-sheet-panel sm-luma-pulse-panel">
+          <div class="sm-luma-pulse-stats">
+           <div class="sm-luma-pulse-stat">
+            <small>Confirmed orders</small>
+            <strong t-esc="bd.orders"/>
+           </div>
+           <div class="sm-luma-pulse-stat">
+            <small>Fully invoiced</small>
+            <strong class="is-brand" t-esc="bd.full"/>
+           </div>
+           <div class="sm-luma-pulse-stat">
+            <small>Not fully invoiced</small>
+            <strong t-att-class="bd.open ? 'is-warn' : ''" t-esc="bd.open"/>
+           </div>
+          </div>
+          <div class="sm-luma-entity-actions is-flush">
+           <button type="button" class="sm-luma-entity-act-btn is-primary" t-on-click="() =&gt; this.focusSheetBranch(bd.customer)">
+            <span t-esc="bd.isFocused ? 'Focused on dashboard' : 'Focus branch on dashboard'"/>
+           </button>
+          </div>
+         </div>
+        </section>
+       </t>
+      </t>
+
+      <!-- MODE 6: CATEGORY MIX PERIOD COMPARISON -->
+      <t t-elif="sh.kind === 'category'">
+       <t t-set="catd" t-value="sheetCategoryData"/>
+       <t t-if="catd">
+        <section class="sm-luma-sheet-frame" aria-label="Category mix summary">
+         <div class="sm-luma-sheet-panel sm-luma-sheet-hero-panel">
+          <div class="sm-luma-sheet-hero-top">
+           <div class="sm-luma-sheet-hero-val">
+            <span class="sm-luma-sheet-hero-eyebrow">Current period sales</span>
+            <strong class="is-brand" t-esc="catd.cat.display"/>
+           </div>
+           <span t-att-class="'sm-luma-sheet-tag ' + catd.changeToneClass" t-esc="catd.cat.changeLabel"/>
+          </div>
+         </div>
+         <footer class="sm-luma-sheet-frame-foot">
+          <span>Share of top category mix</span>
+          <strong t-esc="catd.cat.share + '%'"/>
+         </footer>
+        </section>
+
+        <section class="sm-luma-sheet-frame" aria-label="Period comparison bars">
+         <header class="sm-luma-sheet-frame-head">
+          <h4>Period comparison</h4>
+          <span class="sm-luma-sheet-hint" t-esc="catd.diffDisplay"/>
+         </header>
+         <div class="sm-luma-sheet-panel sm-luma-cmp-panel">
+          <div class="sm-luma-cmp-row">
+           <div class="sm-luma-cmp-head">
+            <span>Current period</span>
+            <strong t-esc="catd.cat.display"/>
+           </div>
+           <div class="sm-luma-cmp-track" aria-hidden="true">
+            <i t-att-style="catd.curWidth"/>
+           </div>
+          </div>
+          <div class="sm-luma-cmp-row">
+           <div class="sm-luma-cmp-head">
+            <span>Previous period</span>
+            <strong t-esc="catd.cat.prevDisplay"/>
+           </div>
+           <div class="sm-luma-cmp-track" aria-hidden="true">
+            <i t-att-style="catd.prevWidth"/>
+           </div>
+          </div>
+         </div>
+         <footer class="sm-luma-sheet-frame-foot">
+          <span>Compared against the immediately preceding span of equal length.</span>
+         </footer>
+        </section>
+       </t>
+      </t>
+     </div>
+
+     <footer class="sm-luma-sheet-foot">
+      <div class="sm-luma-sheet-foot-left">
+       <button t-if="sh.exportAction" type="button" class="sm-luma-secondary-btn" t-on-click="runSheetExport">
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'download'"/><t t-set="extraClass" t-value="''"/></t>
+        <span>Export CSV</span>
+       </button>
+      </div>
+      <div class="sm-luma-sheet-foot-right">
+       <button type="button" class="sm-luma-secondary-btn" t-on-click="closeSheet">Close</button>
+       <button t-if="!state.demo and sh.odooAction" type="button" class="sm-luma-primary-btn" t-on-click="runSheetOdooAction">
+        <span t-esc="sh.odooLabel || 'View details'"/>
+        <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'arrow-right'"/><t t-set="extraClass" t-value="''"/></t>
+       </button>
+      </div>
+     </footer>
+    </t>
+   </dialog>
+  </main>
+ </t>
+
+ <t t-name="somot_cwh_dashboard.LocationMap">
+  <section class="cwh-geo-map" aria-label="Warehouse and branch map">
+   <div class="cwh-map-controls">
+    <button type="button" class="cwh-map-fit" t-on-click="fitAll" aria-label="View all locations" title="View all locations">
+     <t t-call="somot_theme.FluencyIcon"><t t-set="name" t-value="'expand'"/><t t-set="extraClass" t-value="''"/></t>
+    </button>
+   </div>
+   <div class="cwh-map-canvas" t-ref="map"/>
+   <p t-if="state.error" class="cwh-map-error" role="status" t-esc="state.error"/>
+  </section>
+ </t>
+</templates>

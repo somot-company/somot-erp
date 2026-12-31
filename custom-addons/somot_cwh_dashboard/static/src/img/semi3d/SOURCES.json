@@ -1,0 +1,127 @@
+{
+  "source_archive": "somot-cwh-semi-3d-assets.zip",
+  "provided_by": "project owner",
+  "imported_on": "2026-12-15",
+  "assets": [
+    {
+      "source": "01-purchase-fresh-ingredients-1200x900.png",
+      "file": "01-purchase-fresh-ingredients-detail.webp",
+      "size": [
+        1200,
+        900
+      ],
+      "sha256_source": "a0e10b645505ca2755c4f03609e084182c0ff5684961ec3c66f7f40e76a64817",
+      "bytes": 147330
+    },
+    {
+      "source": "01-purchase-fresh-ingredients-512x512.png",
+      "file": "01-purchase-fresh-ingredients.webp",
+      "size": [
+        512,
+        512
+      ],
+      "sha256_source": "47e9e160d1f425f0c8049c48f314c14d6e44f66e3947bba0e994e143a06276bf",
+      "bytes": 44958
+    },
+    {
+      "source": "02-receiving-supplier-goods-512x512.png",
+      "file": "02-receiving-supplier-goods.webp",
+      "size": [
+        512,
+        512
+      ],
+      "sha256_source": "b7bb29fa50656c70e20b46bbc2c8d9c81b04298bfbc7eeac37247e0a74f26411",
+      "bytes": 42254
+    },
+    {
+      "source": "03-production-preparation-512x512.png",
+      "file": "03-production-preparation.webp",
+      "size": [
+        512,
+        512
+      ],
+      "sha256_source": "b0a58925fa07cc33ad86aef68f050f19de0c3e632d2bf52494fb8237d3ff8f7b",
+      "bytes": 58250
+    },
+    {
+      "source": "04-production-in-progress-512x512.png",
+      "file": "04-production-in-progress.webp",
+      "size": [
+        512,
+        512
+      ],
+      "sha256_source": "5c4439eef31797087edef124cbcadf872e9cafdfd1902cbcfcb439f7daa9639f",
+      "bytes": 75524
+    },
+    {
+      "source": "05-production-completed-1200x900.png",
+      "file": "05-production-completed-detail.webp",
+      "size": [
+        1200,
+        900
+      ],
+      "sha256_source": "623c1a499179e71c42a150c18f280e284279bd083371724ccad8e9d9b71b7b1e",
+      "bytes": 160798
+    },
+    {
+      "source": "05-production-completed-512x512.png",
+      "file": "05-production-completed.webp",
+      "size": [
+        512,
+        512
+      ],
+      "sha256_source": "4a5e7b54524903880e462e6f366c82ec7d41a3956f035d04b490a504e82d0626",
+      "bytes": 48208
+    },
+    {
+      "source": "06-dispatch-ready-1200x900.png",
+      "file": "06-dispatch-ready-detail.webp",
+      "size": [
+        1200,
+        900
+      ],
+      "sha256_source": "eb8566be8ecc57e1eccf1f95062da01ee5d3de9227f97b8b5a51065ad63d9997",
+      "bytes": 56040
+    },
+    {
+      "source": "06-dispatch-ready-512x512.png",
+      "file": "06-dispatch-ready.webp",
+      "size": [
+        512,
+        512
+      ],
+      "sha256_source": "1273aded57edee6e3852bf5b6e80b6d409669f8d0776dcbc90763a3c9eaed79f",
+      "bytes": 24326
+    },
+    {
+      "source": "07-dispatch-in-transit-512x512.png",
+      "file": "07-dispatch-in-transit.webp",
+      "size": [
+        512,
+        512
+      ],
+      "sha256_source": "7693402935f4ef1f2ff2e668e37515b51c206c150309182bbdfc18ac6e7450a4",
+      "bytes": 31782
+    },
+    {
+      "source": "08-awaiting-confirmation-1200x900.png",
+      "file": "08-awaiting-confirmation-detail.webp",
+      "size": [
+        1200,
+        900
+      ],
+      "sha256_source": "ddd1c13103037b8a749d77eef205e792c6b4253e06869b738e3bf3c78c0005cd",
+      "bytes": 103136
+    },
+    {
+      "source": "08-awaiting-confirmation-512x512.png",
+      "file": "08-awaiting-confirmation.webp",
+      "size": [
+        512,
+        512
+      ],
+      "sha256_source": "da800e51cf9ee8e04a74681ee67d749fd770907561aa497c80e7c174d7b40fdf",
+      "bytes": 43466
+    }
+  ]
+}

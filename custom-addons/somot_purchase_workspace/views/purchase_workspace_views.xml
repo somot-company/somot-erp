@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_somot_purchase_workspace" model="ir.actions.client">
+        <field name="name">Purchase Workspace</field>
+        <field name="tag">somot_purchase_workspace.Overview</field>
+        <field name="path">purchase-workspace</field>
+    </record>
+
+    <menuitem
+        id="menu_somot_purchase_workspace"
+        name="Purchase Workspace"
+        parent="purchase.menu_procurement_management"
+        action="action_somot_purchase_workspace"
+        sequence="0"
+        groups="purchase.group_purchase_user"
+    />
+
+    <!-- Non-invasive ReUI Luma style hook on native purchase.order Form View -->
+    <record id="view_purchase_order_form_luma_hook" model="ir.ui.view">
+        <field name="name">purchase.order.form.somot.luma</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="class" add="sm-luma-po-form" separator=" "/>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="options">{'no_create': True, 'no_quick_create': True, 'no_create_edit': True}</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

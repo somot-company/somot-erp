@@ -1,0 +1,178 @@
+<odoo>
+    <record id="purchase_order_kpis_tree_cwh_delivery" model="ir.ui.view">
+        <field name="name">purchase.order.kpis.tree.somot.cwh.delivery</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_status']" position="after">
+                <field name="somot_pending_receipt_id" column_invisible="1"/>
+                <field name="somot_cwh_receipt_stage" string="CWH Delivery" widget="badge" optional="show"
+                       decoration-danger="somot_cwh_receipt_stage == 'backorder_dispatched'"
+                       decoration-warning="somot_cwh_receipt_stage in ('backorder_wait', 'dispatched')"
+                       decoration-info="somot_cwh_receipt_stage == 'waiting_cwh'"
+                       decoration-success="somot_cwh_receipt_stage == 'received'"/>
+                <button name="action_open_pending_receipt" type="object" string="Receive"
+                        icon="fa-truck" class="btn btn-sm btn-primary"
+                        invisible="not somot_pending_receipt_id"
+                        groups="stock.group_stock_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_view_tree_cwh_delivery" model="ir.ui.view">
+        <field name="name">purchase.order.view.tree.somot.cwh.delivery</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='invoice_status']" position="after">
+                <field name="somot_pending_receipt_id" column_invisible="1"/>
+                <field name="somot_cwh_receipt_stage" string="CWH Delivery" widget="badge" optional="show"
+                       decoration-danger="somot_cwh_receipt_stage == 'backorder_dispatched'"
+                       decoration-warning="somot_cwh_receipt_stage in ('backorder_wait', 'dispatched')"
+                       decoration-info="somot_cwh_receipt_stage == 'waiting_cwh'"
+                       decoration-success="somot_cwh_receipt_stage == 'received'"/>
+                <button name="action_open_pending_receipt" type="object" string="Receive"
+                        icon="fa-truck" class="btn btn-sm btn-primary"
+                        invisible="not somot_pending_receipt_id"
+                        groups="stock.group_stock_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_form_cwh_delivery_banner" model="ir.ui.view">
+        <field name="name">purchase.order.form.somot.cwh.delivery.banner</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <field name="somot_cwh_receipt_stage" invisible="1"/>
+                <field name="somot_pending_receipt_id" invisible="1"/>
+                <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3"
+                     role="alert"
+                     invisible="somot_cwh_receipt_stage not in ('dispatched', 'backorder_dispatched', 'backorder_wait')">
+                    <div>
+                        <strong invisible="somot_cwh_receipt_stage != 'backorder_dispatched'">Pantry Replacement Dispatched · Validate Backorder</strong>
+                        <strong invisible="somot_cwh_receipt_stage != 'dispatched'">Pantry Dispatched · Ready to Receive</strong>
+                        <strong invisible="somot_cwh_receipt_stage != 'backorder_wait'">Backorder Pending · Waiting for Pantry Dispatch</strong>
+                        <field name="somot_pending_receipt_summary" readonly="1" nolabel="1" style="display:block;margin-top:2px;"/>
+                    </div>
+                    <button name="action_open_pending_receipt" type="object" string="Open Pending Receipt"
+                            class="btn btn-primary"
+                            invisible="not somot_pending_receipt_id"
+                            groups="stock.group_stock_user"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_filter_cwh_delivery" model="ir.ui.view">
+        <field name="name">purchase.order.filter.somot.cwh.delivery</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='starred']" position="after">
+                <separator/>
+                <filter name="somot_cwh_ready_receive" string="CWH Dispatched · Ready to Receive"
+                        domain="[('somot_cwh_receipt_stage', 'in', ['dispatched', 'backorder_dispatched'])]"/>
+                <filter name="somot_cwh_open_backorder" string="Open Backorders"
+                        domain="[('somot_cwh_receipt_stage', 'in', ['backorder_wait', 'backorder_dispatched'])]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_view_search_cwh_delivery" model="ir.ui.view">
+        <field name="name">purchase.order.search.somot.cwh.delivery</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='starred']" position="after">
+                <separator/>
+                <filter name="somot_cwh_ready_receive" string="CWH Dispatched · Ready to Receive"
+                        domain="[('somot_cwh_receipt_stage', 'in', ['dispatched', 'backorder_dispatched'])]"/>
+                <filter name="somot_cwh_open_backorder" string="Open Backorders"
+                        domain="[('somot_cwh_receipt_stage', 'in', ['backorder_wait', 'backorder_dispatched'])]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_form_somot_dispatch" model="ir.ui.view">
+        <field name="name">stock.picking.form.somot.dispatch</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="somot_is_cwh_outgoing" invisible="1"/>
+                <field name="somot_prep_warehouse" invisible="1"/>
+                <field name="somot_prep_kitchen" invisible="1"/>
+                <field name="somot_warehouse_ready" invisible="1"/>
+                <field name="somot_kitchen_ready" invisible="1"/>
+                <button name="action_somot_warehouse_ready" type="object" string="Warehouse Ready" class="btn-primary"
+                    invisible="not (somot_prep_warehouse and somot_prep_kitchen) or somot_warehouse_ready or state in ('done','cancel') or somot_dispatch_stage not in ('preparing','ready_delivery')" groups="stock.group_stock_user"/>
+                <button name="action_somot_kitchen_ready" type="object" string="Kitchen Ready" class="btn-primary"
+                    invisible="not (somot_prep_warehouse and somot_prep_kitchen) or somot_kitchen_ready or state in ('done','cancel') or somot_dispatch_stage not in ('preparing','ready_delivery')" groups="stock.group_stock_user"/>
+                <button name="action_somot_mark_ready_delivery" type="object"
+                        string="Mark Ready for Delivery" class="btn-primary"
+                        invisible="(somot_prep_warehouse and somot_prep_kitchen) or not somot_is_cwh_outgoing or state in ('done', 'cancel') or somot_dispatch_stage != 'preparing'"
+                        groups="stock.group_stock_user"/>
+                <button name="action_somot_start_delivery" type="object"
+                        string="Start Delivery" class="btn-primary"
+                        invisible="not somot_is_cwh_outgoing or state in ('done', 'cancel') or somot_dispatch_stage != 'ready_delivery'"
+                        groups="stock.group_stock_user"/>
+                <button name="action_somot_back_to_preparing" type="object"
+                        string="Back to Preparing" class="btn-secondary"
+                        invisible="not somot_is_cwh_outgoing or state in ('done', 'cancel') or somot_dispatch_stage == 'preparing'"
+                        groups="stock.group_stock_user"/>
+            </xpath>
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="somot_prep_teams" readonly="1" invisible="not somot_is_cwh_outgoing"/>
+                <field name="somot_dispatch_stage" readonly="1" widget="badge"
+                       decoration-info="somot_dispatch_stage == 'preparing'"
+                       decoration-warning="somot_dispatch_stage == 'ready_delivery'"
+                       decoration-success="somot_dispatch_stage == 'out_for_delivery'"
+                       invisible="not somot_is_cwh_outgoing or state in ('done', 'cancel')"/>
+                <field name="somot_delivery_method"
+                       readonly="state in ('done', 'cancel')"
+                       invisible="not somot_is_cwh_outgoing"/>
+                <field name="somot_driver_id"
+                       readonly="state in ('done', 'cancel')"
+                       invisible="not somot_is_cwh_outgoing or somot_delivery_method != 'inhouse'"/>
+                <field name="somot_driver_note"
+                       placeholder="Driver name, vehicle plate or Grab/Lalamove booking..."
+                       readonly="state in ('done', 'cancel')"
+                       invisible="not somot_is_cwh_outgoing"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vpicktree_somot_dispatch" model="ir.ui.view">
+        <field name="name">stock.picking.tree.somot.dispatch</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="somot_is_cwh_outgoing" column_invisible="1"/>
+                <field name="somot_prep_teams" string="Prep Dept" optional="show"/>
+                <field name="somot_dispatch_stage" string="Dispatch Stage" widget="badge" optional="show"
+                       invisible="not somot_is_cwh_outgoing or state in ('done', 'cancel')"
+                       decoration-info="somot_dispatch_stage == 'preparing'"
+                       decoration-warning="somot_dispatch_stage == 'ready_delivery'"
+                       decoration-success="somot_dispatch_stage == 'out_for_delivery'"/>
+                <field name="somot_delivery_method" string="Delivery Unit" optional="show"
+                       invisible="not somot_is_cwh_outgoing"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_picking_batch_form_somot" model="ir.ui.view">
+        <field name="name">stock.picking.batch.form.somot</field>
+        <field name="model">stock.picking.batch</field>
+        <field name="inherit_id" ref="stock_picking_batch.stock_picking_batch_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="somot_delivery_method" readonly="state in ('done', 'cancel')"/>
+                <field name="somot_driver_note" placeholder="Plate number, driver name, Grab/Lalamove ref..."
+                       readonly="state in ('done', 'cancel')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

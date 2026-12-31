@@ -1,0 +1,14 @@
+<templates xml:space="preserve">
+    <t t-name="somot_revenue_control.PnlMatrixAction">
+        <div class="sm-pnl-action-shell" t-att-aria-busy="state.loading || state.refreshing">
+            <div t-ref="host" class="sm-pnl-island-host"/>
+            <div t-if="!state.runtimeReady and !state.runtimeFailed" class="sm-pnl-boot" role="status">
+                <span class="sm-pnl-boot-dot" aria-hidden="true"/>
+                <span>Loading Company P&amp;L workspace…</span>
+            </div>
+            <div t-if="state.runtimeFailed" class="sm-pnl-boot-error alert alert-danger" role="alert">
+                Could not load Company P&amp;L matrix workspace. Reload the page to retry.
+            </div>
+        </div>
+    </t>
+</templates>

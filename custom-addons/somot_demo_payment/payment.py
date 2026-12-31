@@ -103,7 +103,7 @@ class DemoPayment(models.TransientModel):
                 or bill.currency_id.compare_amounts(self.amount, bill.amount_total)
                 or bill.currency_id.compare_amounts(-sum(lines.mapped("balance")), self.amount)):
             raise UserError(_("The bill changed or already has a settlement. Review it again."))
-        label = "CWH DEMO / %s / %s" % (bill.name, self.reference or "Historical payment")
+        label = "CWH HISTORICAL / %s / %s" % (bill.name, self.reference or "Historical payment")
         common = dict(name=label, partner_id=lines.partner_id.id)
         entry = bill.env["account.move"].create({
             "move_type": "entry", "company_id": company.id, "journal_id": journal.id,

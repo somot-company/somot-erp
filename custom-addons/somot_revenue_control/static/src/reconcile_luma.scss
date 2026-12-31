@@ -1,0 +1,3028 @@
+// ============================================================================
+// SO MOT BANK RECONCILIATION — ReUI Luma SaaS Workspace (Batch 1)
+// Pixel-aligned with Expense Worksheet, Inventory & Order & PO/SO Forms:
+// - Strict 3 surfaces: #FCFCFB canvas · #F8F8F8 28px shells/headers/thead/zebra · #FFFFFF 24px panels/menus
+// - Strict Typography: Nunito · 24px / 15px / 13px × 700 / 500 · tabular-nums
+// - Row 1 Full-Width Top Scope Bar (52px): Bank Account, Period, Progress & Statement Balance
+// - Row 2 Col 1 (344px): Compact Queue Header + 2-Line Scannable Transaction Cards (#EDF7EE selected)
+// - Row 2 Col 2 (1fr): Luma Reconciliation Workspace (Segmented Tabs, Flush Table, Flat Popovers)
+// ============================================================================
+
+// Strict 1-screen lock on desktop >= 1120px: pin top scope bar, headers & bottom docks;
+// ONLY the 3 inner content panes scroll (zero outer page / o_form_view_container scroll!)
+@media (min-width: 1120px) {
+ body.somot-shell-active .o_action_manager:has(.o_account_reconcile_oca .sm-rec-scope-bar) {
+  overflow: hidden !important;
+ }
+
+ body.somot-shell-active .o_action_manager > .o_action:has(.o_account_reconcile_oca .sm-rec-scope-bar),
+ body.somot-shell-active .o_action_manager > .o_action.o_kanban_view:has(> .o_account_reconcile_oca .sm-rec-scope-bar) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+ }
+}
+
+body.somot-shell-active .o_account_reconcile_oca:has(.sm-rec-scope-bar) {
+ --rl-canvas: #FCFCFB;
+ --rl-shell: #F8F8F8;
+ --rl-surface: #FFFFFF;
+ --rl-pill: #F4F4F2;
+ --rl-track: #EFEFED;
+ --rl-hover: #F2F2F0;
+ --rl-border: #E6E6E3;
+ --rl-border-soft: #EFEFED;
+ --rl-ink: #161816;
+ --rl-muted: #6B6B66;
+ --rl-green: var(--sm-brand-green, #009B0F);
+ --rl-green-hover: var(--sm-brand-green-hover, #007E0C);
+ --rl-green-soft: #EDF7EE;
+ --rl-warn: #B45309;
+ --rl-warn-soft: #FEF3C7;
+ --rl-danger: #D92D20;
+ --rl-danger-soft: #FEE4E2;
+
+ // Fluency inline SVG masks
+ --rl-ico-bank: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h18M4 10l8-5 8 5M6 10v8M10 10v8M14 10v8M18 10v8M3 19.5h18'/%3E%3C/svg%3E");
+ --rl-ico-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cline x1='16' y1='3' x2='16' y2='7'/%3E%3Cline x1='8' y1='3' x2='8' y2='7'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+ --rl-ico-list: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='8' y1='6' x2='20' y2='6'/%3E%3Cline x1='8' y1='12' x2='20' y2='12'/%3E%3Cline x1='8' y1='18' x2='20' y2='18'/%3E%3Ccircle cx='4' cy='6' r='1' fill='%23000' stroke='none'/%3E%3Ccircle cx='4' cy='12' r='1' fill='%23000' stroke='none'/%3E%3Ccircle cx='4' cy='18' r='1' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+ --rl-ico-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21'/%3E%3C/svg%3E");
+ --rl-ico-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+ --rl-ico-panel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Cline x1='15' y1='4' x2='15' y2='20'/%3E%3C/svg%3E");
+ --rl-ico-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpolyline points='8.5 12.5 11 15 15.5 9.5'/%3E%3C/svg%3E");
+ --rl-ico-chk-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E");
+
+ font-family: "Nunito", system-ui, -apple-system, sans-serif;
+ font-variant-numeric: tabular-nums;
+ color: var(--rl-ink);
+ background: var(--rl-canvas) !important;
+ box-sizing: border-box !important;
+
+ // Shared Fluency Icon primitive
+ .sm-rec-ico {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  background-color: #6B6B66;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  &[data-sm-ico="bank"] { -webkit-mask-image: var(--rl-ico-bank); mask-image: var(--rl-ico-bank); }
+  &[data-sm-ico="calendar"] { -webkit-mask-image: var(--rl-ico-calendar); mask-image: var(--rl-ico-calendar); }
+  &[data-sm-ico="list"] { -webkit-mask-image: var(--rl-ico-list); mask-image: var(--rl-ico-list); }
+  &[data-sm-ico="search"] { -webkit-mask-image: var(--rl-ico-search); mask-image: var(--rl-ico-search); }
+  &[data-sm-ico="panel"] { -webkit-mask-image: var(--rl-ico-panel); mask-image: var(--rl-ico-panel); }
+  &[data-sm-ico="check"] { -webkit-mask-image: var(--rl-ico-check); mask-image: var(--rl-ico-check); }
+  &[data-sm-ico="card"] { -webkit-mask-image: var(--sm-ico-card); mask-image: var(--sm-ico-card); }
+  &[data-sm-ico="preview"] { -webkit-mask-image: var(--sm-ico-preview); mask-image: var(--sm-ico-preview); }
+  &[data-sm-ico="clock"] { -webkit-mask-image: var(--sm-ico-clock); mask-image: var(--sm-ico-clock); }
+  &[data-sm-ico="currency"] { -webkit-mask-image: var(--sm-ico-currency); mask-image: var(--sm-ico-currency); }
+  &[data-sm-ico="receipt"] { -webkit-mask-image: var(--sm-ico-receipt); mask-image: var(--sm-ico-receipt); }
+  &[data-sm-ico="building"] { -webkit-mask-image: var(--sm-ico-building); mask-image: var(--sm-ico-building); }
+  &[data-sm-ico="user"] { -webkit-mask-image: var(--sm-ico-user); mask-image: var(--sm-ico-user); }
+ }
+
+ // --------------------------------------------------------------------------
+ // 1. WORKSPACE GRID SHELL (Desktop >= 1120px: 1-Screen Lock · 3-Column SaaS)
+ // --------------------------------------------------------------------------
+ @media (min-width: 1120px) {
+  flex: 1 1 0% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  display: grid !important;
+  grid-template-columns: 316px minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  row-gap: 12px !important;
+  column-gap: 16px !important;
+  padding: 10px 20px 14px !important;
+  overflow: hidden !important;
+  align-items: stretch !important;
+
+  > .sm-rec-scope-bar {
+   grid-column: 1 / -1;
+   grid-row: 1;
+  }
+
+  > .o_account_reconcile_oca_selector.o_kanban_renderer {
+   grid-column: 1;
+   grid-row: 2;
+   flex: none !important;
+   width: 100% !important;
+   max-width: none !important;
+   height: 100% !important;
+   min-height: 0 !important;
+  }
+
+  > .o_account_reconcile_oca_info {
+   grid-column: 2;
+   grid-row: 2;
+   flex: none !important;
+   width: 100% !important;
+   max-width: none !important;
+   height: 100% !important;
+   min-height: 0 !important;
+  }
+ }
+
+ @media (min-width: 1120px) and (max-width: 1380px) {
+  grid-template-columns: 280px minmax(0, 1fr) !important;
+  column-gap: 16px !important;
+  padding: 10px 16px 12px !important;
+ }
+
+ @media (max-width: 1119px) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 10px 14px 20px !important;
+  height: auto !important;
+  overflow-y: auto !important;
+
+  > .o_account_reconcile_oca_selector.o_kanban_renderer {
+   width: 100% !important;
+   flex: 0 0 auto !important;
+   max-height: 360px !important;
+  }
+
+  > .o_account_reconcile_oca_info {
+   width: 100% !important;
+   flex: 1 0 auto !important;
+   min-height: 580px !important;
+  }
+ }
+
+ // --------------------------------------------------------------------------
+ // 2. ROW 1: TOP WORKSPACE SCOPE BAR (52px · #FCFCFB)
+ // --------------------------------------------------------------------------
+ .sm-rec-scope-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  min-height: 52px;
+  padding: 2px 4px 6px;
+  background: transparent;
+  border-bottom: 1px solid var(--rl-border-soft);
+  flex-wrap: wrap;
+ }
+
+ .sm-rec-scope-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+ }
+
+ .sm-rec-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 4px;
+
+  .sm-rec-brand-ico {
+   width: 32px;
+   height: 32px;
+   border-radius: 10px;
+   background: var(--rl-green-soft);
+   border: 1px solid rgba(0, 155, 15, 0.16);
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   position: relative;
+   flex: 0 0 32px;
+
+   &::before {
+    content: "";
+    width: 17px;
+    height: 17px;
+    background-color: var(--rl-green);
+    -webkit-mask: var(--rl-ico-bank) center / contain no-repeat;
+    mask: var(--rl-ico-bank) center / contain no-repeat;
+   }
+  }
+
+  .sm-rec-brand-title {
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   color: var(--rl-ink) !important;
+   line-height: 1.2 !important;
+   white-space: nowrap;
+  }
+ }
+
+ .sm-rec-scope-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+ }
+
+ .sm-rec-picker-wrap,
+ .sm-rec-period-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 !important;
+  width: auto !important;
+ }
+
+ .sm-scope-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  width: auto !important;
+  min-width: 164px;
+  max-width: 280px;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid #E2E2DE !important;
+  background: #FFFFFF !important;
+  color: var(--rl-ink) !important;
+  font-family: "Nunito", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(16, 18, 16, 0.04) !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
+
+  &:hover:not(:disabled) {
+   background: var(--rl-hover) !important;
+   border-color: #D2D2CC !important;
+  }
+
+  .sm-scope-pill-text {
+   flex: 1 1 auto;
+   min-width: 0;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   text-align: left;
+  }
+
+  .sm-scope-chev {
+   width: 13px;
+   height: 13px;
+   flex: 0 0 13px;
+   background-color: var(--rl-muted);
+   -webkit-mask: var(--rl-ico-chev) center / contain no-repeat;
+   mask: var(--rl-ico-chev) center / contain no-repeat;
+  }
+ }
+
+ .sm-bank-updating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--rl-pill);
+  color: var(--rl-muted);
+  font-size: 13px !important;
+  font-weight: 700 !important;
+ }
+
+ .sm-rec-scope-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  flex-wrap: wrap;
+ }
+
+ .sm-rec-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--rl-shell);
+  border: 1px solid var(--rl-border);
+
+  .sm-rec-progress-copy {
+   display: inline-flex;
+   align-items: baseline;
+   gap: 5px;
+   font-size: 13px !important;
+   font-weight: 500 !important;
+   color: var(--rl-muted);
+   white-space: nowrap;
+
+   strong {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--rl-ink);
+   }
+  }
+
+  .sm-rec-progress-track {
+   width: 64px;
+   height: 6px;
+   border-radius: 999px;
+   background: #E2E2DE;
+   overflow: hidden;
+   flex: 0 0 64px;
+
+   .sm-rec-progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--rl-green);
+    transition: width 200ms ease;
+   }
+  }
+
+  .sm-rec-progress-pending {
+   font-size: 13px !important;
+   font-weight: 700 !important;
+   color: var(--rl-warn);
+   white-space: nowrap;
+  }
+ }
+
+ .sm-rec-balance-box {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+
+  .sm-rec-balance-label {
+   font-size: 13px !important;
+   font-weight: 500 !important;
+   color: var(--rl-muted) !important;
+  }
+
+  .sm-rec-balance-val {
+   font-size: 24px !important;
+   font-weight: 700 !important;
+   line-height: 1.15 !important;
+   color: var(--rl-ink) !important;
+  }
+ }
+
+ // Clean Flat Luma Date Range Popover (zero blur)
+ .somot-range-popover {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  right: auto !important;
+  z-index: 60 !important;
+  background: #FFFFFF !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--rl-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 30px rgba(16, 18, 16, 0.12), 0 2px 6px rgba(16, 18, 16, 0.05) !important;
+  padding: 12px !important;
+
+  .somot-range-heading {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   margin-bottom: 8px;
+
+   strong {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--rl-ink) !important;
+   }
+
+   button {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--rl-pill);
+    color: var(--rl-ink);
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+
+    &:hover { background: var(--rl-hover); }
+   }
+  }
+
+  .somot-range-actions {
+   display: flex;
+   align-items: center;
+   justify-content: flex-end;
+   gap: 8px;
+   margin-top: 10px;
+   padding-top: 8px;
+   border-top: 1px solid var(--rl-border-soft);
+
+   .btn {
+    height: 32px !important;
+    padding: 0 14px !important;
+    border-radius: 999px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+   }
+
+   .btn-light {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E2DE !important;
+    color: var(--rl-ink) !important;
+
+    &:hover { background: var(--rl-hover) !important; }
+   }
+
+   .btn-primary {
+    background: var(--rl-green) !important;
+    border: 1px solid var(--rl-green) !important;
+    color: #FFFFFF !important;
+
+    &:hover:not(:disabled) { background: var(--rl-green-hover) !important; }
+   }
+  }
+ }
+
+ // --------------------------------------------------------------------------
+ // 3. ROW 2 COL 1: TRANSACTION QUEUE LUMA CARD (344px)
+ // --------------------------------------------------------------------------
+ > .o_account_reconcile_oca_selector.o_kanban_renderer {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-content: stretch !important;
+  background: var(--rl-surface) !important;
+  border: 1px solid var(--rl-border) !important;
+  border-radius: 28px !important;
+  padding: 0 0 10px 0 !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: none;
+  box-shadow: none !important;
+  gap: 0 !important;
+
+  &::-webkit-scrollbar { display: none; }
+
+  // Sticky Compact Queue Header (#F8F8F8 shell top)
+  > .somot-sidebar-ref.sm-rec-queue-head {
+   position: sticky !important;
+   top: 0 !important;
+   z-index: 12 !important;
+   flex: 0 0 auto !important;
+   display: flex !important;
+   flex-direction: column !important;
+   gap: 10px !important;
+   height: auto !important;
+   min-height: 0 !important;
+   max-height: none !important;
+   padding: 14px 14px 12px !important;
+   margin: 0 !important;
+   background: var(--rl-shell) !important;
+   border: 0 !important;
+   border-bottom: 1px solid var(--rl-border) !important;
+   border-radius: 0 !important;
+   box-shadow: none !important;
+  }
+
+  .sm-rec-queue-top {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+   padding: 0 2px;
+  }
+
+  .sm-rec-queue-title {
+   display: inline-flex;
+   align-items: center;
+   gap: 7px;
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   color: var(--rl-ink) !important;
+   line-height: 1.2;
+  }
+
+  .sm-rec-queue-count {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-width: 24px;
+   height: 22px;
+   padding: 0 8px;
+   border-radius: 999px;
+   background: #FFFFFF;
+   border: 1px solid var(--rl-border);
+   color: var(--rl-muted);
+   font-size: 13px !important;
+   font-weight: 700 !important;
+  }
+
+  // 4 Clean Pill Filter Tabs (All | Pending | Partial | Done — transparent bar, pill only on active)
+  .somot-sidebar-status {
+   position: static !important;
+   inset: auto !important;
+   display: grid !important;
+   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+   gap: 4px !important;
+   height: auto !important;
+   padding: 0 !important;
+   margin: 0 !important;
+   border-radius: 0 !important;
+   background: transparent !important;
+   border: 0 !important;
+
+   > button {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--rl-muted) !important;
+    font-family: "Nunito", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+
+    &:hover:not(.active) {
+     color: var(--rl-ink) !important;
+     background: #EFEFED !important;
+    }
+
+    &.active {
+     background: #FFFFFF !important;
+     border-color: #DEDED8 !important;
+     color: var(--rl-ink) !important;
+     box-shadow: 0 1px 2px rgba(16, 18, 16, 0.06) !important;
+    }
+   }
+  }
+
+  // Queue Search Pill (36px · 999px · #FFFFFF)
+  .somot-sidebar-search {
+   position: static !important;
+   inset: auto !important;
+   display: flex !important;
+   align-items: center !important;
+   gap: 8px !important;
+   height: 36px !important;
+   min-height: 36px !important;
+   max-height: 36px !important;
+   padding: 0 8px 0 12px !important;
+   margin: 0 !important;
+   border-radius: 999px !important;
+   border: 1px solid #E2E2DE !important;
+   background: #FFFFFF !important;
+   box-shadow: none !important;
+
+   &:focus-within {
+    border-color: #C4C4BE !important;
+   }
+
+   input {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 22px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--rl-ink) !important;
+    font-family: "Nunito", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 22px !important;
+
+    &::placeholder { color: #8A8A84; }
+   }
+
+   button {
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--rl-muted) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+
+    &:hover {
+     background: var(--rl-hover) !important;
+     color: var(--rl-ink) !important;
+    }
+   }
+  }
+
+  // 2-Line Scannable SaaS Transaction Rows
+  .o_kanban_record {
+   flex: 0 0 auto !important;
+   width: 100% !important;
+   max-width: 100% !important;
+   min-width: 0 !important;
+   margin: 0 !important;
+   padding: 0 !important;
+   border: 0 !important;
+   border-bottom: 1px solid var(--rl-border-soft) !important;
+   border-radius: 0 !important;
+   background: #FFFFFF !important;
+   box-shadow: none !important;
+   cursor: pointer;
+   transition: background-color 140ms ease;
+
+   > div { border-right: 0 !important; }
+
+   &:hover {
+    background: var(--rl-hover) !important;
+   }
+
+   .somot-bank-row {
+    display: grid !important;
+    grid-template-columns: 10px minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 10px !important;
+    row-gap: 4px !important;
+    align-items: center !important;
+    height: auto !important;
+    min-height: 64px !important;
+    padding: 11px 16px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    position: relative;
+
+    // Semantic Status Dot (Row 1 Col 1)
+    &::before {
+     content: "";
+     grid-column: 1;
+     grid-row: 1;
+     width: 8px;
+     height: 8px;
+     border-radius: 50%;
+     background: #C4C4BE;
+     align-self: center;
+     justify-self: center;
+    }
+
+    &.sm-state-done::before { background: var(--rl-green); }
+    &.sm-state-ready::before { background: var(--rl-green); box-shadow: 0 0 0 3px var(--rl-green-soft); }
+    &.sm-state-error::before { background: var(--rl-danger); }
+
+    // Hide legacy PNG icon (replaced by crisp 8px semantic dot)
+    .sm-bank-state-icon,
+    .somot-bank-chevron,
+    .somot-bank-remainder {
+     display: none !important;
+    }
+
+    // Row 1 Col 2: Description (15px / 700)
+    .somot-bank-description {
+     grid-column: 2 !important;
+     grid-row: 1 !important;
+     min-width: 0 !important;
+     display: block !important;
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     line-height: 1.3 !important;
+     color: var(--rl-ink) !important;
+     white-space: nowrap !important;
+     overflow: hidden !important;
+     text-overflow: ellipsis !important;
+
+     > .o_field_widget {
+      display: block !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      line-height: 1.3 !important;
+      color: inherit !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+     }
+
+     // Keep partner hidden in Row 1 to prevent height bloat; date sits cleanly on Row 2
+     .somot-bank-partner {
+      display: none !important;
+     }
+    }
+
+    // Row 2 Col 2: Date (13px / 500 muted)
+    .somot-bank-date {
+     grid-column: 2 !important;
+     grid-row: 2 !important;
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     line-height: 1.25 !important;
+     color: var(--rl-muted) !important;
+     white-space: nowrap !important;
+
+     .o_field_widget {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: inherit !important;
+     }
+    }
+
+    // Row 1–2 Col 3: Amount (Row 1) + Compact Status Pill (Row 2)
+    .somot-bank-amount {
+     grid-column: 3 !important;
+     grid-row: 1 / span 2 !important;
+     display: flex !important;
+     flex-direction: column !important;
+     align-items: flex-end !important;
+     justify-content: center !important;
+     gap: 4px !important;
+     min-width: 0 !important;
+
+     .somot-money,
+     .somot-money .o_field_widget,
+     .somot-money span {
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      line-height: 1.3 !important;
+      color: var(--rl-ink) !important;
+      white-space: nowrap !important;
+     }
+
+     .somot-status {
+      display: inline-flex !important;
+      align-items: center !important;
+      height: 20px !important;
+      padding: 0 7px !important;
+      border-radius: 999px !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+
+      &.somot-status-done,
+      &.somot-status-ready {
+       background: var(--rl-green-soft) !important;
+       color: var(--rl-green-hover) !important;
+      }
+
+      &.somot-status-progress {
+       background: var(--rl-warn-soft) !important;
+       color: var(--rl-warn) !important;
+      }
+
+      &.somot-status-error {
+       background: var(--rl-danger-soft) !important;
+       color: var(--rl-danger) !important;
+      }
+
+      // Calm queue: hide noisy "Unreconciled" badge on plain pending rows
+      &.somot-status-pending {
+       display: none !important;
+      }
+     }
+    }
+   }
+  }
+
+  // Neutral Gray Scale Luma Selection (#EFEFED + 3px #161816 accent bar)
+  .o_kanban_record:last-child {
+   border-bottom: 0 !important;
+  }
+
+  .o_kanban_record.o_kanban_record_reconcile_oca_selected {
+   background: #EFEFED !important;
+   border-right: 0 !important;
+   border-radius: 0 !important;
+   box-shadow: inset 3px 0 0 var(--rl-ink) !important;
+   color: var(--rl-ink) !important;
+
+   &:hover {
+    background: #E8E8E5 !important;
+   }
+
+   .somot-bank-row {
+    background: transparent !important;
+    padding-inline: 16px !important;
+    border-radius: 0 !important;
+   }
+
+   .somot-bank-description,
+   .somot-bank-description > .o_field_widget,
+   .somot-money,
+   .somot-money .o_field_widget,
+   .somot-money span {
+    color: var(--rl-ink) !important;
+   }
+
+   .somot-bank-date,
+   .somot-bank-date .o_field_widget {
+    color: var(--rl-muted) !important;
+   }
+  }
+
+  .sm-sidebar-empty-state {
+   padding: 36px 20px !important;
+   color: var(--rl-muted) !important;
+
+   strong {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--rl-ink) !important;
+   }
+
+   span {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+   }
+  }
+ }
+
+ // --------------------------------------------------------------------------
+ // 4. ROW 2 COL 2: ACTIVE RECONCILIATION WORKSPACE LUMA CARD
+ // --------------------------------------------------------------------------
+ > .o_account_reconcile_oca_info {
+  background: var(--rl-shell) !important;
+  border: 1px solid var(--rl-border) !important;
+  border-radius: 28px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-shadow: none !important;
+
+  .sm-reconcile-empty {
+   flex: 1 1 auto;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 6px;
+   padding: 40px 24px;
+   text-align: center;
+   background: var(--rl-surface);
+   border-radius: 24px;
+   margin: 6px;
+
+   strong {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--rl-ink) !important;
+   }
+
+   span {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--rl-muted) !important;
+   }
+  }
+
+  > .o_form_view {
+   background: transparent !important;
+   border: 0 !important;
+  }
+
+  .o_form_view > .o_content,
+  .o_form_renderer.somot-reconcile-pilot,
+  .somot-workflow-pilot .sm-rec-body {
+   background: transparent !important;
+   padding: 0 !important;
+   margin: 0 !important;
+   border: 0 !important;
+  }
+
+  .somot-workflow-pilot {
+   .sm-rec-body {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+   }
+
+   .sm-rec-main {
+    flex: 1 1 0% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+
+    > .o_field_widget {
+     flex: 1 1 0% !important;
+     height: 100% !important;
+     min-height: 0 !important;
+     display: flex !important;
+     flex-direction: column !important;
+    }
+   }
+
+   // Main ReconcileDesk container inside Luma Shell
+   .sm-workflow-desk {
+    flex: 1 1 0% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: transparent !important;
+    padding: 0 !important;
+    color: var(--rl-ink) !important;
+    font-family: "Nunito", sans-serif !important;
+   }
+
+   // A. Transaction Header Band (inside #F8F8F8 shell top)
+   .sm-workflow-heading {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px 24px !important;
+    padding: 14px 20px !important;
+    margin: 0 !important;
+    background: var(--rl-shell) !important;
+    border: 0 !important;
+    flex-wrap: wrap;
+
+    .sm-workflow-identity {
+     display: flex !important;
+     flex-direction: column !important;
+     gap: 4px !important;
+     min-width: 0 !important;
+     flex: 1 1 240px !important;
+
+     > h3 {
+      height: auto !important;
+      line-height: 1.3 !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      color: var(--rl-ink) !important;
+      margin: 0 !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+     }
+
+     > div {
+      height: auto !important;
+      line-height: 1.3 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--rl-muted) !important;
+
+      > span {
+       font-size: 13px !important;
+       font-weight: 500 !important;
+       line-height: 1.3 !important;
+       height: auto !important;
+      }
+
+      .sm-workflow-status {
+       display: inline-flex !important;
+       align-items: center !important;
+       gap: 5px !important;
+       height: 22px !important;
+       padding: 0 9px !important;
+       border-radius: 999px !important;
+       background: #FFFFFF !important;
+       border: 1px solid var(--rl-border) !important;
+       color: var(--rl-ink) !important;
+       font-size: 13px !important;
+       font-weight: 700 !important;
+
+       &.is-success {
+        background: var(--rl-green-soft) !important;
+        border-color: rgba(0, 155, 15, 0.2) !important;
+        color: var(--rl-green-hover) !important;
+       }
+
+       &.is-danger {
+        background: var(--rl-danger-soft) !important;
+        border-color: rgba(217, 45, 32, 0.2) !important;
+        color: var(--rl-danger) !important;
+       }
+
+       .sm-verified-icon {
+        width: 14px !important;
+        height: 14px !important;
+        flex: 0 0 14px !important;
+       }
+      }
+
+      .sm-status-separator {
+       padding-inline: 2px !important;
+       color: #C4C4BE !important;
+      }
+     }
+    }
+
+    // 3 Compact Aligned Metrics (24px / 700 + 13px / 500 labels)
+    .sm-workflow-metrics {
+     display: flex !important;
+     align-items: center !important;
+     gap: 20px !important;
+     flex-wrap: wrap;
+     margin: 0 !important;
+
+     .sm-workflow-stats {
+      display: flex !important;
+      align-items: center !important;
+      gap: 20px !important;
+     }
+
+     .sm-workflow-bank-stat,
+     .sm-workflow-stats > div {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-end !important;
+      gap: 2px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+
+      strong {
+       font-size: 24px !important;
+       font-weight: 700 !important;
+       line-height: 1.15 !important;
+       color: var(--rl-ink) !important;
+       white-space: nowrap !important;
+      }
+
+      span {
+       font-size: 13px !important;
+       font-weight: 500 !important;
+       line-height: 1.2 !important;
+       color: var(--rl-muted) !important;
+      }
+     }
+
+     .sm-stat-difference > strong { color: var(--rl-danger) !important; }
+     .sm-workflow-stats.is-balanced .sm-stat-difference > strong { color: var(--rl-green) !important; }
+    }
+   }
+
+   // Completed Action Strip (when reconciled)
+   .sm-completed-actions {
+    flex: 0 0 auto;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 20px 12px !important;
+    margin: 0 !important;
+    background: var(--rl-shell) !important;
+
+    > span {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: var(--rl-muted) !important;
+    }
+
+    > button {
+     height: 36px !important;
+     padding: 0 18px !important;
+     border-radius: 999px !important;
+     background: var(--rl-green) !important;
+     border: 1px solid var(--rl-green) !important;
+     color: #FFFFFF !important;
+     font-size: 15px !important;
+     font-weight: 700 !important;
+
+     &:hover:not(:disabled) { background: var(--rl-green-hover) !important; }
+    }
+   }
+
+   // B. Flush Inner White Luma Panel (#FFFFFF, 24px radius, 1px solid #E6E6E3)
+   .sm-workflow-scroll {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    margin: 0 -1px -1px -1px !important;
+    padding: 0 !important;
+    background: var(--rl-surface) !important;
+    border: 1px solid var(--rl-border) !important;
+    border-bottom: 0 !important;
+    border-radius: 24px 24px 0 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+   }
+
+   // C. Mode Bar (Segmented Pill Tabs + Context ... right)
+   .sm-workflow-modes {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 12px 18px !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+    border-bottom: 1px solid var(--rl-border-soft) !important;
+    flex-wrap: wrap;
+
+    > button {
+     height: 34px !important;
+     padding: 0 14px !important;
+     border-radius: 999px !important;
+     border: 1px solid transparent !important;
+     background: var(--rl-pill) !important;
+     color: var(--rl-muted) !important;
+     font-family: "Nunito", sans-serif !important;
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     line-height: 1 !important;
+     box-shadow: none !important;
+     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+
+     &:hover:not(.is-current) {
+      background: var(--rl-hover) !important;
+      color: var(--rl-ink) !important;
+     }
+
+     &.is-current {
+      background: #FFFFFF !important;
+      color: var(--rl-ink) !important;
+      border-color: #D8D8D2 !important;
+      box-shadow: 0 1px 2px rgba(16, 18, 16, 0.08) !important;
+     }
+
+     &.sm-workflow-advanced-link {
+      margin-left: 0 !important;
+     }
+    }
+
+    .sm-workflow-context {
+     margin-left: auto !important;
+     margin-bottom: 0 !important;
+     display: inline-flex !important;
+     align-items: center !important;
+     gap: 10px !important;
+
+     > span {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--rl-muted) !important;
+     }
+
+     .sm-workflow-context-details {
+      position: relative;
+
+      > summary {
+       list-style: none;
+       width: 34px;
+       height: 34px;
+       border-radius: 999px;
+       border: 1px solid #E2E2DE;
+       background: #FFFFFF;
+       color: var(--rl-ink);
+       display: inline-flex;
+       align-items: center;
+       justify-content: center;
+       font-size: 15px !important;
+       font-weight: 700 !important;
+       cursor: pointer;
+
+       &::-webkit-details-marker { display: none; }
+       &:hover { background: var(--rl-hover); border-color: #D2D2CC; }
+      }
+     }
+    }
+   }
+
+   // D. Filter Strip (All 36px · 999px · #FFFFFF · aligned horizontally)
+   .sm-desk-filters {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 18px !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+    border-bottom: 1px solid var(--rl-border-soft) !important;
+    flex-wrap: wrap;
+
+    .sm-filter-picker {
+     min-width: 140px !important;
+     margin: 0 !important;
+    }
+
+    .sm-custom-picker {
+     height: 36px !important;
+     min-height: 36px !important;
+     padding: 0 10px 0 14px !important;
+     border: 1px solid #E2E2DE !important;
+     border-radius: 999px !important;
+     background: #FFFFFF !important;
+     color: var(--rl-ink) !important;
+     font-size: 15px !important;
+     font-weight: 500 !important;
+
+     &:hover:not(:disabled) {
+      background: var(--rl-hover) !important;
+      border-color: #D2D2CC !important;
+     }
+
+     .sm-custom-chevron {
+      width: 22px !important;
+      height: 22px !important;
+      flex: 0 0 22px !important;
+      background: var(--rl-pill) !important;
+      color: #555551 !important;
+      font-size: 15px !important;
+     }
+    }
+
+    .sm-desk-query {
+     flex: 1 1 200px !important;
+     height: 36px !important;
+     min-height: 36px !important;
+     padding: 0 8px 0 12px !important;
+     margin: 0 !important;
+     border: 1px solid #E2E2DE !important;
+     border-radius: 999px !important;
+     background: #FFFFFF !important;
+
+     > i {
+      color: var(--rl-muted) !important;
+      font-size: 13px !important;
+     }
+
+     > input {
+      font-size: 15px !important;
+      font-weight: 500 !important;
+      color: var(--rl-ink) !important;
+     }
+
+     .sm-query-submit {
+      color: var(--rl-muted) !important;
+
+      &:hover {
+       background: var(--rl-hover) !important;
+       color: var(--rl-ink) !important;
+      }
+     }
+    }
+
+    .sm-desk-range {
+     flex: 0 0 auto !important;
+     position: relative !important;
+     margin: 0 !important;
+
+     > summary {
+      list-style: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid #E2E2DE;
+      background: #FFFFFF;
+      color: var(--rl-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      padding: 0 !important;
+
+      &::-webkit-details-marker { display: none; }
+      &:hover { background: var(--rl-hover); border-color: #D2D2CC; }
+     }
+    }
+   }
+
+   // E. Flush Edge-to-Edge Candidates Table (42px sticky thead · 44px zebra rows)
+   .sm-desk-results {
+    flex: 1 1 auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: auto !important;
+
+    table {
+     width: 100% !important;
+     border-collapse: collapse !important;
+     margin: 0 !important;
+     background: #FFFFFF !important;
+
+     thead {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+     }
+
+     th {
+      height: 42px !important;
+      padding: 0 12px !important;
+      background: var(--rl-shell) !important;
+      color: #555551 !important;
+      font-family: "Nunito", sans-serif !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      line-height: 1.2 !important;
+      border-top: 0 !important;
+      border-bottom: 1px solid var(--rl-border) !important;
+      vertical-align: middle !important;
+
+      &:first-child { padding-left: 18px !important; }
+      &:last-child { padding-right: 14px !important; }
+     }
+
+     tbody tr {
+      height: 44px !important;
+      border-bottom: 1px solid var(--rl-border-soft) !important;
+      transition: background-color 140ms ease;
+
+      &:nth-child(odd) { background: #FFFFFF !important; }
+      &:nth-child(even) { background: var(--rl-shell) !important; }
+      &:hover { background: var(--rl-hover) !important; }
+
+      &.is-picked {
+       background: var(--rl-green-soft) !important;
+      }
+     }
+
+     td {
+      height: 44px !important;
+      padding: 6px 12px !important;
+      border: 0 !important;
+      color: var(--rl-ink) !important;
+      font-family: "Nunito", sans-serif !important;
+      font-size: 15px !important;
+      font-weight: 500 !important;
+      line-height: 1.35 !important;
+      vertical-align: middle !important;
+
+      &:first-child { padding-left: 18px !important; }
+      &:last-child { padding-right: 14px !important; }
+
+      &.sm-date-column {
+       color: var(--rl-muted) !important;
+       font-size: 13px !important;
+       font-weight: 500 !important;
+      }
+
+      > strong {
+       font-size: 15px !important;
+       font-weight: 700 !important;
+       color: var(--rl-ink) !important;
+      }
+
+      > span {
+       font-size: 15px !important;
+       font-weight: 500 !important;
+       color: var(--rl-ink) !important;
+      }
+
+      &.sm-desk-number {
+       font-size: 15px !important;
+       font-weight: 700 !important;
+       color: var(--rl-ink) !important;
+
+       > span { font-weight: 700 !important; }
+      }
+     }
+
+     .sm-inline-allocation {
+      height: 32px !important;
+      padding: 0 10px !important;
+      border-radius: 10px !important;
+      border: 1px solid #D4D4CE !important;
+      background: #FFFFFF !important;
+      color: var(--rl-ink) !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      text-align: right;
+     }
+
+     .sm-cash-retention-note {
+      background: var(--rl-pill) !important;
+      color: var(--rl-ink) !important;
+      border: 1px solid var(--rl-border) !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+
+      &:hover { background: var(--rl-hover) !important; }
+     }
+
+     .sm-desk-view {
+      color: var(--rl-muted) !important;
+
+      &:hover {
+       background: var(--rl-hover) !important;
+       color: var(--rl-ink) !important;
+      }
+     }
+    }
+   }
+
+   // Empty / Ready / Reconciled / Error states inside White Panel
+   .sm-desk-error {
+    margin: 12px 18px !important;
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    background: #FEF2F2 !important;
+    border: 1px solid #FECACA !important;
+    color: var(--rl-danger) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+   }
+
+   .sm-desk-empty {
+    margin: 18px !important;
+    padding: 28px 20px !important;
+    border-radius: 16px !important;
+    background: var(--rl-shell) !important;
+    border: 1px solid var(--rl-border-soft) !important;
+    color: var(--rl-muted) !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+
+    strong {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink) !important;
+    }
+
+    p {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     margin: 4px 0 12px !important;
+    }
+
+    .sm-workflow-empty-actions button {
+     height: 34px !important;
+     padding: 0 14px !important;
+     border-radius: 999px !important;
+     border: 1px solid #E2E2DE !important;
+     background: #FFFFFF !important;
+     color: var(--rl-ink) !important;
+     font-size: 13px !important;
+     font-weight: 700 !important;
+
+     &:hover { background: var(--rl-hover) !important; }
+    }
+   }
+
+   .sm-ready-summary,
+   .sm-desk-linked,
+   .sm-cash-report-completed,
+   .sm-desk-balanced,
+   .sm-desk-hint,
+   .sm-workflow-audit {
+    padding-inline: 18px !important;
+   }
+
+   .sm-ready-summary {
+    margin: 14px 18px !important;
+    padding: 14px 16px !important;
+    border-radius: 16px !important;
+    background: var(--rl-green-soft) !important;
+    border: 1px solid rgba(0, 155, 15, 0.2) !important;
+    color: var(--rl-green-hover) !important;
+
+    strong { font-size: 15px !important; font-weight: 700 !important; }
+    span, small { font-size: 13px !important; font-weight: 500 !important; color: #365339 !important; }
+   }
+
+   .sm-desk-balanced {
+    margin: 14px 18px !important;
+    padding: 12px 16px !important;
+    border-radius: 14px !important;
+    background: var(--rl-green-soft) !important;
+    border: 1px solid rgba(0, 155, 15, 0.2) !important;
+    color: var(--rl-green-hover) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+   }
+
+   .sm-desk-linked {
+    margin: 14px 0 !important;
+
+    h4 {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink) !important;
+
+     > span {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--rl-muted) !important;
+     }
+    }
+
+    .sm-workflow-saved {
+     border: 1px solid var(--rl-border) !important;
+     border-radius: 16px !important;
+     background: var(--rl-shell) !important;
+     padding: 12px 14px !important;
+
+     > div > strong,
+     > strong {
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      color: var(--rl-ink) !important;
+     }
+
+     > div > small,
+     > span {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--rl-muted) !important;
+     }
+    }
+   }
+
+   .sm-workflow-audit {
+    margin: 12px 0 8px !important;
+    border-top: 1px solid var(--rl-border-soft) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--rl-muted) !important;
+
+    summary {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: var(--rl-muted) !important;
+     padding: 10px 0 !important;
+    }
+
+    strong { font-size: 13px !important; font-weight: 700 !important; color: var(--rl-ink) !important; }
+    small, p { font-size: 13px !important; font-weight: 500 !important; }
+   }
+
+   // F. Pinned Bottom Action Footer (#F8F8F8 · 1px top border · 1 Green CTA)
+   .sm-workflow-footer {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px 12px !important;
+    padding: 12px 18px !important;
+    margin: 0 !important;
+    background: var(--rl-shell) !important;
+    border-top: 1px solid var(--rl-border) !important;
+
+    > div:not(.sm-workflow-footer-actions) {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: var(--rl-muted) !important;
+
+     small {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: var(--rl-muted) !important;
+      max-width: none !important;
+     }
+
+     .sm-remaining-money {
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      color: var(--rl-danger) !important;
+     }
+    }
+
+    .sm-saved-popover > summary,
+    .sm-selection-popover > summary,
+    .sm-cash-report-popover > summary {
+     height: 34px !important;
+     padding: 0 12px !important;
+     border-radius: 999px !important;
+     border: 1px solid #E2E2DE !important;
+     background: #FFFFFF !important;
+     color: var(--rl-ink) !important;
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     box-shadow: none !important;
+
+     &:hover {
+      background: var(--rl-hover) !important;
+      border-color: #D2D2CC !important;
+     }
+    }
+
+    .sm-workflow-suggestions-head {
+     margin: 0 !important;
+
+     button {
+      height: 34px !important;
+      padding: 0 12px !important;
+      border-radius: 999px !important;
+      background: var(--rl-green-soft) !important;
+      border: 1px solid rgba(0, 155, 15, 0.25) !important;
+      color: var(--rl-green-hover) !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+
+      &:hover:not(:disabled) { background: #DFF2E2 !important; }
+     }
+    }
+
+    .sm-workflow-footer-actions {
+     margin-left: auto !important;
+     display: flex !important;
+     align-items: center !important;
+     gap: 8px !important;
+     flex-wrap: wrap;
+
+     .btn {
+      height: 36px !important;
+      padding: 0 16px !important;
+      border-radius: 999px !important;
+      font-family: "Nunito", sans-serif !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-shadow: none !important;
+     }
+
+     .btn-secondary {
+      background: #FFFFFF !important;
+      border: 1px solid #E2E2DE !important;
+      color: var(--rl-ink) !important;
+
+      &:hover:not(:disabled) {
+       background: var(--rl-hover) !important;
+       border-color: #D2D2CC !important;
+      }
+     }
+
+     .btn-primary {
+      background: var(--rl-green) !important;
+      border: 1px solid var(--rl-green) !important;
+      color: #FFFFFF !important;
+
+      &:hover:not(:disabled) {
+       background: var(--rl-green-hover) !important;
+       border-color: var(--rl-green-hover) !important;
+      }
+
+      &:disabled {
+       opacity: 0.45 !important;
+      }
+     }
+    }
+   }
+
+   // G. Flat White Crisp Popovers (zero blur!)
+   .sm-date-filter-panel,
+   .sm-workflow-details-panel,
+   .sm-workflow-preview,
+   .sm-saved-popover > .sm-desk-linked,
+   .sm-selection-popover > .sm-workflow-selection,
+   .sm-cash-report-popover > .sm-cash-report-panel {
+    background: #FFFFFF !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--rl-border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 12px 30px rgba(16, 18, 16, 0.12), 0 2px 6px rgba(16, 18, 16, 0.05) !important;
+    padding: 16px !important;
+    color: var(--rl-ink) !important;
+
+    h4 {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink) !important;
+    }
+
+    dt, small, p, label {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: var(--rl-muted) !important;
+    }
+
+    dd, strong {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink) !important;
+    }
+   }
+
+   // H. Accounting Workspace Disclosure (Fees / Advanced)
+   .sm-rec-advanced {
+    margin: 0 !important;
+    padding: 0 18px 8px !important;
+    background: var(--rl-shell) !important;
+    border-top: 1px solid var(--rl-border) !important;
+
+    > summary {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: var(--rl-muted) !important;
+     padding: 8px 12px !important;
+
+     &:hover {
+      background: var(--rl-hover) !important;
+      color: var(--rl-ink) !important;
+     }
+    }
+
+    &[open] > summary {
+     background: #FFFFFF !important;
+     color: var(--rl-ink) !important;
+     border-color: var(--rl-border) !important;
+     box-shadow: none !important;
+    }
+
+    .sm-accounting-panel h4 {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink) !important;
+    }
+
+    .sm-accounting-panel table th,
+    .o_list_table th {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     background: var(--rl-shell) !important;
+     color: #555551 !important;
+     height: 42px !important;
+    }
+
+    .sm-accounting-panel table td,
+    .sm-accounting-panel table td :is(div, span, strong, small, a),
+    .o_list_table td,
+    .o_list_table td :is(span, strong, small, a, .o_field_widget) {
+     font-size: 15px !important;
+     font-weight: 500 !important;
+     color: var(--rl-ink) !important;
+    }
+
+    .o_notebook .nav-link {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: var(--rl-muted) !important;
+     background: var(--rl-pill) !important;
+
+     &.active {
+      background: #FFFFFF !important;
+      color: var(--rl-ink) !important;
+      border-color: #D8D8D2 !important;
+      box-shadow: 0 1px 2px rgba(16, 18, 16, 0.08) !important;
+     }
+    }
+
+    .sm-rec-more-buttons > button {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     background: #FFFFFF !important;
+     border: 1px solid #E2E2DE !important;
+     color: var(--rl-ink) !important;
+
+     &:hover { background: var(--rl-hover) !important; }
+     &[name="unreconcile_bank_line"] {
+      background: var(--rl-danger-soft) !important;
+      border-color: rgba(217, 45, 32, 0.25) !important;
+      color: var(--rl-danger) !important;
+     }
+    }
+   }
+  }
+ }
+ // --------------------------------------------------------------------------
+ // 5. BATCH 2 — 3-COLUMN SPLIT (COL 2 MATCHING STAGE + COL 3 RIGHT INSPECTOR)
+ // --------------------------------------------------------------------------
+ > .o_account_reconcile_oca_info:has(.sm-rec-split) {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+
+  // Lock EVERY Odoo 19 embedded FormView wrapper in normal flex flow (override legacy position:absolute
+  // AND override Odoo .o_xxl_form_view .o_form_view_container { width: 1px; } on >= 1534px monitors!)
+  @media (min-width: 1120px) {
+   > .o_form_view {
+    position: static !important;
+    inset: auto !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-flow: column nowrap !important;
+    padding: 0 !important;
+    margin: 0 !important;
+   }
+
+   > .o_form_view > .o_form_view_container {
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-flow: column nowrap !important;
+    padding: 0 !important;
+    margin: 0 !important;
+   }
+
+   > .o_form_view > .o_form_view_container > .o_content {
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-flow: column nowrap !important;
+    padding: 0 !important;
+    margin: 0 !important;
+   }
+
+   // CRITICAL: FormCompiler puts `d-block o_form_nosheet` on .o_form_renderer (NOT .somot-reconcile-pilot!)
+   // Override d-block so the flex chain from .o_content -> .o_form_renderer -> .sm-rec-body stays unbroken!
+   .o_form_renderer,
+   .o_form_renderer.o_form_nosheet {
+    flex: 1 1 0% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-flow: column nowrap !important;
+    padding: 0 !important;
+    margin: 0 !important;
+   }
+  }
+
+  // Neutralize legacy reconcile_desk.scss paddings/height overrides so all 3 columns align 100% flush & equal height
+  .somot-right-workspace,
+  .o_form_renderer,
+  .o_form_renderer.o_form_nosheet,
+  .somot-workflow-pilot,
+  .somot-workflow-pilot .sm-rec-body,
+  .somot-workflow-pilot .sm-rec-main,
+  .somot-workflow-pilot .sm-rec-main > .o_field_widget {
+   padding: 0 !important;
+   margin: 0 !important;
+   border: 0 !important;
+   min-height: 0 !important;
+  }
+
+  .o_form_renderer > .sm-rec-body,
+  .somot-workflow-pilot .sm-rec-body {
+   flex: 1 1 0% !important;
+   width: 100% !important;
+   min-width: 0 !important;
+   height: 100% !important;
+   max-height: 100% !important;
+   display: flex !important;
+   flex-direction: column !important;
+   gap: 12px !important;
+   overflow: hidden !important;
+  }
+
+  // Keep full 100% height even on reconciled or ready states (override legacy auto-height)
+  .sm-rec-body > .sm-rec-main,
+  .somot-workflow-pilot:has(.sm-is-reconciled) .sm-rec-main,
+  .somot-workflow-pilot:has(.sm-is-ready) .sm-rec-main,
+  .somot-workflow-pilot .sm-rec-main {
+   flex: 1 1 0% !important;
+   width: 100% !important;
+   min-width: 0 !important;
+   height: 100% !important;
+   min-height: 0 !important;
+   max-height: 100% !important;
+   display: flex !important;
+   flex-direction: column !important;
+   overflow: hidden !important;
+  }
+
+  .sm-rec-main > .o_field_widget,
+  .somot-workflow-pilot:has(.sm-is-reconciled) .sm-rec-main > .o_field_widget,
+  .somot-workflow-pilot:has(.sm-is-ready) .sm-rec-main > .o_field_widget,
+  .somot-workflow-pilot .sm-rec-main > .o_field_widget {
+   flex: 1 1 0% !important;
+   width: 100% !important;
+   min-width: 0 !important;
+   height: 100% !important;
+   max-height: 100% !important;
+   min-height: 0 !important;
+   display: flex !important;
+   flex-direction: column !important;
+   overflow: hidden !important;
+  }
+
+  // Hide closed <details class="sm-rec-advanced"> so Col 2 & Col 3 match Col 1 height to the exact pixel
+  // (Clicking the "Fees / Advanced" tab in Col 2 opens it smoothly below)
+  .sm-rec-advanced:not([open]),
+  .somot-workflow-pilot .sm-rec-advanced:not([open]) {
+   display: none !important;
+  }
+
+  .sm-rec-advanced[open],
+  .somot-workflow-pilot .sm-rec-advanced[open] {
+   display: block !important;
+   border: 1px solid var(--rl-border) !important;
+   border-radius: 24px !important;
+   background: var(--rl-shell) !important;
+   padding: 8px 18px 14px !important;
+   flex: 0 0 44% !important;
+   max-height: 46% !important;
+   overflow: auto !important;
+  }
+
+  .sm-workflow-desk.sm-rec-split,
+  .somot-workflow-pilot .sm-workflow-desk.sm-rec-split,
+  .somot-workflow-pilot .sm-workflow-desk.sm-rec-split.sm-is-reconciled,
+  .somot-workflow-pilot .sm-workflow-desk.sm-rec-split.sm-is-ready {
+   display: grid !important;
+   grid-template-columns: minmax(0, 1fr) 356px !important;
+   grid-template-rows: minmax(0, 1fr) !important;
+   gap: 16px !important;
+   height: 100% !important;
+   min-height: 0 !important;
+   overflow: hidden !important;
+   background: transparent !important;
+
+   &.sm-insp-collapsed {
+    grid-template-columns: minmax(0, 1fr) !important;
+   }
+
+   @media (min-width: 1120px) and (max-width: 1380px) {
+    grid-template-columns: minmax(0, 1fr) 316px !important;
+    gap: 16px !important;
+   }
+
+   @media (max-width: 1119px) {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+   }
+  }
+
+  // Shared Luma Card Shell for Col 2 (Matching Stage) & Col 3 (Inspector)
+  .sm-rec-card {
+   display: flex !important;
+   flex-direction: column !important;
+   min-width: 0 !important;
+   min-height: 0 !important;
+   height: 100% !important;
+   background: var(--rl-shell) !important;
+   border: 1px solid var(--rl-border) !important;
+   border-radius: 28px !important;
+   overflow: hidden !important;
+
+   @media (max-width: 1119px) {
+    height: auto !important;
+    border-radius: 20px !important;
+   }
+  }
+
+  .sm-rec-loading-card {
+   grid-column: 1 / -1;
+   align-items: center;
+   justify-content: center;
+   padding: 36px 24px;
+   background: #FFFFFF !important;
+   border: 1px solid var(--rl-border) !important;
+   border-radius: 28px !important;
+   font-size: 15px !important;
+   font-weight: 500 !important;
+   color: var(--rl-muted) !important;
+  }
+
+  // COL 2: Matching Stage Header & Tools
+  .sm-rec-stage-head {
+   padding: 12px 16px 12px 20px !important;
+   gap: 12px !important;
+   flex-wrap: nowrap !important;
+
+   .sm-rec-stage-meta {
+    flex-wrap: wrap !important;
+    gap: 4px 6px !important;
+   }
+  }
+
+  .sm-rec-stage-tools {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   flex: 0 0 auto;
+  }
+
+  .sm-rec-tool-btn {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   height: 34px;
+   padding: 0 12px;
+   border-radius: 999px;
+   border: 1px solid #E2E2DE;
+   background: #FFFFFF;
+   color: var(--rl-ink);
+   font-family: "Nunito", sans-serif;
+   font-size: 13px !important;
+   font-weight: 700 !important;
+   cursor: pointer;
+   transition: background-color 150ms ease, border-color 150ms ease;
+
+   &:hover {
+    background: var(--rl-hover);
+    border-color: #D2D2CC;
+   }
+  }
+
+  // COL 2: Inner White Panel — pinned header/tabs/filters, inner scrolling table, clean rounded card bottom
+  .sm-rec-stage-body {
+   flex: 1 1 0% !important;
+   min-height: 0 !important;
+   margin: 0 !important;
+   border: 0 !important;
+   border-top: 1px solid var(--rl-border) !important;
+   border-radius: 24px 24px 0 0 !important;
+   overflow: hidden !important;
+   display: flex !important;
+   flex-direction: column !important;
+
+   .sm-desk-results {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+   }
+  }
+
+  // Reconciled / Ready states have no candidates table, so allow body scroll cleanly
+  .sm-workflow-desk.sm-is-reconciled .sm-rec-stage-body,
+  .sm-workflow-desk.sm-is-ready .sm-rec-stage-body {
+   overflow-y: auto !important;
+  }
+
+  // Mode Segmented Pill Track
+  .sm-rec-mode-track {
+   display: inline-flex;
+   align-items: center;
+   flex-wrap: wrap;
+   gap: 2px;
+   padding: 2px;
+   border-radius: 999px;
+   background: var(--rl-track);
+   border: 1px solid var(--rl-border);
+
+   > button {
+    height: 30px !important;
+    padding: 0 14px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--rl-muted) !important;
+    font-family: "Nunito", sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+
+    &:hover:not(.is-current) {
+     color: var(--rl-ink) !important;
+     background: rgba(255, 255, 255, 0.55) !important;
+    }
+
+    &.is-current {
+     background: #FFFFFF !important;
+     color: var(--rl-ink) !important;
+     box-shadow: 0 1px 2px rgba(16, 18, 16, 0.08) !important;
+    }
+   }
+  }
+
+  // Smart 1-Click Exact Match Banner (prominently right above candidate table)
+  .sm-exact-match-banner {
+   flex: 0 0 auto;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   padding: 10px 18px;
+   background: var(--rl-green-soft);
+   border-bottom: 1px solid rgba(0, 155, 15, 0.18);
+   flex-wrap: wrap;
+
+   .sm-exact-match-copy {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 220px;
+
+    .sm-rec-ico {
+     width: 18px;
+     height: 18px;
+     flex: 0 0 18px;
+     background-color: var(--rl-green);
+    }
+   }
+
+   .sm-exact-match-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+
+    strong {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: var(--rl-green-hover) !important;
+    }
+
+    span {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: #365339 !important;
+     white-space: nowrap;
+     overflow: hidden;
+     text-overflow: ellipsis;
+    }
+   }
+
+   .sm-exact-match-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--rl-green);
+    background: var(--rl-green);
+    color: #FFFFFF;
+    font-family: "Nunito", sans-serif;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms ease;
+
+    &:hover:not(:disabled) { background: var(--rl-green-hover); }
+   }
+  }
+
+  // Highlight candidate row currently inspected in Col 3
+  .sm-desk-results tbody tr.is-inspecting {
+   box-shadow: inset 3px 0 0 #6B6B66;
+  }
+
+  // ========================================================================
+  // COL 3: LIVE ALLOCATION & INSPECTOR CARD (356px · Full Height)
+  // ========================================================================
+  .sm-rec-insp-head {
+   flex: 0 0 54px;
+   height: 54px;
+   min-height: 54px;
+   padding: 0 14px 0 16px;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+   background: transparent;
+  }
+
+  .sm-rec-insp-picker {
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   height: 34px;
+   padding: 0 12px;
+   border: 1px solid #E2E2DE;
+   border-radius: 999px;
+   background: #FFFFFF;
+   color: var(--rl-ink);
+   font-family: "Nunito", sans-serif;
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   line-height: 1;
+   cursor: pointer;
+   box-shadow: 0 1px 2px rgba(16, 18, 16, 0.04);
+
+   &:hover {
+    background: #FCFCFB;
+    border-color: #D2D2CC;
+   }
+
+   .sm-rec-ico { background-color: #555551; }
+  }
+
+  .sm-rec-insp-menu {
+   width: 224px;
+   padding: 6px;
+   border: 1px solid var(--rl-border);
+   border-radius: 16px;
+   background: #FFFFFF;
+   color: var(--rl-ink);
+   box-shadow: 0 12px 30px rgba(16, 18, 16, 0.12), 0 2px 6px rgba(16, 18, 16, 0.05);
+   font-family: "Nunito", sans-serif;
+
+   &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+   }
+  }
+
+  @supports (position-area: block-end) {
+   .sm-rec-insp-menu {
+    inset: auto;
+    margin: 6px 0 0 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+   }
+  }
+
+  @supports not (position-area: block-end) {
+   .sm-rec-insp-menu {
+    position: fixed;
+    inset: 120px 180px auto auto;
+    margin: 0;
+   }
+  }
+
+  .sm-rec-insp-opt {
+   width: 100%;
+   height: 36px;
+   padding: 0 10px;
+   border: 0;
+   border-radius: 10px;
+   background: transparent;
+   color: var(--rl-ink);
+   font-family: "Nunito", sans-serif;
+   font-size: 15px !important;
+   font-weight: 700 !important;
+   display: flex;
+   align-items: center;
+   gap: 9px;
+   cursor: pointer;
+   text-align: left;
+
+   &:hover { background: var(--rl-shell); }
+   &.is-active { background: var(--rl-pill); }
+
+   .sm-rec-insp-opt-lbl { flex: 1 1 auto; }
+
+   .sm-rec-insp-opt-chk {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    opacity: 0;
+    background-color: var(--rl-ink);
+    -webkit-mask: var(--rl-ico-chk-mark) center / contain no-repeat;
+    mask: var(--rl-ico-chk-mark) center / contain no-repeat;
+   }
+
+   &.is-active .sm-rec-insp-opt-chk { opacity: 1; }
+  }
+
+  .sm-rec-status-badge {
+   display: inline-flex;
+   align-items: center;
+   height: 24px;
+   padding: 0 9px;
+   border-radius: 999px;
+   font-size: 13px !important;
+   font-weight: 700 !important;
+   white-space: nowrap;
+   max-width: 140px;
+   overflow: hidden;
+   text-overflow: ellipsis;
+
+   &.is-neutral { background: var(--rl-pill); color: #555551; }
+   &.is-brand { background: var(--rl-green-soft); color: var(--rl-green-hover); }
+   &.is-warn { background: var(--rl-warn-soft); color: var(--rl-warn); }
+   &.is-danger { background: var(--rl-danger-soft); color: var(--rl-danger); }
+  }
+
+  .sm-rec-insp-inner {
+   flex: 1 1 0% !important;
+   min-height: 0 !important;
+   display: flex !important;
+   flex-direction: column !important;
+   margin: 0 !important;
+   background: #FFFFFF !important;
+   border: 0 !important;
+   border-top: 1px solid var(--rl-border) !important;
+   border-radius: 24px 24px 0 0 !important;
+   overflow: hidden !important;
+  }
+
+  .sm-rec-insp-scroll {
+   flex: 1 1 0% !important;
+   min-height: 0 !important;
+   overflow-y: auto !important;
+   overscroll-behavior: contain !important;
+   scrollbar-width: none;
+   padding: 16px;
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+
+   &::-webkit-scrollbar { display: none; }
+  }
+
+  @media (max-width: 1119px) {
+   .somot-workflow-pilot .sm-rec-body,
+   .somot-workflow-pilot .sm-rec-main,
+   .somot-workflow-pilot .sm-rec-main > .o_field_widget,
+   .sm-rec-stage-body,
+   .sm-rec-stage-body .sm-desk-results,
+   .sm-rec-insp-inner,
+   .sm-rec-insp-scroll {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+   }
+  }
+
+  // Live Equation Card (Bank Difference Hero + Progress + Bank / Allocated)
+  .sm-rec-eq-card {
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   padding: 14px;
+   border-radius: 16px;
+   background: var(--rl-shell);
+   border: 1px solid var(--rl-border-soft);
+
+   .sm-rec-eq-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+   }
+
+   .sm-rec-eq-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--rl-muted);
+   }
+
+   .sm-rec-eq-diff {
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+
+    &.is-diff { color: var(--rl-danger) !important; }
+    &.is-balanced { color: var(--rl-green) !important; }
+   }
+
+   .sm-rec-eq-bar {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: #E2E2DE;
+    overflow: hidden;
+
+    .sm-rec-eq-fill {
+     display: block;
+     height: 100%;
+     border-radius: 999px;
+     background: #555551;
+     transition: width 200ms ease, background-color 200ms ease;
+
+     &.is-balanced { background: var(--rl-green); }
+     &.is-over { background: var(--rl-danger); }
+    }
+   }
+
+   .sm-rec-eq-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--rl-border);
+   }
+
+   .sm-rec-eq-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    span {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: var(--rl-muted);
+    }
+
+    strong {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink);
+     white-space: nowrap;
+     overflow: hidden;
+     text-overflow: ellipsis;
+    }
+   }
+  }
+
+  // Matched Items Section (Saved + Live Draft Picks)
+  .sm-rec-matched-section,
+  .sm-rec-cash-card,
+  .sm-rec-audit-section {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+  }
+
+  .sm-rec-section-head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+  }
+
+  .sm-rec-section-title {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+   font-size: 13px !important;
+   font-weight: 700 !important;
+   color: var(--rl-ink);
+  }
+
+  .sm-rec-section-cnt {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   min-width: 20px;
+   height: 20px;
+   padding: 0 6px;
+   border-radius: 999px;
+   background: var(--rl-pill);
+   color: var(--rl-muted);
+   font-size: 13px !important;
+   font-weight: 700 !important;
+  }
+
+  .sm-rec-clear-btn {
+   border: 0;
+   background: transparent;
+   color: var(--rl-muted);
+   font-family: "Nunito", sans-serif;
+   font-size: 13px !important;
+   font-weight: 700 !important;
+   padding: 2px 6px;
+   border-radius: 8px;
+   cursor: pointer;
+
+   &:hover {
+    background: var(--rl-hover);
+    color: var(--rl-danger);
+   }
+  }
+
+  .sm-rec-matched-empty {
+   padding: 12px 14px;
+   border-radius: 14px;
+   background: var(--rl-shell);
+   border: 1px dashed var(--rl-border);
+   color: var(--rl-muted);
+   font-size: 13px !important;
+   font-weight: 500 !important;
+   line-height: 1.4;
+  }
+
+  .sm-rec-match-item {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr) auto auto;
+   align-items: center;
+   gap: 8px;
+   padding: 10px 12px;
+   border-radius: 14px;
+   border: 1px solid var(--rl-border-soft);
+   background: var(--rl-shell);
+
+   &.is-draft {
+    background: var(--rl-green-soft);
+    border-color: rgba(0, 155, 15, 0.22);
+   }
+
+   .sm-rec-match-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    strong {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink);
+     white-space: nowrap;
+     overflow: hidden;
+     text-overflow: ellipsis;
+    }
+
+    span {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: var(--rl-muted);
+     white-space: nowrap;
+     overflow: hidden;
+     text-overflow: ellipsis;
+    }
+   }
+
+   .sm-rec-match-amt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+
+    strong {
+     font-size: 15px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink);
+     white-space: nowrap;
+    }
+
+    span {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: var(--rl-muted);
+     white-space: nowrap;
+    }
+
+    .sm-rec-match-input {
+     width: 104px;
+     height: 30px;
+     padding: 0 8px;
+     border-radius: 8px;
+     border: 1px solid #C8D9CA;
+     background: #FFFFFF;
+     color: var(--rl-ink);
+     font-family: "Nunito", sans-serif;
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     text-align: right;
+    }
+   }
+
+   .sm-rec-match-rm {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--rl-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    &:hover {
+     background: var(--rl-danger-soft);
+     color: var(--rl-danger);
+    }
+   }
+  }
+
+  // Cash Breakdown Card in Col 3
+  .sm-rec-cash-item {
+   padding: 12px 14px;
+   border-radius: 14px;
+   background: var(--rl-shell);
+   border: 1px solid var(--rl-border-soft);
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+
+   .sm-rec-cash-sub {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--rl-ink);
+   }
+
+   .sm-rec-cash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    align-items: baseline;
+
+    span {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: var(--rl-muted);
+    }
+
+    strong {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink);
+     text-align: right;
+    }
+   }
+
+   .sm-cash-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding-top: 6px;
+    border-top: 1px solid var(--rl-border);
+
+    a {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: var(--rl-green-hover) !important;
+    }
+   }
+  }
+
+  // Payment Proof & Bank Reference Card (populated by somot_payment_proof XPath)
+  .sm-workflow-details-panel.sm-rec-proof-card {
+   position: static !important;
+   inset: auto !important;
+   width: auto !important;
+   max-width: none !important;
+   margin: 0 !important;
+   padding: 12px 14px !important;
+   border-radius: 14px !important;
+   background: var(--rl-shell) !important;
+   border: 1px solid var(--rl-border-soft) !important;
+   box-shadow: none !important;
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+
+   &:empty { display: none !important; }
+
+   .sm-bank-reference-detail {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+
+    span {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: var(--rl-muted) !important;
+    }
+
+    strong {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink) !important;
+     text-align: right;
+    }
+   }
+
+   button.btn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--rl-green-hover) !important;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+   }
+
+   small {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--rl-muted) !important;
+    line-height: 1.4;
+   }
+  }
+
+  // Contextual Block / Remaining Note
+  .sm-rec-block-note {
+   padding: 10px 12px;
+   border-radius: 12px;
+   background: var(--rl-shell);
+   border: 1px solid var(--rl-border-soft);
+   color: var(--rl-muted);
+   font-size: 13px !important;
+   font-weight: 500 !important;
+   line-height: 1.4;
+
+   strong {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--rl-danger);
+   }
+
+   &.is-ready {
+    background: var(--rl-green-soft);
+    border-color: rgba(0, 155, 15, 0.2);
+    color: var(--rl-green-hover);
+    font-weight: 700 !important;
+   }
+
+   &.is-danger {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: var(--rl-danger);
+    font-weight: 700 !important;
+   }
+  }
+
+  // Pinned Action Dock at bottom of Col 3
+  .sm-rec-action-dock {
+   flex: 0 0 auto;
+   padding: 12px 16px 14px;
+   background: var(--rl-shell);
+   border-top: 1px solid var(--rl-border);
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+
+   .btn {
+    height: 36px !important;
+    padding: 0 14px !important;
+    border-radius: 999px !important;
+    font-family: "Nunito", sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: none !important;
+   }
+
+   .sm-rec-cta-primary {
+    width: 100%;
+    height: 40px !important;
+   }
+
+   .sm-rec-cta-draft {
+    width: 100%;
+    font-size: 13px !important;
+   }
+
+   .btn-primary {
+    background: var(--rl-green) !important;
+    border: 1px solid var(--rl-green) !important;
+    color: #FFFFFF !important;
+
+    &:hover:not(:disabled) {
+     background: var(--rl-green-hover) !important;
+     border-color: var(--rl-green-hover) !important;
+    }
+
+    &:disabled { opacity: 0.42 !important; }
+   }
+
+   .btn-secondary {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E2DE !important;
+    color: var(--rl-ink) !important;
+
+    &:hover:not(:disabled) {
+     background: var(--rl-hover) !important;
+     border-color: #D2D2CC !important;
+    }
+   }
+
+   .sm-rec-cta-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    .btn {
+     width: 100%;
+     height: 34px !important;
+     font-size: 13px !important;
+    }
+   }
+  }
+
+  // TAB B: Line Details Inspector
+  .sm-rec-detail-head {
+   display: flex;
+   align-items: flex-start;
+   justify-content: space-between;
+   gap: 10px;
+   padding-bottom: 10px;
+   border-bottom: 1px solid var(--rl-border-soft);
+
+   strong {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--rl-ink);
+    line-height: 1.3;
+   }
+  }
+
+  .sm-rec-back-btn {
+   flex: 0 0 auto;
+   height: 28px;
+   padding: 0 10px;
+   border-radius: 999px;
+   border: 1px solid #E2E2DE;
+   background: #FFFFFF;
+   color: var(--rl-ink);
+   font-family: "Nunito", sans-serif;
+   font-size: 13px !important;
+   font-weight: 700 !important;
+   cursor: pointer;
+
+   &:hover { background: var(--rl-hover); }
+  }
+
+  .sm-rec-detail-dl {
+   display: grid;
+   grid-template-columns: 112px minmax(0, 1fr);
+   gap: 8px 12px;
+   margin: 0;
+
+   dt {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--rl-muted);
+    margin: 0;
+   }
+
+   dd {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--rl-ink);
+    margin: 0;
+    overflow-wrap: anywhere;
+   }
+  }
+
+  .sm-rec-insp-empty {
+   flex: 1 1 auto;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 8px;
+   padding: 40px 20px;
+   text-align: center;
+   color: var(--rl-muted);
+
+   .sm-rec-ico {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    opacity: 0.45;
+   }
+
+   strong {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--rl-ink);
+   }
+
+   span {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.45;
+   }
+  }
+
+  // TAB C: Audit & Transaction Info
+  .sm-rec-info-stack {
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   padding-bottom: 12px;
+   border-bottom: 1px solid var(--rl-border-soft);
+  }
+
+  .sm-rec-info-field {
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+
+   .sm-rec-info-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--rl-muted);
+   }
+
+   .sm-rec-info-val {
+    min-height: 36px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: var(--rl-shell);
+    color: var(--rl-ink);
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.35;
+   }
+  }
+
+  .sm-rec-audit-row {
+   padding: 10px 12px;
+   border-radius: 12px;
+   background: var(--rl-shell);
+   border: 1px solid var(--rl-border-soft);
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+
+   .sm-rec-audit-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+
+    strong {
+     font-size: 13px !important;
+     font-weight: 700 !important;
+     color: var(--rl-ink);
+    }
+
+    span {
+     font-size: 13px !important;
+     font-weight: 500 !important;
+     color: var(--rl-muted);
+    }
+   }
+
+   p {
+    margin: 0;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--rl-ink);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+   }
+  }
+ }
+}
+
+// Flat Crisp Luma Dropdown Overlay (mounted outside .o_account_reconcile_oca by Odoo)
+.sm-glass-picker-menu.sm-luma-menu,
+body.somot-shell-active:has(.o_account_reconcile_oca .sm-rec-scope-bar) .sm-glass-picker-menu {
+ background: #FFFFFF !important;
+ backdrop-filter: none !important;
+ -webkit-backdrop-filter: none !important;
+ border: 1px solid #E6E6E3 !important;
+ border-radius: 16px !important;
+ box-shadow: 0 12px 30px rgba(16, 18, 16, 0.12), 0 2px 6px rgba(16, 18, 16, 0.05) !important;
+ padding: 6px !important;
+
+ .dropdown-item {
+  font-family: "Nunito", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  padding: 8px 12px !important;
+  border-radius: 10px !important;
+  color: #161816 !important;
+
+  &:hover,
+  &.focus {
+   background: #F2F2F0 !important;
+   color: #161816 !important;
+  }
+
+  &.sm-picker-selected {
+   background: #F4F4F2 !important;
+   color: #161816 !important;
+   font-weight: 700 !important;
+  }
+ }
+}

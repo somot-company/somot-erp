@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { onMounted, onPatched, onWillStart, useState, useSubEnv, useExternalListener } from "@odoo/owl";
+import { onMounted, onPatched, onWillStart, onWillUnmount, useState, useSubEnv, useExternalListener } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { user } from "@web/core/user";
@@ -9,6 +9,35 @@ import { formView } from "@web/views/form/form_view";
 import { FormController } from "@web/views/form/form_controller";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
+import { dashboardMoney } from "@somot_revenue_control/dashboard_money";
+
+const CWH_STAGE_LABELS = {
+    draft: "Draft",
+    submitted: "Submitted",
+    approved: "Ready to Transfer",
+    paid: "Awaiting Fund Receipt",
+    partial: "Partly Transferred",
+    done: "Completed",
+    closed: "No Payment",
+};
+
+const WS_STATUS_META = {
+    draft: { label: "Draft", tone: "neutral" },
+    returned: { label: "Returned", tone: "warn" },
+    submitted: { label: "Submitted", tone: "info" },
+    approved: { label: "Approved", tone: "brand" },
+    retained: { label: "Cash Retained", tone: "brand" },
+    closed: { label: "Completed", tone: "brand" },
+    merged: { label: "Merged", tone: "neutral" },
+    reversed: { label: "Reversed", tone: "danger" },
+};
+
+function readMany2OneName(val, fallback = "—") {
+    if (!val) return fallback;
+    if (Array.isArray(val)) return val[1] || fallback;
+    if (typeof val === "object") return val.display_name || val.name || fallback;
+    return String(val) || fallback;
+}
 
 const RECEIPT_COL = "petty_receipt_ids";
 const REVIEW_COLS = new Set(["petty_decision", "petty_review_note"]);
@@ -217,9 +246,13 @@ class PettyX2ManyField extends X2ManyField {
         super.setup();
         this.entry = useState({ busy: false });
         onMounted(() => {
+            this.env.somotPettyRegisterAddExpense?.(() => this.addExpense());
             if (this.canAddExpense && !this.list.count && !this.list.editedRecord) {
                 return this.addExpense();
             }
+        });
+        onWillUnmount(() => {
+            this.env.somotPettyRegisterAddExpense?.(null);
         });
     }
 
@@ -262,6 +295,13 @@ class PettyWorksheetController extends FormController {
     static template = "somot_petty_cash.WorksheetForm";
     setup() {
         super.setup();
+        this._addExpenseHandler = null;
+        this.wsUi = useState({
+            rightTab: "summary",
+            leftTab: "expenses",
+            collapsed: false,
+            isTreasurer: false,
+        });
         this.receiptPreview = useState({
             files: [],
             index: 0,
@@ -271,22 +311,184 @@ class PettyWorksheetController extends FormController {
             openEmpty: false,
             dismissed: false,
         });
+        onWillStart(async () => {
+            this.wsUi.isTreasurer = await user.hasGroup("somot_petty_cash.group_treasurer");
+        });
         useSubEnv({
+            somotPettyRegisterAddExpense: (fn) => {
+                this._addExpenseHandler = fn;
+            },
             somotPettyReceiptPreview: (files, meta = {}) => {
                 const valid = (files || []).filter((file) => Number.isInteger(file.id) && file.id > 0);
+                let lineMeta = meta.lineMeta || "";
+                if (!lineMeta && meta.recordId) {
+                    const recs = this.model?.root?.data?.expense_ids?.records || [];
+                    const hit = recs.find((r) => r.id === meta.recordId);
+                    if (hit) lineMeta = buildExpenseMeta(hit);
+                }
                 this.receiptPreview.files = valid;
                 this.receiptPreview.index = 0;
                 this.receiptPreview.recordId = meta.recordId ?? null;
                 this.receiptPreview.lineTitle = meta.lineTitle || "";
-                this.receiptPreview.lineMeta = meta.lineMeta || "";
+                this.receiptPreview.lineMeta = lineMeta;
                 this.receiptPreview.openEmpty = Boolean(meta.openEmpty && !valid.length);
                 this.receiptPreview.dismissed = false;
+                if (valid.length || this.receiptPreview.openEmpty) {
+                    this.wsUi.rightTab = "preview";
+                    this.wsUi.collapsed = false;
+                } else {
+                    this.wsUi.rightTab = "summary";
+                }
             },
             somotPettyActiveRecordId: () => (this.isPreviewVisible ? this.receiptPreview.recordId : null),
         });
         useExternalListener(window, "keydown", (event) => {
             if (event.key === "Escape") this.closeReceiptPreview();
         });
+    }
+    get wsRootData() {
+        return this.model?.root?.data || {};
+    }
+    get wsBatchName() {
+        return this.wsRootData.name || _t("New Worksheet");
+    }
+    get wsState() {
+        return this.wsRootData.state || "draft";
+    }
+    get wsCanEdit() {
+        return ["draft", "returned"].includes(this.wsState);
+    }
+    get wsDocTitle() {
+        return this.wsRootData.cwh_bank_mode ? _t("CWH Expense Worksheet") : _t("Expense Worksheet");
+    }
+    get wsStatusMeta() {
+        return WS_STATUS_META[this.wsState] || { label: this.wsState, tone: "neutral" };
+    }
+    get wsCurrency() {
+        const name = readMany2OneName(this.wsRootData.currency_id, "PHP");
+        return /^[A-Z]{3}$/.test(name) ? name : "PHP";
+    }
+    wsFmtMoney(val) {
+        const cur = this.wsCurrency;
+        const n = Number(val || 0);
+        try {
+            return dashboardMoney(
+                new Intl.NumberFormat(cur === "VND" ? "vi-VN" : "en-PH", {
+                    style: "currency",
+                    currency: cur,
+                }).format(n),
+            );
+        } catch {
+            return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+    }
+    get wsBranchName() {
+        return readMany2OneName(this.wsRootData.company_id, "—");
+    }
+    get wsFundName() {
+        return readMany2OneName(this.wsRootData.fund_id, "—");
+    }
+    get wsCustodianName() {
+        return readMany2OneName(this.wsRootData.employee_id, "—");
+    }
+    get wsCwhStageLabel() {
+        const st = this.wsRootData.cwh_stage || "";
+        return CWH_STAGE_LABELS[st] || st || "—";
+    }
+    get wsProgressSteps() {
+        const st = this.wsState;
+        const isCwh = Boolean(this.wsRootData.cwh_bank_mode);
+        const lastLabel = isCwh ? _t("Settled") : _t("Retained");
+        const order = { draft: 0, returned: 0, submitted: 1, approved: 2, retained: 3, closed: 3, merged: 3, reversed: 2 };
+        const idx = order[st] ?? 0;
+        const isDoneAll = ["retained", "closed"].includes(st);
+        const steps = [
+            { key: "draft", label: st === "returned" ? _t("Returned") : _t("Draft") },
+            { key: "submitted", label: _t("Submitted") },
+            { key: "approved", label: _t("Approved") },
+            { key: "done", label: lastLabel },
+        ];
+        return steps.map((s, i) => {
+            let status = "upcoming";
+            if (isDoneAll || i < idx) {
+                status = "done";
+            } else if (i === idx) {
+                status = st === "returned" || st === "reversed" ? "warn" : "current";
+            }
+            return { ...s, status };
+        });
+    }
+    get wsLinesSummary() {
+        const recs = this.wsRootData.expense_ids?.records || [];
+        let total = 0;
+        let missingReceipts = 0;
+        let attachedCount = 0;
+        for (const r of recs) {
+            const d = r?.data || {};
+            total += Number(d.total_amount_currency || 0);
+            const hasFiles = (d.petty_receipt_ids?.records || []).length > 0;
+            if (hasFiles) {
+                attachedCount += 1;
+            } else if (!d.petty_no_receipt) {
+                missingReceipts += 1;
+            }
+        }
+        return {
+            count: recs.length,
+            total,
+            missingReceipts,
+            attachedCount,
+        };
+    }
+    get wsHasCwhPurchases() {
+        return Boolean(this.wsRootData.cwh_purchase_panel);
+    }
+    get wsHasCwhTransfers() {
+        return Boolean(
+            this.wsRootData.cwh_bank_mode &&
+                this.wsUi.isTreasurer &&
+                !["draft", "returned", "submitted", "merged"].includes(this.wsState),
+        );
+    }
+    get wsEffectiveLeftTab() {
+        if (this.wsUi.leftTab === "purchases" && !this.wsHasCwhPurchases) return "expenses";
+        if (this.wsUi.leftTab === "transfers" && !this.wsHasCwhTransfers) return "expenses";
+        return this.wsUi.leftTab;
+    }
+    get wsMorePopoverId() {
+        const rid = this.model?.root?.resId || "0";
+        return `sm-pw-more-${rid}`;
+    }
+    get wsPanelMenuId() {
+        const rid = this.model?.root?.resId || "0";
+        return `sm-pw-panel-menu-${rid}`;
+    }
+    wsClosePopover(id) {
+        const el = document.getElementById(id);
+        if (el && typeof el.hidePopover === "function") {
+            try {
+                el.hidePopover();
+            } catch {
+                // ignore if already closed
+            }
+        }
+    }
+    wsSetLeftTab(tab) {
+        this.wsUi.leftTab = tab;
+    }
+    wsSetRightTab(tab) {
+        this.wsUi.rightTab = tab;
+        this.wsClosePopover(this.wsPanelMenuId);
+    }
+    wsToggleCollapsed() {
+        this.wsUi.collapsed = !this.wsUi.collapsed;
+        this.wsClosePopover(this.wsMorePopoverId);
+    }
+    async wsTriggerAddExpense() {
+        this.wsUi.leftTab = "expenses";
+        if (typeof this._addExpenseHandler === "function") {
+            await this._addExpenseHandler();
+        }
     }
     previousReceipt() { if (this.receiptPreview.index > 0) this.receiptPreview.index--; }
     nextReceipt() { if (this.receiptPreview.index < this.receiptPreview.files.length - 1) this.receiptPreview.index++; }
@@ -295,6 +497,7 @@ class PettyWorksheetController extends FormController {
         this.receiptPreview.openEmpty = false;
         this.receiptPreview.dismissed = true;
         this.receiptPreview.recordId = null;
+        this.wsUi.rightTab = "summary";
     }
     get previewFile() { return this.receiptPreview.files[this.receiptPreview.index]; }
     get isPreviewVisible() { return Boolean(this.previewFile || this.receiptPreview.openEmpty); }
@@ -310,6 +513,9 @@ class PettyWorksheetController extends FormController {
             ...super.className,
             "somot-petty-worksheet-view": true,
             "somot-petty-preview-open": this.isPreviewVisible,
+            "sm-pw-luma-active": true,
+            "sm-pw-collapsed": this.wsUi.collapsed,
+            [`sm-pw-tab-${this.wsEffectiveLeftTab}`]: true,
         };
     }
 }
@@ -396,6 +602,8 @@ class PettyAuditController extends PettyWorksheetController {
     get className() {
         return {
             ...super.className,
+            "sm-pw-luma-active": false,
+            "sm-pw-collapsed": false,
             "somot-petty-audit-view": true,
             "somot-petty-audit-locked": !["draft", "returned"].includes(this.model?.root?.data.state),
         };

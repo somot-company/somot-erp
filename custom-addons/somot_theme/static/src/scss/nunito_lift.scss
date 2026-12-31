@@ -42,7 +42,7 @@ body.somot-shell-active {
 body.somot-shell-active .somot-cash-overview .sf-financial-stack {
  .sf-sales .sf-value{color:#2563eb;}
  .sf-costs .sf-value{color:#dc4c64;}
- .sf-result .sf-value{color:#009B0F;}
+ .sf-result .sf-value{color:var(--sm-brand-green, #009B0F);}
 }
 
 /* Financial summary outline and neutral Period Review icon treatment. */

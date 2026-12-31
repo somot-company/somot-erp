@@ -1,9 +1,9 @@
 // Reversible fresh-green preview harmonized with Notion Flat Neutral shell.
 body.somot-shell-active {
- --sm-level-1:#009b0f;--sm-level-1-hover:#007d0c;
- --sm-brand-green:#009b0f;--sm-brand-dark:#009b0f;--sm-primary:#009b0f;
- --sm-focus:#009b0f;--sm-focus-border:#009b0f;--sm-focus-halo:rgba(0,155,15,.12);
- --sm-ui-icon:#37352f;--sm-data-in:#009b0f;
+ --sm-level-1:var(--sm-brand-green, #009B0F);--sm-level-1-hover:var(--sm-brand-green-hover, #007E0C);
+ --sm-brand-green:var(--sm-brand-green, #009B0F);--sm-brand-dark:var(--sm-brand-green, #009B0F);--sm-primary:var(--sm-brand-green, #009B0F);
+ --sm-focus:var(--sm-brand-green, #009B0F);--sm-focus-border:var(--sm-brand-green, #009B0F);--sm-focus-halo:rgba(0,155,15,.12);
+ --sm-ui-icon:#37352f;--sm-data-in:var(--sm-brand-green, #009B0F);
  .somot-shell-sidebar {background:#F8F8F7!important;}
  .o_main_navbar .somot-section-active,.o_notebook .nav-link.active {color:#1F1F1D!important;}
  .somot-cash-overview.sm-finance-v2 {

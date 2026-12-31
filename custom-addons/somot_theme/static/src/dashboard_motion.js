@@ -338,14 +338,379 @@ export function createDashboardMotion(root) {
         }
     }
 
+    const motionOn = () => document.documentElement?.classList.contains('sm-motion-on');
+    const EDITORIAL_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+    const kpiPrev = new WeakMap();
+    const animatedViz = new WeakSet();
+    const safetyTimers = new Set();
+    const mountedAt = performance.now();
+
+    function parseMetricNum(text) {
+        const cleaned = String(text || '').replace(/[^0-9.\-]/g, '');
+        if (!cleaned || cleaned === '-' || cleaned === '.') return null;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : null;
+    }
+
+    function playAnim(el, frames, timing, onDone) {
+        if (!el || !el.animate) {
+            onDone?.();
+            return null;
+        }
+        const a = el.animate(frames, timing);
+        animations.add(a);
+        const finish = () => {
+            animations.delete(a);
+            onDone?.();
+        };
+        a.finished.then(finish, finish);
+        return a;
+    }
+
+    function animateCashSvg(svg, force = false) {
+        if (!svg || reduced || !motionOn()) return;
+        if (!force && animatedViz.has(svg)) return;
+        animatedViz.add(svg);
+        const dataGroups = [...svg.querySelectorAll(':scope > g:not(.sf-cash-grid):not(.sf-cash-hits):not(.sf-cash-xaxis)')];
+        const lineGroup = dataGroups.find((g) => g.querySelector('path'));
+        if (lineGroup) {
+            // Balance mode line/area chart -> Apple Stocks left-to-right draw (grid & axes stay crisp!)
+            playAnim(
+                lineGroup,
+                [
+                    { clipPath: 'inset(0 100% 0 0)', opacity: 0.65 },
+                    { clipPath: 'inset(0 0 0 0)', opacity: 1 },
+                ],
+                { duration: 680, delay: 40, easing: EDITORIAL_EASE, fill: 'backwards' }
+            );
+            return;
+        }
+        const barRects = dataGroups.flatMap((g) => [...g.querySelectorAll('rect')]).slice(0, 64);
+        if (barRects.length) {
+            barRects.forEach((rect, i) => {
+                rect.style.transformBox = 'fill-box';
+                rect.style.transformOrigin = 'center bottom';
+                playAnim(
+                    rect,
+                    [
+                        { transform: 'scaleY(0)', opacity: 0.35 },
+                        { transform: 'scaleY(1)', opacity: 1 },
+                    ],
+                    { duration: 520, delay: Math.min(40 + i * 14, 340), easing: EDITORIAL_EASE, fill: 'backwards' }
+                );
+            });
+        }
+    }
+
+    function animateRoseDonut(wrap, force = false) {
+        if (!wrap || reduced || !motionOn()) return;
+        const slices = [...wrap.querySelectorAll('.sm-rose-slice-g')];
+        if (!slices.length) return;
+        if (!force && animatedViz.has(wrap)) return;
+        animatedViz.add(wrap);
+        slices.forEach((slice, i) => {
+            slice.style.transformBox = 'view-box';
+            slice.style.transformOrigin = '50% 50%';
+            playAnim(
+                slice,
+                [
+                    { opacity: 0, transform: 'scale(0.52) rotate(-14deg)' },
+                    { opacity: 1, transform: 'scale(1) rotate(0deg)' },
+                ],
+                { duration: 560, delay: 50 + i * 48, easing: EDITORIAL_EASE, fill: 'backwards' }
+            );
+        });
+    }
+
+    function animateSparkline(viz, force = false) {
+        if (!viz || reduced || !motionOn()) return;
+        const svg = viz.querySelector('svg');
+        if (!svg) return;
+        if (!force && animatedViz.has(svg)) return;
+        animatedViz.add(svg);
+        playAnim(
+            svg,
+            [
+                { clipPath: 'inset(0 100% 0 0)', opacity: 0.7 },
+                { clipPath: 'inset(0 0 0 0)', opacity: 1 },
+            ],
+            { duration: 680, delay: 80, easing: EDITORIAL_EASE, fill: 'backwards' }
+        );
+        const dot = svg.querySelector('circle');
+        if (dot) {
+            dot.style.transformBox = 'fill-box';
+            dot.style.transformOrigin = 'center center';
+            playAnim(
+                dot,
+                [
+                    { opacity: 0, transform: 'scale(0)' },
+                    { opacity: 1, transform: 'scale(1)' },
+                ],
+                { duration: 300, delay: 560, easing: EDITORIAL_EASE, fill: 'backwards' }
+            );
+        }
+    }
+
+    function animateSegmentedBars(container, force = false) {
+        if (!container || reduced || !motionOn()) return;
+        const bars = [...container.querySelectorAll('.sf-op-seg-bar, .sf-v3-ratio-bar, .sf-v3-health-track')];
+        for (const bar of bars) {
+            if (!force && animatedViz.has(bar)) continue;
+            const pieces = [...bar.querySelectorAll(':scope > .sf-op-seg-piece, :scope > span')];
+            if (!pieces.length) continue;
+            animatedViz.add(bar);
+            pieces.forEach((piece, i) => {
+                playAnim(
+                    piece,
+                    [
+                        { transformOrigin: 'left center', transform: 'scaleX(0)' },
+                        { transformOrigin: 'left center', transform: 'scaleX(1)' },
+                    ],
+                    { duration: 520, delay: 70 + i * 42, easing: EDITORIAL_EASE, fill: 'backwards' }
+                );
+            });
+        }
+    }
+
+    function animateInnerViz(element, force = false) {
+        if (reduced || !motionOn()) return;
+
+        // 1. KPI Hero Sparkline (.sf-op-kpi-viz svg)
+        for (const viz of element.querySelectorAll('.sf-op-kpi-viz')) {
+            animateSparkline(viz, force);
+        }
+
+        // 2. Segmented Allocation & Ratio Bars (KPI cards 2-4, Cash Bank Bar, Working Capital, Reconciliation)
+        animateSegmentedBars(element, force);
+
+        // 3. Revenue sources & Cost breakdown Rose/Donut Petals (.sf-op-donut-wrap)
+        for (const wrap of element.querySelectorAll('.sf-op-donut-wrap')) {
+            animateRoseDonut(wrap, force);
+        }
+
+        // 4. Other horizontal/vertical bars across CWH & Revenue Overview
+        const hBars = [...element.querySelectorAll('.sf-bm-share-track > i, .sf-op-rank-bar > span, .sm-luma-bar-fill, .sm-luma-mini-seg, .sm-luma-alloc-seg')].slice(0, 24);
+        hBars.forEach((bar, i) => {
+            if (!force && animatedViz.has(bar)) return;
+            animatedViz.add(bar);
+            playAnim(
+                bar,
+                [
+                    { transformOrigin: 'left center', transform: 'scaleX(0)' },
+                    { transformOrigin: 'left center', transform: 'scaleX(1)' },
+                ],
+                { duration: 480, delay: Math.min(70 + i * 28, 280), easing: EDITORIAL_EASE, fill: 'backwards' }
+            );
+        });
+        const vBars = [...element.querySelectorAll('.cwh-bar-stack, .sm-luma-col-bar-fill, .cwh-cat-bar, .recharts-bar-rectangle')].slice(0, 32);
+        vBars.forEach((bar, i) => {
+            if (!force && animatedViz.has(bar)) return;
+            animatedViz.add(bar);
+            playAnim(
+                bar,
+                [
+                    { transformOrigin: 'bottom center', transform: 'scaleY(0)', opacity: 0.35 },
+                    { transformOrigin: 'bottom center', transform: 'scaleY(1)', opacity: 1 },
+                ],
+                { duration: 480, delay: Math.min(80 + i * 16, 300), easing: EDITORIAL_EASE, fill: 'backwards' }
+            );
+        });
+
+        // 5. Cash Position SVG Chart (36 rising bars in In/Out & Net modes, stroke draw in Balance mode)
+        const cashSvg = element.matches?.('.sf-cash-frame') ? element.querySelector('.sf-cash-svg') : null;
+        if (cashSvg) {
+            animateCashSvg(cashSvg, force);
+        }
+
+        // 6. Apple Watch Activity Ring sequential 32-capsule illumination on Financial Health Gauge
+        if (element.matches?.('.sf-v3-health-card')) {
+            const gauge = element.querySelector('.sf-v3-gauge-svg');
+            if (gauge && (force || !animatedViz.has(gauge))) {
+                const notches = [...gauge.querySelectorAll('.sf-v3-gauge-notch rect')];
+                if (notches.length) {
+                    animatedViz.add(gauge);
+                    notches.forEach((rect, i) => {
+                        const targetOp = Number(rect.getAttribute('opacity') || 1);
+                        rect.style.transformBox = 'fill-box';
+                        rect.style.transformOrigin = 'center bottom';
+                        playAnim(
+                            rect,
+                            [
+                                { opacity: Math.min(0.14, targetOp), transform: 'scaleY(0.65)' },
+                                { opacity: targetOp, transform: 'scaleY(1)' },
+                            ],
+                            { duration: 360, delay: 40 + i * 14, easing: EDITORIAL_EASE, fill: 'backwards' }
+                        );
+                    });
+                }
+            }
+            const pills = [...element.querySelectorAll('.sf-v3-health-pill')];
+            pills.forEach((pill, i) => {
+                if (!force && animatedViz.has(pill)) return;
+                animatedViz.add(pill);
+                playAnim(
+                    pill,
+                    [
+                        { opacity: 0.45, translate: '0 6px' },
+                        { opacity: 1, translate: '0 0' },
+                    ],
+                    { duration: 340, delay: 160 + i * 40, easing: EDITORIAL_EASE, fill: 'backwards' }
+                );
+            });
+        }
+
+        // 7. Subtle diagonal wave across Branch Performance Heatmap cells (row + col)
+        if (element.matches?.('.sf-v3-heatmap-card')) {
+            const matrix = element.querySelector('.sf-v3-heatmap-matrix');
+            if (matrix && (force || !animatedViz.has(matrix))) {
+                const rows = [...matrix.querySelectorAll('.sf-v3-hm-row')];
+                if (rows.length) {
+                    animatedViz.add(matrix);
+                    rows.forEach((row, rIdx) => {
+                        const cells = [...row.querySelectorAll('.sf-v3-hm-cell')];
+                        cells.forEach((cell, cIdx) => {
+                            playAnim(
+                                cell,
+                                [
+                                    { opacity: 0.25, transform: 'scale(0.92)' },
+                                    { opacity: 1, transform: 'scale(1)' },
+                                ],
+                                { duration: 340, delay: 40 + (rIdx + cIdx) * 22, easing: EDITORIAL_EASE, fill: 'backwards' }
+                            );
+                        });
+                    });
+                }
+            }
+        }
+    }
+
+    function revealLumaEditorial(element) {
+        const kind = element.dataset.smMotionKind;
+        const index = Number(element.dataset.smMotionIndex || 0);
+        const isKpi = kind === 'luma-kpi' || kind === 'card';
+        const isIntel = kind === 'luma-intel';
+        triggerKpiReveal(element);
+        const delay = isKpi ? Math.min(index * 45, 160) : isIntel ? Math.min(index * 60, 120) : 0;
+        const duration = isKpi ? 380 : 360;
+        const startOpacity = isKpi ? 0.45 : isIntel ? 0.78 : 0.65;
+        const startY = isKpi ? '0 10px' : '0 8px';
+        playAnim(
+            element,
+            [
+                { opacity: startOpacity, translate: startY },
+                { opacity: 1, translate: '0 0' },
+            ],
+            { duration, delay, easing: EDITORIAL_EASE, fill: 'backwards' },
+            () => complete(element)
+        );
+        animateInnerViz(element);
+    }
+
+    function snapshotKpiNodes() {
+        const now = performance.now();
+        const initialQuiet = now - mountedAt < 850;
+        for (const el of root.querySelectorAll('.sf-op-kpi-val, .sm-luma-kpi-val, .sf-op-kpi-tag, .sm-luma-kpi-tag')) {
+            // Skip KPI values already driven by Apple Per-Digit Odometer (<AnimatedAmount>)
+            if (el.querySelector('.sm-odo-root')) continue;
+            const text = el.textContent?.trim() || '';
+            if (!text) continue;
+            const prev = kpiPrev.get(el);
+            const num = parseMetricNum(text);
+            if (!prev) {
+                kpiPrev.set(el, { text, num, lastRollAt: 0, anim: null });
+                continue;
+            }
+            if (prev.text === text) continue;
+            const dir = prev.num !== null && num !== null ? (num >= prev.num ? 1 : -1) : 1;
+            const withinCooldown = initialQuiet || now - prev.lastRollAt < 750;
+            prev.text = text;
+            prev.num = num;
+            if (withinCooldown || reduced || !motionOn()) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0 || rect.bottom < 0 || rect.top > window.innerHeight) continue;
+            prev.lastRollAt = now;
+            if (prev.anim) {
+                try { prev.anim.cancel(); } catch (_) {}
+            }
+            prev.anim = playAnim(
+                el,
+                [
+                    { opacity: 0.55, translate: `0 ${dir * 5}px` },
+                    { opacity: 1, translate: '0 0' },
+                ],
+                { duration: 320, easing: EDITORIAL_EASE },
+                () => { prev.anim = null; }
+            );
+        }
+    }
+
+    // Re-animate Cash SVG chart & Rose Donut petals smoothly when switching chart tabs
+    // (In vs Out <-> Net <-> Balance, Branch <-> Channel, Branch <-> Category).
+    const onChartTabClick = (ev) => {
+        if (reduced || !motionOn()) return;
+        const cashTab = ev.target?.closest?.('.sf-cash-mode-seg button');
+        if (cashTab) {
+            const frame = cashTab.closest('.sf-cash-frame');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const svg = frame?.querySelector('.sf-cash-svg');
+                    if (svg) animateCashSvg(svg, true);
+                });
+            });
+            return;
+        }
+        const rankTab = ev.target?.closest?.('.sf-op-rank-card .sf-v3-seg button');
+        if (rankTab) {
+            const card = rankTab.closest('.sf-op-rank-card');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const wrap = card?.querySelector('.sf-op-donut-wrap');
+                    if (wrap) animateRoseDonut(wrap, true);
+                });
+            });
+        }
+    };
+    root.addEventListener('click', onChartTabClick);
+
+    let watchRaf = 0;
+    const kpiWatcher =
+        !reduced && typeof MutationObserver !== 'undefined'
+            ? new MutationObserver(() => {
+                  if (watchRaf) return;
+                  watchRaf = requestAnimationFrame(() => {
+                      watchRaf = 0;
+                      snapshotKpiNodes();
+                      refresh();
+                      // Catch async chart/bar SVGs that populated AFTER their card first registered!
+                      if (motionOn()) {
+                          for (const el of nodes) {
+                              if (!revealed.has(el) || !el.isConnected) continue;
+                              const r = el.getBoundingClientRect();
+                              if (r.top < window.innerHeight && r.bottom > 0) {
+                                  animateInnerViz(el, false);
+                              }
+                          }
+                      }
+                  });
+              })
+            : null;
+    kpiWatcher?.observe(root, { childList: true, subtree: true, characterData: true });
+
     function reveal(element) {
-        if (revealed.has(element)) return;
+        if (!element || revealed.has(element)) return;
         revealed.add(element);
         observer?.unobserve(element);
         element.classList.remove('sm-dashboard-pending');
 
         if (reduced) {
             complete(element);
+            return;
+        }
+
+        // Batch 3 + Apple Financial Overview Editorial Mode when sidebar Motion switch is ON:
+        // crisp zero-bounce reveals across all 3 ReUI Luma Dashboards.
+        if (motionOn() && (element.dataset.smMotionKind === 'luma-kpi' || element.dataset.smMotionKind === 'luma-frame' || element.dataset.smMotionKind === 'luma-intel')) {
+            revealLumaEditorial(element);
             return;
         }
 
@@ -444,7 +809,7 @@ export function createDashboardMotion(root) {
                           if (entry.isIntersecting) reveal(entry.target);
                       }
                   },
-                  { threshold: 0.06 }
+                  { threshold: 0.01, rootMargin: '0px 0px 80px 0px' }
               )
             : null;
 
@@ -454,9 +819,38 @@ export function createDashboardMotion(root) {
         nodes.add(element);
         element.dataset.smMotionKind = kind;
         element.dataset.smMotionIndex = String(index);
+        if (element.offsetWidth === 0 && element.offsetHeight === 0) {
+            complete(element);
+            return;
+        }
+        // In Motion mode, never blank cards/frames to opacity: 0.
+        // Above-the-fold cards animate immediately; below-the-fold visual sections
+        // (Cash Chart, Financial Health 32-notch Gauge, Branch Heatmap) stay visible
+        // and fire their signature inner reveal ONCE when scrolled into view!
+        if (motionOn() && (kind === 'luma-kpi' || kind === 'luma-frame' || kind === 'luma-intel')) {
+            const rect = element.getBoundingClientRect();
+            const inViewNow = rect.top < window.innerHeight * 0.96 && rect.bottom > 0;
+            if (inViewNow || !observer) {
+                reveal(element);
+            } else {
+                observer.observe(element);
+            }
+            return;
+        }
         if (observer) {
             element.classList.add('sm-dashboard-pending');
             observer.observe(element);
+            // Safety guard: if already in viewport and observer didn't fire, reveal smoothly.
+            const t = setTimeout(() => {
+                safetyTimers.delete(t);
+                if (!revealed.has(element) && element.isConnected) {
+                    const r = element.getBoundingClientRect();
+                    if (r.top < window.innerHeight + 80 && r.bottom > 0) {
+                        reveal(element);
+                    }
+                }
+            }, 900);
+            safetyTimers.add(t);
         } else {
             reveal(element);
         }
@@ -464,6 +858,34 @@ export function createDashboardMotion(root) {
 
     function refresh() {
         register(root.querySelector('.sf-v3-header,.sf-heading,.sf-space-header,.cwh-toolbar,.cwh-space-header,.sm-revenue-toolbar,.sm-revenue-space-header'), 'header');
+
+        // Batch 3: Modern ReUI Luma KPI Cards & Frames across all 3 Dashboards
+        // (Financial Overview, Central Warehouse, So Mot Revenue Overview)
+        if (motionOn()) {
+            const lumaKpis = [...root.querySelectorAll('.sf-op-kpi-card:not(.is-skeleton), .sm-luma-kpi-card:not(.is-skeleton)')];
+            lumaKpis.forEach((el, index) => register(el, 'luma-kpi', index));
+
+            const lumaFrames = [
+                ...root.querySelectorAll(
+                    '.sf-op-luma-frame:not(.is-skeleton):not(.sf-op-kpi-card), .sm-luma-frame:not(.is-skeleton)'
+                ),
+            ];
+            for (const frame of lumaFrames) {
+                if (!lumaFrames.some((parent) => parent !== frame && parent.contains(frame))) {
+                    register(frame, 'luma-frame');
+                }
+            }
+
+            // Financial Overview lower signature visual cards (scroll-triggered once, zero blanking):
+            // 32-capsule Financial Health Gauge, Branch Performance Heatmap, Control Cards
+            const intelCards = [
+                ...root.querySelectorAll('.sf-v3-health-card, .sf-v3-heatmap-card, .sf-v3-control-card'),
+            ];
+            intelCards.forEach((el, index) => register(el, 'luma-intel', index));
+
+            snapshotKpiNodes();
+            return;
+        }
 
         const heroSales = root.querySelector('.cwh-sales-insights > .cwh-sales-trend, .sm-rev-hero-sales, .sf-v3-hero-cash');
         const heroProfit = root.querySelector('.cwh-profit-hero, .sm-rev-hero-profit, .sf-v3-hero-treasury');
@@ -498,7 +920,12 @@ export function createDashboardMotion(root) {
         root,
         refresh,
         destroy() {
+            cancelAnimationFrame(watchRaf);
+            root.removeEventListener('click', onChartTabClick);
             observer?.disconnect();
+            kpiWatcher?.disconnect();
+            for (const t of safetyTimers) clearTimeout(t);
+            safetyTimers.clear();
             for (const t of tweens) t.kill();
             tweens.clear();
             for (const a of animations) a.cancel();

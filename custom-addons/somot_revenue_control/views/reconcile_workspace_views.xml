@@ -1,0 +1,46 @@
+<odoo>
+    <record id="bank_statement_line_reconcile_workspace" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.reconcile.workspace</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="inherit_id" ref="account_reconcile_oca.bank_statement_line_form_reconcile_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='reconcile_data_info']" position="attributes">
+                <attribute name="name">id</attribute>
+                <attribute name="widget">somot_reconcile_desk</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_somot_bank_reconciliation_workspace" model="ir.actions.act_window">
+        <field name="name">Bank Reconciliation</field>
+        <field name="res_model">account.bank.statement.line</field>
+        <field name="path">bank-reconciliation</field>
+        <field name="domain">[('journal_id.type', '=', 'bank')]</field>
+        <field name="context">{'somot_bank_entry': True, 'view_ref': 'account_reconcile_oca.bank_statement_line_form_reconcile_view'}</field>
+        <field name="view_mode">kanban,list</field>
+        <field name="search_view_id" ref="account_reconcile_oca.account_bank_statement_line_search"/>
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'kanban', 'view_id': ref('account_reconcile_oca.bank_statement_line_reconcile_view')}),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('account_statement_base.account_bank_statement_line_tree')})]"
+        />
+    </record>
+
+    <menuitem
+        id="menu_somot_bank_reconciliation_root"
+        name="Bank Reconciliation"
+        action="action_somot_bank_reconciliation_workspace"
+        groups="account.group_account_user"
+        sequence="28"
+    />
+
+    <menuitem
+        id="menu_somot_bank_reconciliation"
+        name="Bank Reconciliation"
+        parent="account.menu_finance_entries"
+        action="action_somot_bank_reconciliation_workspace"
+        groups="account.group_account_user"
+        sequence="21"
+    />
+</odoo>
