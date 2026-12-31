@@ -2,18 +2,8 @@
 <t t-name="somot_theme.SecondaryNavShell" t-inherit="web.WebClient" t-inherit-mode="extension"><xpath expr="//SoMotSidebar" position="after"><RevenueSecondaryNav/></xpath></t>
 <t t-name="somot_theme.SecondaryNavToggle" t-inherit="web.NavBar" t-inherit-mode="extension"><xpath expr="//button[hasclass('somot-shell-toggle')]" position="after"><button class="somot-secondary-toggle" type="button" aria-label="Toggle app navigation" aria-controls="somot-revenue-navigation" t-on-click="()=&gt;this.env.bus.trigger('SOMOT:SECONDARY:TOGGLE')"><i class="fa fa-outdent" aria-hidden="true"/></button><RevenueHeaderApps/><div t-if="!this.ui.isSmall" id="sm-header-dashboard-slot" class="sm-header-dashboard-slot"/></xpath></t>
 <t t-name="somot_theme.RevenueSecondaryNav">
+ <t t-if="ui.isSmall and mobile.appsOpen" t-call="somot_theme.MobileApps"/>
  <t t-if="active">
-  <nav t-if="ui.isSmall and showMobileSections and mobileItems.length &gt; 1" class="sm-mobile-subnav" aria-label="Application sections">
-   <button t-foreach="mobileItems" t-as="item" t-key="item.id" type="button"
-    t-att-class="isCurrent(item) ? 'is-active' : ''"
-    t-att-aria-current="isCurrent(item) ? 'page' : undefined"
-    t-att-disabled="state.busy"
-    t-att-title="item.group + ' / ' + item.name"
-    t-on-click="() =&gt; this.select(item)">
-    <span t-esc="item.name"/>
-   </button>
-  </nav>
-
   <aside t-if="!ui.isSmall" id="somot-revenue-navigation"
    t-att-class="'somot-secondary-nav sm-unified-nav d-print-none' + (state.editing ? ' is-editing' : '') + (!state.open ? ' is-rail' : '')"
    aria-label="Workspace navigation">
@@ -274,7 +264,31 @@
   <button t-if="ui.isSmall and state.mobileOpen" type="button" class="somot-secondary-backdrop" t-on-click="toggle" aria-label="Close app navigation"/>
  </t>
 </t>
-<t t-name="somot_theme.RevenueHeaderApps"><div t-if="active" class="somot-header-apps" t-ref="header-apps"><div t-if="ui.isSmall" class="sm-mobile-app-identity"><img t-if="breadcrumbAppIcon" t-att-src="breadcrumbAppIcon" alt=""/><span t-esc="currentApp.name"/></div><Dropdown t-if="showDiscussOptions and discussItems.length" position="'bottom-end'" menuClass="'somot-nav-dropdown sm-mobile-discuss-options'"><button type="button" class="sm-mobile-discuss-more" aria-label="Discuss options"><i class="fa fa-ellipsis-h" aria-hidden="true"/></button><t t-set-slot="content"><DropdownItem t-foreach="discussItems" t-as="item" t-key="item.id" onSelected="()=&gt;this.selectDiscussItem(item)"><span t-esc="item.name"/></DropdownItem></t></Dropdown><div t-if="!ui.isSmall" class="somot-header-trail"><button type="button" class="somot-sidebar-collapse-btn" t-att-class="{'is-collapsed': !state.sidebarOpen}" t-att-aria-expanded="state.sidebarOpen ? 'true' : 'false'" aria-controls="somot-revenue-navigation" t-att-title="state.sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" t-att-aria-label="state.sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" t-on-click="toggleSidebar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/><path t-if="state.sidebarOpen" d="M13 7.8 10.8 10l2.2 2.2"/><path t-else="" d="M11 7.8 13.2 10 11 12.2"/></svg></button><button type="button" class="somot-breadcrumb-app" t-on-click="(event)=&gt;this.env.bus.trigger('SOMOT:APPS:OPEN',{anchor:event.currentTarget.getBoundingClientRect(),fromHeader:true})" title="Switch application" aria-label="Switch application"><span t-esc="currentApp.name"/></button><i class="fa fa-angle-right somot-header-trail-separator" aria-hidden="true"/><span t-if="breadcrumbGroup" class="somot-header-menu-group" t-att-title="breadcrumbGroup" t-esc="breadcrumbGroup"/><i t-if="breadcrumbGroup" class="fa fa-angle-right somot-header-trail-separator" aria-hidden="true"/><div class="somot-header-breadcrumbs"><span class="somot-header-page-fallback" t-esc="currentActionName"/></div></div><t t-if="state.open" t-portal="'body'"><section class="somot-app-picker somot-app-launcher somot-app-popover" role="dialog" aria-modal="false" aria-labelledby="somot-app-launcher-title" t-att-style="pickerStyle"><header><strong id="somot-app-launcher-title">Applications</strong><button type="button" t-on-click="()=&gt;state.open=false" aria-label="Close applications">×</button></header><div class="somot-app-picker-grid"><button t-foreach="filteredApps" t-as="app" t-key="app.id" t-att-class="isCurrent(app)?'is-current':''" t-on-click="()=&gt;this.select(app)" t-att-disabled="state.busy"><img class="somot-picker-3d-icon" t-att-src="pickerIcon(app)" alt=""/><span class="somot-picker-app-copy"><strong t-esc="app.name"/><small t-esc="pickerDescription(app)"/></span></button></div><p t-if="!filteredApps.length">No matching applications</p></section></t></div></t><t t-name="somot_theme.HeaderBreadcrumbs" t-inherit="web.ControlPanel" t-inherit-mode="extension"><xpath expr="//Breadcrumbs[@t-portal]" position="attributes"><attribute name="t-if">!env.services.ui.isSmall</attribute></xpath><xpath expr="//Breadcrumbs[not(@t-portal)]" position="replace"><div class="somot-desktop-breadcrumb-fallback d-contents"/><t t-if="env.inDialog"><Breadcrumbs breadcrumbs="breadcrumbs">
+<t t-name="somot_theme.RevenueHeaderApps"><div t-if="active" class="somot-header-apps" t-ref="header-apps">
+ <t t-if="ui.isSmall">
+  <t t-set="pages" t-value="sections"/>
+  <button t-if="pages.length &gt; 1" type="button" class="sm-mobile-app-identity" t-ref="section-trigger"
+   aria-haspopup="dialog" aria-controls="sm-sections" t-att-aria-expanded="state.sectionsOpen ? 'true' : 'false'"
+   t-on-click="() => state.sectionsOpen = !state.sectionsOpen">
+   <span t-esc="pageTitle"/><i class="fa fa-chevron-down" aria-hidden="true"/>
+  </button>
+  <div t-else="" class="sm-mobile-app-identity"><span t-esc="pageTitle"/></div>
+  <t t-if="state.sectionsOpen" t-portal="'body'">
+  <dialog t-ref="sections" id="sm-sections" class="sm-section-sheet"
+   t-att-aria-label="currentApp.name" t-on-cancel="() => state.sectionsOpen = false"
+   t-on-click.self="() => state.sectionsOpen = false">
+   <div>
+    <button type="button" aria-label="Close sections" t-on-click="() => state.sectionsOpen = false"><i class="fa fa-times" aria-hidden="true"/></button>
+    <button t-foreach="pages" t-as="page" t-key="page.id" type="button"
+     t-att-aria-current="isSectionCurrent(page) ? 'page' : undefined"
+     t-att-disabled="state.busy" t-on-click="() => this.selectSection(page)">
+     <span><small t-if="page.path" t-esc="page.path"/><t t-esc="page.name"/></span><i t-if="isSectionCurrent(page)" class="fa fa-check" aria-hidden="true"/>
+    </button>
+   </div>
+  </dialog>
+  </t>
+ </t>
+<Dropdown t-if="showDiscussOptions and discussItems.length" position="'bottom-end'" menuClass="'somot-nav-dropdown sm-mobile-discuss-options'"><button type="button" class="sm-mobile-discuss-more" aria-label="Discuss options"><i class="fa fa-ellipsis-h" aria-hidden="true"/></button><t t-set-slot="content"><DropdownItem t-foreach="discussItems" t-as="item" t-key="item.id" onSelected="()=&gt;this.selectHeaderItem(item)"><span t-esc="item.name"/></DropdownItem></t></Dropdown><div t-if="!ui.isSmall" class="somot-header-trail"><button type="button" class="somot-sidebar-collapse-btn" t-att-class="{'is-collapsed': !state.sidebarOpen}" t-att-aria-expanded="state.sidebarOpen ? 'true' : 'false'" aria-controls="somot-revenue-navigation" t-att-title="state.sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" t-att-aria-label="state.sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'" t-on-click="toggleSidebar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/><path t-if="state.sidebarOpen" d="M13 7.8 10.8 10l2.2 2.2"/><path t-else="" d="M11 7.8 13.2 10 11 12.2"/></svg></button><button type="button" class="somot-breadcrumb-app" t-on-click="(event)=&gt;this.env.bus.trigger('SOMOT:APPS:OPEN',{anchor:event.currentTarget.getBoundingClientRect(),fromHeader:true})" title="Switch application" aria-label="Switch application"><span t-esc="currentApp.name"/></button><i class="fa fa-angle-right somot-header-trail-separator" aria-hidden="true"/><span t-if="breadcrumbGroup" class="somot-header-menu-group" t-att-title="breadcrumbGroup" t-esc="breadcrumbGroup"/><i t-if="breadcrumbGroup" class="fa fa-angle-right somot-header-trail-separator" aria-hidden="true"/><div class="somot-header-breadcrumbs"><span class="somot-header-page-fallback" t-esc="currentActionName"/></div></div><t t-if="state.open" t-portal="'body'"><section class="somot-app-picker somot-app-launcher somot-app-popover" role="dialog" aria-modal="false" aria-labelledby="somot-app-launcher-title" t-att-style="pickerStyle"><header><strong id="somot-app-launcher-title">Applications</strong><button type="button" t-on-click="()=&gt;state.open=false" aria-label="Close applications">×</button></header><div class="somot-app-picker-grid"><button t-foreach="filteredApps" t-as="app" t-key="app.id" t-att-class="isCurrent(app)?'is-current':''" t-on-click="()=&gt;this.select(app)" t-att-disabled="state.busy"><img class="somot-picker-3d-icon" t-att-src="pickerIcon(app)" alt=""/><span class="somot-picker-app-copy"><strong t-esc="app.name"/><small t-esc="pickerDescription(app)"/></span></button></div><p t-if="!filteredApps.length">No matching applications</p></section></t></div></t><t t-name="somot_theme.HeaderBreadcrumbs" t-inherit="web.ControlPanel" t-inherit-mode="extension"><xpath expr="//Breadcrumbs[@t-portal]" position="attributes"><attribute name="t-if">!env.services.ui.isSmall</attribute></xpath><xpath expr="//Breadcrumbs[not(@t-portal)]" position="replace"><div class="somot-desktop-breadcrumb-fallback d-contents"/><t t-if="env.inDialog"><Breadcrumbs breadcrumbs="breadcrumbs">
                             <t t-set-slot="breadcrumb-status-indicator">
                                 <t t-slot="control-panel-status-indicator"/>
                             </t>

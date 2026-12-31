@@ -1,9 +1,8 @@
 /** @odoo-module **/
 import { Component, onMounted, onWillUnmount, useEffect, useExternalListener, useRef, useState } from "@odoo/owl";
-import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { firstActionMenu } from "./shell";
-import { RevenueHeaderApps } from "./secondary_nav";
+import { systrayItem, useMobilePage } from "./secondary_nav";
 import { ChatWindow } from "@mail/core/common/chat_window";
 import { DiscussContent } from "@mail/core/public_web/discuss_content";
 import { patch } from "@web/core/utils/patch";
@@ -17,24 +16,19 @@ export class SoMotMobileMenu extends Component {
         this.action = useService("action");
         this.menu = useService("menu");
         this.mailStore = useState(useService("mail.store"));
-        this.appsRail = useRef("apps-rail");
+        this.mobile = useMobilePage(this.env.bus);
+        this.appsButton = useRef("apps-button");
         this.dock = useRef("mobile-dock");
         this.viewportFrame = null;
-        this.railFrame = null;
-        this.railIdle = null;
-        this.railDragging = false;
-        this.focusedApp = null;
-        this.railVisuals = new WeakMap();
-        this.pwa = useService("pwa");
-        this.state = useState({revision: 0, accountOpen: false, keyboardOpen: false, appsOpen: false, busy: false, messagesOpening: false, dockSelection: null});
+        this.state = useState({revision: 0, keyboardOpen: false, messagesOpening: false, dockSelection: null});
         useBus(this.env.bus, "SOMOT:SHELL:STATE", () => this.state.revision++);
         useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
-            if (this.panelPage !== this.pageKey) {this.state.accountOpen = false; this.state.appsOpen = false; this.state.dockSelection = null;}
+            if (this.panelPage !== this.pageKey) {this.mobile.appsOpen = false; this.state.dockSelection = null;}
             this.state.revision++;
             this.scheduleViewport();
         });
         useBus(this.env.bus, "SOMOT:MOBILE:BACK", () => this.back());
-        useExternalListener(document, "keydown", (event) => {if (event.key === "Escape") {this.state.accountOpen = false; this.state.appsOpen = false;}});
+        useExternalListener(document, "keydown", (event) => {if (event.key === "Escape") {this.mobile.appsOpen = false;}});
         this.updateKeyboard = () => {
             const viewport = window.visualViewport;
             const focused = document.activeElement?.matches?.("input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]");
@@ -54,14 +48,17 @@ export class SoMotMobileMenu extends Component {
         });
         useEffect(() => {document.body.classList.toggle("somot-mobile-keyboard", this.ui.isSmall && this.state.keyboardOpen);}, () => [this.ui.isSmall, this.state.keyboardOpen]);
         useEffect(() => {
-            if (!this.state.appsOpen || !this.appsRail.el) return;
-            const rail = this.appsRail.el;
-            const active = rail.querySelector('[data-cycle="2"][aria-current="page"]') || rail.querySelector('[data-cycle="2"]') || rail.querySelector("button");
-            if (active) this.centerApp(active, "instant");
-            this.updateRail();
-            return () => {if (this.railFrame !== null) cancelAnimationFrame(this.railFrame); this.railFrame = null; clearTimeout(this.railIdle); this.railDragging = false;};
-        }, () => [this.state.appsOpen]);
-        useExternalListener(window, "resize", () => {this.updateRail(); this.scheduleViewport();});
+            if (!this.ui.isSmall) this.mobile.appsOpen = false;
+            if (!this.mobile.appsOpen) return;
+            return () => {
+                // Return focus only on dismissal; a page opened from Apps keeps its own focus.
+                const focused = document.activeElement;
+                if (!focused || focused === document.body || focused.closest("#sm-mobile-apps-panel")) {
+                    this.appsButton.el?.focus({preventScroll: true});
+                }
+            };
+        }, () => [this.ui.isSmall, this.mobile.appsOpen]);
+        useExternalListener(window, "resize", () => this.scheduleViewport());
         useExternalListener(window, "pageshow", this.updateKeyboard);
         onWillUnmount(() => {
             this.viewport?.removeEventListener("resize", this.updateKeyboard);
@@ -131,13 +128,9 @@ export class SoMotMobileMenu extends Component {
         write("--sm-mobile-bottom-offset", "0px");
 
     }
-    item(key) {
-        const item = registry.category("systray").get(key, null);
-        return item && (!item.isDisplayed || item.isDisplayed(this.env)) ? item : null;
-    }
     get messagesCounter() {return this.mailStore.globalCounter || 0;}
     get isDiscussActive() {return Boolean(this.mailStore.discuss.isActive);}
-    get messagesActive() {return this.isDiscussActive && !this.state.appsOpen && !this.state.accountOpen && (!this.state.dockSelection || this.state.dockSelection === "messages");}
+    get messagesActive() {return this.isDiscussActive && !this.mobile.appsOpen && (!this.state.dockSelection || this.state.dockSelection === "messages");}
     onTasksClicked() {this.closePanels(); this.state.dockSelection = "tasks";}
     async openMessages() {
         if (!this.ui.isSmall || this.state.messagesOpening) return;
@@ -162,10 +155,8 @@ export class SoMotMobileMenu extends Component {
             }
         } finally {this.state.messagesOpening = false;}
     }
-    get messaging() {return this.item("mail.messaging_menu");}
-    get activities() {return this.item("mail.activity_menu");}
-    get companyMenu() {return this.item("SwitchCompanyMenu");}
-    get userMenu() {return this.item("web.user_menu");}
+    get messaging() {return systrayItem(this.env, "mail.messaging_menu");}
+    get activities() {return systrayItem(this.env, "mail.activity_menu");}
     get usesAppNavigation() {
         this.state.revision;
         return document.body.classList.contains("somot-revenue-nav-active");
@@ -176,109 +167,27 @@ export class SoMotMobileMenu extends Component {
     }
     get controls() {return this.usesAppNavigation ? "somot-revenue-navigation" : "somot-app-sidebar";}
     closePanels() {
-        this.state.accountOpen = false;
-        this.state.appsOpen = false;
+        this.mobile.appsOpen = false;
         if (this.expanded) this.env.bus.trigger(this.usesAppNavigation ? "SOMOT:SECONDARY:CLOSE" : "SOMOT:SHELL:TOGGLE");
     }
-    get apps() {
+    get homeActive() {
         this.state.revision;
-        const apps = this.menu.getApps();
-        return this.pwa.isScopedApp ? apps.filter(app => app.id === this.menu.getCurrentApp()?.id) : apps;
+        return !this.mobile.appsOpen && this.state.dockSelection !== "tasks" &&
+            this.action.currentController?.action?.tag === "somot_workspace_home.home";
     }
-    get railApps() {
-        const apps = this.apps;
-        const cycles = apps.length > 1 ? [0, 1, 2, 3, 4] : [2];
-        return cycles.flatMap(cycle => apps.map(app => ({app, cycle, key: `${cycle}:${app.id}`})));
-    }
-    appIcon(app) {return RevenueHeaderApps.prototype.pickerIcon.call(this, app);}
-    isCurrentApp(app) {return this.menu.getCurrentApp()?.id === app.id;}
-    onAppKeydown(event) {
-        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-        const buttons = Array.from(this.appsRail.el?.querySelectorAll('[data-cycle="2"]') || []);
-        const index = buttons.findIndex(button => button.dataset.appId === event.currentTarget.dataset.appId);
-        const step = event.key === "ArrowLeft" ? -1 : 1;
-        const target = event.key === "Home" ? buttons[0] : event.key === "End" ? buttons.at(-1) : buttons[(index + step + buttons.length) % buttons.length];
-        if (!target) return;
-        event.preventDefault(); target.focus({preventScroll:true}); this.centerApp(target);
-    }
-    centerApp(button, behavior = "smooth") {
-        const rail = this.appsRail.el;
-        if (!rail) return;
-        const box = rail.getBoundingClientRect();
-        const item = button.getBoundingClientRect();
-        rail.scrollBy({left: item.left + item.width / 2 - box.left - box.width / 2, behavior});
-    }
-    onRailPointerDown() {this.railDragging = true; clearTimeout(this.railIdle);}
-    onRailPointerUp() {this.railDragging = false; this.scheduleRailIdle();}
-    scheduleRailIdle() {
-        clearTimeout(this.railIdle);
-        this.railIdle = setTimeout(() => {
-            if (!this.railDragging && this.state.appsOpen) this.updateRail(true);
-        }, 180);
-    }
-    onRailScroll() {
-        this.scheduleRailIdle();
-        if (this.railFrame !== null) return;
-        this.railFrame = requestAnimationFrame(() => {this.railFrame = null; this.updateRail(false);});
-    }
-    updateRail(recenter = false) {
-        const rail = this.appsRail.el;
-        if (!rail) return;
-        const box = rail.getBoundingClientRect();
-        const center = box.left + box.width / 2;
-        // Complete all layout reads before changing any icon styles.
-        const items = Array.from(rail.querySelectorAll("button[data-app-id]"), button => {
-            const rect = button.getBoundingClientRect();
-            return {button, left:rect.left, distance:Math.abs(rect.left + rect.width / 2 - center)};
-        });
-        const closest = items.reduce((best, item) => !best || item.distance < best.distance ? item : best, null);
-        if (!closest) return;
-        const appId = Number(closest.button.dataset.appId);
-        // Never interrupt a finger gesture, momentum or scroll-snap settling.
-        if (recenter && !this.railDragging && this.apps.length > 1 && closest.button.dataset.cycle !== undefined && ["0", "4"].includes(closest.button.dataset.cycle)) {
-            const middle = items.find(item => item.button.dataset.cycle === "2" && Number(item.button.dataset.appId) === appId);
-            if (middle) {
-                rail.scrollBy({left:middle.left - closest.left, behavior:"instant"});
-                this.updateRail(false);
-                return;
-            }
-        }
-        for (const {button, distance} of items) {
-            const emphasis = Math.max(0, 1 - distance / 140);
-            const scale = (0.82 + emphasis * 0.4).toFixed(2);
-            // Fractional resting offsets must not continuously invalidate Safari image layers.
-            if (this.railVisuals.get(button) !== scale) {
-                button.style.setProperty("--sm-app-scale", scale);
-                this.railVisuals.set(button, scale);
-            }
-            if (this.focusedApp !== appId) button.classList?.toggle("is-focused", Number(button.dataset.appId) === appId);
-        }
-        // Non-reactive: scrolling must not re-render the Owl tree.
-        this.focusedApp = appId;
-    }
-    async openApp(app) {
-        if (this.state.busy) return;
-        const target = firstActionMenu(this.menu.getMenuAsTree(app.id));
-        if (!target) return;
-        this.state.busy = true;
-        try {await this.menu.selectMenu(target); this.state.appsOpen = false;}
-        finally {this.state.busy = false;}
+    openHome() {
+        if (!this.ui.isSmall) return;
+        this.closePanels();
+        this.state.dockSelection = null;
+        return this.action.doAction("somot_workspace_home.action_workspace", {clearBreadcrumbs: true});
     }
     toggle() {
         if (!this.ui.isSmall) return;
-        const open = !this.state.appsOpen;
+        const open = !this.mobile.appsOpen;
         this.closePanels();
         this.panelPage = this.pageKey;
-        this.state.dockSelection = open ? "apps" : null;
-        this.state.appsOpen = open;
-    }
-    toggleAccount(mode = "profile") {
-        if (!this.ui.isSmall) return;
-        const open = this.state.accountOpen !== mode;
-        this.closePanels();
-        this.panelPage = this.pageKey;
-        this.state.dockSelection = open ? mode : null;
-        this.state.accountOpen = open ? mode : false;
+        this.state.dockSelection = null;
+        this.mobile.appsOpen = open;
     }
     back() {
         if (!this.ui.isSmall) return;

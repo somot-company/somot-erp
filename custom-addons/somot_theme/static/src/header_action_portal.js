@@ -6,16 +6,20 @@ import { createElement } from "@web/core/utils/xml";
 
 patch(StatusBarButtons.prototype, {
  get smDirectSlotNames() {
-  const limit = this.env.isSmall ? 1 : 2;
   const slots = this.props.slots || {};
-  return this.visibleSlotNames.filter(name => !slots[name]?.isOverflow).slice(0, limit);
+  const direct = this.visibleSlotNames.filter(name => !slots[name]?.isOverflow);
+  if (this.env.somotHeaderPortal?.phone) {
+   // The bottom bar shows only the highlighted next step; everything else stays in the "..." sheet.
+   const main = direct.find(name => slots[name]?.isHighlighted);
+   return main ? [main] : [];
+  }
+  return direct.slice(0, this.env.isSmall ? 1 : 2);
  },
  get smOverflowSlotNames() {
-  const limit = this.env.isSmall ? 1 : 2;
   const slots = this.props.slots || {};
-  const primary = this.visibleSlotNames.filter(name => !slots[name]?.isOverflow);
-  const forced = this.visibleSlotNames.filter(name => Boolean(slots[name]?.isOverflow));
-  return [...primary.slice(limit), ...forced];
+  const shown = this.smDirectSlotNames;
+  const rest = this.visibleSlotNames.filter(name => !shown.includes(name));
+  return [...rest.filter(name => !slots[name]?.isOverflow), ...rest.filter(name => slots[name]?.isOverflow)];
  },
 });
 
@@ -46,12 +50,17 @@ patch(FormCompiler.prototype,{
    if(forceOverflow){
     slot.setAttribute("isOverflow","true");
    }
+   const button=slot.firstElementChild;
+   const highlighted=/\b(oe_highlight|btn-primary)\b/.test(button?.getAttribute("className")||"");
+   const undo=/cancel|draft|refuse|reject|unlink|delete|reverse/i.test(JSON.parse(button?.getAttribute("clickParams")||"{}").name||"");
+   if(highlighted&&!undo)slot.setAttribute("isHighlighted","true");
   }
   const usePortal=createElement("t",{"t-if":"__comp__.env.somotHeaderPortal?.target"});
+  const keyed=createElement("t",{"t-key":"__comp__.env.somotHeaderPortal.target"});
   const portal=createElement("t",{"t-portal":"__comp__.env.somotHeaderPortal.target"});
   const fallback=createElement("t",{"t-else":""});
   fallback.appendChild(commands.cloneNode(true));
-  header.replaceChild(usePortal,commands);portal.appendChild(commands);usePortal.appendChild(portal);
+  header.replaceChild(usePortal,commands);portal.appendChild(commands);keyed.appendChild(portal);usePortal.appendChild(keyed);
   usePortal.after(fallback);
   header.setAttribute("t-att-class","{'shadow-sm':__comp__.state.isStatusbarStickyPinned,'sm-header-actions-portalled':!!__comp__.env.somotHeaderPortal?.target}");
   return header;

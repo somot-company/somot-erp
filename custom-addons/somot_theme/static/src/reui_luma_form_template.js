@@ -2082,7 +2082,7 @@ function syncDetailsPagination() {
         syncDetailsTwoUpGrid();
         syncDetailsPagination();
         syncRightTabsPagination();
-        for (const btn of document.querySelectorAll(".sm-form-more-popover .sm-more-pop-list button")) {
+        for (const btn of document.querySelectorAll(".sm-form-more-popover .sm-more-pop-list button:not(.sm-more-row, .sm-more-cog *)")) {
             const raw = (btn.querySelector(".o_stat_text")?.textContent || btn.textContent || "").replace(/\s+/g, " ").trim();
             if (btn._smPopTxt === raw && btn.dataset.smIco) continue;
             btn.dataset.smIco = pickWorkspaceIcon(raw, btn.classList.contains("oe_stat_button") ? "link" : "default") || "default";

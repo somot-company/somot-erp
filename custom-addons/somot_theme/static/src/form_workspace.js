@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { useState, useSubEnv, onMounted, onPatched, onWillUnmount } from "@odoo/owl";
+import { useState, useSubEnv, onMounted, onPatched, onWillRender, onWillUnmount, toRaw } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { FormController } from "@web/views/form/form_controller";
 import { ControlPanel } from "@web/search/control_panel/control_panel";
@@ -26,7 +26,7 @@ patch(FormController.prototype, {
         this.smFocusStatusId = "sm-form-status-" + seq;
         this.smFocusGearId = "sm-form-gear-" + seq;
 
-        this.somotHeaderPortal = useState({ target: null });
+        this.somotHeaderPortal = useState({ target: null, phone: false });
         this.somotMorePortal = useState({ actionsTarget: null, smartTarget: null });
         this.somotFocusPortal = useState({ statusTarget: null, gearTarget: null });
 
@@ -38,26 +38,40 @@ patch(FormController.prototype, {
             somotFocusPortal: this.somotFocusPortal,
         });
 
+        // Switching between phone and desktop replaces every portal target. Drop the old
+        // ones first, so nothing is mounted into an element that is about to disappear.
+        let layoutChanged = false;
+        onWillRender(() => {
+            const header = toRaw(this.somotHeaderPortal);
+            if (header.phone === this.somotPhoneForm) {
+                return;
+            }
+            layoutChanged = true;
+            header.phone = this.somotPhoneForm;
+            header.target = null;
+            Object.assign(toRaw(this.somotMorePortal), { actionsTarget: null, smartTarget: null });
+            Object.assign(toRaw(this.somotFocusPortal), { statusTarget: null, gearTarget: null });
+        });
+
         const refreshTargets = () => {
             const eligible = this.somotWorkspaceFormEligible;
-            const hSel =
-                eligible && document.getElementById(this.somotHeaderPortalId)
-                    ? "#" + this.somotHeaderPortalId
-                    : null;
+            const hId = this.smDomId(this.somotHeaderPortalId);
+            const hSel = eligible && document.getElementById(hId) ? "#" + hId : null;
             if (this.somotHeaderPortal.target !== hSel) {
+                // The form body does not subscribe to this state, so redraw it with its new target.
+                if (layoutChanged) {
+                    layoutChanged = false;
+                    this.render(true);
+                }
                 this.somotHeaderPortal.target = hSel;
             }
-            const aSel =
-                eligible && document.getElementById(this.smMoreActionsId)
-                    ? "#" + this.smMoreActionsId
-                    : null;
+            const aId = this.smDomId(this.smMoreActionsId);
+            const aSel = eligible && document.getElementById(aId) ? "#" + aId : null;
             if (this.somotMorePortal.actionsTarget !== aSel) {
                 this.somotMorePortal.actionsTarget = aSel;
             }
-            const sSel =
-                eligible && document.getElementById(this.smMoreSmartId)
-                    ? "#" + this.smMoreSmartId
-                    : null;
+            const sId = this.smDomId(this.smMoreSmartId);
+            const sSel = eligible && document.getElementById(sId) ? "#" + sId : null;
             if (this.somotMorePortal.smartTarget !== sSel) {
                 this.somotMorePortal.smartTarget = sSel;
             }
@@ -103,10 +117,47 @@ patch(FormController.prototype, {
         );
     },
 
+    // Petty cash keeps its own toolbar, and embedded actions still need the native control panel.
+    get somotPhoneForm() {
+        return Boolean(
+            this.env.isSmall &&
+                this.somotWorkspaceFormEligible &&
+                !this.env.config?.embeddedActions?.length &&
+                this.constructor.template === "web.FormView"
+        );
+    },
+
+    // Phone and desktop targets have different ids, so portals are rebuilt when the layout switches.
+    smDomId(id) {
+        return this.somotPhoneForm ? id + "-phone" : id;
+    },
+
+    get somotPhoneFormTitle() {
+        return this.model.root.isNew ? "New" : this.somotWorkspaceFormTitle;
+    },
+
+    get somotRecordCount() {
+        return this.env.config.pagerProps?.total || 0;
+    },
+
+    async somotStepRecord(step) {
+        if (this.somotStepping) {
+            return;
+        }
+        this.somotStepping = true;
+        try {
+            const { offset, limit, total, onUpdate } = toRaw(this.env.config.pagerProps);
+            await onUpdate({ offset: (offset + step + total) % total, limit });
+        } finally {
+            this.somotStepping = false;
+        }
+    },
+
     get className() {
         return {
             ...super.className,
             "somot-form-workspace": this.somotWorkspaceFormEligible,
+            "sm-phone-form": this.somotPhoneForm,
         };
     },
 
@@ -137,7 +188,7 @@ patch(FormController.prototype, {
 
     smOnMorePopoverClick(ev) {
         if (ev?.target?.closest?.("button")) {
-            const popId = this.smMorePopoverId;
+            const popId = this.smDomId(this.smMorePopoverId);
             requestAnimationFrame(() => {
                 const el = document.getElementById(popId);
                 if (el && typeof el.hidePopover === "function") {

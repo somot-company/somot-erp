@@ -1,4 +1,6 @@
 /** @odoo-module **/
+import { registry } from "@web/core/registry";
+import { user } from "@web/core/user";
 import { iconsaxIcon } from "./iconsax";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -113,6 +115,46 @@ function appIconSlug(app) {
  return "briefcase";
 }
 
+// The dock and sidebar are siblings in the same WebClient.
+const mobilePages = new WeakMap();
+export function useMobilePage(bus) {
+ if (!mobilePages.has(bus)) mobilePages.set(bus, { appsOpen: false });
+ return useState(mobilePages.get(bus));
+}
+
+export function systrayItem(env, key) {
+ const item = registry.category("systray").get(key, null);
+ return item && (!item.isDisplayed || item.isDisplayed(env)) ? item : null;
+}
+
+function appSections(menu, app) {
+  const tree = menu.getMenuAsTree(app.id);
+  if (!tree) return [];
+  const raw = [];
+  for (const child of tree.childrenTree || []) {
+   raw.push(...flattenMenu(child, []));
+  }
+  if (tree.actionID && !raw.some(r => r.actionID === tree.actionID)) {
+   raw.unshift({
+    id: tree.id,
+    xmlid: tree.xmlid || "",
+    name: raw.length ? "Overview" : tree.name,
+    actionID: tree.actionID,
+    path: "",
+   });
+  }
+  // Deduplicate identical actionIDs inside the same app while keeping first label
+  const seen = new Set();
+  const deduped = [];
+  for (const item of raw) {
+   const sig = item.actionID ? `act:${item.actionID}` : `id:${item.id}`;
+   if (seen.has(sig)) continue;
+   seen.add(sig);
+   deduped.push(item);
+  }
+  return deduped;
+}
+
 export class RevenueSecondaryNav extends Component {
  static template = "somot_theme.RevenueSecondaryNav";
  static props = {};
@@ -123,6 +165,14 @@ export class RevenueSecondaryNav extends Component {
   this.orm = useService("orm");
   this.pwa = useService("pwa");
   this.ui = useState(useService("ui"));
+  this.mobile = useMobilePage(this.env.bus);
+  this.appsTitle = useRef("apps-title");
+  useEffect(() => {
+   if (this.ui.isSmall && this.mobile.appsOpen) {
+    this.appsTitle.el?.focus({preventScroll: true});
+    return () => { this.state.query = ""; };
+   }
+  }, () => [this.ui.isSmall, this.mobile.appsOpen]);
   this.searchInput = useRef("sidebar-search");
   this.preferences = {};
   try {
@@ -219,14 +269,31 @@ export class RevenueSecondaryNav extends Component {
   return this.pwa.isScopedApp ? apps.filter(a => a.id === this.currentApp?.id) : apps;
  }
 
- get showMobileSections() {
-  return this.action.currentController?.action?.tag !== "mail.action_discuss";
+ get companyMenu() {
+  return user.allowedCompanies?.length > 1 && systrayItem(this.env, "SwitchCompanyMenu");
  }
 
- get mobileItems() {
-  const cur = this.currentApp;
-  if (!cur) return [];
-  return this.getAppSubmenus(cur).map(item => ({ ...item, group: cur.name }));
+ get userMenu() { return systrayItem(this.env, "web.user_menu"); }
+
+ get mobileGroups() {
+  const results = this.globalSearchResults;
+  if (results) {
+   return [{ key: "results", name: "Results", apps: [...results.apps, ...results.items] }];
+  }
+  const pins = this.pinnedEntries;
+  const groups = this.workspaceGroups;
+  const visible = this.allApps.length <= 5
+   ? [{ key: "all", name: "All apps", apps: groups.flatMap(group => group.apps) }]
+   : groups;
+  return pins.length ? [{ key: "pins", name: "Pinned", apps: pins }, ...visible] : visible;
+ }
+
+ async openMobileEntry(entry) {
+  if (this.state.busy) return;
+  if (entry.kind) await this.openPinnedEntry(entry);
+  else if (entry.appId) await this.select(entry);
+  else await this.openApp(entry);
+  this.mobile.appsOpen = false;
  }
 
  appKey(app) {
@@ -308,30 +375,9 @@ export class RevenueSecondaryNav extends Component {
  }
 
  getAppSubmenus(app) {
-  const tree = this.menu.getMenuAsTree(app.id);
-  if (!tree) return [];
-  const raw = [];
-  for (const child of tree.childrenTree || []) {
-   raw.push(...flattenMenu(child, []));
-  }
-  if (tree.actionID && !raw.some(r => r.actionID === tree.actionID)) {
-   raw.unshift({
-    id: tree.id,
-    xmlid: tree.xmlid || "",
-    name: raw.length ? "Overview" : tree.name,
-    actionID: tree.actionID,
-    path: "",
-   });
-  }
-  // Deduplicate identical actionIDs inside the same app while keeping first label
-  const seen = new Set();
-  const deduped = [];
-  for (const item of raw) {
-   const sig = item.actionID ? `act:${item.actionID}` : `id:${item.id}`;
-   if (seen.has(sig)) continue;
-   seen.add(sig);
+  return appSections(this.menu, app).map(item => {
    const pinKey = this.pinKeyForItem(item);
-   deduped.push({
+   return {
     ...item,
     pinKey,
     appId: app.id,
@@ -339,9 +385,8 @@ export class RevenueSecondaryNav extends Component {
     isCurrent: this.isCurrent(item),
     isPinned: this.isKeyPinned(pinKey),
     iconUrl: this.itemIcon(item, { name: app.name }),
-   });
-  }
-  return deduped;
+   };
+  });
  }
 
  _buildEffectiveGroupSpecs(apps) {
@@ -920,7 +965,43 @@ WebClient.components = { ...WebClient.components, RevenueSecondaryNav };
 
 export class RevenueHeaderApps extends Component {
  static template="somot_theme.RevenueHeaderApps";static props={};static components={Dropdown,DropdownItem};
- setup(){this.menu=useService("menu");this.action=useService("action");this.pwa=useService("pwa");this.ui=useState(useService("ui"));this.host=useRef("header-apps");this.menuOrigin=null;useBus(this.env.bus,"SOMOT:NAV:SELECTED",({detail})=>{this.menuOrigin=detail;this.state.revision++;});useBus(this.env.bus,"ACTION_MANAGER:UI-UPDATED",()=>this.state.revision++);this.state=useState({revision:0,open:false,sidebarOpen:document.body.classList.contains("somot-revenue-nav-open"),query:"",busy:false,pickerTop:68,pickerLeft:16,pickerWidth:860,pickerColumns:3});useBus(this.env.bus,"SOMOT:SHELL:STATE",({detail})=>{if(detail&&typeof detail.expanded==="boolean")this.state.sidebarOpen=detail.expanded;});useBus(this.env.bus,"SOMOT:APPS:OPEN",({detail})=>{if(this.active){this.state.query="";this.pickerAnchor=detail?.anchor;this.pickerFromHeader=Boolean(detail?.fromHeader);this.positionPicker(this.pickerAnchor,this.pickerFromHeader);if(window.innerWidth<768)this.env.bus.trigger("SOMOT:SECONDARY:CLOSE");this.state.open=true;}});useBus(this.env.bus,"MENUS:APP-CHANGED",()=>{this.state.revision++;this.state.open=false;});useExternalListener(window,"keydown",e=>{if(e.key==="Escape")this.state.open=false;});useExternalListener(window,"click",e=>{if(this.state.open&&!e.target.closest(".somot-app-title-switch, .somot-breadcrumb-app, .somot-sidebar-apps-trigger, .somot-app-launcher"))this.state.open=false;});useEffect(()=>{if(!this.state.open)return;const previous=document.activeElement;const frame=requestAnimationFrame(()=>document.querySelector(".somot-app-popover header button")?.focus());return ()=>{cancelAnimationFrame(frame);if(document.activeElement===document.body||document.activeElement?.closest(".somot-app-launcher"))previous?.focus?.();};},()=>[this.state.open]);useExternalListener(window,"resize",()=>{if(this.state.open)this.positionPicker(this.pickerAnchor,this.pickerFromHeader);});}
+ setup(){
+  this.sheet = useRef("sections");
+  this.sectionTrigger = useRef("section-trigger");
+  useEffect(() => {
+   if (!this.ui.isSmall) this.state.sectionsOpen = false;
+   if (!this.state.sectionsOpen || !this.sheet.el) return;
+   const sheet = this.sheet.el;
+   sheet.showModal();
+   return () => {
+    sheet.close();
+    this.sectionTrigger.el?.focus({preventScroll: true});
+   };
+  }, () => [this.ui.isSmall, this.state.sectionsOpen]);
+  this.menu=useService("menu");this.action=useService("action");this.pwa=useService("pwa");this.ui=useState(useService("ui"));this.host=useRef("header-apps");this.menuOrigin=null;useBus(this.env.bus,"SOMOT:NAV:SELECTED",({detail})=>{this.menuOrigin=detail;this.state.revision++;});useBus(this.env.bus,"ACTION_MANAGER:UI-UPDATED",()=>{this.state.sectionsOpen=false;this.state.revision++;});this.state=useState({revision:0,sectionsOpen:false,open:false,sidebarOpen:document.body.classList.contains("somot-revenue-nav-open"),query:"",busy:false,pickerTop:68,pickerLeft:16,pickerWidth:860,pickerColumns:3});useBus(this.env.bus,"SOMOT:SHELL:STATE",({detail})=>{if(detail&&typeof detail.expanded==="boolean")this.state.sidebarOpen=detail.expanded;});useBus(this.env.bus,"SOMOT:APPS:OPEN",({detail})=>{if(this.active){this.state.query="";this.pickerAnchor=detail?.anchor;this.pickerFromHeader=Boolean(detail?.fromHeader);this.positionPicker(this.pickerAnchor,this.pickerFromHeader);if(window.innerWidth<768)this.env.bus.trigger("SOMOT:SECONDARY:CLOSE");this.state.open=true;}});useBus(this.env.bus,"MENUS:APP-CHANGED",()=>{this.state.revision++;this.state.sectionsOpen=false;this.state.open=false;});useExternalListener(window,"keydown",e=>{if(e.key==="Escape")this.state.open=false;});useExternalListener(window,"click",e=>{if(this.state.open&&!e.target.closest(".somot-app-title-switch, .somot-breadcrumb-app, .somot-sidebar-apps-trigger, .somot-app-launcher"))this.state.open=false;});useEffect(()=>{if(!this.state.open)return;const previous=document.activeElement;const frame=requestAnimationFrame(()=>document.querySelector(".somot-app-popover header button")?.focus());return ()=>{cancelAnimationFrame(frame);if(document.activeElement===document.body||document.activeElement?.closest(".somot-app-launcher"))previous?.focus?.();};},()=>[this.state.open]);useExternalListener(window,"resize",()=>{if(this.state.open)this.positionPicker(this.pickerAnchor,this.pickerFromHeader);});}
+ get sections() {
+  return this.showDiscussOptions || !this.currentApp ? [] : appSections(this.menu, this.currentApp);
+ }
+
+ get pageTitle() {
+  return this.action.currentController?.displayName || this.currentActionName || this.currentApp.name;
+ }
+
+ isSectionCurrent(item) {
+  const controller = this.action.currentController;
+  return controller?.action?.id ? controller.action.id === item.actionID : this.menuOrigin?.menuId === item.id;
+ }
+
+ async selectSection(item) {
+  if (this.state.busy) return;
+  this.sheet.el?.close();
+  this.state.sectionsOpen = false;
+  await this.selectHeaderItem(item);
+  this.env.bus.trigger("SOMOT:NAV:SELECTED", {
+   appId: this.currentApp?.id, menuId: item.id, jsId: this.action.currentController?.jsId,
+  });
+ }
+
  toggleSidebar(){this.env.bus.trigger("SOMOT:SECONDARY:TOGGLE");}
 
 
@@ -930,7 +1011,7 @@ export class RevenueHeaderApps extends Component {
  get currentApp(){this.state.revision;return this.menu.getCurrentApp();}
  get showDiscussOptions(){this.state.revision;return this.ui.isSmall && this.action.currentController?.action?.tag === "mail.action_discuss";}
  get discussItems(){const app=this.currentApp;return app?flattenMenu(this.menu.getMenuAsTree(app.id)):[];}
- async selectDiscussItem(item){if(this.state.busy)return;this.state.busy=true;try{await this.menu.selectMenu(item.id);}finally{this.state.busy=false;}}
+ async selectHeaderItem(item){if(this.state.busy)return;this.state.busy=true;try{await this.menu.selectMenu(item.id);}finally{this.state.busy=false;}}
  get breadcrumbAppIcon(){return this.currentApp?SoMotSidebar.prototype.iconImage.call(this,this.currentApp):null;}
  get breadcrumbAppIconPath(){return this.currentApp?SoMotSidebar.prototype.iconPath.call(this,this.currentApp):'';}
 

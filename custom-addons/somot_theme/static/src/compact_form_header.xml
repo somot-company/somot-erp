@@ -7,13 +7,13 @@
     </t>
     <t t-if="smOverflowSlotNames.length">
      <t t-if="env.somotMorePortal?.actionsTarget">
-      <t t-portal="env.somotMorePortal.actionsTarget">
+      <t t-key="env.somotMorePortal.actionsTarget"><t t-portal="env.somotMorePortal.actionsTarget">
        <t t-foreach="smOverflowSlotNames" t-as="slot" t-key="slot">
         <div class="sm-more-action-item">
          <t t-slot="{{ slot }}"/>
         </div>
        </t>
-      </t>
+      </t></t>
      </t>
      <Dropdown t-else="" menuClass="'sm-form-actions-menu'" noClasses="true">
       <button type="button" class="btn btn-light sm-form-more" data-tooltip="More Actions" aria-label="More Actions">

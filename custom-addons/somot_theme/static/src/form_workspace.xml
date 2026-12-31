@@ -2,7 +2,7 @@
  <t t-name="somot_theme.FormWorkspace" t-inherit="web.FormView" t-inherit-mode="extension">
   <xpath expr="//Layout" position="inside">
    <t t-set-slot="control-panel-always-buttons">
-    <t t-if="somotWorkspaceFormEligible">
+    <t t-if="somotWorkspaceFormEligible and !somotPhoneForm">
      <button type="button" class="btn btn-light sm-focus-sidebar-btn" t-on-click="somotToggleSidebar" data-tooltip="Toggle sidebar" aria-label="Toggle sidebar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
        <rect x="3" y="4" width="18" height="16" rx="3"/>
@@ -17,34 +17,63 @@
     </t>
    </t>
    <t t-set-slot="control-panel-navigation-additional">
-    <div t-if="somotWorkspaceFormEligible" class="sm-form-right-bar d-flex align-items-center gap-2">
+    <div t-if="somotWorkspaceFormEligible and !somotPhoneForm" class="sm-form-right-bar d-flex align-items-center gap-2">
      <span t-att-id="somotHeaderPortalId" class="sm-form-header-portal"/>
      <span t-att-id="smFocusGearId" class="sm-form-gear-slot"/>
-     <div class="sm-form-more-wrap">
-      <button type="button"
-       class="btn btn-light sm-form-more-trigger"
-       t-att-popovertarget="smMorePopoverId"
-       data-tooltip="Actions &amp; Related"
-       aria-label="Actions and related records">
-       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-        <circle cx="4" cy="9" r="1.5" fill="currentColor"/>
-        <circle cx="9" cy="9" r="1.5" fill="currentColor"/>
-        <circle cx="14" cy="9" r="1.5" fill="currentColor"/>
-       </svg>
-      </button>
-      <div t-att-id="smMorePopoverId" popover="auto" class="sm-form-more-popover" t-on-click="smOnMorePopoverClick">
-       <div class="sm-more-pop-section sm-more-pop-actions">
-        <div class="sm-more-pop-heading">Actions</div>
-        <div t-att-id="smMoreActionsId" class="sm-more-pop-list"/>
-       </div>
-       <div class="sm-more-pop-section sm-more-pop-smart">
-        <div class="sm-more-pop-heading">Related</div>
-        <div t-att-id="smMoreSmartId" class="sm-more-pop-list"/>
-       </div>
-      </div>
-     </div>
+     <t t-call="somot_theme.FormMoreMenu"/>
     </div>
    </t>
   </xpath>
+  <!-- Phones: one header row, one bottom action bar. The native control panel stays mounted but hidden. -->
+  <xpath expr="//Layout//CogMenu" position="attributes"><attribute name="t-if">!somotPhoneForm</attribute></xpath>
+  <xpath expr="//Layout//FormStatusIndicator" position="attributes"><attribute name="t-if">!somotPhoneForm</attribute></xpath>
+  <xpath expr="//div[hasclass('o_form_view_container')]" position="before">
+   <header t-if="somotPhoneForm" class="sm-phone-form-head d-print-none">
+    <button type="button" class="sm-phone-form-back" t-on-click="somotBackFromWorkspace" t-att-aria-label="somotPreviousPageName ? 'Back to ' + somotPreviousPageName : 'Back'"><i class="oi oi-chevron-left" aria-hidden="true"/></button>
+    <strong class="sm-phone-form-title" t-out="somotPhoneFormTitle"/>
+    <t t-call="somot_theme.FormMoreMenu"/>
+   </header>
+  </xpath>
+  <xpath expr="//div[hasclass('o_form_view_container')]" position="after">
+   <footer t-if="somotPhoneForm" class="sm-phone-form-bar d-print-none">
+    <FormStatusIndicator t-if="canEdit" model="model" discard.bind="discard" save.bind="saveButtonClicked"/>
+    <span t-att-id="smDomId(somotHeaderPortalId)" class="sm-form-header-portal"/>
+   </footer>
+  </xpath>
+ </t>
+ <t t-name="somot_theme.FormMoreMenu">
+   <div class="sm-form-more-wrap">
+    <button type="button"
+     class="btn btn-light sm-form-more-trigger"
+     t-att-popovertarget="smDomId(smMorePopoverId)"
+     data-tooltip="Actions &amp; Related"
+     aria-label="Actions and related records">
+     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <circle cx="4" cy="9" r="1.5" fill="currentColor"/>
+      <circle cx="9" cy="9" r="1.5" fill="currentColor"/>
+      <circle cx="14" cy="9" r="1.5" fill="currentColor"/>
+     </svg>
+    </button>
+    <div t-att-id="smDomId(smMorePopoverId)" popover="auto" class="sm-form-more-popover" t-on-click.capture="smOnMorePopoverClick">
+     <div t-if="somotPhoneForm" class="sm-more-pop-section sm-more-pop-record">
+      <div class="sm-more-pop-list">
+       <button t-if="canCreate" type="button" class="sm-more-row" t-on-click="create"><i class="fa fa-plus" aria-hidden="true"/>New</button>
+       <t t-if="somotRecordCount &gt; 1">
+        <button type="button" class="sm-more-row" t-on-click="() =&gt; this.somotStepRecord(-1)"><i class="fa fa-arrow-up" aria-hidden="true"/>Previous record</button>
+        <button type="button" class="sm-more-row" t-on-click="() =&gt; this.somotStepRecord(1)"><i class="fa fa-arrow-down" aria-hidden="true"/>Next record</button>
+       </t>
+       <div class="sm-more-cog"><CogMenu t-props="this.cogMenuProps"/></div>
+      </div>
+     </div>
+     <div class="sm-more-pop-section sm-more-pop-actions">
+      <div class="sm-more-pop-heading">Actions</div>
+      <div t-att-id="smDomId(smMoreActionsId)" class="sm-more-pop-list"/>
+     </div>
+     <div class="sm-more-pop-section sm-more-pop-smart">
+      <div class="sm-more-pop-heading">Related</div>
+      <div t-att-id="smDomId(smMoreSmartId)" class="sm-more-pop-list"/>
+     </div>
+    </div>
+   </div>
  </t>
 </templates>

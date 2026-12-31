@@ -1,0 +1,95 @@
+@media (max-width: 767.98px) {
+  body.somot-shell-active {
+    .sm-mobile-apps-panel, .sm-section-sheet {
+      background: #f8f9fa;
+      color: #183b30;
+      font: 700 15px/1.4 "Nunito", sans-serif;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+
+      button {
+        min-height: 44px;
+        border: 0;
+        background: white;
+        color: inherit;
+        text-align: start;
+      }
+      button[aria-current="page"] {
+        color: var(--sm-brand-green, #009B0F);
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+      button:focus-visible { outline: 2px solid #005640; outline-offset: -2px; }
+    }
+
+    .sm-mobile-apps-panel {
+      position: fixed;
+      inset: 0 0 var(--sm-mobile-dock-height);
+      z-index: 1041;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
+               24px calc(16px + env(safe-area-inset-left, 0px));
+
+      h1 { font-size: 24px; font-weight: 800; }
+      h2 { margin: 20px 0 8px; font-size: 16px; font-weight: 800; }
+      input { width: 100%; min-height: 44px; padding: 8px 12px; font-size: 16px; border: 1px solid #dce5df; border-radius: 12px; }
+      .sm-mobile-account-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 4px 12px;
+        border-radius: 12px;
+        background: white;
+
+        .o_switch_company_menu, .o_user_menu { display: block !important; }
+        .oe_topbar_name { display: inline-block !important; max-width: 42vw; }
+        button { min-width: 44px; }
+        .o_user_avatar { width: 36px; height: 36px; border-radius: 50%; }
+      }
+    }
+
+    .sm-mobile-apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+
+      button { display: flex; align-items: center; gap: 10px; padding: 14px 10px; border-radius: 14px; overflow-wrap: anywhere; }
+      img { width: 28px; height: 28px; flex-shrink: 0; }
+    }
+    .sm-mobile-apps-grid small, .sm-section-sheet small { display: block; color: #53695f; }
+
+    .o_main_navbar .sm-mobile-app-identity {
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font: 800 16px/22px "Nunito", sans-serif;
+      span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      i { font-size: 12px; }
+    }
+
+    .sm-section-sheet {
+      position: fixed;
+      inset: auto 0 0;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: none;
+      max-height: 80dvh;
+      border: 0;
+      border-radius: 20px 20px 0 0;
+      &::backdrop { background: #173b3066; }
+      > div { padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+      button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 14px; border-radius: 10px; margin-bottom: 4px; }
+      button:first-child { width: 44px; margin-inline-start: auto; background: transparent; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sm-section-sheet, .sm-mobile-apps-panel, .sm-mobile-dock { animation: none; transition: none; scroll-behavior: auto; }
+    }
+  }
+}
+
+// The company menu is 328px wide on desktop, which does not fit a 320px phone.
+@media (max-width: 359.98px) {
+  body.somot-shell-active .o_switch_company_menu_dropdown.o_switch_company_menu_dropdown { min-width: 0 !important; }
+}
