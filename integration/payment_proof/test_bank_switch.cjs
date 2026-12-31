@@ -4,9 +4,12 @@ const vm = require("node:vm");
 const path = require("node:path");
 const source = fs.readFileSync(path.join(__dirname, "../../custom-addons/somot_revenue_control/static/src/bank_sidebar.js"), "utf8")
     .replace(/^import .*;$/gm, "").replace(/export (class|async function)/g, "$1");
-const sandbox = {Component: class {}, Dropdown: {}, DropdownItem: {}, DateTimePicker: {}, ReconcileRenderer: {components: {}}, console};
+const sandbox = {Component: class {}, Dropdown: {}, DropdownItem: {}, DateTimePicker: {}, SomotCalendarPicker: {}, ReconcileRenderer: {components: {}}, ReconcileController: {components: {}}, console};
 vm.createContext(sandbox);
-vm.runInContext(source + "\nglobalThis.reloadBankSearch=reloadBankSearch;globalThis.BankSidebar=BankSidebar;", sandbox);
+vm.runInContext(source + "\nglobalThis.reloadBankSearch=reloadBankSearch;globalThis.BankTopScopeBar=BankTopScopeBar;globalThis.BankSidebar=BankSidebar;", sandbox);
+// The account switcher moved from the queue sidebar to the top scope bar.
+assert.equal(sandbox.ReconcileController.components.BankTopScopeBar,sandbox.BankTopScopeBar);
+assert.equal(sandbox.ReconcileRenderer.components.BankSidebar,sandbox.BankSidebar);
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function fixture(fail=false) {
     let resolveLoad, rejectLoad;
@@ -32,13 +35,21 @@ function fixture(fail=false) {
     assert.equal(f.controller.selectedRecordIndex,-1);assert.equal(f.controller.somotBankEntrance.recordId,42);
     const bad=fixture();const failed=sandbox.reloadBankSearch(bad.controller,{domain:[],context:{active_id:2}});await tick();bad.rejectLoad(Error("offline"));
     await assert.rejects(failed,/offline/);assert.equal(bad.search.globalContext.active_id,1);assert.equal(bad.controller.model.load,bad.originalLoad);assert(!bad.events.includes("select"));
-    const sidebar=Object.create(sandbox.BankSidebar.prototype);
+    const sidebar=Object.create(sandbox.BankTopScopeBar.prototype);
     let calls=0,notices=0;
     sidebar.state={busy:false,journalId:1,calendar:true};sidebar.orm={async call(){calls++;return {domain:[],context:{active_id:2}};}};sidebar.notification={add(){notices++;}};
-    sidebar.props={controller:{form_controller:{model:{root:{async isDirty(){return true;},async save(){return false;}}}}}};
+    sidebar.props={controller:{props:{resModel:"account.bank.statement.line"},form_controller:{model:{root:{async isDirty(){return true;},async save(){return false;}}}}}};
     await sidebar.switchBank({target:{value:2}});assert.equal(calls,0);assert.equal(sidebar.state.busy,false);assert.equal(sidebar.state.journalId,1);
     sidebar.props.controller.form_controller=null;sidebar.orm.call=async()=>{throw Error("not permitted");};
     await sidebar.switchBank({target:{value:2}});assert.equal(notices,1);assert.equal(sidebar.state.busy,false);assert.equal(sidebar.state.journalId,1);
     sidebar.state.busy=true;await sidebar.switchBank({target:{value:2}});assert.equal(notices,1);
+    // A successful switch selects the bank and refreshes that bank's statement balance only.
+    const ok=fixture();ok.controller.props.resModel="account.bank.statement.line";
+    sidebar.props={controller:ok.controller};
+    sidebar.state={busy:false,journalId:1,calendar:true,overview:{total:3},journals:[{id:1,current_statement_balance:10},{id:2,current_statement_balance:20}]};
+    sidebar.orm={async call(){return {domain:[["journal_id","=",2]],context:{active_id:2}};},async read(model,ids){assert.equal(model,"account.journal");assert.equal(ids[0],2);return [{current_statement_balance:25}];}};
+    const switching=sidebar.switchBank({target:{value:2}});await tick();ok.resolveLoad();await switching;
+    assert.equal(sidebar.state.journalId,2);assert.equal(sidebar.state.busy,false);assert.equal(sidebar.state.calendar,false);assert.equal(sidebar.state.overview,null);
+    assert.deepEqual(sidebar.state.journals.map(j=>j.current_statement_balance),[10,25]);assert.equal(notices,1);
     console.log("Bank switching: single in-place load, filter/context retention, failure recovery and unsaved-form guards passed");
 })().catch(error=>{console.error(error);process.exitCode=1;});
